@@ -1,4 +1,4 @@
-// Art build: `npm run art -- [command]`. Commands: sample, assets (default: both).
+// Art build: `npm run art -- [command]`. Defaults to sample and assets; robots exports just the reference robots.
 import { mkdirSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { sheet } from "./aseprite.ts";
@@ -16,6 +16,7 @@ import { FRAME, mascotFrames, mascotGrid } from "./mascot.ts";
 import { officeSpec } from "./office.ts";
 import { AGENT_RAMPS, C, outlineOf, PALETTE } from "./palette.ts";
 import { encodePng } from "./png.ts";
+import { referenceRobotSheets } from "./reference-robots.ts";
 import { officeMap, tileset, type TileSpec } from "./tiled.ts";
 import { screenFrames } from "./screens.ts";
 import { stage, type StageAgent } from "./stage.ts";
@@ -278,6 +279,14 @@ function signs(tiles: TileSpec[]): Grid {
   return sheet;
 }
 
+function robots(): void {
+  for (const { name, png, json: metadata } of referenceRobotSheets()) {
+    const path = `src/assets/sprites/reference-robots/${name}`;
+    write(`${path}.png`, png);
+    write(`${path}.json`, json(metadata));
+  }
+}
+
 function assets(): void {
   const tiles = officeTiles();
   const ts = tileset("office", "tiles.png", tiles);
@@ -301,6 +310,7 @@ function assets(): void {
     write(`src/assets/sprites/${name}.png`, cs.png);
     write(`src/assets/sprites/${name}.json`, json({ ...cs.json, meta: { ...cs.json.meta, ...characterMeta(d), baseRamp: name === "robot" ? 0 : null } }));
   }
+  robots();
   // Workstation screens: what a seated agent is doing (placed at the desk's `screens` offsets).
   const sf = screenFrames();
   const ss = sheet("screens.png", sf.frames, sf.tags, 100, 8);
@@ -329,10 +339,13 @@ function assets(): void {
   writePng("src-tauri/icons/icon.png", appIcon(512));
 }
 
-const commands: Record<string, () => void> = { sample, assets };
+const commands: Record<string, () => void> = { sample, assets, robots };
 const cmd = process.argv[2];
 if (cmd && !commands[cmd]) {
   console.error(`unknown command ${cmd}; known: ${Object.keys(commands).join(", ")}`);
   process.exitCode = 1;
 } else if (cmd) commands[cmd]();
-else for (const c of Object.values(commands)) c();
+else {
+  sample();
+  assets();
+}
