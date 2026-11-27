@@ -102,6 +102,9 @@ pub fn run() {
             commands::list_layouts,
             commands::read_layout,
             commands::open_layouts_folder,
+            commands::list_offices,
+            commands::read_office,
+            commands::save_office,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -4,13 +4,14 @@ import type { ComponentType } from "react";
 import type { MonitorStatus } from "../ipc/backend";
 import { useAgents } from "../store/agents";
 import appIcon from "../../src-tauri/icons/32x32.png";
-import { HistoryIcon, OfficeIcon, PlugIcon, SettingsIcon } from "./icons";
+import { HistoryIcon, MyOfficeIcon, OfficeIcon, PlugIcon, SettingsIcon } from "./icons";
 import { StatusDot } from "./Page";
 
-export type View = "office" | "history" | "integrations" | "settings";
+export type View = "office" | "myoffice" | "history" | "integrations" | "settings";
 
 const VIEWS: { id: View; label: string; Icon: ComponentType<{ className?: string }> }[] = [
-  { id: "office", label: "Office", Icon: OfficeIcon },
+  { id: "office", label: "Agentopia", Icon: OfficeIcon },
+  { id: "myoffice", label: "My Office", Icon: MyOfficeIcon },
   { id: "history", label: "History", Icon: HistoryIcon },
   { id: "integrations", label: "Integrations", Icon: PlugIcon },
   { id: "settings", label: "Settings", Icon: SettingsIcon },
@@ -23,7 +24,7 @@ interface Props {
   onView(view: View): void;
 }
 
-/** Sidebar for the four views and monitor health. */
+/** Sidebar for the five views and monitor health. */
 export function NavRail({ connectError, status, view, onView }: Props) {
   const live = useAgents((s) => Object.values(s.agents).filter((a) => a.state !== "disconnected").length);
   const problems = [...(connectError ? ["Not watching right now: " + connectError] : []), ...(status?.errors ?? [])];

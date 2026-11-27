@@ -122,6 +122,13 @@ export const readLayout = (name: string) => invoke<string>("read_layout", { name
 /** Creates the folder with starter copies of the Default and Built-in maps and their tileset, then opens it in Explorer. */
 export const openLayoutsFolder = () => invoke<void>("open_layouts_folder");
 
+/** The user's saved offices: names of the `.tmj` files in the offices folder. */
+export const listOffices = () => invoke<string[]>("list_offices");
+/** One saved office's text; the caller parses it with `fromTmj`. */
+export const readOffice = (name: string) => invoke<string>("read_office", { name });
+/** Saves one office under `name` (overwrites a file of that name) and returns the name. */
+export const saveOffice = (name: string, text: string) => invoke<string>("save_office", { name, text });
+
 export const loadSettings = () => invoke<AppSettings>("get_settings");
 /** Saves every setting at once; returns what is now in effect. */
 export const saveSettings = (settings: AppSettings) => invoke<AppSettings>("save_settings", { settings });

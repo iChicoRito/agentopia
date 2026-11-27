@@ -55,6 +55,12 @@
 | Retention | How long events are kept (7, 30 or 90 days; Settings). Older events, and the sessions and disconnected agents left without them, are removed. |
 | Default office | The square 20×20 office the app shows unless Settings picks another (ADR-0015): the redesigned first "Example" office: four quadrants round a walkway cross (Library and Lounge in the back corner, Engineering back right, Meeting room and Planning on the left, QA, Architecture and Reception in the front corner). Open plan: rooms are told apart by their floors, with no partitions or doors. The 40×26 Central Operations Hub is the Built-in office. |
 | Layout | The office map. The Default office, the Built-in office, or a Tiled map in the layouts folder that uses the built-in tiles and keeps the five required areas; it may add the other rooms (`docs/guides/setup.md`). |
+| My Office | The sandbox view where the user builds their own office: painted floors and back walls, and assets placed on a tile grid. It is not the live office and shows no agents. |
+| Saved office | A `.tmj` file in the app data `offices\` folder, written by My Office. The file stem is the office's name, and the file has empty `areas` and `interactions` layers and the map properties `officeType` and `formatVersion`. |
+| Office type | The `officeType` property of a saved office: the preset (`blank`, `startup`, `corporate`, `lab`, `studio`) that sets a new office's starting floor and walls. It does not affect how the office is drawn. |
+| Footprint | The tiles an asset occupies: 1×1 for most, 1×2 or 2×2 for desks, tables and sofas. The footprint comes from the asset's facing, and the far corner stays fixed when it turns. |
+| Ghost | The placement preview of an asset before it is confirmed: it follows the pointer until it is parked, and a green or red mark covers its footprint to show whether it fits. |
+| Asset brush | The paint tool that turns a placed asset of one family into another asset of the same family, for example one desk finish into another. |
 | Soak test | A one-hour run with 30 synthetic agents sent through the hook pipe while CPU and memory are sampled (`tools/soak/`, `docs/guides/testing.md`). |
 
 ## Words on screen

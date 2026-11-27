@@ -25,6 +25,7 @@ import type { AgentState } from "../types/agent";
 
 export {
   Building2 as OfficeIcon,
+  LayoutGrid as MyOfficeIcon,
   Plug as PlugIcon,
   PanelLeft as PanelLeftIcon,
   ChevronDown as ChevronDownIcon,
@@ -47,6 +48,7 @@ export {
   Maximize as ExpandIcon,
   Plus as PlusIcon,
   Minus as MinusIcon,
+  Save as SaveIcon,
   FolderTree as FolderTreeIcon,
   Folder as FolderIcon,
   FolderOpen as FolderOpenIcon,

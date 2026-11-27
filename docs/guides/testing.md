@@ -2,7 +2,9 @@
 
 ## Desktop GUI visual checks
 
-Use the running Tauri app to review Office, History, Integrations, and Settings at 900×600 and 1440×900 logical pixels under Windows display scaling at 100%, 125%, and 150%. Measure the window's client area. Load the app at each scale for a consistent comparison. Start a replay, enter compact mode, and check 480×320 and 320×220. Verify that the replay controls, compact exit, and zoom buttons stay visible and separate. Restore the starting display scale and window bounds afterward.
+Use the running Tauri app to review Agentopia, My Office, History, Integrations, and Settings at 900×600 and 1440×900 logical pixels under Windows display scaling at 100%, 125%, and 150%. Measure the window's client area. Load the app at each scale for a consistent comparison. Start a replay, enter compact mode, and check 480×320 and 320×220. Verify that the replay controls, compact exit, and zoom buttons stay visible and separate. Restore the starting display scale and window bounds afterward.
+
+My Office has its own paths to walk: New (each office type and a custom size), Save, Save as (a new name, an existing name in another case, and a name Windows keeps for a device), Load (a saved office, and a broken file), placing an asset with the green and red footprint and ✓ / ✕ / rotate, right-click to move or remove a placed asset, and the floor, wall and asset brushes by drag.
 
 Capture before and after screenshots with the same data, view, scale, and panel state. Use synthetic data with at least 30 agents, long paths and commands, and a long session title. Check keyboard focus, helper folding, scrollable panels, zoom, the history filter, replay pause and stop, settings, and hook preview confirmation and cancellation. Use a disposable fixture for hook confirmation.
 

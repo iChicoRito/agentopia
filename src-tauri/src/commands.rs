@@ -118,6 +118,30 @@ pub async fn open_layouts_folder(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+fn offices_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    use tauri::Manager;
+    app.path().app_data_dir().map(|d| d.join("offices")).map_err(|e| e.to_string())
+}
+
+/// The user's saved offices (file names in the offices folder, without `.tmj`).
+#[tauri::command]
+pub async fn list_offices(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    Ok(layouts::list_offices(&offices_dir(&app)?))
+}
+
+/// One saved office's Tiled JSON; the window checks it before drawing.
+#[tauri::command]
+pub async fn read_office(app: tauri::AppHandle, name: String) -> Result<String, String> {
+    layouts::read_office(&offices_dir(&app)?, &name).map_err(|e| format!("{e:#}"))
+}
+
+/// Saves one office under `name`, replacing a file of that name; returns the name.
+#[tauri::command]
+pub async fn save_office(app: tauri::AppHandle, name: String, text: String) -> Result<String, String> {
+    layouts::write(&offices_dir(&app)?, &name, &text).map_err(|e| format!("{e:#}"))?;
+    Ok(name)
+}
+
 /// The user's color for one agent (0–15); it lasts for the agent's session.
 #[tauri::command]
 pub async fn set_agent_color(rt: State<'_, RuntimeHandle>, key: String, color: u8) -> Result<(), String> {
