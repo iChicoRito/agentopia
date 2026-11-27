@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { HistoryView } from "./history/HistoryView";
 import { ReplayBar } from "./history/ReplayBar";
 import { connectBackend, getReplay, loadMonitorStatus, loadSettings, onCompact, onWindowVisible, readLayout, setCompact, type MonitorStatus, type ReplayData, type SessionSummary } from "./ipc/backend";
-import { DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
+import { BUILTIN_MAP, DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
 import type { OfficeMap } from "./office/tiled";
 import { OfficeView } from "./office/OfficeView";
 import { replayFrame, type ReplayKind } from "./replay";
@@ -45,7 +45,7 @@ function useMonitorStatus(): [MonitorStatus | null, () => void] {
   return [status, () => setReloads((n) => n + 1)];
 }
 
-/** The office map chosen in Settings: a checked custom layout, or the built-in office (with the reason when a layout failed). */
+/** The office map chosen in Settings: the Default office, the Built-in office, or a checked custom layout (with the reason when a layout failed). */
 function useOfficeLayout(): { map: OfficeMap; name: string; error: string | null; reload(): void } {
   const [state, setState] = useState<{ map: OfficeMap; name: string; error: string | null }>({ map: DEFAULT_MAP, name: "default", error: null });
   const [loads, setLoads] = useState(0);
@@ -56,6 +56,7 @@ function useOfficeLayout(): { map: OfficeMap; name: string; error: string | null
     loadSettings()
       .then(async ({ layout }) => {
         if (layout === "default") return use({ map: DEFAULT_MAP, name: "default", error: null });
+        if (layout === "@builtin") return use({ map: BUILTIN_MAP, name: "@builtin", error: null });
         try {
           const r = parseLayout(await readLayout(layout), DEFAULT_TSJ);
           if ("map" in r) use({ map: r.map, name: layout, error: null });

@@ -1,6 +1,6 @@
 //! Custom office layouts: Tiled maps the user keeps in our data folder's `layouts\`. They are only
-//! read here; the window checks them before drawing. A starter copy of the built-in map is written
-//! when the user asks for the folder.
+//! read here; the window checks them before drawing. Starter copies of the two bundled maps are
+//! written when the user asks for the folder.
 
 use std::path::Path;
 
@@ -9,9 +9,10 @@ pub const MAX_LAYOUT_BYTES: u64 = 2 * 1024 * 1024;
 /// At most this many layouts are listed.
 const MAX_LAYOUTS: usize = 50;
 
-/// The built-in map and its tileset: the starter copy for making a layout in Tiled.
-const STARTER: [(&str, &[u8]); 3] = [
-    ("example.tmj", include_bytes!("../../src/assets/office/office.tmj")),
+/// The Default and Built-in maps and their tileset: the starter copies for making a layout in Tiled.
+const STARTER: [(&str, &[u8]); 4] = [
+    ("default-office.tmj", include_bytes!("../../src/assets/office/default.tmj")),
+    ("built-in-office.tmj", include_bytes!("../../src/assets/office/office.tmj")),
     ("tiles.tsj", include_bytes!("../../src/assets/office/tiles.tsj")),
     ("tiles.png", include_bytes!("../../src/assets/office/tiles.png")),
 ];
@@ -37,6 +38,8 @@ pub fn list(dir: &Path) -> Vec<String> {
             tmj.then(|| path.file_stem()?.to_str().map(str::to_owned)).flatten()
         })
         .filter(|n| valid_name(n))
+        // The starter copies are the two bundled offices, already listed as "Default" and "Built-in office".
+        .filter(|n| !STARTER.iter().any(|(file, _)| file.strip_suffix(".tmj").is_some_and(|s| s.eq_ignore_ascii_case(n))))
         .collect();
     names.sort();
     names.truncate(MAX_LAYOUTS);
@@ -52,7 +55,8 @@ pub fn read(dir: &Path, name: &str) -> anyhow::Result<String> {
     Ok(std::fs::read_to_string(&path)?)
 }
 
-/// Creates the folder and copies the built-in map (as `example.tmj`) and its tileset into it.
+/// Creates the folder and copies the Default map (as `default-office.tmj`), the Built-in map (as
+/// `built-in-office.tmj`) and their tileset into it.
 /// Files already there are never overwritten.
 pub fn write_starter(dir: &Path) -> anyhow::Result<()> {
     std::fs::create_dir_all(dir)?;
@@ -72,7 +76,7 @@ mod tests {
     #[test]
     fn lists_only_valid_tmj_names() {
         let dir = tempfile::tempdir().unwrap();
-        for f in ["b office.tmj", "A.tmj", "notes.txt", ".hidden.tmj", "x.TMJ", "bad$name.tmj"] {
+        for f in ["b office.tmj", "A.tmj", "notes.txt", ".hidden.tmj", "x.TMJ", "bad$name.tmj", "default-office.tmj", "Built-in-office.tmj"] {
             std::fs::write(dir.path().join(f), "{}").unwrap();
         }
         std::fs::create_dir(dir.path().join("folder.tmj")).unwrap();
@@ -98,11 +102,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layouts = dir.path().join("layouts");
         write_starter(&layouts).unwrap();
-        for f in ["example.tmj", "tiles.tsj", "tiles.png"] {
+        for f in ["default-office.tmj", "built-in-office.tmj", "tiles.tsj", "tiles.png"] {
             assert!(layouts.join(f).is_file(), "{f} written");
         }
-        std::fs::write(layouts.join("example.tmj"), "mine").unwrap();
+        std::fs::write(layouts.join("default-office.tmj"), "mine").unwrap();
         write_starter(&layouts).unwrap();
-        assert_eq!(std::fs::read_to_string(layouts.join("example.tmj")).unwrap(), "mine", "the user's edit is kept");
+        assert_eq!(std::fs::read_to_string(layouts.join("default-office.tmj")).unwrap(), "mine", "the user's edit is kept");
     }
 }

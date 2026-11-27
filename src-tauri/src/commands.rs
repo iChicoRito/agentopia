@@ -108,7 +108,7 @@ pub async fn read_layout(app: tauri::AppHandle, name: String) -> Result<String, 
     layouts::read(&layouts_dir(&app)?, &name).map_err(|e| format!("{e:#}"))
 }
 
-/// Creates the layouts folder with a starter copy of the built-in map and tileset (never over
+/// Creates the layouts folder with starter copies of the Default and Built-in maps and their tileset (never over
 /// existing files) and opens it in Explorer.
 #[tauri::command]
 pub async fn open_layouts_folder(app: tauri::AppHandle) -> Result<(), String> {

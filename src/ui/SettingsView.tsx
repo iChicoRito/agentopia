@@ -84,7 +84,7 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
               <SettingRow label="Layout" htmlFor="office-layout">
                 <Select
                   value={settings.layout}
-                  items={[{ value: "default", label: "Built-in office" }, ...layouts.map((name) => ({ value: name, label: name }))]}
+                  items={[{ value: "default", label: "Default" }, { value: "@builtin", label: "Built-in office" }, ...layouts.map((name) => ({ value: name, label: name }))]}
                   onOpenChange={(open) => open && void refreshLayouts()}
                   onValueChange={(layout) => layout && void save({ ...settings, layout }).then(onLayoutChange)}
                 >
@@ -92,7 +92,8 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="default">Built-in office</SelectItem>
+                    <SelectItem value="default">Default</SelectItem>
+                    <SelectItem value="@builtin">Built-in office</SelectItem>
                     {layouts.map((name) => (
                       <SelectItem key={name} value={name}>
                         {name}
@@ -109,12 +110,12 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
                 <div className="flex gap-2.5 rounded-lg bg-muted/70 px-3 py-2.5 text-sm text-muted-foreground">
                   <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
                   <p>
-                    A layout is a map file made in the Tiled editor, kept in that folder. Start from <code className="rounded bg-background px-1 font-mono text-xs text-foreground">example.tmj</code> (it uses the office's own tiles), keep the five required areas (Reception, Engineering, Meeting room, Library, Lounge) and their seats and spots, and save it under a new name. The other rooms are optional, and a missing one falls back to a room the map has.
+                    A layout is a map file made in the Tiled editor, kept in that folder. Start from <code className="rounded bg-background px-1 font-mono text-xs text-foreground">default-office.tmj</code> or <code className="rounded bg-background px-1 font-mono text-xs text-foreground">built-in-office.tmj</code> (they use the office's own tiles), keep the five required areas (Reception, Engineering, Meeting room, Library, Lounge) and their seats and spots, and save it under a new name. The other rooms are optional, and a missing one falls back to a room the map has.
                   </p>
                 </div>
                 {layoutError && (
                   <Alert className="mt-3 border-attention bg-attention-panel wrap-anywhere text-attention">
-                    {layoutError}. The built-in office is shown.
+                    {layoutError}. The Default office is shown.
                   </Alert>
                 )}
               </div>

@@ -27,14 +27,14 @@ Where the app keeps its files:
 - Start with Windows (Settings, off by default): the value `Agentopia` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, the exe path quoted plus `--hidden`, so the app starts in the tray. Turning it off removes the value. Windows also keeps a flag of the same name under `…\Explorer\StartupApproved\Run`.
 - Capture mode: start the app with `AGENTIC_OFFICE_HOOK_CAPTURE=1` to log the shape of every hook payload (key names and value types only) to the log file.
 
-Custom office layouts (Settings, Office layout):
+Office layouts (Settings, Office layout): "Default" is the square 20×20 office and the default; "Built-in office" is the 40×26 office. Custom layouts:
 
-1. Click "Open layouts folder". It opens `%APPDATA%\com.agenticoffice.desktop\layouts\` and puts `example.tmj` (the built-in office) and its tileset (`tiles.tsj`, `tiles.png`) there, unless files of those names already exist.
-2. Copy `example.tmj` to a new name and open the copy in Tiled. Choose furniture tiles by their `asset` and `facing` properties (NE, SE, SW and NW). If your layouts folder has an older tileset, move `tiles.tsj` and `tiles.png` aside together, then click "Open layouts folder" to copy the current pair.
+1. Click "Open layouts folder". It opens `%APPDATA%\com.agenticoffice.desktop\layouts\` and puts `default-office.tmj` (the Default office), `built-in-office.tmj` (the Built-in office) and their tileset (`tiles.tsj`, `tiles.png`) there, unless files of those names already exist.
+2. Copy one of the two maps to a new name and open the copy in Tiled. The starter copies themselves are not listed in Settings (they are the Default and Built-in offices); only your renamed copies are. Choose furniture tiles by their `asset` and `facing` properties (NE, SE, SW and NW). If your layouts folder has an older tileset, move `tiles.tsj` and `tiles.png` aside together, then click "Open layouts folder" to copy the current pair.
 3. Keep the five required areas (`entrance` = Reception, `engineering`, `conference` = Meeting room, `research` = Library, `lounge`), at least one interaction point in each, on a free tile inside its area and reachable from the entrance with the 4 grid moves (half-wall and sofa edges block). Reception's first point is the door: agents arrive and leave there. `planning`, `architecture`, `testing`, `review` and `break` are optional, and an agent whose room is missing goes to the fallback room instead (Planning and Architecture to the Meeting room, QA lab and Review to Engineering, rest to the Lounge). Keep the map at most 128×128 tiles and 2 MiB. Layouts made for the M5 office (ten areas) still load; only these five are required.
    - Seats come from the furniture under a point (tile property `seat`): task chairs, sofa halves, armchairs in all four facings, and the bean bag. A desk chair facing a `workstation_dark` shows that agent's screen. Rugs and the mat (`layer: ground`) are drawn under agents; a half wall (`edges`) blocks the edge it stands on. A point may carry a `role`: `look` is a standing spot in front of a shelf, `read` is a reading seat. An exploring agent uses both (`researching`, and a helper's `reading`); a map whose points have no role keeps the old single-spot behaviour.
    - The tileset only ever grows at the end (layouts store tiles by position), so an older layout keeps working with a newer app.
-4. Pick the new name in Settings. A layout that breaks a rule is not used: Settings lists the reasons and the built-in office is shown.
+4. Pick the new name in Settings. A layout that breaks a rule is not used: Settings lists the reasons and the Default office is shown.
 
 Troubleshooting:
 

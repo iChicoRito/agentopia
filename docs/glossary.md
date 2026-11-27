@@ -53,7 +53,8 @@
 | Compact window | The main window shrunk to 480×320, always on top, showing only the office. |
 | Replay | Playing a recorded session back in the office (History): its stored events run again through a fresh state machine in the backend, shown under an amber REPLAY label at 1×, 4× or 16×. Nothing live changes. |
 | Retention | How long events are kept (7, 30 or 90 days; Settings). Older events, and the sessions and disconnected agents left without them, are removed. |
-| Layout | The office map. The built-in one, or a Tiled map in the layouts folder that uses the built-in tiles and keeps the five required areas; it may add the other rooms (`docs/guides/setup.md`). |
+| Default office | The square 20×20 office the app shows unless Settings picks another (ADR-0015): the redesigned first "Example" office: four quadrants round a walkway cross (Library and Lounge in the back corner, Engineering back right, Meeting room and Planning on the left, QA, Architecture and Reception in the front corner). Open plan: rooms are told apart by their floors, with no partitions or doors. The 40×26 Central Operations Hub is the Built-in office. |
+| Layout | The office map. The Default office, the Built-in office, or a Tiled map in the layouts folder that uses the built-in tiles and keeps the five required areas; it may add the other rooms (`docs/guides/setup.md`). |
 | Soak test | A one-hour run with 30 synthetic agents sent through the hook pipe while CPU and memory are sampled (`tools/soak/`, `docs/guides/testing.md`). |
 
 ## Words on screen
