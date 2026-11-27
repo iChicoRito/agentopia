@@ -26,7 +26,7 @@ Where the app keeps its files:
 - OpenCode plugin (only after the user installs it): `~/.config/opencode/plugins/agentic-office.js`. OpenCode loads it the next time it starts.
 - Start with Windows (Settings, off by default): the value `Agentopia` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, the exe path quoted plus `--hidden`, so the app starts in the tray. Turning it off removes the value. Windows also keeps a flag of the same name under `…\Explorer\StartupApproved\Run`.
 - Capture mode: start the app with `AGENTIC_OFFICE_HOOK_CAPTURE=1` to log the shape of every hook payload (key names and value types only) to the log file.
-- Saved offices (My Office): `%APPDATA%\com.agenticoffice.desktop\offices\`, one `.tmj` per office saved from My Office. The file name is the office name. The uninstaller keeps it unless the user ticks "Delete the application data".
+- Saved offices (My Office): `%APPDATA%\com.agenticoffice.desktop\offices\`, one `.tmj` per office saved from My Office. The file name is the office name. Settings lists them under "My offices" as layouts. The uninstaller keeps it unless the user ticks "Delete the application data".
 
 Office layouts (Settings, Office layout): "Default" is the square 20×20 office and the default; "Built-in office" is the 40×26 office. Custom layouts:
 
@@ -37,7 +37,7 @@ Office layouts (Settings, Office layout): "Default" is the square 20×20 office 
    - The tileset only ever grows at the end (layouts store tiles by position), so an older layout keeps working with a newer app.
 4. Pick the new name in Settings. A layout that breaks a rule is not used: Settings lists the reasons and the Default office is shown.
 
-Saved offices (My Office) are a different folder: `%APPDATA%\com.agenticoffice.desktop\offices\`, one `.tmj` per office. They are not listed in Settings and Settings never validates them: a saved office has no rooms or interaction points, so it cannot be a walkable layout. Open one in Tiled to look at it, or copy it out to keep it. The folder holds no tileset, and a saved office names `tiles.tsj`, so Tiled shows it only after you put `tiles.tsj` and `tiles.png` beside it: copy both from the layouts folder, which "Open layouts folder" creates. The uninstaller keeps saved offices unless the user ticks "Delete the application data".
+Saved offices (My Office) are a different folder: `%APPDATA%\com.agenticoffice.desktop\offices\`, one `.tmj` per office. Settings lists them under "My offices", and My Office has a "Use as live office" button. A saved office is checked like a layout (`validateLayout`): mark its five rooms (Reception, Engineering, Meeting room, Library, Lounge) in My Office's Rooms view first, each with a seat or, for the Library, a shelf. The seats and shelves inside the rooms become the interaction points; the file stores both (ADR-0017). Open one in Tiled to look at it, or copy it out to keep it. The folder holds no tileset, and a saved office names `tiles.tsj`, so Tiled shows it only after you put `tiles.tsj` and `tiles.png` beside it: copy both from the layouts folder, which "Open layouts folder" creates. The uninstaller keeps saved offices unless the user ticks "Delete the application data".
 
 Troubleshooting:
 

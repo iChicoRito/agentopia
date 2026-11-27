@@ -6,33 +6,18 @@ import { fitZoom, zoomAt, zoomStep, type Camera } from "../office/camera";
 import { depthOf, LAYER } from "../office/depth";
 import { screenToTile, tileToScreen } from "../office/iso";
 import { mapBounds, placeTile, sliceTiles, type Art, type Tsj } from "../office/tileArt";
-import { assetById } from "./catalog";
-import { ghostLayers, hopsAt, insideOffice } from "./grid";
+import { assetById, tileMeta } from "./catalog";
+import { assetAt, ghostLayers, hopsAt, insideOffice } from "./grid";
 import { officeToDoc } from "./resolve";
+import { roomKind, spotsFor } from "./rooms";
 import { takePlacedUid } from "./store";
-import type { DocObject, Ghost, OfficeDoc, SandboxOffice } from "./types";
+import type { DocObject, Ghost, OfficeDoc, Room, RoomDraft, SandboxOffice } from "./types";
 
 TextureStyle.defaultOptions.scaleMode = "nearest";
 
 const OK = 0x22c55e;
 const BAD = 0xef4444;
 const CURSOR = 0x94a3b8;
-
-type TileMeta = { layer: "ground" | "front" | null; front: number | null };
-
-/** Per-tile facts the doc does not carry: whether it draws under objects, and its seat's front overlay. */
-const META = new Map<number, TileMeta>();
-{
-  const tsj = JSON.parse(tsjRaw) as Tsj;
-  const props = (t: Tsj["tiles"][number]) => Object.fromEntries(t.properties.map((p) => [p.name, p.value]));
-  const byName = new Map<string, number>();
-  for (const t of tsj.tiles) byName.set(String(props(t).name), t.id + 1);
-  for (const t of tsj.tiles) {
-    const p = props(t);
-    const front = typeof p.front === "string" ? (byName.get(p.front) ?? null) : null;
-    META.set(t.id + 1, { layer: p.layer === "ground" || p.layer === "front" ? p.layer : null, front });
-  }
-}
 
 /**
  * The sandbox's Pixi scene: draws one OfficeDoc at a time and redraws only what changed.
@@ -45,6 +30,8 @@ export class SandboxScene {
   private readonly ground = new Container();
   /** Mats and rugs: under every placed asset. */
   private readonly groundObjects = new Container();
+  /** Room tints, outlines and spot dots: over the floor, under every asset. */
+  private readonly roomLayer = new Graphics();
   /** Footprint diamonds: over the floor, under every asset, whatever its depth. */
   private readonly marks = new Graphics();
   private readonly objects = new Container({ sortableChildren: true });
@@ -68,6 +55,10 @@ export class SandboxScene {
   private size: { w: number; h: number } | null = null;
   private ghost: Ghost | null = null;
   private cursor: { tx: number; ty: number } | null = null;
+  /** The eraser is in hand: the hover marks the asset it would take, in red. */
+  private erasing = false;
+  /** The rooms to draw, the one being dragged out, and whether the Rooms view is open (rooms show only then). */
+  private rooms: { list: Room[]; draft: RoomDraft | null; show: boolean } = { list: [], draft: null, show: false };
   /** The asset being moved: its doc parts are hidden until the ghost is confirmed. */
   private hiddenUid: number | null = null;
   private fitted = false;
@@ -91,7 +82,7 @@ export class SandboxScene {
     this.tex = sliceTiles(JSON.parse(tsjRaw) as Tsj, Texture.from(img));
 
     this.objects.addChild(this.ghostRoot);
-    this.world.addChild(this.ground, this.groundObjects, this.marks, this.objects);
+    this.world.addChild(this.ground, this.roomLayer, this.groundObjects, this.marks, this.objects);
     this.app.stage.addChild(this.world);
     if (!this.app.renderer) return; // destroyed while the atlas loaded
     this.app.ticker.add(() => this.frame());
@@ -136,6 +127,10 @@ export class SandboxScene {
       this.fitted = true;
       this.fit();
     }
+    // Spots follow the furniture: a chair placed in a room becomes a spot at once.
+    if (this.rooms.show) this.drawRooms();
+    // The eraser's red mark follows what is left on the cell under it.
+    if (this.erasing) this.drawMarks();
   }
 
   private drawGround(doc: OfficeDoc): void {
@@ -189,7 +184,7 @@ export class SandboxScene {
       const key = `${base}:${i}`;
       // The asset being moved is drawn as the ghost instead.
       const hidden = this.hiddenUid !== null && f.uid === this.hiddenUid;
-      const meta = META.get(f.gid);
+      const meta = tileMeta(f.gid);
       const ground = meta?.layer === "ground";
       const s = this.part(key, f, ground ? this.groundObjects : this.objects, f.gid);
       s.visible = !hidden;
@@ -247,10 +242,39 @@ export class SandboxScene {
     this.drawMarks();
   }
 
-  /** One faint diamond for the brush / select hover under the pointer. */
-  setCursor(cell: { tx: number; ty: number } | null): void {
+  /** One faint diamond for the brush / select hover under the pointer; under the eraser, the asset it would take, in red. */
+  setCursor(cell: { tx: number; ty: number } | null, erasing = false): void {
     this.cursor = cell;
+    this.erasing = erasing;
     this.drawMarks();
+  }
+
+  /** The marked rooms, the one being drawn, and whether the Rooms view is open. A room being drawn always shows. */
+  setRooms(list: Room[], draft: RoomDraft | null, show: boolean): void {
+    this.rooms = { list, draft, show };
+    this.drawRooms();
+  }
+
+  /** Each room as a tinted parallelogram with an outline in its colour; a refused draft in red; spots as dots. */
+  private drawRooms(): void {
+    const g = this.roomLayer;
+    g.clear();
+    const { list, draft, show } = this.rooms;
+    if (show) for (const r of list) if (r.area !== draft?.room.area) this.roomShape(g, r, roomKind(r.area)?.color ?? CURSOR, 0.2);
+    if (draft) this.roomShape(g, draft.room, draft.ok ? (roomKind(draft.room.area)?.color ?? CURSOR) : BAD, 0.32);
+    if (!show || !this.doc) return;
+    for (const p of spotsFor({ ...this.doc, areas: list })) {
+      const c = tileToScreen(p.tx + 0.5, p.ty + 0.5);
+      g.circle(c.x, c.y, 2.5).fill({ color: 0xffffff, alpha: 0.95 }).stroke({ width: 1, color: roomKind(p.area)?.color ?? CURSOR });
+    }
+  }
+
+  private roomShape(g: Graphics, r: Room, color: number, alpha: number): void {
+    const a = tileToScreen(r.tx, r.ty);
+    const b = tileToScreen(r.tx + r.w, r.ty);
+    const c = tileToScreen(r.tx + r.w, r.ty + r.h);
+    const d = tileToScreen(r.tx, r.ty + r.h);
+    g.poly([a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y]).fill({ color, alpha }).stroke({ width: 1, color, alpha: 0.95 });
   }
 
   private drawGhost(): void {
@@ -261,7 +285,7 @@ export class SandboxScene {
       this.ghostRoot.visible = false;
       return;
     }
-    const layers = ghostLayers(view.parts.map((p) => ({ gid: p.gid, dx: p.dx, dy: p.dy, w: p.w, h: p.h })), ghost.tx, ghost.ty, (gid) => META.get(gid));
+    const layers = ghostLayers(view.parts.map((p) => ({ gid: p.gid, dx: p.dx, dy: p.dy, w: p.w, h: p.h })), ghost.tx, ghost.ty, (gid) => tileMeta(gid));
     for (const l of layers) this.ghostRoot.addChild(placeTile(this.tex, l.gid, l.tx, l.ty, l.w, l.h));
     this.ghostRoot.visible = true;
     this.ghostRoot.alpha = 0.6;
@@ -271,7 +295,14 @@ export class SandboxScene {
   private drawMarks(): void {
     const g = this.marks;
     g.clear();
-    if (this.cursor) this.diamond(g, this.cursor.tx, this.cursor.ty, CURSOR, 0.2, false);
+    if (this.cursor && this.erasing && this.office) {
+      // The asset the eraser would take: its whole footprint, or a faint red cell when there is none.
+      const there = assetAt(this.office, this.cursor.tx, this.cursor.ty);
+      const view = there ? assetById(there.asset)?.views[there.facing] : undefined;
+      if (there && view) {
+        for (let y = there.ty; y < there.ty + view.h; y++) for (let x = there.tx; x < there.tx + view.w; x++) this.diamond(g, x, y, BAD, 0.35, true);
+      } else this.diamond(g, this.cursor.tx, this.cursor.ty, BAD, 0.15, false);
+    } else if (this.cursor) this.diamond(g, this.cursor.tx, this.cursor.ty, CURSOR, 0.2, false);
     const ghost = this.ghost;
     if (!ghost) return;
     const color = ghost.check.ok ? OK : BAD;
@@ -391,6 +422,8 @@ export class SandboxScene {
 
   destroy(): void {
     if (!this.app.renderer) return;
-    this.app.destroy(true, { children: true });
+    // Not `true`: that also releases Pixi's global pools, which the other office's renderer (the live office or My
+    // Office, both mounted at once) still draws with; its next frame then fails and its canvas stays blank.
+    this.app.destroy({ removeView: true }, { children: true });
   }
 }

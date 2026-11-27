@@ -9,17 +9,19 @@
  * - store.ts: useSandbox, a zustand store of SandboxState.
  * - format.ts: FORMAT_VERSION, toTmj(doc): string, fromTmj(text): { doc } | { errors } (never throws).
  * - presets.ts: OFFICE_TYPES, SIZE_PRESETS, newOffice(name, width, height, type): SandboxOffice.
+ * - rooms.ts (prompt-09, ADR-0017): ROOMS, spotsFor(doc) (the agent spots a room's seats and shelves give).
+ * - picture.ts: drawList(map), the paint order OfficeThumb draws. keys.ts: the builder's keyboard shortcuts.
  * - src/ipc/backend.ts: listOffices(), readOffice(name), saveOffice(name, text).
- * - Components: MyOfficeView, Toolbar, NewOfficeDialog, OfficeFiles; AssetPanel, Thumb ({ gid, scale });
- *   SandboxCanvas, PlacementBar. Only Thumb takes props; the others read useSandbox.
+ * - Components: MyOfficeView, Toolbar, ToolDock, StartScreen, NewOfficeDialog, OfficeFiles, OfficePicker, Tour;
+ *   AssetPanel, RoomsPanel, Thumb, OfficeThumb; SandboxCanvas, PlacementBar.
  *
  * Save: saveOffice(name, toTmj(officeToDoc(office))), then useSandbox.getState().saved(name).
  * Load: readOffice(name), then fromTmj(text), then docToOffice(doc, name), then useSandbox.getState().open(office, true).
  * New: useSandbox.getState().open(newOffice(name, width, height, type), false).
  */
-import type { Facing } from "../office/tiled";
+import type { AreaId, Facing, Interaction } from "../office/tiled";
 
-export type { Facing };
+export type { AreaId, Facing, Interaction };
 
 /** Smallest and largest office side, in tiles. */
 export const OFFICE_MIN_SIDE = 8;
@@ -36,6 +38,28 @@ export type OfficeTypeId = "blank" | "startup" | "corporate" | "lab" | "studio";
 
 /** The asset panel's tabs. */
 export type CategoryId = "floors" | "walls" | "seating" | "furniture" | "decor" | "equipment";
+
+/** What the right-hand panel shows: one asset category, or the Rooms view. */
+export type PanelTab = CategoryId | "rooms";
+
+/**
+ * A room the user marked, in tiles: one rectangle per area id, never overlapping another room. The seats and shelves
+ * inside it become the spots agents use (rooms.ts); the saved file keeps it in the `areas` layer (ADR-0017).
+ */
+export interface Room {
+  area: AreaId;
+  tx: number;
+  ty: number;
+  w: number;
+  h: number;
+}
+
+/** A room rectangle being dragged out, and why it cannot be kept (it overlaps another room). */
+export interface RoomDraft {
+  room: Room;
+  ok: boolean;
+  reason: string | null;
+}
 
 /**
  * Where an asset goes, and what it may share a cell with.
@@ -120,6 +144,8 @@ export interface SandboxOffice {
   assets: PlacedAsset[];
   /** The uid the next placed asset gets. */
   nextUid: number;
+  /** The marked rooms, at most one per area id. */
+  rooms: Room[];
 }
 
 /** One drawn furniture object. uid: the placed asset it draws (both halves of a sofa share one); null in files that My Office did not write. */
@@ -140,6 +166,8 @@ export interface OfficeDoc {
   floor: number[];
   walls: number[];
   furniture: DocObject[];
+  /** The marked rooms. The file's `interactions` layer is derived from them on save (rooms.ts), never read back. */
+  areas: Room[];
 }
 
 /** A placement check (grid.ts). cells: the footprint's cells that are inside the office. */
@@ -153,6 +181,12 @@ export interface Check {
 /** The active tool. */
 export type Tool =
   | { kind: "select" }
+  /** The hand: a left drag moves the view, a click does nothing. */
+  | { kind: "pan" }
+  /** The eraser: a click or a drag removes the top placed asset on each cell. Floors and walls are repainted, not erased. */
+  | { kind: "erase" }
+  /** Marks one room: press, drag out the rectangle, release. */
+  | { kind: "room"; area: AreaId }
   | { kind: "place"; asset: string; facing: Facing }
   | { kind: "floor"; material: string }
   | { kind: "wall"; theme: string; window: boolean }
@@ -185,19 +219,32 @@ export interface SandboxState {
   cursor: { tx: number; ty: number } | null;
   /** One short line for the status bar (aria-live): what just happened, or why the ghost is red. */
   status: string;
+  /** The right-hand panel's view. */
+  tab: PanelTab;
+  /** The room rectangle being dragged out; null when no room is being drawn. */
+  roomDraft: RoomDraft | null;
+  /** The last floor material and wall paint used, so the F and W keys re-arm the brush the user had. */
+  brush: { floor: string; wall: WallPaint };
 
   /** Show an office. fromFile: it came from a saved file, so savedName becomes its name; otherwise savedName is null. */
   open(office: SandboxOffice, fromFile: boolean): void;
   /** After a successful save under `name`: the office takes that name, savedName = name, dirty = false. */
   saved(name: string): void;
+  /** Close the office and go back to My Office's start screen. The caller asks first when there are unsaved changes. */
+  close(): void;
 
   setTool(tool: Tool): void;
+  setTab(tab: PanelTab): void;
+  /** Set the status line from outside the store (a key with nothing to act on, the live-office button). */
+  say(status: string): void;
   /** The pointer moved onto a cell (null: off the office). An unparked ghost follows it. */
   hover(cell: { tx: number; ty: number } | null): void;
   /** Left button down on a cell: park or move the ghost, or paint with a brush. */
   press(tx: number, ty: number): void;
-  /** Left button held while the pointer moves onto a cell: a brush paints it; other tools do nothing. */
+  /** Left button held while the pointer moves onto a cell: a brush paints it, the eraser erases, a room grows. */
   drag(tx: number, ty: number): void;
+  /** Left button up: a room being drawn is kept (or refused when it overlaps another room). */
+  release(): void;
   /** Turn the ghost to the next facing in ROTATE_CW that the asset has. */
   rotate(): void;
   /** Arrow keys: move the ghost one tile and park it. */
@@ -210,4 +257,6 @@ export interface SandboxState {
   edit(tx: number, ty: number): void;
   /** Remove the asset being edited. */
   remove(): void;
+  /** Clear a marked room. */
+  removeRoom(area: AreaId): void;
 }

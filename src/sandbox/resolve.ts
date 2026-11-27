@@ -109,7 +109,8 @@ export function officeToDoc(office: SandboxOffice): OfficeDoc {
   const floor: number[] = [];
   for (let ty = 0; ty < height; ty++)
     for (let tx = 0; tx < width; tx++) floor.push(floorGidAt(office.floor?.[ty * width + tx], tx, ty, width, height));
-  return { width, height, officeType: office.type, floor, walls: wallGids(office), furniture: furnitureObjects(office) };
+  const areas = (office.rooms ?? []).map((r) => ({ ...r }));
+  return { width, height, officeType: office.type, floor, walls: wallGids(office), furniture: furnitureObjects(office), areas };
 }
 
 // ---- reading a doc
@@ -329,6 +330,8 @@ export function docToOffice(doc: OfficeDoc, name: string): { office: SandboxOffi
       walls,
       assets: placed,
       nextUid: placed.length ? placed[placed.length - 1].uid + 1 : 1,
+      // fromTmj has checked them (known room, inside, no overlap); a doc without rooms is an office without rooms.
+      rooms: (Array.isArray(doc.areas) ? doc.areas : []).map((r) => ({ area: r.area, tx: r.tx, ty: r.ty, w: r.w, h: r.h })),
     };
     if (errors.length) return { errors: [...new Set(errors)].slice(0, MAX_ERRORS) };
     return { office };

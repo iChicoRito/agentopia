@@ -28,6 +28,7 @@ function office(): OfficeDoc {
       { gid: 33, tx: 6, ty: 5, w: 2, h: 1, uid: 2 },
       { gid: 76, tx: 1, ty: 2, w: 2, h: 1, uid: null },
     ],
+    areas: [],
   };
 }
 
@@ -136,6 +137,7 @@ describe("My Office format", () => {
       floor: Array(side * side).fill(1),
       walls: Array(side * side).fill(0),
       furniture: [],
+      areas: [],
     };
     const text = toTmj(doc);
     expect(text.length).toBeLessThan(2 * 1024 * 1024);
@@ -143,5 +145,63 @@ describe("My Office format", () => {
     expect("errors" in result).toBe(false);
     if ("errors" in result) return;
     expect(result.doc).toEqual(doc);
+  });
+});
+
+describe("My Office format: rooms (ADR-0017)", () => {
+  /** The 12×10 office with a chair in a marked Engineering room and an empty Lounge. */
+  function withRooms(): OfficeDoc {
+    const doc = office();
+    // gid 56 is the task chair (ne) at (3, 4); the Engineering room holds it.
+    return { ...doc, areas: [{ area: "engineering", tx: 2, ty: 3, w: 3, h: 3 }, { area: "lounge", tx: 6, ty: 6, w: 4, h: 3 }] };
+  }
+
+  test("round_trips_the_rooms", () => {
+    const doc = withRooms();
+    const result = fromTmj(toTmj(doc));
+    expect("errors" in result ? result.errors : []).toEqual([]);
+    if ("errors" in result) return;
+    expect(result.doc.areas).toEqual(doc.areas);
+  });
+
+  test("writes_rooms_as_tiled_rectangles_and_the_derived_spots_as_points", () => {
+    const map = mapOf(withRooms());
+    expect(layer(map, "areas").objects?.map((o) => [o.name, o.x, o.y, o.width, o.height])).toEqual([
+      ["engineering", 32, 48, 48, 48],
+      ["lounge", 96, 96, 64, 48],
+    ]);
+    // The live loader reads them back where the rules put them: the chair's own cell, its facing, the room's anim.
+    const live = loadOffice(map, DEFAULT_TSJ);
+    expect(live.areas.get("engineering")).toEqual({ tx: 2, ty: 3, w: 3, h: 3 });
+    expect(live.interactions).toEqual([{ area: "engineering", tx: 3, ty: 4, facing: "ne", anim: "coding" }]);
+  });
+
+  test("a_file_without_rooms_loads_with_none", () => {
+    const result = fromTmj(toTmj(office()));
+    expect("errors" in result).toBe(false);
+    if ("errors" in result) return;
+    expect(result.doc.areas).toEqual([]);
+  });
+
+  test("refuses_unknown_outside_doubled_and_overlapping_rooms", () => {
+    const withAreas = (objects: Json[]) => {
+      const map = mapOf(office());
+      layer(map, "areas").objects = objects;
+      return fromTmj(JSON.stringify(map));
+    };
+    const rect = (name: string, tx: number, ty: number, w: number, h: number): Json =>
+      ({ name, x: tx * 16, y: ty * 16, width: w * 16, height: h * 16 }) as unknown as Json;
+    const errorsOf = (r: ReturnType<typeof fromTmj>) => ("errors" in r ? r.errors : []);
+    expect(errorsOf(withAreas([rect("server", 1, 1, 2, 2)]))).toEqual(['unknown room "server"']);
+    expect(errorsOf(withAreas([rect("lounge", 10, 8, 4, 4)]))).toEqual(['room "lounge" is outside the 12×10 office']);
+    expect(errorsOf(withAreas([{ ...rect("lounge", 1, 1, 2, 2), x: 8 } as Json]))).toEqual(['room "lounge" is not on whole tiles']);
+    expect(errorsOf(withAreas([rect("lounge", 1, 1, 2, 2), rect("lounge", 5, 5, 2, 2)]))).toEqual(['room "lounge" is marked twice']);
+    expect(errorsOf(withAreas([rect("lounge", 1, 1, 3, 3), rect("research", 3, 3, 2, 2)]))).toEqual(['rooms "research" and "lounge" overlap']);
+  });
+
+  test("a_saved_office_with_its_rooms_is_a_usable_layout_only_when_every_required_room_has_a_spot", () => {
+    // Only Engineering and the Lounge: parseLayout names the missing rooms, as Settings would.
+    const result = parseLayout(toTmj(withRooms()), DEFAULT_TSJ);
+    expect("errors" in result ? result.errors : []).toContain('no "entrance" area');
   });
 });

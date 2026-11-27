@@ -1,10 +1,13 @@
-import { useState } from "react";
-import { Button } from "../components/ui/button";
+import { useRef, useState } from "react";
+import { cn } from "cn";
 import { Switch } from "../components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
 import { ASSETS, FLOORS, WALL_THEMES, assetById, wallPieces } from "./catalog";
+import { TAB_KEYS, TOOL_KEYS } from "./keys";
+import { RoomsPanel } from "./RoomsPanel";
 import { useSandbox } from "./store";
 import { Thumb } from "./Thumb";
+import { Kbd, pickTool } from "./ToolDock";
 import type { CatalogAsset, CategoryId, Facing, Tool } from "./types";
 
 const TABS: readonly { id: CategoryId; label: string }[] = [
@@ -57,9 +60,14 @@ export function isVariantActive(tool: Tool, id: string): boolean {
   return tool.kind === "paint" && tool.asset === id;
 }
 
+/** A click on the slot in hand puts it down (back to Select, prompt-09); any other slot arms `next`. */
+export function slotTool(tool: Tool, id: string, next: Tool): Tool {
+  return isSwatchActive(tool, id) ? { kind: "select" } : next;
+}
+
 const gidOf = (asset: CatalogAsset): number => firstView(asset)?.view.parts[0]?.gid ?? 0;
 
-type TileProps = {
+type SlotProps = {
   gid: number;
   label: string;
   footprint: string;
@@ -68,24 +76,38 @@ type TileProps = {
   onClick(): void;
 };
 
-/** One swatch: its thumbnail, its label, and a tooltip with the footprint. */
-function TileButton({ gid, label, footprint, active, legacy, onClick }: TileProps) {
+/** One asset: a fixed square slot with the sprite centred, its footprint, and the label centred under it. */
+function AssetSlot({ gid, label, footprint, active, legacy, onClick }: SlotProps) {
   return (
     <Tooltip>
       <TooltipTrigger
         render={
-          <Button
+          <button
             type="button"
-            variant={active ? "default" : "ghost"}
             aria-pressed={active}
-            aria-label={`${label}, ${footprint}`}
+            aria-label={`${label}, ${footprint}${legacy ? ", legacy" : ""}`}
             onClick={onClick}
-            className="h-auto min-w-0 flex-col items-start gap-1 px-1.5 py-1.5 text-left"
+            className={cn(
+              "flex min-w-0 flex-col items-center gap-1.5 rounded-lg p-1.5 text-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              active ? "bg-selected/15" : "hover:bg-muted/70",
+            )}
           />
         }
       >
-        <Thumb gid={gid} />
-        <span className={`w-full truncate text-xs ${legacy && !active ? "text-muted-foreground" : ""}`}>{label}</span>
+        <span
+          className={cn(
+            "relative grid size-18 shrink-0 place-items-center rounded-md bg-muted/70 ring-inset",
+            active ? "ring-2 ring-selected-edge" : "ring-1 ring-foreground/5",
+          )}
+        >
+          <Thumb gid={gid} fit={64} className={cn(legacy && !active && "opacity-60")} />
+          {footprint !== "1×1" && (
+            <span className="absolute top-1 right-1 rounded-sm bg-background/85 px-1 text-[10px] leading-4 font-medium text-muted-foreground tabular-nums">{footprint}</span>
+          )}
+        </span>
+        <span className={cn("line-clamp-2 min-h-[2lh] w-full text-xs leading-tight text-balance", active ? "font-semibold text-foreground" : legacy ? "text-muted-foreground" : "text-foreground")}>
+          {label}
+        </span>
       </TooltipTrigger>
       <TooltipContent>
         {label} · {footprint}
@@ -95,27 +117,24 @@ function TileButton({ gid, label, footprint, active, legacy, onClick }: TileProp
   );
 }
 
-/** The right-hand column: floors, walls, and every placeable asset, plus the paint and legacy switches. */
-export function AssetPanel() {
+/** The right-hand column: floors, walls and every placeable asset in uniform slots, or the Rooms view. */
+export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boolean }) {
   const tool = useSandbox((s) => s.tool);
   const setTool = useSandbox((s) => s.setTool);
   const office = useSandbox((s) => s.office);
-  const [tab, setTab] = useState<CategoryId>("floors");
-  const [windowed, setWindowed] = useState(false);
+  const tab = useSandbox((s) => s.tab);
+  const setTab = useSandbox((s) => s.setTab);
+  const [windowed, setWindowed] = useState(() => useSandbox.getState().brush.wall.window);
   const [showLegacy, setShowLegacy] = useState(false);
+  /** The asset tab to come back to from the Rooms view. */
+  const lastCategory = useRef<CategoryId>("floors");
+  if (tab !== "rooms") lastCategory.current = tab;
+  const rooms = tab === "rooms";
 
   const shown = (legacy: boolean) => showLegacy || !legacy;
-  const assets = ASSETS.filter((a) => a.category === tab && shown(a.legacy));
+  const assets = rooms ? [] : ASSETS.filter((a) => a.category === tab && shown(a.legacy));
   const themes = WALL_THEMES.filter((w) => shown(w.legacy));
-
-  /** Counts include legacy only while it is shown, so the tab does not promise hidden items. */
-  const count = (id: CategoryId) => {
-    if (id === "floors") return FLOORS.length;
-    const own = ASSETS.filter((a) => a.category === id && shown(a.legacy)).length;
-    return id === "walls" ? own + themes.length : own;
-  };
-
-  const isActive = (id: string) => isSwatchActive(tool, id);
+  const arm = (id: string, next: Tool) => setTool(slotTool(tool, id, next));
 
   // The paint strip stays up for both the place and paint tools; under paint it also marks the active finish.
   const picked = tool.kind === "place" || tool.kind === "paint" ? assetById(tool.asset) : undefined;
@@ -127,122 +146,153 @@ export function AssetPanel() {
   // A family member already standing in the office: the strip then repaints rather than places.
   const repaintable = family !== null && (office?.assets ?? []).some((a) => assetById(a.asset)?.family === family);
 
+  const showAssets = () => {
+    // Leaving the Rooms view puts the room tool down, so a drag on the office no longer draws a room.
+    if (tool.kind === "room") setTool({ kind: "select" });
+    setTab(lastCategory.current);
+  };
+
   return (
-    <aside aria-label="Assets" className="flex w-60 min-h-0 shrink-0 flex-col border-l border-border bg-card">
-      <header className="border-b border-border p-2">
-        <h2 className="mb-1.5 text-sm font-semibold text-foreground">Assets</h2>
-        <div className="grid grid-cols-3 gap-1" role="group" aria-label="Asset categories">
-          {TABS.map((t) => (
-            <Button
-              key={t.id}
+    <aside aria-label="Assets and rooms" className="flex w-60 min-h-0 shrink-0 flex-col border-l border-border bg-card">
+      <header className="grid gap-2 border-b border-border p-2">
+        <div role="group" aria-label="Panel" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          {(
+            [
+              { id: "assets", label: "Assets", on: !rooms, onClick: showAssets },
+              { id: "rooms", label: "Rooms", on: rooms, onClick: () => pickTool("room") },
+            ] as const
+          ).map((v) => (
+            <button
+              key={v.id}
               type="button"
-              size="sm"
-              variant={tab === t.id ? "default" : "ghost"}
-              aria-pressed={tab === t.id}
-              onClick={() => setTab(t.id)}
-              title={`${t.label} (${count(t.id)})`}
-              className="px-1"
+              aria-pressed={v.on}
+              data-tour={v.id === "rooms" ? "rooms-switch" : undefined}
+              aria-keyshortcuts={v.id === "rooms" ? TOOL_KEYS.room : undefined}
+              onClick={v.onClick}
+              className={cn(
+                "flex h-7 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                v.on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
+              )}
             >
-              {t.label}
-            </Button>
+              {v.label}
+              {v.id === "rooms" && <Kbd className="bg-foreground/8 text-muted-foreground">{TOOL_KEYS.room}</Kbd>}
+            </button>
           ))}
         </div>
+        {!rooms && (
+          <div className="grid grid-cols-3 gap-1" role="group" aria-label="Asset categories" data-tour="asset-tabs">
+            {TABS.map((t) => {
+              const key = String(TAB_KEYS.indexOf(t.id) + 1);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={tab === t.id}
+                  aria-keyshortcuts={key}
+                  // The key goes in the tooltip: a badge on the button crowds "Equipment" in a third of 240 px.
+                  title={`${t.label} (${key})`}
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    "h-7 rounded-md px-1 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    tab === t.id ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
+                  )}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </header>
 
-      {family && variants.length > 0 && (
-        <div className="border-b border-border px-2 py-1.5">
-          <p className="text-[11px] text-muted-foreground">
-            {tool.kind === "paint" || repaintable ? `Click a placed ${FAMILY_WORDS[family] ?? family} to repaint it` : `Swap for another ${FAMILY_WORDS[family] ?? family}`}
-          </p>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {variants.map((v) => (
-              <Tooltip key={v.id}>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant={isVariantActive(tool, v.id) ? "default" : "ghost"}
-                      aria-pressed={isVariantActive(tool, v.id)}
-                      aria-label={v.label}
-                      onClick={() => setTool(variantTool(tool, v.id, repaintable))}
-                      className="p-1"
-                    />
-                  }
-                >
-                  <Thumb gid={gidOf(v)} />
-                </TooltipTrigger>
-                <TooltipContent>{v.label}</TooltipContent>
-              </Tooltip>
-            ))}
-          </div>
-        </div>
-      )}
+      {rooms ? (
+        <RoomsPanel onUseLive={onUseLive} live={live} />
+      ) : (
+        <>
+          {family && variants.length > 0 && (
+            <div className="border-b border-border px-2 py-2">
+              <p className="px-0.5 text-[11px] text-muted-foreground">
+                {tool.kind === "paint" || repaintable ? `Click a placed ${FAMILY_WORDS[family] ?? family} to repaint it` : `Swap for another ${FAMILY_WORDS[family] ?? family}`}
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {variants.map((v) => {
+                  const on = isVariantActive(tool, v.id);
+                  return (
+                    <Tooltip key={v.id}>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            aria-pressed={on}
+                            aria-label={v.label}
+                            onClick={() => setTool(variantTool(tool, v.id, repaintable))}
+                            className={cn(
+                              "grid size-12 place-items-center rounded-md bg-muted/70 ring-inset transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                              on ? "ring-2 ring-selected-edge" : "ring-1 ring-foreground/5 hover:bg-muted",
+                            )}
+                          />
+                        }
+                      >
+                        <Thumb gid={gidOf(v)} fit={44} />
+                      </TooltipTrigger>
+                      <TooltipContent>{v.label}</TooltipContent>
+                    </Tooltip>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">
-        {tab === "floors" ? (
-          <div className="grid grid-cols-2 gap-1">
-            {FLOORS.map((f) => (
-              <TileButton
-                key={f.id}
-                gid={f.gid}
-                label={f.label}
-                footprint="1×1"
-                active={isActive(f.id)}
-                legacy={f.legacy}
-                onClick={() => setTool({ kind: "floor", material: f.id })}
-              />
-            ))}
-          </div>
-        ) : (
-          <>
+          <div className="min-h-0 flex-1 overflow-y-auto p-2" data-tour="asset-grid">
             {tab === "walls" && (
-              <>
-                <label className="mb-2 flex items-center justify-between gap-2 px-0.5 text-xs font-medium text-foreground">
-                  Windows
-                  <Switch checked={windowed} onCheckedChange={setWindowed} />
-                </label>
-                <div className="mb-2 grid grid-cols-2 gap-1">
-                  {themes.map((w) => (
-                    <TileButton
-                      key={w.id}
-                      gid={wallPieces(w.id)?.plain.sw ?? 0}
-                      label={w.label}
-                      footprint="1×1"
-                      active={isActive(w.id)}
-                      legacy={w.legacy}
-                      onClick={() => setTool({ kind: "wall", theme: w.id, window: windowed })}
-                    />
-                  ))}
-                </div>
-              </>
+              <label className="mb-2 flex items-center justify-between gap-2 px-1 text-xs font-medium text-foreground">
+                Windows
+                <Switch checked={windowed} onCheckedChange={setWindowed} />
+              </label>
             )}
             <div className="grid grid-cols-2 gap-1">
+              {tab === "floors" &&
+                FLOORS.map((f) => (
+                  <AssetSlot key={f.id} gid={f.gid} label={f.label} footprint="1×1" active={isSwatchActive(tool, f.id)} legacy={f.legacy} onClick={() => arm(f.id, { kind: "floor", material: f.id })} />
+                ))}
+              {tab === "walls" &&
+                themes.map((w) => (
+                  <AssetSlot
+                    key={w.id}
+                    gid={wallPieces(w.id)?.plain.sw ?? 0}
+                    label={`${w.label} wall`}
+                    footprint="1×1"
+                    active={isSwatchActive(tool, w.id)}
+                    legacy={w.legacy}
+                    onClick={() => arm(w.id, { kind: "wall", theme: w.id, window: windowed })}
+                  />
+                ))}
               {assets.map((a) => {
                 const first = firstView(a);
                 if (!first) return null;
                 return (
-                  <TileButton
+                  <AssetSlot
                     key={a.id}
                     gid={gidOf(a)}
                     label={a.label}
                     footprint={`${first.view.w}×${first.view.h}`}
-                    active={isActive(a.id)}
+                    active={isSwatchActive(tool, a.id)}
                     legacy={a.legacy}
-                    onClick={() => setTool({ kind: "place", asset: a.id, facing: first.facing })}
+                    onClick={() => arm(a.id, { kind: "place", asset: a.id, facing: first.facing })}
                   />
                 );
               })}
             </div>
-          </>
-        )}
-      </div>
+          </div>
 
-      <footer className="border-t border-border p-2">
-        <label className="flex items-center justify-between gap-2 text-xs font-medium text-foreground">
-          Show legacy
-          <Switch checked={showLegacy} onCheckedChange={setShowLegacy} />
-        </label>
-      </footer>
+          <footer className="border-t border-border p-2">
+            <label className="flex items-center justify-between gap-2 px-1 text-xs font-medium text-foreground">
+              Show legacy
+              <Switch checked={showLegacy} onCheckedChange={setShowLegacy} />
+            </label>
+          </footer>
+        </>
+      )}
     </aside>
   );
 }

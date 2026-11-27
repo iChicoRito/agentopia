@@ -18,8 +18,8 @@ pub struct AppSettings {
     pub notify_permission: bool,
     pub notify_error: bool,
     pub notify_completed: bool,
-    /// The office layout: "default" (the Default office), "@builtin" (the Built-in office) or the name of a file in the
-    /// layouts folder.
+    /// The office layout: "default" (the Default office), "@builtin" (the Built-in office), the name of a file in the
+    /// layouts folder, or `@office:<name>` for an office saved from My Office (ADR-0017).
     pub layout: String,
 }
 
@@ -40,9 +40,15 @@ pub const DEFAULT_LAYOUT: &str = "default";
 /// The 40x26 Built-in office. `@` cannot start a layout file name, so it never hides a user's file.
 pub const BUILTIN_LAYOUT: &str = "@builtin";
 
-/// A layout setting is one of the two bundled offices or a valid layout file name.
+/// An office saved from My Office, as a layout: this prefix, then its name (a file in the offices folder).
+pub const OFFICE_PREFIX: &str = "@office:";
+
+/// A layout setting is one of the two bundled offices, a valid layout file name, or a saved office's name.
 fn known_layout(l: &str) -> bool {
-    l == DEFAULT_LAYOUT || l == BUILTIN_LAYOUT || crate::layouts::valid_name(l)
+    l == DEFAULT_LAYOUT
+        || l == BUILTIN_LAYOUT
+        || crate::layouts::valid_name(l)
+        || l.strip_prefix(OFFICE_PREFIX).is_some_and(crate::layouts::valid_name)
 }
 
 /// Choices for how long events are kept.
@@ -154,5 +160,17 @@ mod tests {
         save(&db, &AppSettings { layout: BUILTIN_LAYOUT.into(), ..Default::default() }).unwrap();
         assert_eq!(load(&db).layout, "@builtin");
         assert!(save(&db, &AppSettings { layout: "@other".into(), ..Default::default() }).is_err());
+    }
+
+    #[test]
+    fn layout_can_be_an_office_saved_from_my_office() {
+        let db = Db::open_in_memory().unwrap();
+        save(&db, &AppSettings { layout: "@office:Loft 3".into(), ..Default::default() }).unwrap();
+        assert_eq!(load(&db).layout, "@office:Loft 3");
+        // The prefix and a valid office name, nothing else: no empty name, no path, no other prefix.
+        for bad in ["@office:", r"@office:..\x", "@office:a/b", "@offices:Loft", "office:Loft"] {
+            assert!(save(&db, &AppSettings { layout: bad.into(), ..Default::default() }).is_err(), "{bad:?} must be refused");
+        }
+        assert_eq!(load(&db).layout, "@office:Loft 3", "a refused name is not saved");
     }
 }

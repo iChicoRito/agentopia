@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSwatchActive, isVariantActive, variantTool } from "./AssetPanel";
+import { isSwatchActive, isVariantActive, slotTool, variantTool } from "./AssetPanel";
 import type { Tool } from "./types";
 
 const place: Tool = { kind: "place", asset: "workstation_oak", facing: "se" };
@@ -47,5 +47,17 @@ describe("the asset panel's paint strip", () => {
       const both = isSwatchActive(tool, "workstation_oak") && isVariantActive(tool, "workstation_oak");
       expect(both, tool.kind).toBe(false);
     }
+  });
+});
+
+describe("the asset panel's slots (prompt-09)", () => {
+  it("puts_the_slot_in_hand_down_when_it_is_clicked_again", () => {
+    const next: Tool = { kind: "place", asset: "workstation_oak", facing: "sw" };
+    expect(slotTool(place, "workstation_oak", next)).toEqual({ kind: "select" });
+    expect(slotTool({ kind: "floor", material: "floor_wood" }, "floor_wood", { kind: "floor", material: "floor_wood" })).toEqual({ kind: "select" });
+    // Any other slot, or the same asset under the brush, arms what was clicked.
+    expect(slotTool(place, "workstation_dark", next)).toBe(next);
+    expect(slotTool(paint, "workstation_oak", next)).toBe(next);
+    expect(slotTool({ kind: "select" }, "workstation_oak", next)).toBe(next);
   });
 });

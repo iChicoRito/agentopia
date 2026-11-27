@@ -79,5 +79,5 @@ export function newOffice(name: string, width: number, height: number, type: Off
       walls.push(isWall(tx, ty) ? { theme: picked.theme, window: picked.windows && isWindow(tx, ty) } : null);
     }
   }
-  return { name, type: picked.id, width: w, height: h, floor, walls, assets: [], nextUid: 1 };
+  return { name, type: picked.id, width: w, height: h, floor, walls, assets: [], nextUid: 1, rooms: [] };
 }

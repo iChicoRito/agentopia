@@ -112,9 +112,15 @@ export interface AppSettings {
   notifyPermission: boolean;
   notifyError: boolean;
   notifyCompleted: boolean;
-  /** "default" (the Default office), "@builtin" (the Built-in office) or the name of a layout in the layouts folder. */
+  /**
+   * "default" (the Default office), "@builtin" (the Built-in office), the name of a layout in the layouts folder, or
+   * `@office:<name>` for an office saved from My Office (ADR-0017).
+   */
   layout: string;
 }
+
+/** The layout setting of an office saved from My Office: this prefix, then its name (settings.rs `OFFICE_PREFIX`). */
+export const OFFICE_LAYOUT_PREFIX = "@office:";
 
 /** Custom office layouts: names of the `.tmj` files in the layouts folder. */
 export const listLayouts = () => invoke<string[]>("list_layouts");
