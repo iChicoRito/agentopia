@@ -1,0 +1,21 @@
+# Decisions (ADRs)
+
+One file per decision. Copy `0000-template.md`, use the next number.
+Do not edit an accepted decision. Write a new one that replaces it.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-tauri-rust-local-first.md) | Tauri 2 desktop app with a Rust backend, local-first, Windows first | accepted |
+| [0002](0002-passive-first-monitoring.md) | Passive monitoring first; hooks are an opt-in upgrade | accepted, amended by 0004 |
+| [0003](0003-backend-owned-agent-state.md) | Agent state lives in the Rust backend; the UI sees only the unified format | accepted |
+| [0004](0004-claude-needs-no-hooks.md) | Claude Code needs no hooks; the hook system comes with the first harness that needs it | accepted |
+| [0005](0005-art-as-code-and-pixi-office.md) | Office art is code; the office is drawn with PixiJS from the unified format only | accepted, partly replaced by 0010 |
+| [0006](0006-hook-relay-and-named-pipe.md) | Hooks reach the app through a tiny relay and a named pipe; hook entries are only appended | accepted |
+| [0007](0007-opencode-database-plugin-and-other-tools.md) | OpenCode is read from its database, with an optional plugin; other tools use the generic adapter | accepted |
+| [0008](0008-desktop-shell-and-installer.md) | The desktop shell lives in the backend; the installer is NSIS per user and cleans up on uninstall | accepted |
+| [0009](0009-history-retention-and-replay.md) | History is kept for a set number of days, and replay re-runs stored events through the backend state machine | accepted |
+| [0010](0010-characters-codenames-departments.md) | A character per model, codenames, five departments, and agents that sit | accepted, size and departments replaced by 0011 |
+| [0011](0011-expanded-office.md) | A larger office: ten departments, forty desks, and rooms each state keeps | accepted, room positions and seat count replaced by 0013 |
+| [0012](0012-half-walls-library-and-follow-camera.md) | Half walls replace glass, exploration is a Library visit, the camera follows the selected agent, helpers fold in the sidebar | accepted |
+| [0013](0013-central-operations-hub.md) | Central Operations Hub: one floor, three bands, a central corridor | accepted, Reception strip, front-room extent and corridor floor replaced by 0014 |
+| [0014](0014-floor-plan-office-themed-walls-walkways.md) | Floor-plan office: continuous themed walls, walkways and room props | accepted |

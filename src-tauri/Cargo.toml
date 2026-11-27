@@ -1,0 +1,50 @@
+[package]
+name = "agentic-office"
+version = "0.1.0"
+description = "Live isometric view of the AI coding agents running on this computer"
+authors = []
+edition = "2024"
+# src/bin/agentic-office-hook.rs is the hook relay; `cargo run` / `tauri dev` start the app
+default-run = "agentic-office"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "agentic_office_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+# preserve_order: settings files are re-written with their keys in the order they had
+serde_json = { version = "1", features = ["preserve_order"] }
+anyhow = "1.0.105"
+tracing = "0.1.44"
+tracing-appender = "0.2.5"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+uuid = { version = "1.29.3", features = ["v7", "serde"] }
+regex = "1.13.2"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+notify = "9.0.0"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+sysinfo = "0.40.4"
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-notification = "2.8.1"
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true
+
+[dev-dependencies]
+tempfile = "3.27.0"

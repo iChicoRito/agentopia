@@ -1,0 +1,8 @@
+# Not used in this project: Agentopia has no HTTP API.
+# The window talks to the backend over Tauri IPC; see README.md in this folder.
+openapi: 3.1.0
+info:
+  title: Agentopia
+  version: 0.1.0
+  description: Not used. No HTTP endpoints exist; see docs/api/README.md for the Tauri IPC commands and events.
+paths: {}

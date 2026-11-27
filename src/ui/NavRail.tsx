@@ -1,0 +1,85 @@
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
+import { cn } from "cn";
+import type { ComponentType } from "react";
+import type { MonitorStatus } from "../ipc/backend";
+import { useAgents } from "../store/agents";
+import appIcon from "../../src-tauri/icons/32x32.png";
+import { HistoryIcon, OfficeIcon, PlugIcon, SettingsIcon } from "./icons";
+import { StatusDot } from "./Page";
+
+export type View = "office" | "history" | "integrations" | "settings";
+
+const VIEWS: { id: View; label: string; Icon: ComponentType<{ className?: string }> }[] = [
+  { id: "office", label: "Office", Icon: OfficeIcon },
+  { id: "history", label: "History", Icon: HistoryIcon },
+  { id: "integrations", label: "Integrations", Icon: PlugIcon },
+  { id: "settings", label: "Settings", Icon: SettingsIcon },
+];
+
+interface Props {
+  connectError: string | null;
+  status: MonitorStatus | null;
+  view: View;
+  onView(view: View): void;
+}
+
+/** Sidebar for the four views and monitor health. */
+export function NavRail({ connectError, status, view, onView }: Props) {
+  const live = useAgents((s) => Object.values(s.agents).filter((a) => a.state !== "disconnected").length);
+  const problems = [...(connectError ? ["Not watching right now: " + connectError] : []), ...(status?.errors ?? [])];
+  const watching = status ? `Watching ${status.watchedRoots.length} folders:\n${status.watchedRoots.join("\n")}` : "Starting to watch";
+  const health = problems.length ? `${problems.length} ${problems.length === 1 ? "issue" : "issues"}` : status ? "Watching" : "Starting";
+  const healthDot = problems.length ? "bg-attention" : status ? "bg-positive" : "bg-muted-foreground";
+  const healthMeta = problems.length ? "Point here for details" : status ? `${status.watchedRoots.length} ${status.watchedRoots.length === 1 ? "folder" : "folders"}` : "One moment";
+
+  return (
+    <nav aria-label="Views" className="relative z-10 flex min-h-0 flex-col gap-0.5 border-r bg-card px-2.5 py-3">
+      <div className="mb-4 flex min-h-9 shrink-0 items-center gap-2.5 px-2">
+        <img src={appIcon} alt="" className="size-8 shrink-0" />
+        <span className="text-sm font-semibold whitespace-nowrap text-foreground">Agentopia</span>
+      </div>
+      {VIEWS.map(({ id, label, Icon }) => {
+        const active = view === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-current={active ? "page" : undefined}
+            onClick={() => onView(id)}
+            className={cn(
+              "group flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              active ? "bg-brand/12 font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Icon className={cn("size-4 shrink-0", active ? "text-brand" : "text-muted-foreground group-hover:text-foreground")} />
+            <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+            {id === "office" && live > 0 && (
+              <span className={cn("rounded-full px-1.5 text-[11px] leading-5 font-medium tabular-nums", active ? "bg-brand text-brand-foreground" : "bg-muted text-foreground")}>
+                <span className="sr-only">live agents: </span>
+                {live}
+              </span>
+            )}
+          </button>
+        );
+      })}
+      <div className="mt-auto pt-3">
+        <Tooltip>
+          <TooltipTrigger
+            render={<div role="status" tabIndex={0} />}
+            className="flex items-center gap-2.5 rounded-lg border bg-background/60 px-2.5 py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <StatusDot className={healthDot} />
+            <span className="min-w-0 flex-1">
+              <span className={cn("block text-xs font-medium", problems.length ? "text-attention" : "text-foreground")}>{health}</span>
+              <span className="block truncate text-[11px] text-muted-foreground">{healthMeta}</span>
+            </span>
+            <span className="text-[11px] whitespace-nowrap text-muted-foreground tabular-nums">{live} live</span>
+          </TooltipTrigger>
+          <TooltipContent side="right" className="wrap-anywhere whitespace-pre-wrap">
+            {problems.length ? problems.join("\n") : watching}
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    </nav>
+  );
+}

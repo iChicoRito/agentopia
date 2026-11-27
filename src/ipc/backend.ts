@@ -1,0 +1,169 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { ReplayFrame } from "../history/player";
+import { FEED_LIMIT, useAgents, type AgentsChanged } from "../store/agents";
+import type { AgentEvent, AgentView, Harness } from "../types/agent";
+
+/** Mirror of src-tauri/src/integrations.rs Integration. */
+export interface Integration {
+  harness: Harness;
+  /** Program and config folders found; empty when the harness is not installed. */
+  found: string[];
+  monitoring: "passive" | "not_supported";
+  /** Harness processes running now. */
+  running: number;
+  /** Newest stored event from this harness. */
+  lastEventMs: number | null;
+  /** Our hook entries; only for a harness that gets hooks (Codex) and is installed. */
+  hooks: HookInfo | null;
+  /** False for an adapter built only from the harness's docs (Gemini CLI: not installed here). */
+  verified: boolean;
+  /** False when the user turned this harness off. */
+  enabled: boolean;
+}
+
+export type HookState = "not_installed" | "installed" | "partial" | "unreadable";
+
+/** Mirror of src-tauri/src/integrations/installer.rs HookInfo. */
+export interface HookInfo {
+  file: string;
+  state: HookState;
+  /** Events that have no entry of ours. */
+  missing: string[];
+  relayPresent: boolean;
+  /** Newest hook message since the app started. */
+  lastHookMs: number | null;
+}
+
+export type HookAction = "install" | "remove";
+
+/** Mirror of installer.rs HookPreview: the exact change, before anything is written. */
+export interface HookPreview {
+  file: string;
+  /** Unified diff, 3 lines of context. */
+  diff: string;
+  /** Passed back to applyHooks; the backend refuses if the file changed since. */
+  token: string;
+  changes: boolean;
+}
+
+/** Mirror of src-tauri/src/monitor/runtime.rs MonitorStatus. */
+export interface MonitorStatus {
+  configDirs: string[];
+  watchedRoots: string[];
+  liveProcesses: number;
+  integrations: Integration[];
+  errors: string[];
+  startedAtMs: number;
+}
+
+export const loadSnapshot = () => invoke<{ seq: number; agents: AgentView[]; identities: { key: string; name: string; color: number }[] }>("get_snapshot");
+export const loadRecentEvents = (limit: number) => invoke<AgentEvent[]>("get_recent_events", { limit });
+export const loadMonitorStatus = () => invoke<MonitorStatus>("get_monitor_status");
+export const previewHooks = (harness: Harness, action: HookAction) => invoke<HookPreview>("preview_hooks", { harness, action });
+export const applyHooks = (harness: Harness, action: HookAction, token: string) =>
+  invoke<void>("apply_hooks", { harness, action, token });
+
+/** Subscribes first, then loads the snapshot; changes that arrive in between are applied after it. */
+/** Saves the program names watched for presence-only agents; returns the names kept. */
+export const setGenericSignatures = (text: string) => invoke<string[]>("set_generic_signatures", { text });
+
+/** Turns following one harness on or off (saved; off ends its live agents). */
+export const setIntegrationEnabled = (harness: Harness, enabled: boolean) => invoke<void>("set_integration_enabled", { harness, enabled });
+
+/** Mirror of src-tauri/src/commands.rs SessionSummary: one session for the History screen. */
+export interface SessionSummary {
+  key: string;
+  harness: Harness;
+  sessionId: string;
+  /** The lead agent's codename, if it is still stored. */
+  name: string | null;
+  /** The harness's own name for the session (chat title). */
+  title: string | null;
+  workspace: string | null;
+  model: string | null;
+  startedAtMs: number;
+  lastEventAtMs: number;
+  endedAtMs: number | null;
+  /** An agent of the session is live now. */
+  live: boolean;
+  events: number;
+  agents: number;
+}
+
+/** Mirror of commands.rs ReplayData: the first 10,000 events of a session, replayed. */
+export interface ReplayData {
+  frames: ReplayFrame[];
+  /** The session has more events than the replay covers. */
+  truncated: boolean;
+}
+
+/** Sessions newest first (at most 300), optionally of one workspace. */
+export const listSessions = (workspace: string | null) => invoke<SessionSummary[]>("list_sessions", { workspace });
+export const getReplay = (sessionKey: string) => invoke<ReplayData>("get_replay", { sessionKey });
+
+/** Mirror of src-tauri/src/settings.rs AppSettings. */
+export interface AppSettings {
+  /** Start with Windows, in the tray (Windows' own registration; off by default). */
+  autostart: boolean;
+  /** Events older than this many days are removed: 7, 30 or 90 (default 30). */
+  retentionDays: number;
+  /** Desktop notifications while the window is in the background (all on by default). */
+  notifyPermission: boolean;
+  notifyError: boolean;
+  notifyCompleted: boolean;
+  /** "default" (the built-in office) or the name of a layout in the layouts folder. */
+  layout: string;
+}
+
+/** Custom office layouts: names of the `.tmj` files in the layouts folder. */
+export const listLayouts = () => invoke<string[]>("list_layouts");
+export const readLayout = (name: string) => invoke<string>("read_layout", { name });
+/** Creates the folder with a starter copy of the built-in map and tileset, then opens it in Explorer. */
+export const openLayoutsFolder = () => invoke<void>("open_layouts_folder");
+
+export const loadSettings = () => invoke<AppSettings>("get_settings");
+/** Saves every setting at once; returns what is now in effect. */
+export const saveSettings = (settings: AppSettings) => invoke<AppSettings>("save_settings", { settings });
+
+/** The backend hid the window to the tray (false) or showed it again (true). */
+export const onWindowVisible = (cb: (visible: boolean) => void) => listen<{ visible: boolean }>("app://visible", (e) => cb(e.payload.visible));
+
+/** Compact: a small always-on-top window with only the office. The tray menu can switch it too. */
+export const setCompact = (compact: boolean) => invoke<void>("set_compact", { compact });
+export const onCompact = (cb: (compact: boolean) => void) => listen<{ compact: boolean }>("app://compact", (e) => cb(e.payload.compact));
+
+export async function connectBackend(signal: AbortSignal): Promise<UnlistenFn> {
+  let ready = false;
+  const early: AgentsChanged[] = [];
+  const offAgents = await listen<AgentsChanged>("agents://changed", (e) => {
+    if (signal.aborted) return;
+    if (ready) useAgents.getState().applyDelta(e.payload);
+    else early.push(e.payload);
+  });
+  const offEvents = await listen<{ events: AgentEvent[] }>("events://appended", (e) => {
+    if (!signal.aborted) useAgents.getState().appendEvents(e.payload.events);
+  }).catch((error) => {
+    offAgents();
+    throw error;
+  });
+  const disconnect = () => {
+    offAgents();
+    offEvents();
+  };
+  try {
+    if (signal.aborted) return disconnect;
+    const [snapshot, history] = await Promise.all([loadSnapshot(), loadRecentEvents(FEED_LIMIT)]);
+    if (signal.aborted) return disconnect;
+    const store = useAgents.getState();
+    store.applySnapshot(snapshot.seq, snapshot.agents);
+    store.remember(snapshot.identities ?? []);
+    store.appendEvents(history);
+    ready = true;
+    early.forEach((delta) => store.applyDelta(delta));
+  } catch (err) {
+    disconnect();
+    throw err;
+  }
+  return disconnect;
+}
