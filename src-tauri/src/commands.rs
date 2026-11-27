@@ -1,0 +1,242 @@
+//! IPC commands the window calls. Everything returned is in the unified format.
+
+use std::collections::HashSet;
+use std::sync::atomic::Ordering;
+
+use serde::Serialize;
+use tauri::State;
+
+use crate::events::time::now_ms;
+use crate::events::{AgentEvent, AgentState, AgentView, Harness, session_key};
+use crate::history::{self, ReplayFrame};
+use crate::layouts;
+use crate::integrations::installer::{self, HookAction, HookPreview, HookTarget};
+use crate::adapters::generic::{self, SIGNATURES_SETTING};
+use crate::monitor::runtime::{Control, MonitorStatus, RuntimeHandle, replace_hook_info};
+use crate::settings::{self, AppSettings};
+
+/// Upper bound for one `get_recent_events` call.
+const MAX_EVENTS: u32 = 1_000;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Snapshot {
+    /// Deltas with a seq at or below this are already included.
+    seq: u64,
+    agents: Vec<AgentView>,
+    /// Codename and colour of every stored agent, so older feed rows show the names the office used.
+    identities: Vec<Identity>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Identity {
+    key: String,
+    name: String,
+    color: u8,
+}
+
+#[tauri::command]
+pub async fn get_snapshot(rt: State<'_, RuntimeHandle>) -> Result<Snapshot, String> {
+    let identities = rt.db.agent_identities(None).unwrap_or_default().into_iter().map(|(key, name, color)| Identity { key, name, color }).collect();
+    let manager = rt.manager.lock().unwrap_or_else(|e| e.into_inner());
+    // read under the manager lock: the runtime bumps seq under the same lock
+    Ok(Snapshot { seq: rt.seq.load(Ordering::SeqCst), agents: manager.snapshot(), identities })
+}
+
+#[tauri::command]
+pub async fn get_recent_events(rt: State<'_, RuntimeHandle>, limit: u32) -> Result<Vec<AgentEvent>, String> {
+    rt.db.recent_events(limit.min(MAX_EVENTS)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn get_monitor_status(rt: State<'_, RuntimeHandle>) -> Result<MonitorStatus, String> {
+    Ok(rt.status.lock().unwrap_or_else(|e| e.into_inner()).clone())
+}
+
+/// The exact change an install or remove of our hooks would make. Changes nothing.
+#[tauri::command]
+pub async fn preview_hooks(rt: State<'_, RuntimeHandle>, harness: Harness, action: HookAction) -> Result<HookPreview, String> {
+    installer::preview(&hook_target(&rt, harness)?, action).map_err(|e| format!("{e:#}"))
+}
+
+/// Applies the change the user saw: `token` comes from that preview, and the file must not have changed since.
+#[tauri::command]
+pub async fn apply_hooks(rt: State<'_, RuntimeHandle>, harness: Harness, action: HookAction, token: String) -> Result<(), String> {
+    let target = hook_target(&rt, harness)?;
+    installer::apply(&target, action, &token, &rt.hook_paths, now_ms()).map_err(|e| format!("{e:#}"))?;
+    replace_hook_info(&rt.status, harness, |last| installer::hook_info(&target, &rt.hook_paths.relay_dst, last));
+    Ok(())
+}
+
+/// Saves the user's program names for presence-only agents (comma or line separated) and applies
+/// them at once. Returns the names kept after checking.
+#[tauri::command]
+pub async fn set_generic_signatures(rt: State<'_, RuntimeHandle>, text: String) -> Result<Vec<String>, String> {
+    let names = generic::parse_signatures(&text);
+    let json = serde_json::to_string(&names).map_err(|e| e.to_string())?;
+    rt.db.set_setting(SIGNATURES_SETTING, &json).map_err(|e| e.to_string())?;
+    rt.control.send(Control::SetSignatures(names.clone())).map_err(|_| "Agentopia is not watching right now".to_string())?;
+    Ok(names)
+}
+
+/// Turns following one harness on or off. Saved, so it survives a restart. Off ends its live
+/// agents and ignores its sessions until it is turned on again.
+#[tauri::command]
+pub async fn set_integration_enabled(rt: State<'_, RuntimeHandle>, harness: Harness, enabled: bool) -> Result<(), String> {
+    crate::monitor::runtime::save_enabled(&rt.db, harness, enabled).map_err(|e| format!("{e:#}"))?;
+    rt.control.send(Control::SetEnabled(harness, enabled)).map_err(|_| "Agentopia is not watching right now".to_string())?;
+    // the window reloads the status right after: show the change before the monitor applies it
+    crate::monitor::runtime::replace_enabled(&rt.status, harness, enabled);
+    Ok(())
+}
+
+fn layouts_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    use tauri::Manager;
+    app.path().app_data_dir().map(|d| d.join("layouts")).map_err(|e| e.to_string())
+}
+
+/// The custom office layouts (file names in the layouts folder, without `.tmj`).
+#[tauri::command]
+pub async fn list_layouts(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    Ok(layouts::list(&layouts_dir(&app)?))
+}
+
+/// One layout's Tiled JSON; the window checks it before drawing.
+#[tauri::command]
+pub async fn read_layout(app: tauri::AppHandle, name: String) -> Result<String, String> {
+    layouts::read(&layouts_dir(&app)?, &name).map_err(|e| format!("{e:#}"))
+}
+
+/// Creates the layouts folder with a starter copy of the built-in map and tileset (never over
+/// existing files) and opens it in Explorer.
+#[tauri::command]
+pub async fn open_layouts_folder(app: tauri::AppHandle) -> Result<(), String> {
+    let dir = layouts_dir(&app)?;
+    layouts::write_starter(&dir).map_err(|e| format!("{e:#}"))?;
+    std::process::Command::new("explorer").arg(&dir).spawn().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// The user's color for one agent (0–15); it lasts for the agent's session.
+#[tauri::command]
+pub async fn set_agent_color(rt: State<'_, RuntimeHandle>, key: String, color: u8) -> Result<(), String> {
+    use crate::agents::colors::PALETTE_SIZE;
+    if color >= PALETTE_SIZE {
+        return Err(format!("color must be 0–{}", PALETTE_SIZE - 1));
+    }
+    rt.control.send(Control::SetColor(key, color)).map_err(|_| "Agentopia is not watching right now".to_string())
+}
+
+/// History lists at most this many sessions (newest first).
+const MAX_SESSIONS: u32 = 300;
+/// A replay covers at most this many events of a session (the first ones).
+const MAX_REPLAY_EVENTS: usize = 10_000;
+
+/// A past or live session for the History screen.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionSummary {
+    key: String,
+    harness: Harness,
+    session_id: String,
+    /// The lead agent's codename, if it is still stored.
+    name: Option<String>,
+    /// The harness's own name for the session (chat title).
+    title: Option<String>,
+    workspace: Option<String>,
+    model: Option<String>,
+    started_at_ms: i64,
+    last_event_at_ms: i64,
+    ended_at_ms: Option<i64>,
+    /// An agent of the session is live now.
+    live: bool,
+    events: u32,
+    agents: u32,
+}
+
+#[tauri::command]
+pub async fn list_sessions(rt: State<'_, RuntimeHandle>, workspace: Option<String>) -> Result<Vec<SessionSummary>, String> {
+    let live: HashSet<String> = {
+        let manager = rt.manager.lock().unwrap_or_else(|e| e.into_inner());
+        manager.snapshot().into_iter().filter(|v| v.state != AgentState::Disconnected).map(|v| session_key(v.harness, &v.session_id)).collect()
+    };
+    let rows = rt.db.list_sessions(MAX_SESSIONS, workspace.as_deref()).map_err(|e| e.to_string())?;
+    Ok(rows
+        .into_iter()
+        .map(|s| SessionSummary {
+            live: live.contains(&s.row.key),
+            key: s.row.key,
+            harness: s.row.harness,
+            session_id: s.row.session_id,
+            name: s.name,
+            title: s.row.title,
+            workspace: s.row.workspace,
+            model: s.row.model,
+            started_at_ms: s.row.started_at_ms,
+            last_event_at_ms: s.row.last_event_at_ms,
+            ended_at_ms: s.row.ended_at_ms,
+            events: s.events,
+            agents: s.agents,
+        })
+        .collect())
+}
+
+#[derive(Serialize)]
+pub struct ReplayData {
+    frames: Vec<ReplayFrame>,
+    /// The session has more events than one replay covers.
+    truncated: bool,
+}
+
+/// A replay of one session: its stored events run through a fresh state machine.
+#[tauri::command]
+pub async fn get_replay(rt: State<'_, RuntimeHandle>, session_key: String) -> Result<ReplayData, String> {
+    let events = rt.db.session_events(&session_key, MAX_REPLAY_EVENTS as u32 + 1).map_err(|e| e.to_string())?;
+    let truncated = events.len() > MAX_REPLAY_EVENTS;
+    // The replay shows the same codenames and colours as the live office and History did.
+    let identities = rt.db.agent_identities(Some(&session_key)).map_err(|e| e.to_string())?;
+    Ok(ReplayData { frames: history::timeline(&events[..events.len().min(MAX_REPLAY_EVENTS)], identities), truncated })
+}
+
+/// The Settings screen's values; `autostart` is Windows' own registration.
+#[tauri::command]
+pub async fn get_settings(app: tauri::AppHandle, rt: State<'_, RuntimeHandle>) -> Result<AppSettings, String> {
+    use tauri_plugin_autostart::ManagerExt;
+    let mut s = settings::load(&rt.db);
+    s.autostart = app.autolaunch().is_enabled().unwrap_or(false);
+    Ok(s)
+}
+
+/// Validates the Settings screen, then switches Start with Windows before saving the other values.
+/// Returns what is now in effect.
+#[tauri::command]
+pub async fn save_settings(app: tauri::AppHandle, rt: State<'_, RuntimeHandle>, settings: AppSettings) -> Result<AppSettings, String> {
+    use tauri_plugin_autostart::ManagerExt;
+    settings::save(&rt.db, &settings, || {
+        let auto = app.autolaunch();
+        if settings.autostart != auto.is_enabled().unwrap_or(false) {
+            let switched = if settings.autostart { auto.enable() } else { auto.disable() };
+            switched.map_err(|e| anyhow::anyhow!("cannot change start with Windows: {e}"))?;
+            #[cfg(windows)]
+            if settings.autostart
+                && let Err(e) = crate::desktop::quote_autostart_entry(&app.package_info().name)
+            {
+                tracing::warn!(error = %e, "cannot quote the autostart entry");
+            }
+        }
+        Ok(())
+    }).map_err(|e| format!("{e:#}"))?;
+    rt.control.send(Control::Settings(settings)).map_err(|_| "Agentopia is not watching right now".to_string())?;
+    get_settings(app, rt).await
+}
+
+/// Switches the main window between compact (small, always on top, only the office) and normal.
+#[tauri::command]
+pub async fn set_compact(app: tauri::AppHandle, compact: bool) -> Result<(), String> {
+    crate::desktop::set_compact(&app, compact).map_err(|e| e.to_string())
+}
+
+fn hook_target(rt: &RuntimeHandle, harness: Harness) -> Result<HookTarget, String> {
+    installer::target_for(harness, &rt.hook_paths).ok_or_else(|| format!("Agentopia has no live updates for {}", harness.label()))
+}

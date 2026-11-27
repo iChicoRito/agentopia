@@ -1,0 +1,22 @@
+# Personal Claude Code files
+.claude/settings.local.json
+CLAUDE.local.md
+# agents-md-kit update files (merge them, then delete)
+*.kit-new
+
+# Node / Vite
+node_modules
+dist
+dist-ssr
+*.local
+logs
+*.log
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Rust / Tauri (src-tauri has its own .gitignore for target/ and gen/schemas)
+/target

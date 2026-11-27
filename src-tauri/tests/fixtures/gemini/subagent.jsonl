@@ -1,0 +1,4 @@
+{"sessionId":"7a1b2c3d-0000-4000-8000-0000000000a1","projectHash":"5e8f0000000000000000000000000000000000000000000000000000000000aa","startTime":"2026-11-24T10:00:03.000Z","lastUpdated":"2026-11-24T10:00:03.000Z","kind":"subagent","directories":["D:/Work/demo-app"]}
+{"id":"s1","timestamp":"2026-11-24T10:00:03.100Z","type":"user","content":[{"text":"SECRET-TASK map the code"}]}
+{"id":"s2","timestamp":"2026-11-24T10:00:03.500Z","type":"gemini","content":[],"model":"gemini-3-flash","toolCalls":[{"id":"stc1","name":"read_file","args":{"file_path":"src/main.rs"},"status":"success","timestamp":"2026-11-24T10:00:03.600Z","result":[]}]}
+{"id":"s3","timestamp":"2026-11-24T10:00:03.900Z","type":"gemini","content":[{"text":"SECRET-SUMMARY"}],"model":"gemini-3-flash"}

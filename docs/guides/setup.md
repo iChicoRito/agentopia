@@ -1,0 +1,73 @@
+# Setup
+
+Run the project locally. Windows 11 is the only supported platform for now.
+
+In **Settings → Appearance**, choose **Light**, **Dark** or **System** (follows Windows' app mode). Dark is the default and uses near-black and charcoal surfaces. Agentopia remembers the choice on this device. Drag the inner edge of the agents, details or activity panel to resize it; double-click the edge to put the default size back.
+
+The desktop controls use REUI components from `reui-template`. Their local source is in `src/components/ui/` (plus `switch.tsx` and `select.tsx`, added in the same style on Base UI), and the base-nova theme tokens are in `src/index.css`. The accent token `--brand` (also `--primary`) is the REUI default primary. Status colours are the `info`, `working`, `attention`, `positive` and `negative` tokens. Page headers, section cards, setting rows, agent avatars and status dots are shared from `src/ui/Page.tsx`, panel resizing from `src/ui/ResizeHandle.tsx`; state icons come from `STATE_ICONS` in `src/ui/icons.tsx`.
+
+Agents and their helpers show a logo for the reported model in the Agents and Details panels. When the model has no match, the avatar shows the harness logo or a generic chip icon. The app bundles the SVGs from [Lobe Icons](https://github.com/lobehub/lobe-icons) for offline use.
+
+1. Install the Rust stable toolchain for MSVC with `rustup` (`rustup default stable-x86_64-pc-windows-msvc`), plus Visual Studio Build Tools with the "Desktop development with C++" workload.
+2. Install Node.js 24 (npm comes with it). WebView2 is already part of Windows 11.
+3. In the project folder, run `npm install`.
+4. Run `npm run tauri dev`. The first run compiles the Rust backend and takes several minutes; later runs are quick. The Tauri CLI comes from npm, so no global install is needed.
+
+Art: `npm run art` redraws every tile, sprite and the office map from `tools/pixel-art/` into `src/assets/`, plus previews in `docs/art/`. Run it after changing the art code; the outputs are committed with the code.
+
+Hook relay: `npm run tauri dev` builds only the app. Before you install hooks from a dev build, build the relay once with `cargo build --manifest-path src-tauri/Cargo.toml --bins`. `cargo test` also builds it. A release build (`tauri build`) includes it.
+
+Where the app keeps its files:
+
+- Database: `%APPDATA%\com.agenticoffice.desktop\agentic-office.db`
+- Logs (daily, 7 kept): `%LOCALAPPDATA%\com.agenticoffice.desktop\logs\`. Set `AGENTIC_OFFICE_LOG` (same syntax as `RUST_LOG`) for more or less detail.
+- Hook relay copy that installed hooks run: `%LOCALAPPDATA%\com.agenticoffice.desktop\bin\agentic-office-hook.exe`.
+- Backups of hooks files, taken before each change (the newest 3 per harness): `%APPDATA%\com.agenticoffice.desktop\hook-backups\`.
+- OpenCode plugin (only after the user installs it): `~/.config/opencode/plugins/agentic-office.js`. OpenCode loads it the next time it starts.
+- Start with Windows (Settings, off by default): the value `Agentopia` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, the exe path quoted plus `--hidden`, so the app starts in the tray. Turning it off removes the value. Windows also keeps a flag of the same name under `…\Explorer\StartupApproved\Run`.
+- Capture mode: start the app with `AGENTIC_OFFICE_HOOK_CAPTURE=1` to log the shape of every hook payload (key names and value types only) to the log file.
+
+Custom office layouts (Settings, Office layout):
+
+1. Click "Open layouts folder". It opens `%APPDATA%\com.agenticoffice.desktop\layouts\` and puts `example.tmj` (the built-in office) and its tileset (`tiles.tsj`, `tiles.png`) there, unless files of those names already exist.
+2. Copy `example.tmj` to a new name and open the copy in Tiled. Choose furniture tiles by their `asset` and `facing` properties (NE, SE, SW and NW). If your layouts folder has an older tileset, move `tiles.tsj` and `tiles.png` aside together, then click "Open layouts folder" to copy the current pair.
+3. Keep the five required areas (`entrance` = Reception, `engineering`, `conference` = Meeting room, `research` = Library, `lounge`), at least one interaction point in each, on a free tile inside its area and reachable from the entrance with the 4 grid moves (half-wall and sofa edges block). Reception's first point is the door: agents arrive and leave there. `planning`, `architecture`, `testing`, `review` and `break` are optional, and an agent whose room is missing goes to the fallback room instead (Planning and Architecture to the Meeting room, QA lab and Review to Engineering, rest to the Lounge). Keep the map at most 128×128 tiles and 2 MiB. Layouts made for the M5 office (ten areas) still load; only these five are required.
+   - Seats come from the furniture under a point (tile property `seat`): task chairs, sofa halves, armchairs in all four facings, and the bean bag. A desk chair facing a `workstation_dark` shows that agent's screen. Rugs and the mat (`layer: ground`) are drawn under agents; a half wall (`edges`) blocks the edge it stands on. A point may carry a `role`: `look` is a standing spot in front of a shelf, `read` is a reading seat. An exploring agent uses both (`researching`, and a helper's `reading`); a map whose points have no role keeps the old single-spot behaviour.
+   - The tileset only ever grows at the end (layouts store tiles by position), so an older layout keeps working with a newer app.
+4. Pick the new name in Settings. A layout that breaks a rule is not used: Settings lists the reasons and the built-in office is shown.
+
+Troubleshooting:
+
+- **The window shows "Invalid hook call" after adding an npm package.** Vite re-bundled dependencies while the dev server was running. Stop `npm run tauri dev` and start it again.
+- **`npm run tauri dev` opens no window, or shows the other app.** Only one Agentopia runs at a time: a second launch shows the first one's window and exits. The dev app and the installed app count as the same app (same identifier), so quit the installed one from its tray icon first. Closing the window only hides it to the tray; use the tray menu's Quit to exit.
+- **No agents appear.** Start Claude Code in any terminal. Hover the live count at the bottom of the left rail (folders watched, problems), then check the log file.
+
+## AI agent skills
+
+This project uses global skills. They are not copied into the repo.
+
+- Plugins (Superpowers, Ponytail, Caveman, mattpocock-skills, ux-ui-agent-skills, unslop-ui): Claude Code offers to install them when you open the project. They are listed in `.claude/settings.json`.
+- Install these skills by hand (needs Node.js). Pick Claude Code as the target when asked:
+  ```bash
+  npx skills add JuliusBrussee/caveman                    # caveman, caveman-commit, caveman-review and more
+  npx skills add pbakaus/impeccable                       # impeccable
+  npx skills add nextlevelbuilder/ui-ux-pro-max-skill     # ui-ux-pro-max
+  npx skills add Leonxlnx/taste-skill                     # design-taste-frontend (pick it from the list)
+  ```
+- `unslop-ui` also needs the `pstack` plugin. Install it separately if you use `/unslop-ui`.
+
+Check with `/skills` in Claude Code.
+
+## Graphify (optional): a knowledge graph of the code
+
+Graphify turns the codebase into a graph the AI can query. It then asks the graph instead of reading many files, which saves tokens on big projects. The rule `graphify.md` tells the AI how to use it, and does nothing until a graph exists. The kit installer offers both steps below and asks first (default No). This is the manual way.
+
+```bash
+uv tool install graphifyy        # or: pip install graphifyy   (the package name has two y)
+graphify install                 # adds the graphify skill to your agent
+```
+
+- Build the graph once: `graphify update .` reads your code and needs no AI, so it costs no tokens. To add docs, papers or images, run `/graphify .` in Claude Code, or install the skill for another agent with `graphify install --platform <name>` (for example `codex`).
+- Keep it current: run `graphify update .` after code changes, or `graphify hook install` to do it after every commit.
+- Open `graphify-out/graph.html` in a browser for an interactive map of the code, like Obsidian's graph view. The kit installer builds it after the graph. graphify rewrites that file on each update, so run `agents-md-kit --graph-view` (PowerShell: `agents-md-kit -GraphView`) to bring the view back.
+- `graphify-out/` holds the graph, a report and an HTML view. Commit it to share the graph with your team, or add it to `.gitignore` to keep it local.

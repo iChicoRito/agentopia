@@ -1,0 +1,83 @@
+# Glossary
+
+| Word | Meaning |
+|---|---|
+| Harness | A coding agent program: Claude Code, Codex, OpenCode, Gemini CLI. The model behind it does not matter; Agentopia watches the harness. |
+| Session | One run of a harness in one folder, with one session id. |
+| Agent | Something that works inside a session. The session's own agent is the main agent, shown as the lead agent (agent id `main`). |
+| Subagent | An agent another agent launched (Claude Code's `Agent` tool). It has its own id, codename, color and state, and a parent. On screen: a helper. |
+| Adapter | The code for one harness that turns its files and processes into unified events (`src-tauri/src/adapters/`). |
+| Unified event | An `AgentEvent`: the one format every adapter produces. |
+| Agent view | An `AgentView`: the current state of one agent, as the UI sees it. |
+| Agent state | One of the 20 states in the spec (discovered, coding, waiting, ...), managed by the state machine in `agents/fsm.rs`. |
+| Evidence | Whether a state is `observed` (the harness reported it) or `inferred` (guessed from other signals, for example a skill name). |
+| Dedupe key | A stable text id for one harness action. The same action seen twice is stored and applied once. |
+| Cursor | How far a transcript file has been read: the end of its last complete line. |
+| Live registry | Claude Code's `sessions/<pid>.json` files. They exist only while a session runs. |
+| Waiting reason | The registry's `waitingFor`: why a waiting session waits (`permission prompt`, `dialog open`, `input needed`, ...). |
+| Integration | How Agentopia follows one harness: passive (its own files and processes, no setup) or, from milestone 4, hooks and plugins. The Integrations screen lists each harness found on this computer. |
+| OpenCode plugin | `~/.config/opencode/plugins/agentic-office.js`, installed only after the user sees it. It sends OpenCode's permission prompts, questions and busy/idle to the app through the relay (ids and names only). |
+| Unverified adapter | An adapter built only from a harness's docs or source, never run against the real harness here (Gemini CLI). The Integrations screen says so. |
+| Other tools | The generic adapter: unified events any tool sends with `agentic-office-hook generic`, and presence agents. |
+| Presence agent | An Other tools agent for a running program whose name the user listed. It shows only that the program runs (processing, inferred). |
+| Follow | The per-harness switch on the Integrations screen. Off: that harness's events are dropped and its agents end. |
+| Transcript | A harness's JSON Lines log of a session (`.jsonl`). |
+| History | Events older than 30 s when processed (startup recovery, missed lines). They are stored and applied, but not pushed to the live feed. |
+| Config dir | A Claude Code data folder: `~/.claude`, an Orca profile's `home`, or any `CLAUDE_CONFIG_DIR`. |
+| Orca | A terminal app for coding agents. It runs Claude Code with its own config dir per profile and installs its own hooks. |
+| Office view | The isometric office in the middle of the window. Each live agent is a character that walks to the department of its state. |
+| Mascot | The Claude Code terminal mascot (`▐▛███▜▌ / ▝▜█████▛▘ / ▘▘ ▝▝`) as an animated sprite, always in Claude orange. Since prompt-02 it is the character of Claude models only (see Character). |
+| Central Operations Hub | The name of the floor plan: one floor in three bands with a single wide central corridor. The corridor itself is one continuous walkway with a dashed centre lane and no platform, furniture or interaction point (the navy landmark platform, its consoles and chairs were all removed at the user's request), and no agent activity is tied to it. |
+| Character | The pixel-art figure drawn for an agent, chosen from its model: Claude → the mascot, GPT/Codex → the purple terminal cloud, DeepSeek → the blue whale, Gemini → the blue and lavender sparkle, any other model → the Custom Agent robot in the agent's colour (`characterFor`). |
+| Codename | An agent's name: random from the approved 50 (Atlas … Omega), kept for its whole session, also across a restart and in History. All 50 in use: a numbered repeat (`Atlas 2`). It says nothing about the app, model or task. |
+| Title ("Working on") | The app's own name for an agent (chat title, helper task, folder). Shown only in the details panel and, muted, in History. |
+| Department | One of the office's seven visual rooms, which use ten area ids. Rear band: Research & Planning (one open-plan room carrying `research` and `planning`), Conference Room (`conference`) and Architecture Lab (`architecture`). Front band: Lounge & Break (one room carrying `lounge` and `break`), Engineering (`engineering`, the largest room: 48 desk seats in 6 double workstations × 4 desk rows), QA & Testing (one room carrying `testing` and `review`) and Reception (`entrance`), a lobby at the front-centre between two walkways. A full-width central corridor runs between the rear and front bands. Half walls, not glass, separate the rooms; each room has its own floor and wall theme. The five required area ids are unchanged, so an older layout still loads. |
+| Seat | A chair, sofa half or armchair an agent sits on (tile property `seat`). Sitting agents rest on the cushion; a backrest or near sofa arm is drawn over them. |
+| Desk screen | What a workstation monitor shows while an agent sits there: code, reading, changes (diff), terminal, tests, errors, thinking, or off. |
+| Chat bubble | A small pixel balloon above an agent for talk between agents: handoff (a helper started), done (a helper finished), ask (waiting on its helpers), talk (messaging another agent). No text. |
+| Lead agent | The session's own agent (agent id `main`). Its helpers work for it. |
+| Helper | An agent another agent launched (a subagent), for example Claude Code's `Agent` tool. |
+| Area | A part of the office tied to states. Agents go to its rooms by area id: `entrance` (Reception), `engineering`, `planning`, `architecture`, `conference` (Conference Room), `research`, `testing`, `review`, `lounge`, `break`. The ten ids are unchanged. Three rooms carry two ids each, so a shared room cannot show which id an agent is in: Research & Planning carries `research` and `planning`, Lounge & Break carries `lounge` and `break`, QA & Testing carries `testing` and `review`. The five required ids are `entrance`, `engineering`, `conference`, `research` and `lounge`; the other five are optional and an older layout may lack them. A map without a room falls back: planning and architecting to `conference`, testing and reviewing to `engineering`, idle and completed to `lounge`. |
+| Interaction point | A tile in an area where an agent works or rests: a desk chair, a meeting chair, a sofa seat, an armchair, the door. One agent per point; extra agents stand on free tiles of the area (never on a seat). |
+| Dwell | The 1.5 s a new state must hold before the mascot walks to a new area, so quick state changes do not make it run back and forth. |
+| REPLAY | A dev-only synthetic agent script for checking the office (`src/replay.ts`). Always labelled on screen; never real data. |
+| Watch root | A folder the file watcher watches (a config dir's `projects` and `sessions`). |
+| Hook | A command a harness runs on its own events (a session starts, a tool runs, a permission prompt opens). Agentopia installs hooks only for harnesses that need them (Codex), and only after the user approves the exact change. |
+| Relay | `agentic-office-hook.exe`: the hook command. It passes the event's JSON to the app over a named pipe, always exits 0 and never prints. |
+| Hook pipe | `\\.\pipe\agentic-office-v1`, the local named pipe the relay writes to. There is no network port. |
+| Hook trust | Codex runs a hook the user added only after the user trusts it in Codex's "Hooks need review" screen. Codex records trust by the hook's position in `hooks.json`, so Agentopia only appends. |
+| Capture mode | `AGENTIC_OFFICE_HOOK_CAPTURE=1`: the app logs each hook payload's key names and value types, never values. |
+| Rollout | A Codex session file (`~/.codex/sessions/…/rollout-*.jsonl`), one per thread: a session's own thread or one subagent. |
+| Code mode | Codex's way of running tools from a JavaScript cell (`exec`). The commands inside a cell show in the rollout only when they finish; hooks report them live. |
+| Tray | The icon in Windows' notification area. Closing the window hides it there; monitoring goes on. Its tooltip shows the live count; its menu shows the window, switches compact mode, or quits. |
+| Compact window | The main window shrunk to 480×320, always on top, showing only the office. |
+| Replay | Playing a recorded session back in the office (History): its stored events run again through a fresh state machine in the backend, shown under an amber REPLAY label at 1×, 4× or 16×. Nothing live changes. |
+| Retention | How long events are kept (7, 30 or 90 days; Settings). Older events, and the sessions and disconnected agents left without them, are removed. |
+| Layout | The office map. The built-in one, or a Tiled map in the layouts folder that uses the built-in tiles and keeps the five required areas; it may add the other rooms (`docs/guides/setup.md`). |
+| Soak test | A one-hour run with 30 synthetic agents sent through the hook pipe while CPU and memory are sampled (`tools/soak/`, `docs/guides/testing.md`). |
+
+## Words on screen
+
+Since prompt-02 the screens use plain words; stored values and the 20 states do not change (`src/ui/labels.ts`).
+
+| Stored or technical | On screen |
+|---|---|
+| harness | app |
+| subagent / main agent | helper / lead agent |
+| observed / inferred | Observed / Inferred |
+| tool / target | action / details |
+| workspace / agent type | project folder / role |
+| discovered, idle, processing, planning, architecting | Arriving, Idle, Thinking, Planning, Designing |
+| researching, reading, coding, refactoring | Researching (web and docs; a Library visit that ends at a reading seat), Reading files (a codebase exploration is the same Library visit; other file reads happen at the agent's desk), Writing code, Restructuring code |
+| Half wall | The waist-high partition that separates the office's rooms. A tile stands on a partition's back or left edge, blocks that edge the way glass did, and every room keeps a doorway gap. No glass partition and no potted plant stands in the office; both kinds of tile stay in the tileset for older layouts. |
+| Wall theme | The look of a department's walls (prompt-05): its own face colour and pattern, with the cream cap or crown every wall shares. A wall between two rooms takes the theme of the room the camera sees; a wall facing the corridor or a walkway takes the theme of the room it encloses. The corridor and walkway back wall uses the neutral hall theme. |
+| Join piece | A wall tile (`_join`) that continues a run of the same theme. It has no outline at the end it shares with the piece before it, so a run reads as one continuous wall. Doorway jambs, run starts and theme changes use the closed piece, which keeps its outline. |
+| Door | A door in a doorway, in its department's style, shut or open (`room_door_*`, `entrance_door`). It opens while an agent is in the doorway or on the tile across its wall, and never blocks a path. |
+| Walkway | Public floor that belongs to no department: the central corridor and the two front walkways beside Reception. It has its own light-grey hall floor and the floor plan's dashed lane, and nothing stands on it. |
+| Facing | One of the four isometric directions NE, SE, SW, NW. Every character sheet covers all four; furniture, props, signs and wall pieces have a tile for each of the four, grouped by the tile's `asset` property; the NE and NW views show an object's back. |
+| executing, testing, debugging, reviewing | Running commands, Running tests, Fixing a problem, Reviewing changes |
+| delegating, collaborating, waiting | Handing off work, Messaging an agent, Waiting |
+| permission_required, error, completed, disconnected | Needs your approval, Hit an error, Done, Left |
+| state tone (`stateTone`) | The colour and icon a state shows with (prompt-06): blue for work, violet for thinking, grey for waiting or left, amber for needs approval, red for an error, green for done. Observed and Inferred also differ by icon and by a solid or dashed border. |
+| prompt submitted / turn completed / plan mode | New request / Reply finished / Planning mode |
+| hooks / passive | live updates / reads its files |

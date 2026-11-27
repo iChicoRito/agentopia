@@ -1,0 +1,35 @@
+# Deploy
+
+Build, install and uninstall Agentopia on Windows. There is no code signing yet, so Windows SmartScreen may warn on first run.
+
+## Build
+
+1. Stop any running Agentopia (dev or installed): the installer and uninstaller close every `agentic-office.exe`.
+2. Run `npm run tauri build`. It builds the UI (`npm run build`), then the release app and the hook relay with full optimization (several minutes), then the installer. The first run downloads Tauri's NSIS tools to `%LOCALAPPDATA%\tauri`.
+3. The installer is `src-tauri/target/release/bundle/nsis/Agentopia_<version>_x64-setup.exe`. The plain release exe is `src-tauri/target/release/agentic-office.exe`.
+
+The installer is NSIS only (no MSI) and installs for the current user, without administrator rights, to `%LOCALAPPDATA%\Agentopia\`, with a Start menu entry and an uninstall entry. It installs `agentic-office.exe` and `agentic-office-hook.exe` (the relay).
+
+Content Security Policy: set in `src-tauri/tauri.conf.json` (milestone 3). The release build embeds the UI, so the CSP applies there. Check after every change to the CSP or to how the office loads assets: the release exe must show the office with its textures, live agents and a moving activity feed. Development mode runs without a CSP (Tauri's script nonces would block Vite's inline preamble).
+
+## Replace an Agentic Office installation
+
+Windows gives Agentopia a new installed-app entry. Uninstall Agentic Office first and leave "Delete the application data" unchecked. Then install Agentopia. It uses the same data folders and opens your existing history, layouts, and settings. If you used live hooks or Start with Windows, enable them again after installing.
+
+## What the app keeps outside its install folder
+
+- Its data: `%APPDATA%\com.agenticoffice.desktop\` (database, layouts, hook backups) and `%LOCALAPPDATA%\com.agenticoffice.desktop\` (logs, the relay copy that hooks run, WebView2 data).
+- Only if the user set them up: our entries in `~/.codex/hooks.json` and the OpenCode plugin `~/.config/opencode/plugins/agentic-office.js`.
+- Only if turned on in Settings: the value `Agentopia` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (and Windows' flag of the same name under `…\Explorer\StartupApproved\Run`).
+
+## Uninstall
+
+Windows Settings → Apps, or the uninstaller in the install folder. Before it removes files, the uninstaller runs `agentic-office.exe --uninstall-cleanup` (installer hook: `src-tauri/windows/hooks.nsh`):
+
+- It removes our Codex hooks and our OpenCode plugin exactly as Integrations → Remove does: only our entries go, every other byte of `hooks.json` stays, and a backup is kept in `hook-backups`. A file at our plugin path that we did not write is left alone. If Codex's file cannot be read or safely edited, it stays in place and the app logs a cleanup warning.
+- It deletes the start-with-Windows values.
+- An upgrade or same-version reinstall keeps the hooks, plugin and start-with-Windows settings. Setup can pass `/UPDATE` or run the old uninstaller in place. On a normal uninstall, cancelling the running-app prompt also keeps these entries.
+
+The app's data folders stay unless the user ticks "Delete the application data" in the uninstaller.
+
+Test the uninstall without touching real harness files (`docs/guides/testing.md`, "Sandbox uninstall").

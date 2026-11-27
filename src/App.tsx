@@ -1,0 +1,255 @@
+import { TooltipProvider } from "./components/ui/tooltip";
+import { IconButton } from "./ui/IconButton";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { HistoryView } from "./history/HistoryView";
+import { ReplayBar } from "./history/ReplayBar";
+import { connectBackend, getReplay, loadMonitorStatus, loadSettings, onCompact, onWindowVisible, readLayout, setCompact, type MonitorStatus, type ReplayData, type SessionSummary } from "./ipc/backend";
+import { DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
+import type { OfficeMap } from "./office/tiled";
+import { OfficeView } from "./office/OfficeView";
+import { replayFrame, type ReplayKind } from "./replay";
+import { useAgents, useReplayAgents, type AgentsStore } from "./store/agents";
+import { ShownStore } from "./store/shown";
+
+/** Dev-only synthetic replay (see replay.ts); unset in every normal build. */
+const REPLAY = import.meta.env.VITE_OFFICE_REPLAY as ReplayKind | undefined;
+import { ActivityFeed } from "./ui/ActivityFeed";
+import { AgentDetails } from "./ui/AgentDetails";
+import { AgentList } from "./ui/AgentList";
+import { CompactIcon, ExpandIcon } from "./ui/icons";
+import { Integrations } from "./ui/Integrations";
+import { NavRail, type View } from "./ui/NavRail";
+import { SettingsView, type Theme } from "./ui/SettingsView";
+
+/** The backend refreshes its status every 10 s. */
+const STATUS_REFRESH_MS = 10_000;
+
+/** The monitor status, refreshed every 10 s, and a function that reloads it now. */
+function useMonitorStatus(): [MonitorStatus | null, () => void] {
+  const [status, setStatus] = useState<MonitorStatus | null>(null);
+  const [reloads, setReloads] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      loadMonitorStatus()
+        .then((s) => alive && setStatus(s))
+        .catch(() => alive && setStatus(null));
+    load();
+    const timer = setInterval(load, STATUS_REFRESH_MS);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [reloads]);
+  return [status, () => setReloads((n) => n + 1)];
+}
+
+/** The office map chosen in Settings: a checked custom layout, or the built-in office (with the reason when a layout failed). */
+function useOfficeLayout(): { map: OfficeMap; name: string; error: string | null; reload(): void } {
+  const [state, setState] = useState<{ map: OfficeMap; name: string; error: string | null }>({ map: DEFAULT_MAP, name: "default", error: null });
+  const [loads, setLoads] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const use = (next: { map: OfficeMap; name: string; error: string | null }) => alive && setState(next);
+    const fallback = (layout: string, why: string) => use({ map: DEFAULT_MAP, name: "default", error: `Layout "${layout}" is not used: ${why}` });
+    loadSettings()
+      .then(async ({ layout }) => {
+        if (layout === "default") return use({ map: DEFAULT_MAP, name: "default", error: null });
+        try {
+          const r = parseLayout(await readLayout(layout), DEFAULT_TSJ);
+          if ("map" in r) use({ map: r.map, name: layout, error: null });
+          else fallback(layout, r.errors.join("; "));
+        } catch (e) {
+          fallback(layout, String(e));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [loads]);
+  return { ...state, reload: () => setLoads((n) => n + 1) };
+}
+
+/** A boolean UI preference kept across restarts (panel open or closed). */
+function usePanel(key: string, initial: boolean): [boolean, () => void] {
+  const [open, setOpen] = useState(() => (localStorage.getItem(key) ?? String(initial)) === "true");
+  const toggle = () =>
+    setOpen((v) => {
+      localStorage.setItem(key, String(!v));
+      return !v;
+    });
+  return [open, toggle];
+}
+
+function Office({ active, store, map }: { active: boolean; store: AgentsStore; map: OfficeMap }) {
+  const agentsByKey = store((s) => s.agents);
+  const selected = store((s) => s.selected);
+  const focusSeq = store((s) => s.focusSeq);
+  const select = store((s) => s.select);
+  const agents = useMemo(() => Object.values(agentsByKey), [agentsByKey]);
+  const [fps, setFps] = useState(0);
+  return (
+    <div className="relative h-full">
+      <OfficeView map={map} agents={agents} selectedKey={selected} focusSeq={focusSeq} onSelect={select} onFps={REPLAY ? setFps : undefined} active={active} />
+      {REPLAY && (
+        <p role="status" className="pointer-events-none absolute top-3 right-12 left-3 w-fit rounded-lg border border-attention bg-attention-panel px-2 py-1 font-medium text-sm text-attention">
+          REPLAY · synthetic {REPLAY} script, not live agents · {agents.length} agents · {Math.round(fps)} fps
+        </p>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("office");
+  const [agentsOpen, toggleAgents] = usePanel("panel.agents", true);
+  const [feedOpen, toggleFeed] = usePanel("panel.feed", true);
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem("appearance.theme");
+    return saved === "light" || saved === "system" ? saved : "dark";
+  });
+  // "system" follows Windows' app mode, live
+  const [systemLight, setSystemLight] = useState(() => matchMedia("(prefers-color-scheme: light)").matches);
+  useEffect(() => {
+    const query = matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => setSystemLight(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  const light = theme === "light" || (theme === "system" && systemLight);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+  }, [light]);
+  const changeTheme = (next: Theme) => {
+    localStorage.setItem("appearance.theme", next);
+    setTheme(next);
+  };
+  const [status, reloadStatus] = useMonitorStatus();
+  const layout = useOfficeLayout();
+  // hidden to the tray: the office stops drawing (monitoring goes on in the backend)
+  // false until known: a window started hidden (autostart's --hidden) must not draw the office unseen
+  const [visible, setVisible] = useState(false);
+  const [compact, setCompactState] = useState(false);
+  useEffect(() => {
+    let heard = false;
+    let disposed = false;
+    const off = onWindowVisible((v) => {
+      if (disposed) return;
+      heard = true;
+      setVisible(v);
+    });
+    void off.then(async () => {
+      if (disposed || heard) return;
+      const window = getCurrentWindow();
+      const [shown, minimized] = await Promise.all([window.isVisible(), window.isMinimized()]).catch(() => [true, false]);
+      if (!disposed && !heard) setVisible(shown && !minimized);
+    }, () => {
+      if (!disposed) setVisible(true);
+    });
+    return () => {
+      disposed = true;
+      void off.then((f) => f(), () => {});
+    };
+  }, []);
+  // History replay: a second office fed by its own store; the live office stays mounted and paused under it
+  const [replay, setReplay] = useState<{ session: SessionSummary; data: ReplayData; id: number } | null>(null);
+  const [replayLoading, setReplayLoading] = useState<string | null>(null);
+  const [replayError, setReplayError] = useState<string | null>(null);
+  const startReplay = (session: SessionSummary) => {
+    setReplayError(null);
+    setReplayLoading(session.key);
+    getReplay(session.key)
+      .then((data) => {
+        useReplayAgents.setState({ seq: 0, agents: {}, colors: {}, events: [], selected: null });
+        // a new id remounts the replay office and its player, so a second replay starts from its own beginning
+        setReplay({ session, data, id: Date.now() });
+        setView("office");
+      })
+      .catch((err) => setReplayError(String(err)))
+      .finally(() => setReplayLoading(null));
+  };
+  useEffect(() => {
+    const off = onCompact(setCompactState);
+    return () => void off.then((f) => f());
+  }, []);
+
+  useEffect(() => {
+    if (!REPLAY) return;
+    const start = Date.now();
+    let seq = 0;
+    const timer = setInterval(() => useAgents.getState().applySnapshot(++seq, replayFrame(REPLAY, Date.now() - start)), 500);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (REPLAY || !visible) return;
+    const connection = new AbortController();
+    let disconnect: (() => void) | undefined;
+    connectBackend(connection.signal)
+      .then((off) => {
+        if (connection.signal.aborted) off();
+        else {
+          disconnect = off;
+          setConnectError(null);
+        }
+      })
+      .catch((err) => {
+        if (!connection.signal.aborted) setConnectError(String(err));
+      });
+    return () => {
+      connection.abort();
+      disconnect?.();
+    };
+  }, [visible]);
+
+  // Compact (set by the backend, also from the tray menu): only the office, in a small always-on-top window.
+  const officeShown = compact || view === "office";
+  return (
+    <ShownStore.Provider value={replay ? useReplayAgents : useAgents}>
+      <TooltipProvider delay={300}>
+        <div className={`grid h-screen ${compact ? "grid-cols-1" : "grid-cols-[clamp(9.5rem,17vw,11rem)_minmax(0,1fr)]"} bg-background text-foreground`}>
+          {!compact && <NavRail connectError={connectError} status={status} view={view} onView={setView} />}
+          <div className={`grid min-h-0 min-w-0 ${compact ? "" : "grid-rows-[1fr_auto]"}`}>
+            <div className="grid min-h-0 min-w-0">
+              {/* The office stays mounted behind Integrations and in compact mode: switching back must not reload textures or replay every entrance. */}
+              <div className={officeShown ? "flex min-h-0 min-w-0" : "hidden"}>
+                {!compact && <AgentList open={agentsOpen} onToggle={toggleAgents} />}
+                <main className="relative min-h-0 min-w-0 flex-1" aria-label="Office">
+                  <div className="h-full" inert={replay !== null} aria-hidden={replay ? true : undefined}>
+                    <Office key={layout.name} map={layout.map} active={officeShown && visible && !replay} store={useAgents} />
+                  </div>
+                  {replay && (
+                    <div key={replay.id} className="absolute inset-0">
+                      <Office key={layout.name} map={layout.map} active={officeShown && visible} store={useReplayAgents} />
+                      <ReplayBar title={replay.session.title ?? replay.session.sessionId} frames={replay.data.frames} truncated={replay.data.truncated} onStop={() => setReplay(null)} />
+                    </div>
+                  )}
+                  <IconButton
+                    type="button"
+                    onClick={() => void setCompact(!compact)}
+                    tooltip={compact ? "Exit compact window" : "Compact window (always on top)"}
+                    side="bottom"
+                    aria-label={compact ? "Exit compact window" : "Compact window"}
+                    className="absolute top-3 right-3 size-8 bg-surface-raised shadow-md shadow-black/20 dark:bg-surface-raised"
+                  >
+                    {compact ? <ExpandIcon className="size-4" /> : <CompactIcon className="size-4" />}
+                  </IconButton>
+                </main>
+                {!compact && <AgentDetails />}
+              </div>
+              {!compact && view === "integrations" && <Integrations status={status} onHooksChanged={reloadStatus} />}
+              {!compact && view === "settings" && <SettingsView theme={theme} onThemeChange={changeTheme} layoutError={layout.error} onLayoutChange={layout.reload} />}
+              {!compact && view === "history" && <HistoryView onReplay={startReplay} busyKey={replayLoading} replayError={replayError} />}
+            </div>
+            {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
+          </div>
+        </div>
+      </TooltipProvider>
+    </ShownStore.Provider>
+  );
+}
+
+export default App;
