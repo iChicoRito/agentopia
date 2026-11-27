@@ -21,6 +21,7 @@ import { CompactIcon, ExpandIcon } from "./ui/icons";
 import { Integrations } from "./ui/Integrations";
 import { NavRail, type View } from "./ui/NavRail";
 import { SettingsView, type Theme } from "./ui/SettingsView";
+import { MyOfficeView } from "./sandbox/MyOfficeView";
 
 /** The backend refreshes its status every 10 s. */
 const STATUS_REFRESH_MS = 10_000;
@@ -244,6 +245,7 @@ function App() {
               {!compact && view === "integrations" && <Integrations status={status} onHooksChanged={reloadStatus} />}
               {!compact && view === "settings" && <SettingsView theme={theme} onThemeChange={changeTheme} layoutError={layout.error} onLayoutChange={layout.reload} />}
               {!compact && view === "history" && <HistoryView onReplay={startReplay} busyKey={replayLoading} replayError={replayError} />}
+              {!compact && view === "myoffice" && <MyOfficeView />}
             </div>
             {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
           </div>

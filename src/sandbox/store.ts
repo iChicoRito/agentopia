@@ -1,0 +1,283 @@
+/** The My Office store: the office being edited, the active tool and the ghost. Pure and synchronous. */
+import { create } from "zustand";
+import { assetById } from "./catalog";
+import { assetAt, cellsOnLine, check, isWallCell } from "./grid";
+import { ROTATE_CW, type Facing, type Ghost, type PlacedAsset, type SandboxOffice, type SandboxState } from "./types";
+
+/**
+ * The brush stroke in progress. `active` is set by a press on the canvas, so a sweep that started
+ * somewhere else (the asset panel) cannot paint; `last` is the cell the stroke reached, so the cells a
+ * fast pointer skipped can be filled in. `painted` keeps one cell per stroke.
+ */
+let stroke: { active: boolean; last: { tx: number; ty: number } | null } = { active: false, last: null };
+let painted = new Set<string>();
+
+/** The uid the last `confirm` placed, for the scene's hop. Read once and cleared: an explicit signal, not a guess. */
+let placedUid: number | null = null;
+
+/** The asset just placed, for the scene to hop; null when nothing was placed since the last call. */
+export function takePlacedUid(): number | null {
+  const uid = placedUid;
+  placedUid = null;
+  return uid;
+}
+
+/** A ghost for `asset` at a cell, already checked. */
+function ghostAt(
+  office: SandboxOffice,
+  asset: string,
+  facing: Facing,
+  tx: number,
+  ty: number,
+  editing: number | null,
+  parked: boolean,
+): Ghost {
+  return { asset, facing, tx, ty, editing, parked, check: check(office, asset, facing, tx, ty, editing ?? undefined) };
+}
+
+/**
+ * A ghost and the status line it implies: a red ghost says why it is red (the contract gives the status
+ * that job), and turning green drops that reason again without clobbering another message.
+ */
+function withGhost(previous: Ghost | null, ghost: Ghost, status: string): { ghost: Ghost; status: string } {
+  if (!ghost.check.ok) return { ghost, status: ghost.check.reason ?? "" };
+  const wasReason = previous && !previous.check.ok ? previous.check.reason : null;
+  return { ghost, status: wasReason !== null && status === wasReason ? "" : status };
+}
+
+/** The next facing clockwise that the asset has a view for; the current one when it has no others. */
+function nextFacing(asset: string, facing: Facing): Facing {
+  const views = assetById(asset)?.views;
+  let next = ROTATE_CW[facing];
+  for (let i = 0; i < 3; i++) {
+    if (!views || views[next]) return next;
+    next = ROTATE_CW[next];
+  }
+  return facing;
+}
+
+const label = (asset: string): string => assetById(asset)?.label ?? asset;
+
+/** A copy of the office with a field replaced: the grid cache keys on array identity. */
+const withOffice = (office: SandboxOffice, patch: Partial<SandboxOffice>): SandboxOffice => ({ ...office, ...patch });
+
+export const useSandbox = create<SandboxState>()((set, get) => {
+  /** Paint one floor or wall cell. Shared by press and drag so their rules cannot drift. */
+  const paintCell = (tx: number, ty: number): void => {
+    const { office, tool } = get();
+    if (!office || (tool.kind !== "floor" && tool.kind !== "wall")) return;
+    if (tx < 0 || ty < 0 || tx >= office.width || ty >= office.height) return;
+    const i = ty * office.width + tx;
+    if (tool.kind === "floor") {
+      // The same material is no change: the office must not go dirty for a click that paints nothing.
+      if (office.floor[i] === tool.material) return;
+      const floor = office.floor.slice();
+      floor[i] = tool.material;
+      set({ office: withOffice(office, { floor }), dirty: true });
+      return;
+    }
+    if (!isWallCell(tx, ty)) {
+      set({ status: "Walls stand only on the back rows" });
+      return;
+    }
+    const painted = office.walls[i];
+    if (painted?.theme === tool.theme && painted.window === tool.window) return;
+    const walls = office.walls.slice();
+    walls[i] = { theme: tool.theme, window: tool.window };
+    set({ office: withOffice(office, { walls }), dirty: true });
+  };
+
+  return {
+    office: null,
+    savedName: null,
+    dirty: false,
+    tool: { kind: "select" },
+    ghost: null,
+    cursor: null,
+    status: "",
+
+    open: (office, fromFile) => {
+      stroke = { active: false, last: null };
+      placedUid = null;
+      set({
+        office,
+        savedName: fromFile ? office.name : null,
+        dirty: false,
+        tool: { kind: "select" },
+        ghost: null,
+        cursor: null,
+        status: "",
+      });
+    },
+
+    saved: (name) =>
+      set((s) => (s.office ? { office: withOffice(s.office, { name }), savedName: name, dirty: false } : { savedName: name, dirty: false })),
+
+    setTool: (tool) => {
+      painted = new Set();
+      stroke = { active: false, last: null };
+      set((s) => {
+        if (!s.office || tool.kind !== "place") return { tool, ghost: null };
+        // An edit changed nothing yet, so dropping its ghost above is the whole restore.
+        const at = s.cursor ?? { tx: Math.floor(s.office.width / 2), ty: Math.floor(s.office.height / 2) };
+        const ghost = ghostAt(s.office, tool.asset, tool.facing, at.tx, at.ty, null, false);
+        return { tool, ...withGhost(s.ghost, ghost, s.status) };
+      });
+    },
+
+    hover: (cell) =>
+      set((s) => {
+        if (!s.ghost || s.ghost.parked || !cell || !s.office) return { cursor: cell };
+        const ghost = ghostAt(s.office, s.ghost.asset, s.ghost.facing, cell.tx, cell.ty, s.ghost.editing, false);
+        return { cursor: cell, ...withGhost(s.ghost, ghost, s.status) };
+      }),
+
+    press: (tx, ty) => {
+      painted = new Set();
+      stroke = { active: false, last: null };
+      const s = get();
+      if (!s.office) return;
+      const tool = s.tool;
+      // A lifted asset follows the click, whatever the tool: a right-click edit leaves the tool on Select,
+      // and "click a tile to move it" must still work. `check` sees the asset's own cells as free.
+      if (s.ghost?.editing != null) {
+        const ghost = ghostAt(s.office, s.ghost.asset, s.ghost.facing, tx, ty, s.ghost.editing, true);
+        set(withGhost(s.ghost, ghost, s.status));
+        return;
+      }
+      if (tool.kind === "place") {
+        const ghost = s.ghost
+          ? { ...s.ghost, tx, ty, parked: true, check: check(s.office, s.ghost.asset, s.ghost.facing, tx, ty, s.ghost.editing ?? undefined) }
+          : ghostAt(s.office, tool.asset, tool.facing, tx, ty, null, true);
+        set(withGhost(s.ghost, ghost, s.status));
+        return;
+      }
+      if (tool.kind === "select") {
+        set({ status: "" });
+        return;
+      }
+      if (tool.kind === "floor" || tool.kind === "wall") {
+        // The press opens the stroke and owns its first cell, so dragging back over it is a no-op.
+        stroke = { active: true, last: { tx, ty } };
+        painted.add(`${tx},${ty}`);
+        paintCell(tx, ty);
+        return;
+      }
+      // paint: swap a placed asset for one of the same family
+      if (tx < 0 || ty < 0 || tx >= s.office.width || ty >= s.office.height) return;
+      const target = assetById(tool.asset);
+      const there = assetAt(s.office, tx, ty);
+      const seen = there ? assetById(there.asset) : undefined;
+      if (target?.family == null) {
+        set({ status: "This asset has no other finishes" });
+        return;
+      }
+      if (!there || seen?.family !== target.family || there.asset === tool.asset) {
+        set({ status: `Click a placed ${target.family} to repaint it` });
+        return;
+      }
+      const assets = s.office.assets.map((a) => (a.uid === there.uid ? { ...a, asset: tool.asset } : a));
+      set({
+        office: withOffice(s.office, { assets }),
+        dirty: true,
+        status: "Repainted " + label(tool.asset),
+      });
+    },
+
+    drag: (tx, ty) => {
+      const s = get();
+      if (!s.office || (s.tool.kind !== "floor" && s.tool.kind !== "wall")) return;
+      // Only a stroke that began with a press on the canvas paints, so a sweep from the panel does nothing.
+      if (!stroke.active || !stroke.last) return;
+      // Fill the cells the pointer skipped, so a fast stroke is a line and not a dotted trail.
+      for (const [x, y] of cellsOnLine(stroke.last, { tx, ty })) {
+        const key = `${x},${y}`;
+        if (painted.has(key)) continue;
+        painted.add(key);
+        paintCell(x, y);
+      }
+      stroke.last = { tx, ty };
+    },
+
+    rotate: () =>
+      set((s) => {
+        if (!s.ghost || !s.office) return s;
+        const facing = nextFacing(s.ghost.asset, s.ghost.facing);
+        if (facing === s.ghost.facing) return s;
+        const g = s.ghost;
+        const ghost = ghostAt(s.office, g.asset, facing, g.tx, g.ty, g.editing, g.parked);
+        return withGhost(g, ghost, s.status);
+      }),
+
+    nudge: (dx, dy) =>
+      set((s) => {
+        if (!s.ghost || !s.office) return s;
+        const g = s.ghost;
+        const ghost = ghostAt(s.office, g.asset, g.facing, g.tx + dx, g.ty + dy, g.editing, true);
+        return withGhost(g, ghost, s.status);
+      }),
+
+    confirm: () =>
+      set((s) => {
+        const g = s.ghost;
+        if (!g || !g.check.ok || !s.office) return s;
+        const office = s.office;
+        if (g.editing !== null) {
+          const assets = office.assets.map((a) =>
+            a.uid === g.editing ? { uid: a.uid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty } : a,
+          );
+          return {
+            office: withOffice(office, { assets }),
+            dirty: true,
+            status: "Moved " + label(g.asset),
+            tool: { kind: "select" },
+            ghost: null,
+          };
+        }
+        const placed: PlacedAsset = { uid: office.nextUid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty };
+        const updated = withOffice(office, { assets: [...office.assets, placed], nextUid: office.nextUid + 1 });
+        // The scene hops this one uid; an explicit signal, so opening an office never makes it hop.
+        placedUid = placed.uid;
+        // Staying armed with the same asset is what makes a row of chairs one click each.
+        const fresh = ghostAt(updated, g.asset, g.facing, g.tx, g.ty, null, false);
+        return {
+          office: updated,
+          dirty: true,
+          // The fresh ghost sits on the cell just filled, so a red one says why instead of the good news.
+          ...withGhost(null, fresh, "Placed " + label(g.asset)),
+          tool: { kind: "place", asset: g.asset, facing: g.facing },
+        };
+      }),
+
+    // An edit never touched the office, so there is nothing to put back: dropping the ghost is the restore.
+    cancel: () => {
+      stroke = { active: false, last: null };
+      set({ ghost: null, tool: { kind: "select" }, status: "" });
+    },
+
+    edit: (tx, ty) =>
+      set((s) => {
+        if (!s.office) return s;
+        const there = assetAt(s.office, tx, ty);
+        // A miss is only a message: a right-click to look around must not drop a parked placement.
+        if (!there) return { status: "Nothing to edit here" };
+        return {
+          ghost: ghostAt(s.office, there.asset, there.facing, there.tx, there.ty, there.uid, true),
+          status: "",
+        };
+      }),
+
+    remove: () =>
+      set((s) => {
+        if (!s.office || s.ghost?.editing == null) return s;
+        const uid = s.ghost.editing;
+        return {
+          office: withOffice(s.office, { assets: s.office.assets.filter((a) => a.uid !== uid) }),
+          ghost: null,
+          tool: { kind: "select" },
+          dirty: true,
+          status: "Removed " + label(s.ghost.asset),
+        };
+      }),
+  };
+});

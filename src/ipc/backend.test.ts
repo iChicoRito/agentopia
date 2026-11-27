@@ -27,3 +27,23 @@ describe("compact window", () => {
     expect(invoke).toHaveBeenCalledWith("set_compact", { compact: true });
   });
 });
+
+describe("saved offices", () => {
+  test("listOffices sends list_offices with nothing", async () => {
+    const { listOffices } = await import("./backend");
+    await listOffices();
+    expect(invoke).toHaveBeenCalledWith("list_offices");
+  });
+
+  test("readOffice sends read_office with the name", async () => {
+    const { readOffice } = await import("./backend");
+    await readOffice("lab");
+    expect(invoke).toHaveBeenCalledWith("read_office", { name: "lab" });
+  });
+
+  test("saveOffice sends save_office with the name and text", async () => {
+    const { saveOffice } = await import("./backend");
+    await saveOffice("lab", "{}");
+    expect(invoke).toHaveBeenCalledWith("save_office", { name: "lab", text: "{}" });
+  });
+});

@@ -1,13 +1,18 @@
 //! Custom office layouts: Tiled maps the user keeps in our data folder's `layouts\`. They are only
 //! read here; the window checks them before drawing. Starter copies of the two bundled maps are
-//! written when the user asks for the folder.
+//! written when the user asks for the folder. My Office keeps its own saved offices in `offices\`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+use anyhow::Context;
 
 /// A layout file larger than this is refused.
 pub const MAX_LAYOUT_BYTES: u64 = 2 * 1024 * 1024;
 /// At most this many layouts are listed.
 const MAX_LAYOUTS: usize = 50;
+/// At most this many saved offices are listed: a higher cap, so a saved office cannot be hidden from the
+/// list and become impossible to load.
+const MAX_OFFICES: usize = 500;
 
 /// The Default and Built-in maps and their tileset: the starter copies for making a layout in Tiled.
 const STARTER: [(&str, &[u8]); 4] = [
@@ -28,6 +33,18 @@ pub fn valid_name(name: &str) -> bool {
 
 /// The layouts in `dir`: the names of its `*.tmj` files, sorted (none if the folder does not exist).
 pub fn list(dir: &Path) -> Vec<String> {
+    names_in(dir, true, MAX_LAYOUTS)
+}
+
+/// The user's saved offices: the `*.tmj` names in `dir`, sorted. Unlike `list` it keeps
+/// `default-office` and `built-in-office`, since a saved office may use those names, and it lists up to
+/// `MAX_OFFICES`: a hidden office could never be loaded.
+pub fn list_offices(dir: &Path) -> Vec<String> {
+    names_in(dir, false, MAX_OFFICES)
+}
+
+/// The `*.tmj` names in `dir`, sorted, at most `max`. `skip_starter` hides the two bundled offices' names.
+fn names_in(dir: &Path, skip_starter: bool, max: usize) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
     let mut names: Vec<String> = entries
         .filter_map(|e| e.ok())
@@ -39,20 +56,58 @@ pub fn list(dir: &Path) -> Vec<String> {
         })
         .filter(|n| valid_name(n))
         // The starter copies are the two bundled offices, already listed as "Default" and "Built-in office".
-        .filter(|n| !STARTER.iter().any(|(file, _)| file.strip_suffix(".tmj").is_some_and(|s| s.eq_ignore_ascii_case(n))))
+        .filter(|n| !skip_starter || !STARTER.iter().any(|(file, _)| file.strip_suffix(".tmj").is_some_and(|s| s.eq_ignore_ascii_case(n))))
         .collect();
     names.sort();
-    names.truncate(MAX_LAYOUTS);
+    names.truncate(max);
     names
+}
+
+/// Names Windows keeps for its own devices (`CON.tmj` is still the console, so a save there would
+/// "succeed" with no file). Matched case-insensitively, without the extension.
+fn is_device_name(name: &str) -> bool {
+    const DEVICES: [&str; 22] = ["con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"];
+    DEVICES.iter().any(|d| d.eq_ignore_ascii_case(name))
 }
 
 /// One layout's text (the window parses and checks it).
 pub fn read(dir: &Path, name: &str) -> anyhow::Result<String> {
-    anyhow::ensure!(valid_name(name), "not a layout name: {name:?}");
+    read_named(dir, name, "a layout", "layout")
+}
+
+/// One saved office's text, with the office wording the My Office view shows.
+pub fn read_office(dir: &Path, name: &str) -> anyhow::Result<String> {
+    read_named(dir, name, "an office", "office")
+}
+
+/// A `.tmj` file's text. `article_noun` and `noun` are what the user calls it ("a layout", "an office"), so
+/// the message names their screen.
+fn read_named(dir: &Path, name: &str, article_noun: &str, noun: &str) -> anyhow::Result<String> {
+    anyhow::ensure!(valid_name(name), "not {article_noun} name: {name:?}");
     let path = dir.join(format!("{name}.tmj"));
     let size = std::fs::metadata(&path)?.len();
-    anyhow::ensure!(size <= MAX_LAYOUT_BYTES, "layout {name} is over 2 MiB");
+    anyhow::ensure!(size <= MAX_LAYOUT_BYTES, "{noun} {name} is over 2 MiB");
     Ok(std::fs::read_to_string(&path)?)
+}
+
+/// Saves one office under `name`, replacing a file of that name. The folder is created. The text is
+/// written to a temp file first and renamed over the target, so a reader sees the old or the new
+/// bytes.
+pub fn write(dir: &Path, name: &str, text: &str) -> anyhow::Result<()> {
+    anyhow::ensure!(valid_name(name), "not an office name: {name:?}");
+    // Windows writes to a device instead of a file for these, so the save would fail silently.
+    anyhow::ensure!(!is_device_name(name), "\"{name}\" is a name Windows keeps for devices");
+    anyhow::ensure!(text.len() as u64 <= MAX_LAYOUT_BYTES, "office {name} is over 2 MiB");
+    std::fs::create_dir_all(dir)?;
+    let file = dir.join(format!("{name}.tmj"));
+    let mut tmp_name = file.as_os_str().to_owned();
+    tmp_name.push(".agentic-office-tmp");
+    let tmp = PathBuf::from(tmp_name);
+    std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
+    std::fs::rename(&tmp, &file).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        anyhow::Error::new(e).context(format!("cannot replace {}", file.display()))
+    })
 }
 
 /// Creates the folder and copies the Default map (as `default-office.tmj`), the Built-in map (as
@@ -98,6 +153,25 @@ mod tests {
     }
 
     #[test]
+    fn office_errors_use_office_wording() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("ok.tmj"), r#"{"type":"map"}"#).unwrap();
+        assert_eq!(read_office(dir.path(), "ok").unwrap(), r#"{"type":"map"}"#);
+        // Loading a saved office says "office", not "layout": the user is on the My Office screen.
+        let bad = read_office(dir.path(), r"..\x").unwrap_err().to_string();
+        assert!(bad.contains("not an office name"), "{bad}");
+        std::fs::write(dir.path().join("big.tmj"), vec![b' '; MAX_LAYOUT_BYTES as usize + 1]).unwrap();
+        let big = read_office(dir.path(), "big").unwrap_err().to_string();
+        assert!(big.contains("office big is over 2 MiB"), "{big}");
+        // An io error keeps its own text: a missing file says the system message, not our wording.
+        let absent = read_office(dir.path(), "absent").unwrap_err().to_string();
+        assert!(!absent.contains("office name"), "{absent}");
+        assert!(!absent.is_empty(), "a missing office still reports why");
+        // The layouts path is unchanged.
+        assert!(read(dir.path(), r"..\x").unwrap_err().to_string().contains("not a layout name"));
+    }
+
+    #[test]
     fn starter_files_never_overwrite() {
         let dir = tempfile::tempdir().unwrap();
         let layouts = dir.path().join("layouts");
@@ -108,5 +182,88 @@ mod tests {
         std::fs::write(layouts.join("default-office.tmj"), "mine").unwrap();
         write_starter(&layouts).unwrap();
         assert_eq!(std::fs::read_to_string(layouts.join("default-office.tmj")).unwrap(), "mine", "the user's edit is kept");
+    }
+
+    #[test]
+    fn write_saves_and_lists_an_office() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        write(&offices, "workshop", r#"{"type":"map","name":"workshop"}"#).unwrap();
+        write(&offices, "Lab", r#"{"type":"map","name":"Lab"}"#).unwrap();
+        assert_eq!(list_offices(&offices), ["Lab", "workshop"]);
+        assert_eq!(read(&offices, "workshop").unwrap(), r#"{"type":"map","name":"workshop"}"#);
+    }
+
+    #[test]
+    fn write_refuses_bad_names_and_big_text() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        for bad in [r"..\x", "a/b", ".hidden", "", "con:"] {
+            assert!(write(&offices, bad, "{}").is_err(), "{bad:?} must be refused");
+            assert!(!offices.exists(), "nothing written for {bad:?}");
+        }
+        let big = " ".repeat(MAX_LAYOUT_BYTES as usize + 1);
+        assert!(write(&offices, "big", &big).is_err(), "over 2 MiB");
+    }
+
+    #[test]
+    fn write_refuses_windows_device_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        for bad in ["con", "Nul", "com1", "LPT9"] {
+            let err = write(&offices, bad, "{}").unwrap_err();
+            assert!(err.to_string().contains("Windows keeps for devices"), "{bad:?}: {err}");
+            assert!(!offices.exists(), "nothing written for {bad:?}");
+        }
+        for ok in ["console", "nullable"] {
+            write(&offices, ok, "{}").unwrap();
+            assert!(offices.join(format!("{ok}.tmj")).is_file(), "{ok} is an ordinary name");
+        }
+    }
+
+    #[test]
+    fn list_offices_is_not_capped_like_layouts() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        for i in 0..60 {
+            write(&offices, &format!("office {i}"), "{}").unwrap();
+        }
+        assert_eq!(list_offices(&offices).len(), 60, "every saved office stays loadable");
+    }
+
+    #[test]
+    fn replace_leaves_no_temp_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        write(&offices, "lab", "one").unwrap();
+        write(&offices, "lab", "two").unwrap();
+        assert_eq!(read(&offices, "lab").unwrap(), "two");
+        let tmp = std::fs::read_dir(&offices)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .any(|e| e.file_name().to_string_lossy().ends_with(".agentic-office-tmp"));
+        assert!(!tmp, "the temp file is renamed away");
+    }
+
+    #[test]
+    fn write_creates_the_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("mine").join("offices");
+        write(&offices, "lab", "{}").unwrap();
+        assert!(offices.is_dir(), "the folder was created");
+    }
+
+    #[test]
+    fn list_offices_keeps_the_starter_like_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        std::fs::create_dir(&offices).unwrap();
+        std::fs::write(offices.join("default-office.tmj"), "{}").unwrap();
+        std::fs::write(offices.join("Built-in-office.tmj"), "{}").unwrap();
+        assert!(list(&offices).is_empty(), "the layouts list hides them");
+        let saved: Vec<String> = list_offices(&offices).iter().map(|n| n.to_lowercase()).collect();
+        assert_eq!(saved, ["built-in-office", "default-office"]);
+        assert!(list(&dir.path().join("missing")).is_empty());
+        assert!(list_offices(&dir.path().join("missing")).is_empty());
     }
 }

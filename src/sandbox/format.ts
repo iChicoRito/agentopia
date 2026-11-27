@@ -1,0 +1,189 @@
+import { DEFAULT_TSJ } from "../office/layout";
+import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, type DocObject, type OfficeDoc } from "./types";
+
+/**
+ * The saved form of a My Office office: the same five-layer Tiled map the art tool writes (`tools/pixel-art/tiled.ts`).
+ * The office loader (`src/office/tiled.ts`) must read it too, which is why the furniture position is `(tx + w) * 16`
+ * and the gids are the tileset's ids plus one. The file names `tiles.tsj` but `offices\` holds no tileset, so opening
+ * one in Tiled needs `tiles.tsj` and `tiles.png` beside it (copy both from the layouts folder).
+ */
+export const FORMAT_VERSION = 1;
+
+/** Tiled stores isometric object positions in tileheight units on both axes. */
+const TH = 16;
+/** Error lines shown for one broken office file (as src/office/layout.ts). */
+const MAX_ERRORS = 20;
+/** Longest accepted office type: any of OFFICE_TYPES fits. */
+const MAX_TYPE = 64;
+/** A furniture uid must be a positive int32: `docToOffice` derives nextUid from the largest one. */
+const UID_MAX = 2147483647;
+
+type Json = Record<string, unknown>;
+type Prop = { name: string; value: unknown };
+
+/** gid → footprint, read once from the tileset: a stored size is never the truth (it swaps with the facing). */
+const FOOTPRINT = new Map<number, [number, number]>();
+for (const t of (DEFAULT_TSJ as { tiles: { id: number; properties: Prop[] }[] }).tiles) {
+  const p = Object.fromEntries(t.properties.map((x) => [x.name, x.value]));
+  const [w, h] = String(p.footprint ?? "1x1").split("x").map(Number);
+  FOOTPRINT.set(t.id + 1, [w, h]);
+}
+
+const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const propsOf = (o: Json): Record<string, unknown> => Object.fromEntries(array(o.properties as Prop[]).map((p) => [(p as Prop).name, (p as Prop).value]));
+
+/**
+ * The office as Tiled JSON. Throws if the doc cannot be serialized, and the caller must show that error
+ * and write nothing: a fallback file would silently replace the user's office.
+ */
+export function toTmj(doc: OfficeDoc): string {
+  const { width, height } = doc;
+  const layer = (name: string, data: unknown[]) => ({ type: "tilelayer", name, id: 0, visible: true, opacity: 1, x: 0, y: 0, width, height, data });
+  const group = (name: string, objects: object[]) => ({ type: "objectgroup", name, id: 0, visible: true, opacity: 1, x: 0, y: 0, objects });
+  const furniture = array(doc.furniture).map((f, i) => {
+    const o = f as DocObject;
+    return {
+      id: i + 1,
+      gid: o.gid,
+      x: (o.tx + o.w) * TH,
+      y: (o.ty + o.h) * TH,
+      width: 0,
+      height: 0,
+      rotation: 0,
+      visible: true,
+      name: "",
+      type: "",
+      ...(o.uid === null ? {} : { properties: [{ name: "uid", type: "int", value: o.uid }] }),
+    };
+  });
+  const layers = [
+    layer("floor", array(doc.floor)),
+    layer("walls", array(doc.walls)),
+    group("furniture", furniture),
+    // Empty by contract: My Office has no rooms or interaction points.
+    group("areas", []),
+    group("interactions", []),
+  ];
+  layers.forEach((l, i) => (l.id = i + 1));
+  const tmj = {
+    type: "map",
+    version: "1.10",
+    tiledversion: "1.10.2",
+    orientation: "isometric",
+    renderorder: "right-down",
+    width,
+    height,
+    tilewidth: 32,
+    tileheight: TH,
+    infinite: false,
+    nextlayerid: layers.length + 1,
+    nextobjectid: furniture.length + 1,
+    layers,
+    tilesets: [{ firstgid: 1, source: "tiles.tsj" }],
+    properties: [
+      { name: "officeType", type: "string", value: doc.officeType },
+      { name: "formatVersion", type: "int", value: FORMAT_VERSION },
+    ],
+  };
+  return JSON.stringify(tmj);
+}
+
+/** A saved office file as an OfficeDoc, or why it cannot be one. Never throws. */
+export function fromTmj(text: string): { doc: OfficeDoc } | { errors: string[] } {
+  try {
+    const map = JSON.parse(text) as Json | null;
+    if (!map || typeof map !== "object" || !Array.isArray(map.layers)) return { errors: [`not a Tiled map: no layers`] };
+    // sizes first: a hand-made file can claim any size, and the loops below allocate width × height
+    const width = map.width;
+    const height = map.height;
+    if (
+      !Number.isInteger(width) ||
+      !Number.isInteger(height) ||
+      (width as number) < OFFICE_MIN_SIDE ||
+      (height as number) < OFFICE_MIN_SIDE ||
+      (width as number) > OFFICE_MAX_SIDE ||
+      (height as number) > OFFICE_MAX_SIDE
+    ) {
+      return { errors: [`the map is ${String(width)}×${String(height)} tiles: offices are ${OFFICE_MIN_SIDE} to ${OFFICE_MAX_SIDE} tiles a side`] };
+    }
+    const w = width as number;
+    const h = height as number;
+    const layers = map.layers as Json[];
+    const layer = (name: string) => layers.find((l) => l && l.name === name);
+    const errors: string[] = [];
+    const grid: Record<string, number[] | null> = { floor: null, walls: null };
+    for (const name of ["floor", "walls"]) {
+      const l = layer(name);
+      if (!l) {
+        errors.push(`map has no "${name}" layer`);
+        continue;
+      }
+      if (!Array.isArray(l.data)) {
+        errors.push(`the ${name} layer has no data`);
+        continue;
+      }
+      const data = l.data as unknown[];
+      if (data.length !== w * h) {
+        errors.push(`the ${name} layer has ${data.length} tiles, not ${w}×${h}`);
+        continue;
+      }
+      data.forEach((gid, i) => {
+        const at = `${i % w},${Math.floor(i / w)}`;
+        if (!Number.isInteger(gid) || (gid as number) < 0) errors.push(`the ${name} layer has ${String(gid)} at ${at}: not a gid`);
+        else if (gid !== 0 && !FOOTPRINT.has(gid as number)) errors.push(`${name} tile ${gid} at ${at} is not in the tileset`);
+      });
+      grid[name] = data as number[];
+    }
+    // areas and interactions are empty by contract: ignored, not required.
+    const furniture: DocObject[] = [];
+    for (const o of array(layer("furniture")?.objects as unknown[])) {
+      const obj = o as Json;
+      const gid = obj.gid;
+      const size = Number.isInteger(gid) ? FOOTPRINT.get(gid as number) : undefined;
+      if (!size) {
+        errors.push(`furniture uses unknown gid ${String(gid)}`);
+        continue;
+      }
+      const [fw, fh] = size;
+      const tx = Number(obj.x) / TH - fw;
+      const ty = Number(obj.y) / TH - fh;
+      if (!Number.isInteger(tx) || !Number.isInteger(ty)) {
+        errors.push(`furniture ${gid} is not on whole tiles`);
+        continue;
+      }
+      if (tx < 0 || ty < 0 || tx + fw > w || ty + fh > h) {
+        errors.push(`furniture ${gid} at ${tx},${ty} is outside the ${w}×${h} office`);
+        continue;
+      }
+      // A uid is a stable handle the store reuses (both sofa halves share one), so it must be a positive
+      // int32: `docToOffice` sets nextUid = max(uid) + 1, and a value near 2^53 would make two placements
+      // share one uid.
+      const uid = propsOf(obj).uid;
+      furniture.push({ gid: gid as number, tx, ty, w: fw, h: fh, uid: typeof uid === "number" && Number.isInteger(uid) && uid >= 1 && uid <= UID_MAX ? uid : null });
+    }
+    const props = propsOf(map);
+    const officeType = props.officeType;
+    if (typeof officeType !== "string" || !officeType || officeType.length > MAX_TYPE) {
+      errors.push(officeType === undefined ? `no "officeType" property` : `"officeType" is not a name of 1 to ${MAX_TYPE} characters`);
+    }
+    const version = props.formatVersion;
+    if (version !== undefined) {
+      if (!Number.isInteger(version)) errors.push(`"formatVersion" is not an integer`);
+      else if ((version as number) > FORMAT_VERSION) errors.push(`the office was saved by a newer Agentopia (format ${String(version)}, this app reads ${FORMAT_VERSION})`);
+      else if ((version as number) <= 0) errors.push(`"formatVersion" is ${String(version)}: not a version`);
+    }
+    if (errors.length) return { errors: errors.slice(0, MAX_ERRORS) };
+    return {
+      doc: {
+        width: w,
+        height: h,
+        officeType: officeType as string,
+        floor: grid.floor as number[],
+        walls: grid.walls as number[],
+        furniture,
+      },
+    };
+  } catch (e) {
+    return { errors: [`not a Tiled map: ${e instanceof Error ? e.message : String(e)}`] };
+  }
+}

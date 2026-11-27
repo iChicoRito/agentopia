@@ -1,0 +1,432 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { ASSETS, assetById } from "./catalog";
+import { useSandbox, takePlacedUid } from "./store";
+import type { CatalogAsset, PlacedAsset, SandboxOffice, Tool, WallPaint } from "./types";
+
+const fresh = (assets: PlacedAsset[] = [], width = 6, height = 5): SandboxOffice => ({
+  name: "test",
+  type: "blank",
+  width,
+  height,
+  floor: Array(width * height).fill("floor_wood"),
+  walls: Array<WallPaint | null>(width * height).fill(null),
+  assets,
+  nextUid: 100,
+});
+
+const open = (assets: PlacedAsset[] = []) => useSandbox.getState().open(fresh(assets), false);
+const state = () => useSandbox.getState();
+const labelOf = (a: CatalogAsset) => assetById(a.id)?.label ?? a.id;
+
+/** A 2×1 object: the footprint that changes shape when it turns. */
+const desk = ASSETS.find((a) => a.id === "workstation_oak") ?? ASSETS.find((a) => a.layer === "object" && a.views.sw?.w === 2)!;
+
+/** Two assets of one family, for the brush. */
+function familyPair(): [CatalogAsset, CatalogAsset] {
+  const byFamily = new Map<string, CatalogAsset[]>();
+  for (const a of ASSETS) {
+    if (!a.family || !a.views.sw) continue;
+    const list = byFamily.get(a.family);
+    if (list) list.push(a);
+    else byFamily.set(a.family, [a]);
+  }
+  for (const list of byFamily.values()) {
+    const oneTile = list.filter((a) => a.views.sw?.w === 1 && a.views.sw?.h === 1);
+    if (oneTile.length >= 2) return [oneTile[0], oneTile[1]];
+  }
+  for (const list of byFamily.values()) if (list.length >= 2) return [list[0], list[1]];
+  throw new Error("the catalog has no two assets of one family");
+}
+
+/** An asset of another family, for the brush's hint. */
+function stranger(a: CatalogAsset): CatalogAsset {
+  const hit = ASSETS.find((b) => b.views.sw && b.family !== a.family);
+  if (!hit) throw new Error("the catalog has only one family");
+  return hit;
+}
+
+const placed = (a: CatalogAsset, tx: number, ty: number, uid = 1): PlacedAsset => ({ uid, asset: a.id, facing: "sw", tx, ty });
+
+beforeEach(() => {
+  useSandbox.setState({ office: null, savedName: null, dirty: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "" });
+});
+
+describe("open and saved", () => {
+  it("opens a fresh office with no ghost and no dirt", () => {
+    const office = fresh();
+    useSandbox.getState().open(office, false);
+    expect(state().office).toBe(office);
+    expect(state().savedName).toBeNull();
+    expect(state().dirty).toBe(false);
+    expect(state().tool).toEqual({ kind: "select" });
+    expect(state().ghost).toBeNull();
+    expect(state().cursor).toBeNull();
+    expect(state().status).toBe("");
+  });
+
+  it("takes the saved name from a loaded file", () => {
+    useSandbox.getState().open(fresh(), true);
+    expect(state().savedName).toBe("test");
+  });
+
+  it("saved renames the office and clears the dirt", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(2, 2);
+    expect(state().dirty).toBe(true);
+    state().saved("renamed");
+    expect(state().office?.name).toBe("renamed");
+    expect(state().savedName).toBe("renamed");
+    expect(state().dirty).toBe(false);
+  });
+});
+
+describe("placing", () => {
+  it("follows the centre, parks on a press and commits", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    expect(state().ghost).toMatchObject({ tx: 3, ty: 2, parked: false, editing: null, facing: "sw" });
+    expect(state().ghost?.check.ok).toBe(true);
+
+    state().press(1, 1);
+    expect(state().ghost?.parked).toBe(true);
+    state().confirm();
+    expect(state().office?.assets).toHaveLength(1);
+    expect(state().office?.assets[0]).toMatchObject({ uid: 100, asset: desk.id, facing: "sw", tx: 1, ty: 1 });
+    expect(state().office?.nextUid).toBe(101);
+    expect(state().dirty).toBe(true);
+    // The fresh ghost sits on the cell just filled, so a red one says why instead of the good news.
+    expect(state().status).toBe(state().ghost?.check.reason);
+    // still placing the same asset, from the same cell
+    expect(state().tool).toEqual({ kind: "place", asset: desk.id, facing: "sw" });
+    expect(state().ghost).toMatchObject({ asset: desk.id, facing: "sw", tx: 1, ty: 1, parked: false, editing: null });
+    // the just-placed asset is under it, so the fresh ghost re-checks against itself
+    expect(state().ghost?.check.ok).toBe(false);
+
+    state().press(4, 3);
+    state().confirm();
+    expect(state().office?.assets).toHaveLength(2);
+    expect(state().office?.assets[1]).toMatchObject({ uid: 101, tx: 4, ty: 3 });
+  });
+
+  it("does nothing on an invalid confirm", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().press(5, 1);
+    expect(state().ghost?.check.reason).toBe("Outside the office");
+    state().confirm();
+    expect(state().office?.assets).toEqual([]);
+    expect(state().office?.nextUid).toBe(100);
+    expect(state().ghost).not.toBeNull();
+  });
+
+  it("refuses a confirm that would overlap", () => {
+    open([placed(desk, 1, 1)]);
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().press(1, 1);
+    expect(state().ghost?.check.ok).toBe(false);
+    state().confirm();
+    expect(state().office?.assets).toHaveLength(1);
+  });
+
+  it("turns the ghost to a facing the asset has", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().rotate();
+    expect(state().ghost?.facing).toBe("nw");
+    expect(state().ghost?.check.ok).toBe(true);
+  });
+
+  it("nudges and parks the ghost", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().nudge(1, 1);
+    expect(state().ghost).toMatchObject({ tx: 4, ty: 3, parked: true });
+  });
+
+  it("cancels to the select tool", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().cancel();
+    expect(state().ghost).toBeNull();
+    expect(state().tool).toEqual({ kind: "select" });
+  });
+});
+
+describe("moving a placed asset", () => {
+  it("edit then cancel leaves it untouched", () => {
+    const asset = placed(desk, 1, 1);
+    open([asset]);
+    state().edit(1, 1);
+    expect(state().ghost).toMatchObject({ editing: 1, tx: 1, ty: 1, parked: true });
+    expect(state().ghost?.check.ok).toBe(true);
+
+    state().nudge(2, 0);
+    expect(state().ghost).toMatchObject({ tx: 3, ty: 1 });
+    state().cancel();
+
+    expect(state().office?.assets).toEqual([asset]);
+    expect(state().tool).toEqual({ kind: "select" });
+    expect(state().dirty).toBe(false);
+  });
+
+  it("edit, move then confirm puts it in one new place", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    state().nudge(2, 1);
+    state().confirm();
+
+    expect(state().office?.assets).toHaveLength(1);
+    expect(state().office?.assets[0]).toMatchObject({ uid: 1, tx: 3, ty: 2 });
+    expect(state().tool).toEqual({ kind: "select" });
+    expect(state().ghost).toBeNull();
+    expect(state().dirty).toBe(true);
+    expect(state().status).toBe("Moved " + labelOf(desk));
+  });
+
+  it("edit then remove drops the asset", () => {
+    open([placed(desk, 1, 1), placed(desk, 4, 1, 2)]);
+    state().edit(4, 1);
+    expect(state().ghost?.editing).toBe(2);
+    state().remove();
+    expect(state().office?.assets.map((a) => a.uid)).toEqual([1]);
+    expect(state().ghost).toBeNull();
+    expect(state().tool).toEqual({ kind: "select" });
+    expect(state().status).toBe("Removed " + labelOf(desk));
+  });
+
+  it("says when there is nothing on the cell and keeps the ghost", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().press(1, 1);
+    const parked = state().ghost;
+    state().edit(4, 3); // a right-click to look around must not drop the parked placement
+    expect(state().status).toBe("Nothing to edit here");
+    expect(state().ghost).toBe(parked);
+  });
+});
+
+describe("brushes", () => {
+  it("paints a floor cell and its edges only", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(2, 2);
+    expect(state().office?.floor[2 * 6 + 2]).toBe("floor_carpet");
+    expect(state().office?.floor[0]).toBe("floor_wood");
+    state().press(-1, 2);
+    state().press(6, 2);
+    expect(state().office?.floor.filter((f) => f === "floor_carpet")).toHaveLength(1);
+  });
+
+  it("paints a wall on a back-wall cell and refuses an interior one", () => {
+    open();
+    state().setTool({ kind: "wall", theme: "research", window: true });
+    state().press(3, 0);
+    expect(state().office?.walls[3]).toEqual({ theme: "research", window: true });
+
+    state().press(3, 3);
+    expect(state().status).toBe("Walls stand only on the back rows");
+    expect(state().office?.walls[3 * 6 + 3]).toBeNull();
+  });
+
+  it("repaints an asset of the same family", () => {
+    const [a, b] = familyPair();
+    open([placed(a, 1, 1)]);
+    state().setTool({ kind: "paint", asset: b.id });
+    state().press(1, 1);
+    expect(state().office?.assets).toHaveLength(1);
+    expect(state().office?.assets[0]).toMatchObject({ asset: b.id, uid: 1, tx: 1, ty: 1 });
+    expect(state().status).toBe("Repainted " + labelOf(b));
+    expect(state().dirty).toBe(true);
+  });
+
+  it("leaves an asset of another family alone", () => {
+    const [a, b] = familyPair();
+    const other = stranger(b);
+    open([placed(a, 1, 1)]);
+    state().setTool({ kind: "paint", asset: other.id });
+    state().press(1, 1);
+    expect(state().office?.assets[0].asset).toBe(a.id);
+    expect(state().status).not.toBe("");
+    expect(state().dirty).toBe(false);
+  });
+
+  it("paints nothing when the cell already holds that value", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_wood" });
+    state().press(2, 2); // the floor is already wood
+    expect(state().dirty, "a click that paints nothing is no change").toBe(false);
+
+    state().setTool({ kind: "wall", theme: "research", window: true });
+    state().press(3, 0);
+    expect(state().dirty).toBe(true);
+    state().saved("test");
+    state().setTool({ kind: "wall", theme: "research", window: true });
+    state().press(3, 0); // the same wall again: no change
+    expect(state().dirty, "a click that paints nothing is no change").toBe(false);
+  });
+});
+
+describe("stroke", () => {
+  it("paints each cell once per stroke", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+
+    state().press(2, 2);
+    const afterPress = state().office!.floor;
+    state().drag(2, 2);
+    expect(state().office!.floor, "the press already painted it").toBe(afterPress);
+
+    state().drag(2, 3);
+    const afterDrag = state().office!.floor;
+    expect(afterDrag[3 * 6 + 2]).toBe("floor_carpet");
+    state().drag(2, 3);
+    expect(state().office!.floor, "the stroke already painted it").toBe(afterDrag);
+
+    // A new press starts a new stroke: prove it by content, not by the array's identity.
+    state().setTool({ kind: "floor", material: "floor_wood" });
+    state().press(2, 3);
+    expect(state().office!.floor[3 * 6 + 2], "a new press starts a new stroke").toBe("floor_wood");
+  });
+
+  it("paints the cells a fast drag skipped, not a dotted trail", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(1, 1);
+    state().drag(5, 1); // one sample, four cells away: Bresenham fills 2–4
+    for (let tx = 1; tx <= 5; tx++) expect(state().office!.floor[1 * 6 + tx]).toBe("floor_carpet");
+  });
+
+  it("does not paint on a drag with no press before it", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().drag(2, 2); // a sweep in from the asset panel never pressed the canvas
+    expect(state().office!.floor[2 * 6 + 2]).toBe("floor_wood");
+    expect(state().dirty).toBe(false);
+  });
+
+  it("does not paint on a drag with a placement tool", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().drag(2, 2);
+    expect(state().office!.floor[2 * 6 + 2]).toBe("floor_wood");
+    expect(state().dirty).toBe(false);
+  });
+});
+
+describe("hover", () => {
+  it("drags an unparked ghost along and leaves a parked one put", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().hover({ tx: 1, ty: 1 });
+    expect(state().ghost).toMatchObject({ tx: 1, ty: 1 });
+    state().press(1, 1);
+    state().hover({ tx: 3, ty: 3 });
+    expect(state().ghost).toMatchObject({ tx: 1, ty: 1, parked: true });
+    state().hover(null);
+    expect(state().cursor).toBeNull();
+    expect(state().ghost).not.toBeNull();
+  });
+});
+
+describe("the status line explains a red ghost", () => {
+  it("shows the reason while red and clears it when the ghost turns green", () => {
+    open([placed(desk, 1, 1)]);
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().hover({ tx: 1, ty: 1 }); // over the placed desk
+    expect(state().ghost?.check.ok).toBe(false);
+    expect(state().status, "a red ghost says why").toBe(state().ghost?.check.reason);
+
+    state().hover({ tx: 1, ty: 3 }); // free floor
+    expect(state().ghost?.check.ok).toBe(true);
+    expect(state().status, "the reason goes when the ghost is fine again").toBe("");
+  });
+
+  it("keeps another message when the ghost is fine", () => {
+    open();
+    useSandbox.setState({ status: "Saved" });
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    expect(state().ghost?.check.ok).toBe(true);
+    expect(state().status, "a fine ghost does not clobber another message").toBe("Saved");
+  });
+});
+
+describe("tools", () => {
+  it("drops an open edit when the tool changes", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    expect(state().ghost).toBeNull();
+    expect(state().office?.assets[0]).toMatchObject({ tx: 1, ty: 1 });
+  });
+
+  it("creates a ghost where the cursor is", () => {
+    open();
+    state().hover({ tx: 2, ty: 3 });
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    expect(state().ghost).toMatchObject({ tx: 2, ty: 3 });
+  });
+
+  it("select only clears the status", () => {
+    open();
+    useSandbox.setState({ status: "hello" });
+    state().setTool({ kind: "select" } as Tool);
+    state().press(1, 1);
+    expect(state().status).toBe("");
+    expect(state().dirty).toBe(false);
+  });
+});
+
+describe("the just-placed hop signal", () => {
+  it("reports the uid of a confirm exactly once", () => {
+    open();
+    expect(takePlacedUid(), "nothing placed yet").toBeNull();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().press(1, 1);
+    state().confirm();
+    const uid = state().office!.assets[0].uid;
+    expect(takePlacedUid(), "the scene hops the new asset").toBe(uid);
+    expect(takePlacedUid(), "and only once").toBeNull();
+  });
+
+  it("does not report an opened office or a move, so nothing hops on load", () => {
+    open([placed(desk, 1, 1)]);
+    expect(takePlacedUid(), "an open is not a placement").toBeNull();
+    state().edit(1, 1);
+    state().press(4, 3);
+    state().confirm();
+    expect(state().office?.assets[0]).toMatchObject({ tx: 4, ty: 3 });
+    expect(takePlacedUid(), "a move is not a new placement").toBeNull();
+  });
+});
+
+describe("moving a lifted asset with a click", () => {
+  it("edit, then press on another free cell, then confirm", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    expect(state().ghost).toMatchObject({ editing: 1, tx: 1, ty: 1, parked: true });
+
+    // A right-click edit leaves the tool on Select; the click must still move the ghost.
+    expect(state().tool).toEqual({ kind: "select" });
+    state().press(4, 3);
+    expect(state().ghost).toMatchObject({ editing: 1, tx: 4, ty: 3, parked: true });
+    expect(state().ghost?.check.ok).toBe(true);
+
+    state().confirm();
+    expect(state().office?.assets).toHaveLength(1);
+    expect(state().office?.assets[0]).toMatchObject({ uid: 1, tx: 4, ty: 3 });
+    expect(state().office?.nextUid).toBe(100);
+    expect(state().tool).toEqual({ kind: "select" });
+    expect(state().ghost).toBeNull();
+  });
+
+  it("a click on a cell it cannot reach leaves the move invalid instead of committing", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    state().press(5, 1); // a 2-wide desk at x=5 hangs off the 6-wide office
+    expect(state().ghost?.check.ok).toBe(false);
+    expect(state().ghost?.check.reason).toBe("Outside the office");
+    state().confirm();
+    expect(state().office?.assets[0]).toMatchObject({ tx: 1, ty: 1 });
+  });
+});

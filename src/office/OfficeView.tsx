@@ -1,5 +1,5 @@
 import "pixi.js/unsafe-eval"; // Pixi builds shader code with new Function otherwise; the CSP forbids eval.
-import { AnimatedSprite, Application, Container, Rectangle, Sprite, Text, Texture, TextureStyle } from "pixi.js";
+import { AnimatedSprite, Application, Container, Sprite, Text, Texture, TextureStyle } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 import ramps from "../assets/agent-ramps.json";
 import tilesUrl from "../assets/office/tiles.png";
@@ -15,13 +15,13 @@ import { loadSprites, sheetFor, tagFor, type SpriteSet } from "./characters/spri
 import { depthOf, LAYER } from "./depth";
 import { DOOR_HOLD_MS, doorTiles, someoneAt } from "./doors";
 import { spreadPlates } from "./plates";
-import { TILE_H, TILE_W, tileToScreen } from "./iso";
+import { tileToScreen } from "./iso";
+import { mapBounds, placeTile, sliceTiles, type Art, type Tsj } from "./tileArt";
 import type { Facing, OfficeMap } from "./tiled";
 import { ZoomControls } from "./ZoomControls";
 
 TextureStyle.defaultOptions.scaleMode = "nearest";
 
-const WALL_ROOM = 64; // screen px above the map for walls
 const PLATE_CROWD = 10; // above this many mascots, plates show from zoom 4
 /** Height of seat cushions (chairs, sofas, armchairs); a seated body rests one pixel into it (tools/pixel-art/stage.ts). */
 const SEAT_Z = 7;
@@ -44,9 +44,6 @@ type Mascot = {
   phase: number; // bob offset, so floating characters do not bob in step
   handoffAt: number | null; // when one of its helpers last appeared
 };
-
-/** A tile's image and where its anchor (the footprint's front corner) falls inside it. */
-type Art = { t: Texture; ax: number; ay: number };
 
 /** Everything the Pixi scene needs between frames. Lives outside React state: the ticker mutates it 60 times a second. */
 class Scene {
@@ -114,21 +111,10 @@ class Scene {
     img.src = tilesUrl;
     await img.decode();
     const base = Texture.from(img);
-    const tex = new Map<number, Art>();
-    const tsj = JSON.parse(tsjRaw) as { tiles: { id: number; x: number; y: number; width: number; height: number; properties: { name: string; value: string | boolean }[] }[] };
-    for (const t of tsj.tiles) {
-      const p = Object.fromEntries(t.properties.map((q) => [q.name, q.value]));
-      tex.set(t.id + 1, { t: new Texture({ source: base.source, frame: new Rectangle(t.x, t.y, t.width, t.height) }), ax: Number(p.ax), ay: Number(p.ay) });
-    }
+    const tsj = JSON.parse(tsjRaw) as Tsj;
+    const tex = sliceTiles(tsj, base);
     const byName = new Map([...this.map.tiles.entries()].map(([gid, t]) => [t.name, gid]));
-    // Front corner of a footprint whose far corner is (tx, ty) and size w x h.
-    const place = (gid: number, tx: number, ty: number, w: number, h: number) => {
-      const info = tex.get(gid)!;
-      const s = new Sprite(info.t);
-      const p = tileToScreen(tx + w, ty + h);
-      s.position.set(p.x - info.ax, p.y - info.ay);
-      return s;
-    };
+    const place = placeTile.bind(null, tex);
     const ground = new Container();
     const { width: W } = this.map;
     for (const layer of [this.map.floor, this.map.walls]) layer.forEach((gid, i) => gid && ground.addChild(place(gid, i % W, Math.floor(i / W), 1, 1)));
@@ -161,7 +147,7 @@ class Scene {
   /** Map size in art pixels (with room for walls above). */
   private bounds() {
     const { width: W, height: H } = this.map;
-    return { x: -H * (TILE_W / 2), y: -WALL_ROOM, w: (W + H) * (TILE_W / 2), h: (W + H) * (TILE_H / 2) + WALL_ROOM + 8 };
+    return mapBounds(W, H);
   }
 
   fit(): void {
