@@ -7,10 +7,12 @@ import {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle,
 } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
-import { listOffices, readOffice, saveOffice } from "../ipc/backend";
-import { fromTmj, toTmj } from "./format";
+import { listOffices, loadSettings, OFFICE_LAYOUT_PREFIX, readOffice, saveOffice, saveSettings } from "../ipc/backend";
+import { asLayout, fromTmj, toTmj } from "./format";
+import { OfficePicker } from "./OfficePicker";
 import { existingName, nameProblem } from "./presets";
 import { docToOffice, officeToDoc } from "./resolve";
+import { friendlyError, roomStatus, spotsFor } from "./rooms";
 import { useSandbox } from "./store";
 import type { SandboxOffice } from "./types";
 
@@ -33,19 +35,35 @@ interface Confirm {
   onCancel?(): void;
 }
 
-/** New, Save, Save as and Open for the office being edited, plus the dialogs they need. One instance per view. */
+/** New, Save, Save as, Open and Use as live office for the office being edited, plus the dialogs they need. One instance per view. */
 export interface OfficeFiles {
   busy: boolean;
   newOpen: boolean;
   setNewOpen(open: boolean): void;
   newOffice(): void;
-  save(): void;
+  /** Save; `done` runs with the name it was saved under once the file is written. */
+  save(done?: (name: string) => void): void;
   saveAs(): void;
   load(): void;
+  /** Open a saved office by name (the start page's cards; the picker uses it too). */
+  open(name: string): void;
+  /** Back to My Office's start screen; asks first when there are unsaved changes. */
+  back(): void;
+  /** This office, as saved, is the one the live office draws. */
+  live: boolean;
+  /** Make agents work in this office: needs its five rooms, saves it first if it has changes, then sets the layout. */
+  useAsLive(): void;
   dialogs: ReactNode;
 }
 
-export function useOfficeFiles(): OfficeFiles {
+/** `a`, `a and b`, `a, b and c`. */
+const listed = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+
+/**
+ * liveLayout: the layout the live office draws now (App's useOfficeLayout); onLayoutChange reloads it after a save of the
+ * live office or a new choice.
+ */
+export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: string; onLayoutChange(): void }): OfficeFiles {
   const office = useSandbox((s) => s.office);
   const savedName = useSandbox((s) => s.savedName);
   const dirty = useSandbox((s) => s.dirty);
@@ -56,10 +74,9 @@ export function useOfficeFiles(): OfficeFiles {
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [saveAsName, setSaveAsName] = useState("");
   const [loadOpen, setLoadOpen] = useState(false);
-  const [names, setNames] = useState<string[] | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
 
   const setError = (error: string | null) => useFiles.setState({ error });
+  const isLive = (name: string | null) => name !== null && liveLayout === OFFICE_LAYOUT_PREFIX + name;
 
   /**
    * Leaving the view while a save waits on the Replace question: answer it (nothing is written) so the module-scope
@@ -80,14 +97,16 @@ export function useOfficeFiles(): OfficeFiles {
    * no longer the current one, the user edited or opened another office during the write, so the file holds the older
    * state and the office stays dirty. Assumes `busy` is already set by `run`.
    */
-  const persist = async (snapshot: SandboxOffice, name: string, done?: () => void) => {
+  const persist = async (snapshot: SandboxOffice, name: string, done?: (name: string) => void) => {
     // Built inside the task: toTmj throws on a bad doc, so a failure reaches the Alert and saved() never runs.
     const text = toTmj(officeToDoc(snapshot));
     await saveOffice(name, text);
     const store = useSandbox.getState();
     if (store.office === snapshot) store.saved(name);
     else useSandbox.setState({ dirty: true });
-    done?.();
+    // Agents work in this file: redraw the live office from what was just written.
+    if (isLive(name)) onLayoutChange();
+    done?.(name);
   };
 
   /**
@@ -118,7 +137,7 @@ export function useOfficeFiles(): OfficeFiles {
    * Saves `snapshot` under `name`, asking first when a file of that name already exists (in any case: `lab 1` would
    * replace `Lab 1`). One busy flag spans the list call, the question and the write.
    */
-  const saveFlow = (snapshot: SandboxOffice, name: string, done?: () => void) =>
+  const saveFlow = (snapshot: SandboxOffice, name: string, done?: (name: string) => void) =>
     run(async () => {
       const hit = existingName(await listOffices(), name);
       if (hit && !(await askReplace(hit))) return;
@@ -137,13 +156,13 @@ export function useOfficeFiles(): OfficeFiles {
   };
 
   /** Saves the name the office has: a loaded `lab ` saves back to `lab `, because that is its file name. */
-  const save = () => {
+  const save = (done?: (name: string) => void) => {
     if (busy || !office) return;
     const snapshot = office;
     const name = savedName;
     // Already saved under this name (any case): no question, the file is this office's own.
-    if (name !== null && name.toLowerCase() === snapshot.name.toLowerCase()) run(async () => persist(snapshot, name));
-    else saveFlow(snapshot, snapshot.name);
+    if (name !== null && name.toLowerCase() === snapshot.name.toLowerCase()) run(async () => persist(snapshot, name, done));
+    else saveFlow(snapshot, snapshot.name, done);
   };
 
   const saveAs = () => {
@@ -163,13 +182,6 @@ export function useOfficeFiles(): OfficeFiles {
     saveFlow(snapshot, name, done);
   };
 
-  /** A fresh list each time, so a file saved a moment ago is there. A failure shows the error alone, not "none yet". */
-  const refresh = () =>
-    listOffices().then(
-      (list) => setNames([...list].sort()),
-      (e) => setError(String(e)),
-    );
-
   const openSaved = (name: string) =>
     run(async () => {
       const parsed = fromTmj(await readOffice(name));
@@ -184,16 +196,48 @@ export function useOfficeFiles(): OfficeFiles {
     if (busy) return;
     guardDirty(() => {
       useFiles.setState({ error: null });
-      setNames(null);
-      setPicked(null);
       setLoadOpen(true);
-      void refresh();
     });
   };
 
   const newOffice = () => {
     if (busy) return;
     guardDirty(() => setNewOpen(true));
+  };
+
+  const back = () => {
+    if (busy) return;
+    guardDirty(() => useSandbox.getState().close());
+  };
+
+  /** Points Settings at a saved office and redraws the live office from it. */
+  const goLive = async (name: string) => {
+    try {
+      const settings = await loadSettings();
+      await saveSettings({ ...settings, layout: OFFICE_LAYOUT_PREFIX + name });
+      onLayoutChange();
+      useSandbox.getState().say(`Agents now work in ${name}`);
+    } catch (e) {
+      setError(String(e));
+    }
+  };
+
+  const useAsLive = () => {
+    if (busy || !office) return;
+    const doc = officeToDoc(office);
+    const check = asLayout(doc);
+    if ("errors" in check) {
+      // The checklist shows what is missing; the status line names it at once.
+      const st = useSandbox.getState();
+      st.setTab("rooms");
+      const missing = roomStatus(office.rooms, spotsFor(doc))
+        .filter((l) => l.kind.required && !(l.room && l.spots > 0))
+        .map((l) => l.kind.label);
+      st.say(missing.length ? `Mark ${listed(missing)} first, each with a seat` : friendlyError(check.errors[0]));
+      return;
+    }
+    if (dirty || savedName === null) save((name) => void goLive(name));
+    else void goLive(savedName);
   };
 
   const anyDialog = newOpen || saveAsOpen || loadOpen || confirm !== null;
@@ -205,7 +249,7 @@ export function useOfficeFiles(): OfficeFiles {
 
   const dialogs = (
     <>
-      {!anyDialog && errorLine}
+      {!anyDialog && errorLine && <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 mx-auto w-fit max-w-[min(36rem,calc(100%-2rem))] [&>*]:pointer-events-auto">{errorLine}</div>}
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) { setConfirm(null); confirm?.onCancel?.(); } }}>
         <AlertDialogContent>
           <div className="grid gap-1">
@@ -230,58 +274,51 @@ export function useOfficeFiles(): OfficeFiles {
 
       <Dialog open={saveAsOpen} onOpenChange={(open) => { setSaveAsOpen(open); if (!open) setError(null); }}>
         <DialogContent aria-label="Save office as">
-          <div className="grid gap-1">
-            <DialogTitle>Save as</DialogTitle>
-            <DialogDescription>A new file name in the offices folder.</DialogDescription>
-          </div>
-          <div className="grid gap-1.5">
-            <label htmlFor="save-as-name" className="text-sm font-medium text-foreground">Name</label>
-            <Input
-              id="save-as-name"
-              value={saveAsName}
-              onChange={(e) => setSaveAsName(e.target.value)}
-              aria-invalid={!nameOk}
-              aria-describedby="save-as-name-hint"
-            />
-            <p id="save-as-name-hint" className="text-xs text-muted-foreground">{nameIssue ?? "This is also the file name."}</p>
-          </div>
-          {errorLine}
-          <div className="flex justify-end gap-2">
-            <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button onClick={confirmSaveAs} disabled={busy || !nameOk || confirm !== null}>Save</Button>
-          </div>
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              confirmSaveAs();
+            }}
+          >
+            <div className="grid gap-1">
+              <DialogTitle>Save as</DialogTitle>
+              <DialogDescription>A new file name in the offices folder.</DialogDescription>
+            </div>
+            <div className="grid gap-1.5">
+              <label htmlFor="save-as-name" className="text-sm font-medium text-foreground">Name</label>
+              <Input
+                id="save-as-name"
+                value={saveAsName}
+                onChange={(e) => setSaveAsName(e.target.value)}
+                aria-invalid={!nameOk}
+                aria-describedby="save-as-name-hint"
+              />
+              <p id="save-as-name-hint" className="text-xs text-muted-foreground">{nameIssue ?? "This is also the file name."}</p>
+            </div>
+            {errorLine}
+            <div className="flex justify-end gap-2">
+              <DialogClose render={<Button type="button" variant="outline">Cancel</Button>} />
+              <Button type="submit" disabled={busy || !nameOk || confirm !== null}>Save</Button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={loadOpen} onOpenChange={(open) => { setLoadOpen(open); if (!open) setError(null); }}>
-        <DialogContent aria-label="Open a saved office">
-          <div className="grid gap-1">
-            <DialogTitle>Open office</DialogTitle>
-            <DialogDescription>One of the offices saved on this computer.</DialogDescription>
-          </div>
-          <div className="grid max-h-64 gap-1 overflow-y-auto">
-            {names === null ? (
-              // A failed list stays here and shows only its error below: "No saved offices yet" would say they are gone.
-              <p className="text-sm text-muted-foreground">{error ? "The saved offices could not be read." : "Loading…"}</p>
-            ) : names.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No saved offices yet</p>
-            ) : (
-              names.map((name) => (
-                <Button key={name} variant="ghost" aria-pressed={picked === name} onClick={() => setPicked(name)} className="justify-start">
-                  {name}
-                </Button>
-              ))
-            )}
-          </div>
-          {errorLine}
-          <div className="flex justify-end gap-2">
-            <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button onClick={() => picked && openSaved(picked)} disabled={busy || !picked}>Open</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <OfficePicker
+        open={loadOpen}
+        onOpenChange={(open) => { setLoadOpen(open); if (!open) setError(null); }}
+        onOpen={openSaved}
+        onNew={() => {
+          setLoadOpen(false);
+          setNewOpen(true);
+        }}
+        liveLayout={liveLayout}
+        busy={busy}
+        error={errorLine || null}
+      />
     </>
   );
 
-  return { busy, newOpen, setNewOpen, newOffice, save, saveAs, load, dialogs };
+  return { busy, newOpen, setNewOpen, newOffice, save, saveAs, load, open: openSaved, back, live: !dirty && isLive(savedName), useAsLive, dialogs };
 }

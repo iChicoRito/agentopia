@@ -43,6 +43,10 @@
   --color-negative: light-dark(var(--color-red-800), var(--color-red-300));
   /* thinking states (planning, designing, researching): a fifth status hue next to info, attention, positive, negative */
   --color-working: light-dark(var(--color-violet-700), var(--color-violet-300));
+  /* My Office only: the warm accent of the active tool and the asset in hand. The edge keeps 3:1 on either surface. */
+  --color-selected: var(--color-amber-400);
+  --color-selected-edge: light-dark(var(--color-amber-600), var(--color-amber-300));
+  --color-selected-foreground: var(--color-zinc-950);
 }
 
 /* REUI base-nova tokens from reui-template. */

@@ -1,11 +1,16 @@
-import { DEFAULT_TSJ } from "../office/layout";
-import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, type DocObject, type OfficeDoc } from "./types";
+import { DEFAULT_TSJ, parseLayout } from "../office/layout";
+import type { OfficeMap } from "../office/tiled";
+import { roomKind, roomsOverlap, spotsFor } from "./rooms";
+import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, type DocObject, type OfficeDoc, type Room } from "./types";
 
 /**
  * The saved form of a My Office office: the same five-layer Tiled map the art tool writes (`tools/pixel-art/tiled.ts`).
  * The office loader (`src/office/tiled.ts`) must read it too, which is why the furniture position is `(tx + w) * 16`
  * and the gids are the tileset's ids plus one. The file names `tiles.tsj` but `offices\` holds no tileset, so opening
  * one in Tiled needs `tiles.tsj` and `tiles.png` beside it (copy both from the layouts folder).
+ *
+ * Rooms (ADR-0017): `areas` holds the marked rooms, and `interactions` the spots derived from them (`spotsFor`), so the
+ * live office reads a saved office like any layout. Interactions are never read back: the rooms are the truth.
  */
 export const FORMAT_VERSION = 1;
 
@@ -40,10 +45,11 @@ export function toTmj(doc: OfficeDoc): string {
   const { width, height } = doc;
   const layer = (name: string, data: unknown[]) => ({ type: "tilelayer", name, id: 0, visible: true, opacity: 1, x: 0, y: 0, width, height, data });
   const group = (name: string, objects: object[]) => ({ type: "objectgroup", name, id: 0, visible: true, opacity: 1, x: 0, y: 0, objects });
-  const furniture = array(doc.furniture).map((f, i) => {
+  let oid = 1;
+  const furniture = array(doc.furniture).map((f) => {
     const o = f as DocObject;
     return {
-      id: i + 1,
+      id: oid++,
       gid: o.gid,
       x: (o.tx + o.w) * TH,
       y: (o.ty + o.h) * TH,
@@ -56,13 +62,32 @@ export function toTmj(doc: OfficeDoc): string {
       ...(o.uid === null ? {} : { properties: [{ name: "uid", type: "int", value: o.uid }] }),
     };
   });
+  // As the art tool writes them (tools/pixel-art/tiled.ts): rectangles and points in tileheight units.
+  const areas = array(doc.areas).map((a) => {
+    const r = a as Room;
+    return { id: oid++, name: r.area, type: "", x: r.tx * TH, y: r.ty * TH, width: r.w * TH, height: r.h * TH, rotation: 0, visible: true };
+  });
+  const str = (name: string, value: string) => ({ name, type: "string", value });
+  const walls = array(doc.walls) as number[];
+  const interactions = spotsFor({ width, height, walls, furniture: array(doc.furniture) as DocObject[], areas: array(doc.areas) as Room[] }).map((p) => ({
+    id: oid++,
+    name: "",
+    type: "",
+    point: true,
+    rotation: 0,
+    visible: true,
+    width: 0,
+    height: 0,
+    x: (p.tx + 0.5) * TH,
+    y: (p.ty + 0.5) * TH,
+    properties: [str("area", p.area), str("facing", p.facing), str("anim", p.anim), ...(p.role ? [str("role", p.role)] : [])],
+  }));
   const layers = [
     layer("floor", array(doc.floor)),
     layer("walls", array(doc.walls)),
     group("furniture", furniture),
-    // Empty by contract: My Office has no rooms or interaction points.
-    group("areas", []),
-    group("interactions", []),
+    group("areas", areas),
+    group("interactions", interactions),
   ];
   layers.forEach((l, i) => (l.id = i + 1));
   const tmj = {
@@ -77,7 +102,7 @@ export function toTmj(doc: OfficeDoc): string {
     tileheight: TH,
     infinite: false,
     nextlayerid: layers.length + 1,
-    nextobjectid: furniture.length + 1,
+    nextobjectid: oid,
     layers,
     tilesets: [{ firstgid: 1, source: "tiles.tsj" }],
     properties: [
@@ -134,7 +159,37 @@ export function fromTmj(text: string): { doc: OfficeDoc } | { errors: string[] }
       });
       grid[name] = data as number[];
     }
-    // areas and interactions are empty by contract: ignored, not required.
+    // Interactions are derived from the rooms on every save, so they are never read back.
+    const rooms: Room[] = [];
+    for (const o of array(layer("areas")?.objects as unknown[])) {
+      const obj = o as Json;
+      const kind = roomKind(String(obj.name));
+      if (!kind) {
+        errors.push(`unknown room "${String(obj.name)}"`);
+        continue;
+      }
+      const [rx, ry, rw, rh] = [obj.x, obj.y, obj.width, obj.height].map((v) => Number(v) / TH);
+      if (![rx, ry, rw, rh].every(Number.isInteger) || rw < 1 || rh < 1) {
+        errors.push(`room "${kind.id}" is not on whole tiles`);
+        continue;
+      }
+      if (rx < 0 || ry < 0 || rx + rw > w || ry + rh > h) {
+        errors.push(`room "${kind.id}" is outside the ${w}×${h} office`);
+        continue;
+      }
+      const room: Room = { area: kind.id, tx: rx, ty: ry, w: rw, h: rh };
+      // One rectangle per room, no shared cell: the live office must know which room a spot is in.
+      if (rooms.some((r) => r.area === room.area)) {
+        errors.push(`room "${kind.id}" is marked twice`);
+        continue;
+      }
+      const hit = roomsOverlap(rooms, room);
+      if (hit) {
+        errors.push(`rooms "${kind.id}" and "${hit.area}" overlap`);
+        continue;
+      }
+      rooms.push(room);
+    }
     const furniture: DocObject[] = [];
     for (const o of array(layer("furniture")?.objects as unknown[])) {
       const obj = o as Json;
@@ -181,9 +236,22 @@ export function fromTmj(text: string): { doc: OfficeDoc } | { errors: string[] }
         floor: grid.floor as number[],
         walls: grid.walls as number[],
         furniture,
+        areas: rooms,
       },
     };
   } catch (e) {
     return { errors: [`not a Tiled map: ${e instanceof Error ? e.message : String(e)}`] };
+  }
+}
+
+/**
+ * The office as the live office would load it, or why it cannot be one: the same `parseLayout` (and so
+ * `validateLayout`) Settings runs on a layout. Never throws.
+ */
+export function asLayout(doc: OfficeDoc): { map: OfficeMap } | { errors: string[] } {
+  try {
+    return parseLayout(toTmj(doc), DEFAULT_TSJ);
+  } catch (e) {
+    return { errors: [e instanceof Error ? e.message : String(e)] };
   }
 }

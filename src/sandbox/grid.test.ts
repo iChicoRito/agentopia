@@ -12,6 +12,7 @@ const office = (assets: PlacedAsset[], width = 6, height = 5): SandboxOffice => 
   walls: Array<WallPaint | null>(width * height).fill(null),
   assets,
   nextUid: 100,
+  rooms: [],
 });
 
 const find = (pred: (a: CatalogAsset) => boolean): CatalogAsset => {

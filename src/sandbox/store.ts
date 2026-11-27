@@ -2,7 +2,9 @@
 import { create } from "zustand";
 import { assetById } from "./catalog";
 import { assetAt, cellsOnLine, check, isWallCell } from "./grid";
-import { ROTATE_CW, type Facing, type Ghost, type PlacedAsset, type SandboxOffice, type SandboxState } from "./types";
+import { OFFICE_TYPES } from "./presets";
+import { rectBetween, roomKind, roomsOverlap } from "./rooms";
+import { ROTATE_CW, type Facing, type Ghost, type PlacedAsset, type Room, type RoomDraft, type SandboxOffice, type SandboxState } from "./types";
 
 /**
  * The brush stroke in progress. `active` is set by a press on the canvas, so a sweep that started
@@ -14,6 +16,9 @@ let painted = new Set<string>();
 
 /** The uid the last `confirm` placed, for the scene's hop. Read once and cleared: an explicit signal, not a guess. */
 let placedUid: number | null = null;
+
+/** The cell a room drag started on; null when no room is being drawn. */
+let roomAnchor: { tx: number; ty: number } | null = null;
 
 /** The asset just placed, for the scene to hop; null when nothing was placed since the last call. */
 export function takePlacedUid(): number | null {
@@ -61,6 +66,20 @@ const label = (asset: string): string => assetById(asset)?.label ?? asset;
 /** A copy of the office with a field replaced: the grid cache keys on array identity. */
 const withOffice = (office: SandboxOffice, patch: Partial<SandboxOffice>): SandboxOffice => ({ ...office, ...patch });
 
+const roomLabel = (area: string): string => roomKind(area)?.label ?? area;
+
+/** A room rectangle checked against the other rooms: one area per cell, so the live office knows where a spot is. */
+function draftOf(office: SandboxOffice, room: Room): RoomDraft {
+  const hit = roomsOverlap(office.rooms, room);
+  return { room, ok: !hit, reason: hit ? "Overlaps " + roomLabel(hit.area) : null };
+}
+
+/** The brushes a fresh office starts with: its type's floor and walls, so F and W paint what is already there. */
+function brushOf(office: SandboxOffice): SandboxState["brush"] {
+  const type = OFFICE_TYPES.find((t) => t.id === office.type) ?? OFFICE_TYPES[0];
+  return { floor: type.floor, wall: { theme: type.theme, window: type.windows } };
+}
+
 export const useSandbox = create<SandboxState>()((set, get) => {
   /** Paint one floor or wall cell. Shared by press and drag so their rules cannot drift. */
   const paintCell = (tx: number, ty: number): void => {
@@ -87,6 +106,22 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     set({ office: withOffice(office, { walls }), dirty: true });
   };
 
+  /**
+   * Erase the top asset on one cell. Its whole footprint then counts as done for this stroke, so the mat under a
+   * removed desk stays until the next stroke. Shared by press and drag, like paintCell.
+   */
+  const eraseCell = (tx: number, ty: number): void => {
+    const { office } = get();
+    if (!office || painted.has(`${tx},${ty}`)) return;
+    painted.add(`${tx},${ty}`);
+    const there = assetAt(office, tx, ty);
+    if (!there) return;
+    const view = assetById(there.asset)?.views[there.facing];
+    for (let y = there.ty; y < there.ty + (view?.h ?? 1); y++)
+      for (let x = there.tx; x < there.tx + (view?.w ?? 1); x++) painted.add(`${x},${y}`);
+    set({ office: withOffice(office, { assets: office.assets.filter((a) => a.uid !== there.uid) }), dirty: true, status: "Removed " + label(there.asset) });
+  };
+
   return {
     office: null,
     savedName: null,
@@ -95,10 +130,14 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     ghost: null,
     cursor: null,
     status: "",
+    tab: "floors",
+    roomDraft: null,
+    brush: { floor: "floor_wood", wall: { theme: "hall", window: false } },
 
     open: (office, fromFile) => {
       stroke = { active: false, last: null };
       placedUid = null;
+      roomAnchor = null;
       set({
         office,
         savedName: fromFile ? office.name : null,
@@ -107,23 +146,40 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         ghost: null,
         cursor: null,
         status: "",
+        roomDraft: null,
+        brush: brushOf(office),
       });
     },
 
     saved: (name) =>
       set((s) => (s.office ? { office: withOffice(s.office, { name }), savedName: name, dirty: false } : { savedName: name, dirty: false })),
 
+    close: () => {
+      stroke = { active: false, last: null };
+      placedUid = null;
+      roomAnchor = null;
+      set({ office: null, savedName: null, dirty: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "", roomDraft: null });
+    },
+
     setTool: (tool) => {
       painted = new Set();
       stroke = { active: false, last: null };
+      roomAnchor = null;
       set((s) => {
-        if (!s.office || tool.kind !== "place") return { tool, ghost: null };
+        // The brush remembers its last material and paint, so the F and W keys bring back what the user had.
+        const brush =
+          tool.kind === "floor" ? { ...s.brush, floor: tool.material } : tool.kind === "wall" ? { ...s.brush, wall: { theme: tool.theme, window: tool.window } } : s.brush;
+        if (!s.office || tool.kind !== "place") return { tool, ghost: null, roomDraft: null, brush };
         // An edit changed nothing yet, so dropping its ghost above is the whole restore.
         const at = s.cursor ?? { tx: Math.floor(s.office.width / 2), ty: Math.floor(s.office.height / 2) };
         const ghost = ghostAt(s.office, tool.asset, tool.facing, at.tx, at.ty, null, false);
-        return { tool, ...withGhost(s.ghost, ghost, s.status) };
+        return { tool, brush, roomDraft: null, ...withGhost(s.ghost, ghost, s.status) };
       });
     },
+
+    setTab: (tab) => set({ tab }),
+
+    say: (status) => set({ status }),
 
     hover: (cell) =>
       set((s) => {
@@ -153,7 +209,20 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         return;
       }
       if (tool.kind === "select") {
-        set({ status: "" });
+        // A click on a placed asset picks it up to move, turn or remove, as a right-click does. Empty floor: nothing.
+        const there = assetAt(s.office, tx, ty);
+        set(there ? { ghost: ghostAt(s.office, there.asset, there.facing, there.tx, there.ty, there.uid, true), status: "" } : { status: "" });
+        return;
+      }
+      if (tool.kind === "pan") return;
+      if (tool.kind === "erase") {
+        stroke = { active: true, last: { tx, ty } };
+        eraseCell(tx, ty);
+        return;
+      }
+      if (tool.kind === "room") {
+        roomAnchor = { tx, ty };
+        set({ roomDraft: draftOf(s.office, rectBetween(tool.area, roomAnchor, roomAnchor)) });
         return;
       }
       if (tool.kind === "floor" || tool.kind === "wall") {
@@ -186,17 +255,48 @@ export const useSandbox = create<SandboxState>()((set, get) => {
 
     drag: (tx, ty) => {
       const s = get();
-      if (!s.office || (s.tool.kind !== "floor" && s.tool.kind !== "wall")) return;
+      if (!s.office) return;
+      const tool = s.tool;
+      if (tool.kind === "room") {
+        // Only a drag that began with a press on the canvas draws, as for the brushes.
+        if (!roomAnchor) return;
+        const room = rectBetween(tool.area, roomAnchor, { tx, ty });
+        const was = s.roomDraft?.room;
+        if (was && was.tx === room.tx && was.ty === room.ty && was.w === room.w && was.h === room.h) return;
+        set({ roomDraft: draftOf(s.office, room) });
+        return;
+      }
+      if (tool.kind !== "floor" && tool.kind !== "wall" && tool.kind !== "erase") return;
       // Only a stroke that began with a press on the canvas paints, so a sweep from the panel does nothing.
       if (!stroke.active || !stroke.last) return;
       // Fill the cells the pointer skipped, so a fast stroke is a line and not a dotted trail.
       for (const [x, y] of cellsOnLine(stroke.last, { tx, ty })) {
+        if (tool.kind === "erase") {
+          eraseCell(x, y);
+          continue;
+        }
         const key = `${x},${y}`;
         if (painted.has(key)) continue;
         painted.add(key);
         paintCell(x, y);
       }
       stroke.last = { tx, ty };
+    },
+
+    release: () => {
+      stroke = { active: false, last: null };
+      roomAnchor = null;
+      const { office, roomDraft } = get();
+      if (!roomDraft) return;
+      if (!office || !roomDraft.ok) {
+        // The refused rectangle goes; its reason stays on the status line.
+        set({ roomDraft: null, status: roomDraft.reason ?? "" });
+        return;
+      }
+      const room = roomDraft.room;
+      // One rectangle per room: drawing a room again moves it.
+      const rooms = [...office.rooms.filter((r) => r.area !== room.area), room];
+      set({ office: withOffice(office, { rooms }), dirty: true, roomDraft: null, status: "Marked " + roomLabel(room.area) });
     },
 
     rotate: () =>
@@ -252,7 +352,8 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     // An edit never touched the office, so there is nothing to put back: dropping the ghost is the restore.
     cancel: () => {
       stroke = { active: false, last: null };
-      set({ ghost: null, tool: { kind: "select" }, status: "" });
+      roomAnchor = null;
+      set({ ghost: null, tool: { kind: "select" }, status: "", roomDraft: null });
     },
 
     edit: (tx, ty) =>
@@ -278,6 +379,12 @@ export const useSandbox = create<SandboxState>()((set, get) => {
           dirty: true,
           status: "Removed " + label(s.ghost.asset),
         };
+      }),
+
+    removeRoom: (area) =>
+      set((s) => {
+        if (!s.office || !s.office.rooms.some((r) => r.area === area)) return s;
+        return { office: withOffice(s.office, { rooms: s.office.rooms.filter((r) => r.area !== area) }), dirty: true, status: "Cleared " + roomLabel(area) };
       }),
   };
 });

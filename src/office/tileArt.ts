@@ -1,13 +1,12 @@
 import { Rectangle, Sprite, Texture } from "pixi.js";
-import { TILE_H, TILE_W, tileToScreen } from "./iso";
+import { tileToScreen } from "./iso";
 
 export type Tsj = { tiles: { id: number; x: number; y: number; width: number; height: number;
   properties: { name: string; value: string | boolean }[] }[] };
 /** A tile's image and where its anchor (the footprint's front corner) falls inside it. */
 export type Art = { t: Texture; ax: number; ay: number };
-/** Screen px reserved above the map for the back walls. */
-export const WALL_ROOM = 64;
-export type Bounds = { x: number; y: number; w: number; h: number };
+// Pixi-free, so pictures drawn without Pixi (src/sandbox/picture.ts) share them.
+export { mapBounds, WALL_ROOM, type Bounds } from "./iso";
 
 /** Atlas rectangle of every tile, keyed by gid (tsj id + 1). */
 export function tileRects(tsj: Tsj): Map<number, { x: number; y: number; w: number; h: number }> {
@@ -35,9 +34,4 @@ export function placeTile(art: Map<number, Art>, gid: number, tx: number, ty: nu
   const p = tileToScreen(tx + w, ty + h);
   s.position.set(p.x - info.ax, p.y - info.ay);
   return s;
-}
-
-/** Map size in art pixels (with room for walls above). */
-export function mapBounds(width: number, height: number): Bounds {
-  return { x: -height * (TILE_W / 2), y: -WALL_ROOM, w: (width + height) * (TILE_W / 2), h: (width + height) * (TILE_H / 2) + WALL_ROOM + 8 };
 }

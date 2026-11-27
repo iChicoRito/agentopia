@@ -48,6 +48,48 @@ for (const t of RAW) {
   VIEW_GID.set(key(asset, facing as Facing), gid);
 }
 
+/**
+ * Per-tile facts a doc does not carry. ax/ay: where the footprint's front corner falls inside the tile image.
+ * layer: "ground" draws under every object, "front" over its tile. front: a seat's overlay (backrest, sofa arm).
+ * seat and blocks as `loadOffice` reads them: `blocks` stays undefined when the tile does not say.
+ */
+export interface TileMeta {
+  ax: number;
+  ay: number;
+  layer: "ground" | "front" | null;
+  front: number | null;
+  seat: boolean;
+  blocks: boolean | undefined;
+}
+
+const META = new Map<number, TileMeta>();
+{
+  const byName = new Map<string, number>();
+  for (const t of RAW) {
+    const name = t.properties.find((p) => p.name === "name")?.value;
+    if (typeof name === "string") byName.set(name, t.id + 1);
+  }
+  for (const t of RAW) {
+    const p = new Map(t.properties.map((x) => [x.name, x.value]));
+    const layer = p.get("layer");
+    const front = p.get("front");
+    const blocks = p.get("blocks");
+    META.set(t.id + 1, {
+      ax: Number(p.get("ax")),
+      ay: Number(p.get("ay")),
+      layer: layer === "ground" || layer === "front" ? layer : null,
+      front: typeof front === "string" ? (byName.get(front) ?? null) : null,
+      seat: p.get("seat") === true,
+      blocks: typeof blocks === "boolean" ? blocks : undefined,
+    });
+  }
+}
+
+/** The renderer's and the room rules' facts about one tile; undefined for a gid the tileset lacks. */
+export function tileMeta(gid: number): TileMeta | undefined {
+  return META.get(gid);
+}
+
 // ---- floors: base gid, then _l, _r, _lr (all verified contiguous in FACTS-P3.md)
 
 const FLOOR_SPEC: readonly [id: string, label: string, base: number][] = [

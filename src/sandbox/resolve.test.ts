@@ -21,6 +21,7 @@ function office(width: number, height: number, floor = "floor_wood", type: Sandb
     walls: new Array(width * height).fill(null),
     assets: [],
     nextUid: 1,
+    rooms: [],
   };
 }
 
@@ -502,5 +503,25 @@ describe("docToOffice accepts hand-made furniture arrangements", () => {
     const doc = officeToDoc(office(12, 8));
     doc.furniture = [{ gid: gid("chair", "sw"), tx: 2, ty: 2, w: 1, h: 1, uid: 2_147_483_647 }];
     expect(read(doc).assets[0].uid).toBe(2_147_483_647);
+  });
+});
+
+describe("rooms in the doc (ADR-0017)", () => {
+  it("carries_the_rooms_both_ways_as_copies", () => {
+    const o = { ...office(10, 10), rooms: [{ area: "lounge" as const, tx: 1, ty: 1, w: 3, h: 2 }] };
+    const doc = officeToDoc(o);
+    expect(doc.areas).toEqual(o.rooms);
+    // A copy: editing the doc must never reach the office in the store.
+    expect(doc.areas[0]).not.toBe(o.rooms[0]);
+    const back = docToOffice(doc, "x");
+    expect("errors" in back).toBe(false);
+    if ("errors" in back) return;
+    expect(back.office.rooms).toEqual(o.rooms);
+  });
+
+  it("reads_a_doc_without_rooms_as_an_office_without_rooms", () => {
+    const doc = officeToDoc(office(10, 10));
+    const back = docToOffice({ ...doc, areas: undefined as unknown as OfficeDoc["areas"] }, "x");
+    expect("errors" in back ? back.errors : back.office.rooms).toEqual([]);
   });
 });

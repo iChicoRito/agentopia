@@ -4,7 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { HistoryView } from "./history/HistoryView";
 import { ReplayBar } from "./history/ReplayBar";
-import { connectBackend, getReplay, loadMonitorStatus, loadSettings, onCompact, onWindowVisible, readLayout, setCompact, type MonitorStatus, type ReplayData, type SessionSummary } from "./ipc/backend";
+import { connectBackend, getReplay, loadMonitorStatus, loadSettings, OFFICE_LAYOUT_PREFIX, onCompact, onWindowVisible, readLayout, readOffice, setCompact, type MonitorStatus, type ReplayData, type SessionSummary } from "./ipc/backend";
 import { BUILTIN_MAP, DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
 import type { OfficeMap } from "./office/tiled";
 import { OfficeView } from "./office/OfficeView";
@@ -46,24 +46,31 @@ function useMonitorStatus(): [MonitorStatus | null, () => void] {
   return [status, () => setReloads((n) => n + 1)];
 }
 
-/** The office map chosen in Settings: the Default office, the Built-in office, or a checked custom layout (with the reason when a layout failed). */
-function useOfficeLayout(): { map: OfficeMap; name: string; error: string | null; reload(): void } {
-  const [state, setState] = useState<{ map: OfficeMap; name: string; error: string | null }>({ map: DEFAULT_MAP, name: "default", error: null });
+/**
+ * The office map chosen in Settings: the Default office, the Built-in office, a checked custom layout, or an office
+ * saved from My Office (`@office:<name>`, ADR-0017), with the reason when one failed. `key` changes with every load,
+ * so a re-saved office of the same name is drawn again (the office scene reads its map once).
+ */
+function useOfficeLayout(): { map: OfficeMap; name: string; key: string; error: string | null; reload(): void } {
+  const [state, setState] = useState<{ map: OfficeMap; name: string; error: string | null; load: number }>({ map: DEFAULT_MAP, name: "default", error: null, load: 0 });
   const [loads, setLoads] = useState(0);
   useEffect(() => {
     let alive = true;
-    const use = (next: { map: OfficeMap; name: string; error: string | null }) => alive && setState(next);
-    const fallback = (layout: string, why: string) => use({ map: DEFAULT_MAP, name: "default", error: `Layout "${layout}" is not used: ${why}` });
+    const use = (next: { map: OfficeMap; name: string; error: string | null }) => alive && setState({ ...next, load: loads });
     loadSettings()
       .then(async ({ layout }) => {
         if (layout === "default") return use({ map: DEFAULT_MAP, name: "default", error: null });
         if (layout === "@builtin") return use({ map: BUILTIN_MAP, name: "@builtin", error: null });
+        const office = layout.startsWith(OFFICE_LAYOUT_PREFIX) ? layout.slice(OFFICE_LAYOUT_PREFIX.length) : null;
+        const fallback = (why: string) =>
+          use({ map: DEFAULT_MAP, name: "default", error: `${office !== null ? `My office "${office}"` : `Layout "${layout}"`} is not used: ${why}` });
         try {
-          const r = parseLayout(await readLayout(layout), DEFAULT_TSJ);
+          // A saved office passes the same check as a layout: its rooms and spots must make a walkable office.
+          const r = parseLayout(await (office !== null ? readOffice(office) : readLayout(layout)), DEFAULT_TSJ);
           if ("map" in r) use({ map: r.map, name: layout, error: null });
-          else fallback(layout, r.errors.join("; "));
+          else fallback(r.errors.join("; "));
         } catch (e) {
-          fallback(layout, String(e));
+          fallback(String(e));
         }
       })
       .catch(() => {});
@@ -71,7 +78,7 @@ function useOfficeLayout(): { map: OfficeMap; name: string; error: string | null
       alive = false;
     };
   }, [loads]);
-  return { ...state, reload: () => setLoads((n) => n + 1) };
+  return { map: state.map, name: state.name, error: state.error, key: `${state.name}#${state.load}`, reload: () => setLoads((n) => n + 1) };
 }
 
 /** A boolean UI preference kept across restarts (panel open or closed). */
@@ -221,11 +228,11 @@ function App() {
                 {!compact && <AgentList open={agentsOpen} onToggle={toggleAgents} />}
                 <main className="relative min-h-0 min-w-0 flex-1" aria-label="Office">
                   <div className="h-full" inert={replay !== null} aria-hidden={replay ? true : undefined}>
-                    <Office key={layout.name} map={layout.map} active={officeShown && visible && !replay} store={useAgents} />
+                    <Office key={layout.key} map={layout.map} active={officeShown && visible && !replay} store={useAgents} />
                   </div>
                   {replay && (
                     <div key={replay.id} className="absolute inset-0">
-                      <Office key={layout.name} map={layout.map} active={officeShown && visible} store={useReplayAgents} />
+                      <Office key={layout.key} map={layout.map} active={officeShown && visible} store={useReplayAgents} />
                       <ReplayBar title={replay.session.title ?? replay.session.sessionId} frames={replay.data.frames} truncated={replay.data.truncated} onStop={() => setReplay(null)} />
                     </div>
                   )}
@@ -245,7 +252,7 @@ function App() {
               {!compact && view === "integrations" && <Integrations status={status} onHooksChanged={reloadStatus} />}
               {!compact && view === "settings" && <SettingsView theme={theme} onThemeChange={changeTheme} layoutError={layout.error} onLayoutChange={layout.reload} />}
               {!compact && view === "history" && <HistoryView onReplay={startReplay} busyKey={replayLoading} replayError={replayError} />}
-              {!compact && view === "myoffice" && <MyOfficeView />}
+              {!compact && view === "myoffice" && <MyOfficeView liveLayout={layout.name} onLayoutChange={layout.reload} />}
             </div>
             {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
           </div>

@@ -12,6 +12,7 @@ const fresh = (assets: PlacedAsset[] = [], width = 6, height = 5): SandboxOffice
   walls: Array<WallPaint | null>(width * height).fill(null),
   assets,
   nextUid: 100,
+  rooms: [],
 });
 
 const open = (assets: PlacedAsset[] = []) => useSandbox.getState().open(fresh(assets), false);
@@ -428,5 +429,137 @@ describe("moving a lifted asset with a click", () => {
     expect(state().ghost?.check.reason).toBe("Outside the office");
     state().confirm();
     expect(state().office?.assets[0]).toMatchObject({ tx: 1, ty: 1 });
+  });
+});
+
+describe("prompt-09 tools: eraser, select click, hand, rooms, brush memory", () => {
+  const chair = ASSETS.find((a) => a.id === "task_chair")!;
+  const mat = (uid: number, tx: number, ty: number): PlacedAsset => ({ uid, asset: "mat", facing: "sw", tx, ty });
+  const drawRoom = (area: "lounge" | "engineering", from: [number, number], to: [number, number]) => {
+    state().setTool({ kind: "room", area });
+    state().press(...from);
+    state().drag(...to);
+    state().release();
+  };
+
+  it("erases_the_top_asset_and_keeps_the_mat_beneath_until_the_next_stroke", () => {
+    open([placed(desk, 1, 1, 1), mat(2, 1, 1)]);
+    state().setTool({ kind: "erase" });
+    state().press(1, 1);
+    expect(state().office?.assets.map((a) => a.uid)).toEqual([2]);
+    expect(state().status).toBe("Removed " + labelOf(desk));
+    // The same stroke over the desk's other cell must not take the mat as well.
+    state().drag(2, 1);
+    expect(state().office?.assets.map((a) => a.uid)).toEqual([2]);
+    state().release();
+    state().press(2, 1);
+    expect(state().office?.assets).toEqual([]);
+    expect(state().dirty).toBe(true);
+  });
+
+  it("erases_along_a_fast_drag_and_fills_the_skipped_cells", () => {
+    open([placed(chair, 0, 3, 1), placed(chair, 2, 3, 2), placed(chair, 4, 3, 3)]);
+    state().setTool({ kind: "erase" });
+    state().press(0, 3);
+    state().drag(4, 3);
+    expect(state().office?.assets).toEqual([]);
+  });
+
+  it("erasing_empty_floor_changes_nothing", () => {
+    open([placed(chair, 0, 0, 1)]);
+    const before = state().office;
+    state().setTool({ kind: "erase" });
+    state().press(3, 3);
+    expect(state().office).toBe(before);
+    expect(state().dirty).toBe(false);
+  });
+
+  it("a_select_click_lifts_the_asset_under_it_and_empty_floor_stays_quiet", () => {
+    open([placed(desk, 1, 1)]);
+    state().press(2, 1);
+    expect(state().ghost).toMatchObject({ asset: desk.id, editing: 1, parked: true, tx: 1, ty: 1 });
+    state().cancel();
+    state().press(4, 4);
+    expect(state().ghost).toBeNull();
+    expect(state().status).toBe("");
+  });
+
+  it("the_hand_never_edits_or_paints", () => {
+    open([placed(desk, 1, 1)]);
+    const before = state().office;
+    state().setTool({ kind: "pan" });
+    state().press(1, 1);
+    state().drag(3, 3);
+    expect(state().ghost).toBeNull();
+    expect(state().office).toBe(before);
+  });
+
+  it("draws_a_room_by_press_drag_release_and_moves_it_when_drawn_again", () => {
+    open();
+    state().setTool({ kind: "room", area: "lounge" });
+    state().press(3, 2);
+    state().drag(1, 1);
+    expect(state().roomDraft).toMatchObject({ room: { area: "lounge", tx: 1, ty: 1, w: 3, h: 2 }, ok: true });
+    state().release();
+    expect(state().office?.rooms).toEqual([{ area: "lounge", tx: 1, ty: 1, w: 3, h: 2 }]);
+    expect(state().roomDraft).toBeNull();
+    expect(state().dirty).toBe(true);
+    expect(state().status).toBe("Marked Lounge");
+    drawRoom("lounge", [4, 3], [4, 3]);
+    expect(state().office?.rooms).toEqual([{ area: "lounge", tx: 4, ty: 3, w: 1, h: 1 }]);
+  });
+
+  it("refuses_a_room_that_overlaps_another_and_says_why", () => {
+    open();
+    drawRoom("lounge", [1, 1], [3, 2]);
+    state().setTool({ kind: "room", area: "engineering" });
+    state().press(2, 2);
+    state().drag(4, 4);
+    expect(state().roomDraft).toMatchObject({ ok: false, reason: "Overlaps Lounge" });
+    state().release();
+    expect(state().office?.rooms.map((r) => r.area)).toEqual(["lounge"]);
+    expect(state().status).toBe("Overlaps Lounge");
+  });
+
+  it("esc_drops_a_room_being_drawn_and_a_drag_without_a_press_draws_nothing", () => {
+    open();
+    state().setTool({ kind: "room", area: "lounge" });
+    state().drag(2, 2);
+    expect(state().roomDraft).toBeNull();
+    state().press(1, 1);
+    state().drag(2, 2);
+    state().cancel();
+    expect(state().roomDraft).toBeNull();
+    expect(state().office?.rooms).toEqual([]);
+    expect(state().tool).toEqual({ kind: "select" });
+  });
+
+  it("clears_a_marked_room", () => {
+    open();
+    drawRoom("lounge", [1, 1], [2, 2]);
+    useSandbox.setState({ dirty: false });
+    state().removeRoom("lounge");
+    expect(state().office?.rooms).toEqual([]);
+    expect(state().dirty).toBe(true);
+    expect(state().status).toBe("Cleared Lounge");
+  });
+
+  it("remembers_the_last_floor_and_wall_brush_and_starts_from_the_office_type", () => {
+    useSandbox.getState().open({ ...fresh(), type: "startup" }, false);
+    expect(state().brush).toEqual({ floor: "floor_wood", wall: { theme: "lounge", window: true } });
+    state().setTool({ kind: "floor", material: "floor_slate" });
+    state().setTool({ kind: "wall", theme: "research", window: false });
+    state().setTool({ kind: "select" });
+    expect(state().brush).toEqual({ floor: "floor_slate", wall: { theme: "research", window: false } });
+  });
+});
+
+describe("close (Back to My Office)", () => {
+  it("closes_the_office_and_drops_everything_in_hand", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    useSandbox.setState({ dirty: true, savedName: "test", status: "Moved" });
+    state().close();
+    expect(state()).toMatchObject({ office: null, savedName: null, dirty: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "", roomDraft: null });
   });
 });

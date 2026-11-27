@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Switch } from "../components/ui/switch";
-import { listLayouts, loadSettings, openLayoutsFolder, saveSettings, type AppSettings } from "../ipc/backend";
+import { listLayouts, listOffices, loadSettings, OFFICE_LAYOUT_PREFIX, openLayoutsFolder, saveSettings, type AppSettings } from "../ipc/backend";
 import { BellIcon, DatabaseIcon, FolderOpenIcon, InfoIcon, MapIcon, PaletteIcon, PowerIcon, SettingsIcon } from "./icons";
 import { PageHeader, SectionCard, SettingRow } from "./Page";
 
@@ -30,7 +30,10 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [layouts, setLayouts] = useState<string[]>([]);
-  const refreshLayouts = () => listLayouts().then(setLayouts, (e) => setError(String(e)));
+  /** Offices saved from My Office (ADR-0017): a layout too, once their five rooms are marked. */
+  const [offices, setOffices] = useState<string[]>([]);
+  const refreshLayouts = () =>
+    Promise.all([listLayouts().then(setLayouts), listOffices().then(setOffices)]).catch((e) => setError(String(e)));
   useEffect(() => {
     loadSettings().then(setSettings, (e) => setError(String(e)));
     refreshLayouts();
@@ -84,7 +87,12 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
               <SettingRow label="Layout" htmlFor="office-layout">
                 <Select
                   value={settings.layout}
-                  items={[{ value: "default", label: "Default" }, { value: "@builtin", label: "Built-in office" }, ...layouts.map((name) => ({ value: name, label: name }))]}
+                  items={[
+                    { value: "default", label: "Default" },
+                    { value: "@builtin", label: "Built-in office" },
+                    ...layouts.map((name) => ({ value: name, label: name })),
+                    ...offices.map((name) => ({ value: OFFICE_LAYOUT_PREFIX + name, label: name })),
+                  ]}
                   onOpenChange={(open) => open && void refreshLayouts()}
                   onValueChange={(layout) => layout && void save({ ...settings, layout }).then(onLayoutChange)}
                 >
@@ -92,13 +100,36 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="default">Default</SelectItem>
-                    <SelectItem value="@builtin">Built-in office</SelectItem>
-                    {layouts.map((name) => (
-                      <SelectItem key={name} value={name}>
-                        {name}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      <SelectItem value="default">Default</SelectItem>
+                      <SelectItem value="@builtin">Built-in office</SelectItem>
+                    </SelectGroup>
+                    {layouts.length > 0 && (
+                      <>
+                        <SelectSeparator />
+                        <SelectGroup>
+                          <SelectGroupLabel>Layouts folder</SelectGroupLabel>
+                          {layouts.map((name) => (
+                            <SelectItem key={name} value={name}>
+                              {name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </>
+                    )}
+                    {offices.length > 0 && (
+                      <>
+                        <SelectSeparator />
+                        <SelectGroup>
+                          <SelectGroupLabel>My offices</SelectGroupLabel>
+                          {offices.map((name) => (
+                            <SelectItem key={name} value={OFFICE_LAYOUT_PREFIX + name}>
+                              {name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
                 <Button variant="outline" size="sm" type="button" onClick={() => void openLayoutsFolder().then(refreshLayouts, (e) => setError(String(e)))}>
@@ -112,6 +143,10 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
                   <p>
                     A layout is a map file made in the Tiled editor, kept in that folder. Start from <code className="rounded bg-background px-1 font-mono text-xs text-foreground">default-office.tmj</code> or <code className="rounded bg-background px-1 font-mono text-xs text-foreground">built-in-office.tmj</code> (they use the office's own tiles), keep the five required areas (Reception, Engineering, Meeting room, Library, Lounge) and their seats and spots, and save it under a new name. The other rooms are optional, and a missing one falls back to a room the map has.
                   </p>
+                </div>
+                <div className="mt-2 flex gap-2.5 rounded-lg bg-muted/70 px-3 py-2.5 text-sm text-muted-foreground">
+                  <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  <p>Offices you build in My Office are listed under My offices. Mark their five rooms there first, then pick one here or use its "Use as live office" button.</p>
                 </div>
                 {layoutError && (
                   <Alert className="mt-3 border-attention bg-attention-panel wrap-anywhere text-attention">

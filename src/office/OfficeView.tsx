@@ -413,7 +413,9 @@ class Scene {
   }
 
   destroy(): void {
-    this.app.destroy(true, { children: true });
+    // Not `true`: that also releases Pixi's global pools, which the other office's renderer (the live office or My
+    // Office, both mounted at once) still draws with; its next frame then fails and its canvas stays blank.
+    this.app.destroy({ removeView: true }, { children: true });
   }
 }
 
