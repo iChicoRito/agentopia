@@ -1,4 +1,4 @@
-// Art build: `npm run art -- [command]`. Defaults to sample and assets; robots exports just the reference robots.
+// Art build: `npm run art -- [command]`. Defaults to sample and assets; robots exports just the reference robots, default just the Default office map and preview.
 import { mkdirSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { sheet } from "./aseprite.ts";
@@ -13,6 +13,7 @@ import { appIco, appIcon } from "./icon.ts";
 import { indicatorFrames } from "./indicators.ts";
 import { toScreen, type Origin } from "./iso.ts";
 import { FRAME, mascotFrames, mascotGrid } from "./mascot.ts";
+import { defaultSpec } from "./default.ts";
 import { officeSpec } from "./office.ts";
 import { AGENT_RAMPS, C, outlineOf, PALETTE } from "./palette.ts";
 import { encodePng } from "./png.ts";
@@ -85,6 +86,27 @@ function preview(tiles: TileSpec[], spec: ReturnType<typeof officeSpec>): Grid {
     { who: ROBOT, x: 21.5, y: 11.5, facing: "ne", ramp: 9, pose: { lift: [0, 1, 0, 1] } },
   ];
   return stage(tiles, spec, agents);
+}
+
+/** The Default office (prompt-07): its map, and a staged preview with someone in every department. */
+function defaultOffice(tiles: TileSpec[] = officeTiles()): void {
+  const spec = defaultSpec(tiles);
+  write("src/assets/office/default.tmj", json(officeMap(spec)));
+  const agents: StageAgent[] = [
+    { who: "claude", x: 11.5, y: 3.5, facing: "ne", pose: { armL: 1 }, screen: "code" },
+    { who: ROBOT, x: 15.5, y: 5.5, facing: "ne", ramp: 2, screen: "terminal" },
+    { who: GEMINI, x: 4.5, y: 16.5, facing: "sw" },
+    { who: CODEX, x: 4.5, y: 11.5, facing: "sw", icon: "bubble_talk" },
+    { who: DEEPSEEK, x: 3.5, y: 4.5, facing: "ne" },
+    { who: "claude", x: 11.5, y: 18.5, facing: "ne" },
+    { who: ROBOT, x: 11.5, y: 13.5, facing: "ne", ramp: 6, screen: "tests" },
+    { who: "claude", x: 16.5, y: 13.5, facing: "ne", screen: "diff" },
+    { who: DEEPSEEK, x: 2.5, y: 5.5, facing: "sw", pose: { eyes: "closed" } },
+    { who: GEMINI, x: 6.5, y: 6.5, facing: "sw" },
+    { who: ROBOT, x: 17.5, y: 19.5, facing: "ne", ramp: 10, icon: "bubble_talk" },
+    { who: CODEX, x: 9.5, y: 12.5, facing: "ne", pose: { lift: [1, 0, 1, 0] } },
+  ];
+  writePng("docs/art/default-preview@2x.png", stage(tiles, spec, agents).scale(2));
 }
 
 /** A W x H crop of the real map from (X, Y): floor and every piece inside it come straight from the map spec, so a close-up always matches the app. */
@@ -294,6 +316,7 @@ function assets(): void {
   write("src/assets/office/tiles.tsj", json(ts.tsj));
   const spec = officeSpec(tiles);
   write("src/assets/office/office.tmj", json(officeMap(spec)));
+  defaultOffice(tiles);
 
   const m = mascotFrames(AGENT_RAMPS[0]);
   const ms = sheet("mascot.png", m.frames, m.tags);
@@ -339,7 +362,7 @@ function assets(): void {
   writePng("src-tauri/icons/icon.png", appIcon(512));
 }
 
-const commands: Record<string, () => void> = { sample, assets, robots };
+const commands: Record<string, () => void> = { sample, assets, robots, default: () => defaultOffice() };
 const cmd = process.argv[2];
 if (cmd && !commands[cmd]) {
   console.error(`unknown command ${cmd}; known: ${Object.keys(commands).join(", ")}`);

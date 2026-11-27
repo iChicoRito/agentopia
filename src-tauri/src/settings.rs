@@ -18,7 +18,8 @@ pub struct AppSettings {
     pub notify_permission: bool,
     pub notify_error: bool,
     pub notify_completed: bool,
-    /// The office layout: "default" (built in) or the name of a file in the layouts folder.
+    /// The office layout: "default" (the Default office), "@builtin" (the Built-in office) or the name of a file in the
+    /// layouts folder.
     pub layout: String,
 }
 
@@ -36,6 +37,13 @@ impl Default for AppSettings {
 }
 
 pub const DEFAULT_LAYOUT: &str = "default";
+/// The 40x26 Built-in office. `@` cannot start a layout file name, so it never hides a user's file.
+pub const BUILTIN_LAYOUT: &str = "@builtin";
+
+/// A layout setting is one of the two bundled offices or a valid layout file name.
+fn known_layout(l: &str) -> bool {
+    l == DEFAULT_LAYOUT || l == BUILTIN_LAYOUT || crate::layouts::valid_name(l)
+}
 
 /// Choices for how long events are kept.
 pub const RETENTION_CHOICES: [u32; 3] = [7, 30, 90];
@@ -51,7 +59,7 @@ pub fn load(db: &Db) -> AppSettings {
         notify_permission: on(NOTIFY_KEYS[0]),
         notify_error: on(NOTIFY_KEYS[1]),
         notify_completed: on(NOTIFY_KEYS[2]),
-        layout: get(LAYOUT_KEY).filter(|l| l == DEFAULT_LAYOUT || crate::layouts::valid_name(l)).unwrap_or(d.layout),
+        layout: get(LAYOUT_KEY).filter(|l| known_layout(l)).unwrap_or(d.layout),
         ..d
     }
 }
@@ -61,7 +69,7 @@ const LAYOUT_KEY: &str = "office.layout";
 /// Validates the request before changing autostart or storing the other settings.
 pub fn save(db: &Db, s: &AppSettings, set_autostart: impl FnOnce() -> anyhow::Result<()>) -> anyhow::Result<()> {
     anyhow::ensure!(RETENTION_CHOICES.contains(&s.retention_days), "keep activity for 7, 30 or 90 days, not {}", s.retention_days);
-    anyhow::ensure!(s.layout == DEFAULT_LAYOUT || crate::layouts::valid_name(&s.layout), "not a layout name: {:?}", s.layout);
+    anyhow::ensure!(known_layout(&s.layout), "not a layout name: {:?}", s.layout);
     set_autostart()?;
     db.batch(|| {
         db.set_setting(RETENTION_KEY, &s.retention_days.to_string())?;
@@ -143,5 +151,8 @@ mod tests {
         assert_eq!(load(&db).layout, "my office");
         assert!(save(&db, &AppSettings { layout: r"..\escape".into(), ..Default::default() }).is_err());
         assert_eq!(load(&db).layout, "my office", "a refused name is not saved");
+        save(&db, &AppSettings { layout: BUILTIN_LAYOUT.into(), ..Default::default() }).unwrap();
+        assert_eq!(load(&db).layout, "@builtin");
+        assert!(save(&db, &AppSettings { layout: "@other".into(), ..Default::default() }).is_err());
     }
 }

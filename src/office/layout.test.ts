@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import defaultRaw from "../assets/office/default.tmj?raw";
 import tmjRaw from "../assets/office/office.tmj?raw";
 import tsjRaw from "../assets/office/tiles.tsj?raw";
 import m5Raw from "./fixtures/m5-office.tmj?raw";
@@ -18,6 +19,10 @@ describe("custom layouts", () => {
   test("the built-in office passes validation", () => {
     expect(validateLayout(loadOffice(base(), tsj))).toEqual([]);
     expect("map" in parseLayout(tmjRaw, tsj)).toBe(true);
+  });
+
+  test("the Default office passes validation", () => {
+    expect("map" in parseLayout(defaultRaw, tsj)).toBe(true);
   });
 
   test("a layout made for the M5 office (ten areas, old tiles) still loads and passes", () => {

@@ -1,0 +1,4059 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "orientation": "isometric",
+ "renderorder": "right-down",
+ "width": 20,
+ "height": 20,
+ "tilewidth": 32,
+ "tileheight": 16,
+ "infinite": false,
+ "nextlayerid": 6,
+ "nextobjectid": 173,
+ "layers": [
+  {
+   "type": "tilelayer",
+   "name": "floor",
+   "id": 1,
+   "visible": true,
+   "opacity": 1,
+   "x": 0,
+   "y": 0,
+   "width": 20,
+   "height": 20,
+   "data": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    52,
+    249,
+    249,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    251,
+    1,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    249,
+    251,
+    1,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    249,
+    249,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    267,
+    1,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    249,
+    249,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    267,
+    1,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    249,
+    249,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    267,
+    1,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48,
+    249,
+    249,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    265,
+    267,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    261,
+    261,
+    261,
+    261,
+    5,
+    5,
+    5,
+    5,
+    7,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    261,
+    261,
+    261,
+    261,
+    5,
+    5,
+    5,
+    5,
+    7,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    261,
+    261,
+    261,
+    261,
+    5,
+    5,
+    5,
+    5,
+    7,
+    1,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    249,
+    249,
+    261,
+    261,
+    261,
+    261,
+    5,
+    5,
+    5,
+    5,
+    7,
+    2,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    250,
+    250,
+    262,
+    262,
+    262,
+    262,
+    6,
+    6,
+    6,
+    6,
+    8
+   ]
+  },
+  {
+   "type": "tilelayer",
+   "name": "walls",
+   "id": 2,
+   "visible": true,
+   "opacity": 1,
+   "x": 0,
+   "y": 0,
+   "width": 20,
+   "height": 20,
+   "data": [
+    275,
+    269,
+    269,
+    269,
+    269,
+    269,
+    269,
+    270,
+    269,
+    299,
+    297,
+    297,
+    297,
+    297,
+    298,
+    297,
+    297,
+    298,
+    297,
+    297,
+    272,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    272,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    272,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    273,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    295,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    293,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    293,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    294,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    302,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    300,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    281,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    279,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    279,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    280,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    279,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    279,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    279,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    279,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    279,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "objectgroup",
+   "name": "furniture",
+   "id": 3,
+   "visible": true,
+   "opacity": 1,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 1,
+     "gid": 39,
+     "x": 288,
+     "y": 320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 2,
+     "gid": 76,
+     "x": 288,
+     "y": 288,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 3,
+     "gid": 345,
+     "x": 304,
+     "y": 256,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 4,
+     "gid": 36,
+     "x": 256,
+     "y": 256,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 5,
+     "gid": 83,
+     "x": 16,
+     "y": 32,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 6,
+     "gid": 421,
+     "x": 16,
+     "y": 48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 7,
+     "gid": 31,
+     "x": 32,
+     "y": 16,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 8,
+     "gid": 31,
+     "x": 48,
+     "y": 16,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 9,
+     "gid": 31,
+     "x": 64,
+     "y": 16,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 10,
+     "gid": 31,
+     "x": 80,
+     "y": 16,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 11,
+     "gid": 31,
+     "x": 96,
+     "y": 16,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 12,
+     "gid": 31,
+     "x": 112,
+     "y": 16,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 13,
+     "gid": 26,
+     "x": 64,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 14,
+     "gid": 58,
+     "x": 48,
+     "y": 48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 15,
+     "gid": 56,
+     "x": 64,
+     "y": 80,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 16,
+     "gid": 26,
+     "x": 128,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 17,
+     "gid": 58,
+     "x": 112,
+     "y": 48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 18,
+     "gid": 56,
+     "x": 128,
+     "y": 80,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 19,
+     "gid": 84,
+     "x": 16,
+     "y": 112,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 20,
+     "gid": 341,
+     "x": 32,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 21,
+     "gid": 62,
+     "x": 48,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 22,
+     "gid": 63,
+     "x": 64,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 23,
+     "gid": 65,
+     "x": 32,
+     "y": 112,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 24,
+     "gid": 66,
+     "x": 32,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 25,
+     "gid": 34,
+     "x": 64,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 26,
+     "gid": 34,
+     "x": 112,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 27,
+     "gid": 111,
+     "x": 112,
+     "y": 112,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 28,
+     "gid": 107,
+     "x": 112,
+     "y": 144,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 29,
+     "gid": 113,
+     "x": 96,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 30,
+     "gid": 109,
+     "x": 128,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 31,
+     "gid": 35,
+     "x": 144,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 32,
+     "gid": 77,
+     "x": 192,
+     "y": 16,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 33,
+     "gid": 457,
+     "x": 208,
+     "y": 48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 34,
+     "gid": 56,
+     "x": 192,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 35,
+     "gid": 56,
+     "x": 208,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 36,
+     "gid": 457,
+     "x": 256,
+     "y": 48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 37,
+     "gid": 56,
+     "x": 240,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 38,
+     "gid": 56,
+     "x": 256,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 39,
+     "gid": 457,
+     "x": 304,
+     "y": 48,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 40,
+     "gid": 56,
+     "x": 288,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 41,
+     "gid": 56,
+     "x": 304,
+     "y": 64,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 42,
+     "gid": 457,
+     "x": 208,
+     "y": 80,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 43,
+     "gid": 56,
+     "x": 192,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 44,
+     "gid": 56,
+     "x": 208,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 45,
+     "gid": 457,
+     "x": 256,
+     "y": 80,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 46,
+     "gid": 56,
+     "x": 240,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 47,
+     "gid": 56,
+     "x": 256,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 48,
+     "gid": 457,
+     "x": 304,
+     "y": 80,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 49,
+     "gid": 56,
+     "x": 288,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 50,
+     "gid": 56,
+     "x": 304,
+     "y": 96,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 51,
+     "gid": 457,
+     "x": 208,
+     "y": 112,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 52,
+     "gid": 56,
+     "x": 192,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 53,
+     "gid": 56,
+     "x": 208,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 54,
+     "gid": 457,
+     "x": 256,
+     "y": 112,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 55,
+     "gid": 56,
+     "x": 240,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 56,
+     "gid": 56,
+     "x": 256,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 57,
+     "gid": 457,
+     "x": 304,
+     "y": 112,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 58,
+     "gid": 56,
+     "x": 288,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 59,
+     "gid": 56,
+     "x": 304,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 60,
+     "gid": 151,
+     "x": 320,
+     "y": 112,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 61,
+     "gid": 151,
+     "x": 320,
+     "y": 128,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 62,
+     "gid": 151,
+     "x": 320,
+     "y": 144,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 63,
+     "gid": 82,
+     "x": 16,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 64,
+     "gid": 32,
+     "x": 96,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 65,
+     "gid": 58,
+     "x": 80,
+     "y": 192,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 66,
+     "gid": 58,
+     "x": 96,
+     "y": 192,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 67,
+     "gid": 56,
+     "x": 80,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 68,
+     "gid": 56,
+     "x": 96,
+     "y": 240,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 69,
+     "gid": 59,
+     "x": 64,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 70,
+     "gid": 59,
+     "x": 64,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 71,
+     "gid": 57,
+     "x": 112,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 72,
+     "gid": 57,
+     "x": 112,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 73,
+     "gid": 105,
+     "x": 16,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 74,
+     "gid": 32,
+     "x": 96,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 75,
+     "gid": 58,
+     "x": 80,
+     "y": 272,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 76,
+     "gid": 58,
+     "x": 96,
+     "y": 272,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 77,
+     "gid": 56,
+     "x": 80,
+     "y": 320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 78,
+     "gid": 56,
+     "x": 96,
+     "y": 320,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 79,
+     "gid": 59,
+     "x": 64,
+     "y": 288,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 80,
+     "gid": 59,
+     "x": 64,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 81,
+     "gid": 460,
+     "x": 208,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 82,
+     "gid": 56,
+     "x": 192,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 83,
+     "gid": 56,
+     "x": 208,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 84,
+     "gid": 460,
+     "x": 240,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 85,
+     "gid": 56,
+     "x": 224,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 86,
+     "gid": 56,
+     "x": 240,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 87,
+     "gid": 461,
+     "x": 272,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 88,
+     "gid": 56,
+     "x": 256,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 89,
+     "gid": 56,
+     "x": 272,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 90,
+     "gid": 461,
+     "x": 304,
+     "y": 208,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 91,
+     "gid": 56,
+     "x": 288,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 92,
+     "gid": 56,
+     "x": 304,
+     "y": 224,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 93,
+     "gid": 29,
+     "x": 208,
+     "y": 256,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 94,
+     "gid": 30,
+     "x": 208,
+     "y": 288,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 95,
+     "gid": 56,
+     "x": 192,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 96,
+     "gid": 56,
+     "x": 208,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 97,
+     "gid": 30,
+     "x": 240,
+     "y": 288,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 98,
+     "gid": 56,
+     "x": 224,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    },
+    {
+     "id": 99,
+     "gid": 56,
+     "x": 240,
+     "y": 304,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "name": "",
+     "type": ""
+    }
+   ]
+  },
+  {
+   "type": "objectgroup",
+   "name": "areas",
+   "id": 4,
+   "visible": true,
+   "opacity": 1,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 100,
+     "name": "research",
+     "type": "",
+     "x": 16,
+     "y": 16,
+     "width": 128,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 101,
+     "name": "lounge",
+     "type": "",
+     "x": 16,
+     "y": 80,
+     "width": 128,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 102,
+     "name": "engineering",
+     "type": "",
+     "x": 176,
+     "y": 16,
+     "width": 144,
+     "height": 128,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 103,
+     "name": "conference",
+     "type": "",
+     "x": 16,
+     "y": 176,
+     "width": 128,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 104,
+     "name": "planning",
+     "type": "",
+     "x": 16,
+     "y": 240,
+     "width": 128,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 105,
+     "name": "testing",
+     "type": "",
+     "x": 176,
+     "y": 176,
+     "width": 64,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 106,
+     "name": "review",
+     "type": "",
+     "x": 240,
+     "y": 176,
+     "width": 80,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 107,
+     "name": "architecture",
+     "type": "",
+     "x": 176,
+     "y": 240,
+     "width": 64,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 108,
+     "name": "entrance",
+     "type": "",
+     "x": 240,
+     "y": 240,
+     "width": 80,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "type": "objectgroup",
+   "name": "interactions",
+   "id": 5,
+   "visible": true,
+   "opacity": 1,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 109,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 280,
+     "y": 312,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "entrance"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "spawn"
+      }
+     ]
+    },
+    {
+     "id": 110,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 248,
+     "y": 280,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "entrance"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "spawn"
+      }
+     ]
+    },
+    {
+     "id": 111,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 296,
+     "y": 280,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "entrance"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "nw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "spawn"
+      }
+     ]
+    },
+    {
+     "id": 112,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 248,
+     "y": 296,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "entrance"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "spawn"
+      }
+     ]
+    },
+    {
+     "id": 113,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 296,
+     "y": 296,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "entrance"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "spawn"
+      }
+     ]
+    },
+    {
+     "id": 114,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 24,
+     "y": 24,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "researching"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "look"
+      }
+     ]
+    },
+    {
+     "id": 115,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 56,
+     "y": 24,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "researching"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "look"
+      }
+     ]
+    },
+    {
+     "id": 116,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 88,
+     "y": 24,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "researching"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "look"
+      }
+     ]
+    },
+    {
+     "id": 117,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 40,
+     "y": 40,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reading"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "read"
+      }
+     ]
+    },
+    {
+     "id": 118,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 56,
+     "y": 72,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reading"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "read"
+      }
+     ]
+    },
+    {
+     "id": 119,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 104,
+     "y": 40,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reading"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "read"
+      }
+     ]
+    },
+    {
+     "id": 120,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 120,
+     "y": 72,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "research"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reading"
+      },
+      {
+       "name": "role",
+       "type": "string",
+       "value": "read"
+      }
+     ]
+    },
+    {
+     "id": 121,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 40,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 122,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 56,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 123,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 24,
+     "y": 104,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 124,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 24,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 125,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 104,
+     "y": 104,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 126,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 104,
+     "y": 136,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 127,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 88,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 128,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 120,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "lounge"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "nw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "resting"
+      }
+     ]
+    },
+    {
+     "id": 129,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 184,
+     "y": 56,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 130,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 200,
+     "y": 56,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 131,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 232,
+     "y": 56,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 132,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 248,
+     "y": 56,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 133,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 280,
+     "y": 56,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 134,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 296,
+     "y": 56,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 135,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 184,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 136,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 200,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 137,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 232,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 138,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 248,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 139,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 280,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 140,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 296,
+     "y": 88,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 141,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 184,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 142,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 200,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 143,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 232,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 144,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 248,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 145,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 280,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 146,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 296,
+     "y": 120,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "engineering"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "coding"
+      }
+     ]
+    },
+    {
+     "id": 147,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 72,
+     "y": 184,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 148,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 88,
+     "y": 184,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 149,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 72,
+     "y": 232,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 150,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 88,
+     "y": 232,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 151,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 56,
+     "y": 200,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 152,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 56,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 153,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 104,
+     "y": 200,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "nw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 154,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 104,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "conference"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "nw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 155,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 72,
+     "y": 264,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "planning"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 156,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 88,
+     "y": 264,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "planning"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "sw"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 157,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 72,
+     "y": 312,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "planning"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 158,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 88,
+     "y": 312,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "planning"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 159,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 56,
+     "y": 280,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "planning"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 160,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 56,
+     "y": 296,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "planning"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "se"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "planning"
+      }
+     ]
+    },
+    {
+     "id": 161,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 184,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "testing"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "testing"
+      }
+     ]
+    },
+    {
+     "id": 162,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 200,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "testing"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "testing"
+      }
+     ]
+    },
+    {
+     "id": 163,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 216,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "testing"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "testing"
+      }
+     ]
+    },
+    {
+     "id": 164,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 232,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "testing"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "testing"
+      }
+     ]
+    },
+    {
+     "id": 165,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 248,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "review"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reviewing"
+      }
+     ]
+    },
+    {
+     "id": 166,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 264,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "review"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reviewing"
+      }
+     ]
+    },
+    {
+     "id": 167,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 280,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "review"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reviewing"
+      }
+     ]
+    },
+    {
+     "id": 168,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 296,
+     "y": 216,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "review"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "reviewing"
+      }
+     ]
+    },
+    {
+     "id": 169,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 184,
+     "y": 296,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "architecture"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "architecting"
+      }
+     ]
+    },
+    {
+     "id": 170,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 200,
+     "y": 296,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "architecture"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "architecting"
+      }
+     ]
+    },
+    {
+     "id": 171,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 216,
+     "y": 296,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "architecture"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "architecting"
+      }
+     ]
+    },
+    {
+     "id": 172,
+     "name": "",
+     "type": "",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 232,
+     "y": 296,
+     "properties": [
+      {
+       "name": "area",
+       "type": "string",
+       "value": "architecture"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "ne"
+      },
+      {
+       "name": "anim",
+       "type": "string",
+       "value": "architecting"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "tilesets": [
+  {
+   "firstgid": 1,
+   "source": "tiles.tsj"
+  }
+ ]
+}

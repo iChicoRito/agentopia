@@ -15,7 +15,8 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0008](0008-desktop-shell-and-installer.md) | The desktop shell lives in the backend; the installer is NSIS per user and cleans up on uninstall | accepted |
 | [0009](0009-history-retention-and-replay.md) | History is kept for a set number of days, and replay re-runs stored events through the backend state machine | accepted |
 | [0010](0010-characters-codenames-departments.md) | A character per model, codenames, five departments, and agents that sit | accepted, size and departments replaced by 0011 |
-| [0011](0011-expanded-office.md) | A larger office: ten departments, forty desks, and rooms each state keeps | accepted, room positions and seat count replaced by 0013 |
+| [0011](0011-expanded-office.md) | A larger office: ten departments, forty desks, and rooms each state keeps | accepted, room positions and seat count replaced by 0013; default office replaced by 0015 |
 | [0012](0012-half-walls-library-and-follow-camera.md) | Half walls replace glass, exploration is a Library visit, the camera follows the selected agent, helpers fold in the sidebar | accepted |
-| [0013](0013-central-operations-hub.md) | Central Operations Hub: one floor, three bands, a central corridor | accepted, Reception strip, front-room extent and corridor floor replaced by 0014 |
+| [0013](0013-central-operations-hub.md) | Central Operations Hub: one floor, three bands, a central corridor | accepted, Reception strip, front-room extent and corridor floor replaced by 0014; default office replaced by 0015 |
 | [0014](0014-floor-plan-office-themed-walls-walkways.md) | Floor-plan office: continuous themed walls, walkways and room props | accepted |
+| [0015](0015-square-default-office.md) | A square 20×20 Default office is the default; the 40×26 office stays as the Built-in office | accepted |
