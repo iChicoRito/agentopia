@@ -1,3 +1,5 @@
+import { REFERENCE_ROBOT_ART } from "./reference-robot-art.ts";
+
 /**
  * The one palette every asset uses (docs/art/style-guide.md). Colors come in ramps of
  * four shades: light (top faces), base (left-front faces), shadow (right-front faces),
@@ -58,7 +60,11 @@ const BRAND = {
 
 const rampList: Ramp[] = [...Object.values(ENV), ...AGENT_BASES.map(agentRamp), ...Object.values(BRAND)];
 
-export const PALETTE: readonly string[] = rampList.flat();
+export const PALETTE: readonly string[] = [
+  ...rampList.flat(),
+  // The imported robots already have their shading and outlines drawn.
+  ...Object.values(REFERENCE_ROBOT_ART).flatMap((art) => art.colors),
+];
 
 type RampIdx = { light: number; base: number; shadow: number; outline: number };
 const idx = (r: number): RampIdx => ({ light: r * 4, base: r * 4 + 1, shadow: r * 4 + 2, outline: r * 4 + 3 });

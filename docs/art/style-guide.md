@@ -74,6 +74,12 @@ The app uses the front-facing Custom Agent robot with a white body for its icon.
 - Every character sheet carries all four isometric facings. The four hand-drawn characters have a tag per facing (`<anim>_<sw|se|nw|ne>`); the Claude mascot keeps its approved front and back art and mirrors for the two east facings at runtime (`tagFor` in `src/office/characters/sprites.ts`). A test asserts every activity's animation resolves to a real tag in all four facings.
 - Furniture, props, signs and wall pieces have NE, SE, SW and NW tiles. In the tileset, the `asset` property groups the four views and `facing` identifies each one. New views turn the drawing on the floor grid and keep the camera and lighting fixed. NE and NW views show the backs of screens, shelves and signs. Symmetric pieces can share the same appearance across facings.
 
+### Reference robots
+
+- The 12 robots from `references/robot-sprite-sheets/` have editable pixel grids in `tools/pixel-art/reference-robot-art.ts`. Each grid uses the robot's sampled colors, with the outline and shading drawn into the grid.
+- `npm run art -- robots` exports just these PNG and Aseprite JSON pairs to `src/assets/sprites/reference-robots/`. The full art build also exports them.
+- Frames are 32×32 with pivot (15, 28). All 21 mascot animation timings are used for eight directions (`s`, `se`, `e`, `ne`, `n`, `nw`, `w`, `sw`). A tag such as `walk_sw` selects the animation and direction. Robot gestures use body movement and lifted feet.
+
 ### Indicators and chat bubbles
 
 - Indicators above the head (`indicators.ts`): permission `!`, error, waiting dots, completed sparkle; each also hollow for inferred states.
