@@ -4,6 +4,10 @@ Rules every office asset and every mascot frame follows. The source of truth is 
 
 Build: `npm run art` writes everything: the sample, `src/assets/office/` (tileset and map), `src/assets/sprites/` (the Claude mascot, the four other characters, indicators and chat bubbles, desk screens), `src/assets/agent-ramps.json`, and previews for comparing with the references: `docs/art/office-preview@2x.png` (the office with characters at work, drawn with the app's own depth rule), `docs/art/seating@4x.png` (every seat type and every armchair facing with someone on it), `docs/art/characters@4x.png` (every character in 4 facings and its main animations), `docs/art/signs@4x.png` (the signs), `docs/art/assets@4x.png` (the prompt-05 props and the rack in their 4 facings), `docs/art/walls@4x.png` (every wall theme with a joined run, a doorway and a corner, and the new floors), `docs/art/doors@4x.png` (every department's door shut and open on both wall sides, and the entrance door), and the close-ups `docs/art/corridor@4x.png` and `docs/art/reception@4x.png` (crops of the real map). The other characters follow `references/pixe-agent-bots (1).png` and `(2).png`.
 
+## My Office asset collection
+
+The [collection sheet](office-collection@2x.png) shows ten additions per category. Read the column groups from left to right as Floors, Walls, Seating, Furniture, Decor, and Equipment. Each floor shows its interior, left, right, and double-edge tiles. Each wall and object shows SW, SE, NE, and NW. The wall preview uses window pieces. Plain walls, edges, and corners are also included in the atlas.
+
 ## Projection
 
 - 2:1 pixel isometric (dimetric). Floor lines go 2 px across for each 1 px down. All 4 references use it.

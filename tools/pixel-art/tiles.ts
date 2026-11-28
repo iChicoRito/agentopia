@@ -1,4 +1,5 @@
 import * as F from "./furniture.ts";
+import { seats, furniture, decor, equipment, drawModel } from "./collection-models.ts";
 import { Grid } from "./grid.ts";
 import { TILE, toScreen, type Origin, type Turn } from "./iso.ts";
 import { C, outlineOf } from "./palette.ts";
@@ -321,8 +322,58 @@ function withFacings(tiles: Def[]): Def[] {
   return tiles;
 }
 
+function collection(): Def[] {
+  const tiles: Def[] = [];
+  type Floor = [keyof typeof C, (x: number, y: number) => number];
+  // Return a shade (0 = light, 1 = body, 2 = shadow) in a repeating 16-unit cell.
+  const floors: Record<string, Floor> = {
+    herringbone_parquet: ["floorWood",(x,y)=>(Math.floor((x+y)/4)%2 ? x : y)%8<1 ? 2 : (Math.floor((x+y)/4)%2)],
+    cork: ["deskWood",(x,y)=>(x*5+y*3+x*y)%13<2 ? 2 : 1],
+    terrazzo: ["paper",(x,y)=>(x*7+y*3+x*y)%17<3 ? 2 : (x+3*y)%7===0 ? 1 : 0],
+    checkerboard: ["blueTile",(x,y)=>(Math.floor(x/8)+Math.floor(y/8))%2*2],
+    running_bond_brick: ["pot",(x,y)=>y%4===0 || (x+4*Math.floor(y/4))%8===0 ? 2 : 1],
+    penny_tile: ["fabric",(x,y)=>(x%4-1.5)**2+(y%4-1.5)**2>3 ? 2 : 0],
+    ribbed_rubber: ["device",(x)=>x%4===0 ? 0 : x%4===1 ? 2 : 1],
+    crosshatch_carpet: ["carpet",(x,y)=>x%4===0 ? 2 : y%4===0 ? 0 : 1],
+    basketweave_wood: ["deskWood",(x,y)=>((x>>3)^(y>>3) ? x : y)%4===0 ? 2 : (x>>3)^(y>>3)],
+    diamond_plate: ["metal",(x,y)=>((x+y)%8===0 && x%8<4 || (x-y+16)%8===0 && x%8>=4) ? 0 : 1],
+  };
+  for (const [id,[ink,shade]] of Object.entries(floors))
+    for (const [suffix,left,right] of EDGES) {
+      const ramp = C[ink];
+      tiles.push({name: `floor_${id}${suffix}`, fp:[1,1], blocks:false, outline:false,
+        props:suffix ? {} : {material:id}, draw:(g,o)=>F.floorTile(g,o,(x,y)=>[ramp.light,ramp.base,ramp.shadow][shade(Math.floor(x),Math.floor(y))],ramp,{left,right})});
+    }
+  for (const theme of Object.keys(F.collectionWalls) as (keyof typeof F.collectionWalls)[]) {
+    for (const kind of ["plain","win","edge","corner"] as const) {
+      for (const [index,facing] of FACINGS.entries()) {
+        const side = index%2 ? "y" : "x";
+        tiles.push({name:`wall_${theme}_${kind}_${facing}`,fp:[1,1],blocks:true,
+          turn:(kind==="corner" ? index : index>=2 ? 2 : 0) as Turn,
+          join: kind==="plain" || kind==="win" ? side : undefined,
+          props:{theme, piece:kind, facing, asset:`wall_${theme}_${kind}`},
+          draw:(g,o)=>kind==="corner" ? F.themedCorner(g,o,theme) : F.themedWall(g,o,side,theme,{window:kind==="win",pilaster:kind==="edge"})});
+      }
+    }
+  }
+  for (const [category, models] of Object.entries({seating:seats,furniture,decor,equipment})) {
+    for (const [asset,parts] of Object.entries(models)) for (const [index,facing] of FACINGS.entries()) {
+      const seat = category==="seating";
+      const name = `${asset}_${facing}`;
+      const nearArm = index===0 || index===3 ? "right" : "left";
+      const overlay = parts.filter(part => (index >= 2 && part.back) || part.arm === nearArm);
+      tiles.push({name, fp:[1,1], blocks:!seat, turn:index as Turn,
+        props:{asset, facing, category, ...(seat ? {seat:true} : {}), ...(overlay.length ? {front:name+"_front"} : {})},
+        draw:(g,o)=>drawModel(g,o,parts)});
+      if (overlay.length) tiles.push({name:name+"_front",fp:[1,1],blocks:false,turn:index as Turn,
+        props:{layer:"front",seatOwner:asset,facing},draw:(g,o)=>drawModel(g,o,overlay)});
+    }
+  }
+  return tiles;
+}
+
 export function officeTiles(): TileSpec[] {
-  return [...withFacings(defs()), ...appended(), ...prompt05(), ...deskStyles(), ...doors()].map((t) => {
+  return [...withFacings(defs()), ...appended(), ...prompt05(), ...deskStyles(), ...doors(), ...collection()].map((t) => {
     const r = render(t.fp[0], t.fp[1], t.draw, t.outline ?? true, t.swap, t.turn, t.join);
     const props: NonNullable<Def["props"]> = { blocks: t.blocks, ax: String(r.ax), ay: String(r.ay), ...t.props };
     const desk = /^workstation_[a-z]+_se$/.test(t.name);

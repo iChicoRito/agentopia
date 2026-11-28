@@ -842,7 +842,43 @@ export function themedHalfWall(g: Grid, o: Origin, side: "x" | "y", theme: WallT
 }
 
 /** Each back wall: the upper wall, a 16 px wainscot (none in the hall) and an optional pattern on the upper wall. */
-const BACK_FACE: Record<BackTheme, { upper: Ramp; wainscot?: Ramp; grooves?: boolean; paint?: Paint }> = {
+function courses(ramp: Ramp, height: number, width: number): Paint {
+  return (g, P, shaded) => {
+    const mortar = inkOf(ramp, shaded).dark;
+    for (let z = 2, row = 0; z < 47; z += height, row++) {
+      along(g, P, z, mortar);
+      for (let a = row % 2 ? width / 2 : 0.5; a < TILE; a += width)
+        stroke(g, P, a, z, a, Math.min(47, z + height), mortar);
+    }
+  };
+}
+
+function ribs(ramp: Ramp, spacing: number): Paint {
+  return (g, P, shaded) => {
+    for (let a = 1; a < TILE; a += spacing) {
+      stroke(g, P, a, 2, a, 47, inkOf(ramp, shaded).dark);
+      stroke(g, P, a + 1, 2, a + 1, 47, inkOf(ramp, shaded).light);
+    }
+  };
+}
+
+export const collectionWalls = {
+  exposed_brick: {upper:C.pot, paint:courses(C.pot,5,8)},
+  timber_slats: {upper:C.deskWood, paint:ribs(C.floorWood,4)},
+  acoustic_panels: {upper:C.carpet, paint:courses(C.carpet,14,8)},
+  board_formed_concrete: {upper:C.blueTile, paint:courses(C.metal,7,16)},
+  subway_tile: {upper:C.paper, paint:courses(C.metal,4,8)},
+  corrugated_steel: {upper:C.metal, paint:ribs(C.blueTile,3)},
+  wainscoting: {upper:C.paper, wainscot:C.deskWood, grooves:true},
+  fluted_plaster: {upper:C.cream, paint:ribs(C.cream,5)},
+  stacked_stone: {upper:C.blueTile, paint:courses(C.blueTile,3,8)},
+  perforated_metal: {upper:C.metal, paint: (g: Grid,P: FacePt,s: boolean) => {
+    for(let z=3;z<47;z+=4) for(let a=1;a<16;a+=4) stroke(g,P,a,z,a+0.5,z,inkOf(C.metal,s).dark);
+  }},
+};
+type FullWall = BackTheme | keyof typeof collectionWalls;
+const BACK_FACE: Record<FullWall, { upper: Ramp; wainscot?: Ramp; grooves?: boolean; paint?: Paint }> = {
+  ...collectionWalls,
   // Library: wood panelling to the rail, sage above.
   research: { upper: C.carpet, wainscot: C.floorWood, grooves: true },
   conference: { upper: C.blueWall, wainscot: C.chair },
@@ -868,7 +904,7 @@ const WALL_T = 3;
  * wainscot, the cream chair rail and crown every wall shares, a skirting line; optionally a window, or a cream pilaster at
  * the start of the piece (where a room's stretch of wall begins, in line with the half wall that meets it).
  */
-export function themedWall(g: Grid, o: Origin, side: "x" | "y", theme: BackTheme, opts: { window?: boolean; pilaster?: boolean } = {}): void {
+export function themedWall(g: Grid, o: Origin, side: "x" | "y", theme: FullWall, opts: { window?: boolean; pilaster?: boolean } = {}): void {
   const th = BACK_FACE[theme];
   const box = side === "x" ? { x: 0, y: -WALL_T, z: 0, w: TILE, d: WALL_T, h: WALL_H } : { x: -WALL_T, y: 0, z: 0, w: WALL_T, d: TILE, h: WALL_H };
   isoBox(g, o, box, th.upper, { top: C.cream.light, left: th.upper.base, right: th.upper.shadow });
@@ -894,7 +930,7 @@ export function themedWall(g: Grid, o: Origin, side: "x" | "y", theme: BackTheme
 }
 
 /** The corner of a themed back wall: both segments, the nearer one drawn last. */
-export function themedCorner(g: Grid, o: Origin, theme: BackTheme): void {
+export function themedCorner(g: Grid, o: Origin, theme: FullWall): void {
   for (const side of turnOf(o) === 1 ? (["x", "y"] as const) : (["y", "x"] as const)) themedWall(g, o, side, theme);
 }
 

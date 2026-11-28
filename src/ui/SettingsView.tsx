@@ -5,7 +5,7 @@ import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Switch } from "../components/ui/switch";
 import { listLayouts, listOffices, loadSettings, OFFICE_LAYOUT_PREFIX, openLayoutsFolder, saveSettings, type AppSettings } from "../ipc/backend";
-import { BellIcon, DatabaseIcon, FolderOpenIcon, InfoIcon, MapIcon, PaletteIcon, PowerIcon, SettingsIcon } from "./icons";
+import { BellIcon, DatabaseIcon, FolderOpenIcon, InfoIcon, MapIcon, PaletteIcon, PowerIcon } from "./icons";
 import { PageHeader, SectionCard, SettingRow } from "./Page";
 
 /** The color theme choice; "system" follows Windows' app mode. Kept in localStorage `appearance.theme`. */
@@ -46,7 +46,7 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
   return (
     <main className="min-h-0 min-w-0 overflow-y-auto px-6 py-5" aria-label="Settings">
       <div className="grid gap-4">
-        <PageHeader icon={SettingsIcon} title="Settings" description="Each change is saved at once." />
+        <PageHeader title="Settings" description="Each change is saved at once." />
         <SectionCard icon={PaletteIcon} title="Appearance" description="How Agentopia looks on this computer.">
           <fieldset className="px-4 py-4">
             <legend className="sr-only">Color theme</legend>

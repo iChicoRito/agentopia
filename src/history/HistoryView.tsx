@@ -5,7 +5,7 @@ import { Button } from "../components/ui/button";
 import { cn } from "cn";
 import { useEffect, useMemo, useState } from "react";
 import { listSessions, type SessionSummary } from "../ipc/backend";
-import { ChevronLeftIcon, ChevronRightIcon, EmptyIcon, FolderIcon, HistoryIcon, PlayIcon } from "../ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, EmptyIcon, FolderIcon, PlayIcon } from "../ui/icons";
 import { PageHeader, StatusDot } from "../ui/Page";
 import { PAGE_SIZE, historyRows, pageOf, workspaceOptions, type HistoryRow } from "./historyRows";
 
@@ -45,7 +45,6 @@ export function HistoryView({ onReplay, busyKey, replayError }: { onReplay(s: Se
     <main className="min-h-0 min-w-0 overflow-y-auto px-6 py-5" aria-label="History">
       <div>
         <PageHeader
-          icon={HistoryIcon}
           title="History"
           description={sessions ? `${rows.length} ${rows.length === 1 ? "session" : "sessions"}${live ? ` · ${live} live` : ""}` : "Past and live sessions, newest first."}
         >

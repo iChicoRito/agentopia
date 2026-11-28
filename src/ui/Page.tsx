@@ -8,18 +8,13 @@ import { agentColor } from "./palette";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
-/** The top of a full page (History, Integrations, Settings): icon, title, one line of context, actions on the right. */
-export function PageHeader({ icon: Icon, title, description, children }: { icon: IconType; title: string; description?: ReactNode; children?: ReactNode }) {
+/** Page title and context, with optional actions on the right. */
+export function PageHeader({ title, description, children }: { title: string; description?: ReactNode; children?: ReactNode }) {
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg border bg-card text-brand">
-          <Icon aria-hidden className="size-4.5" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-xl leading-tight font-semibold text-foreground">{title}</h2>
-          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
-        </div>
+      <div className="min-w-0">
+        <h2 className="text-lg leading-tight font-semibold text-foreground">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
       </div>
       {children && <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>}
     </header>
