@@ -3,7 +3,7 @@ import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
 import { listOffices, OFFICE_LAYOUT_PREFIX } from "../ipc/backend";
 import { DEFAULT_MAP } from "../office/layout";
-import { MyOfficeIcon, PlusIcon } from "../ui/icons";
+import { PlusIcon } from "../ui/icons";
 import { PageHeader } from "../ui/Page";
 import type { OfficeFiles } from "./OfficeFiles";
 import { forgetSavedOffices, NewOfficeTile, OfficeTile } from "./OfficePicker";
@@ -37,7 +37,6 @@ export function StartScreen({ files, liveLayout }: { files: OfficeFiles; liveLay
   return (
     <div className="min-h-0 overflow-y-auto px-6 py-5">
       <PageHeader
-        icon={MyOfficeIcon}
         title="My Office"
         description={`${names.length} ${names.length === 1 ? "office" : "offices"} saved on this computer. Open one to keep building, or start a new one.`}
       />

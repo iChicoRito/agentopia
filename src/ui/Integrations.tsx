@@ -14,7 +14,7 @@ import {
 import { useAgents } from "../store/agents";
 import type { Harness } from "../types/agent";
 import { HookSetup } from "./HookSetup";
-import { AgentsIcon, ClockIcon, LiveIcon, PlugIcon, ProcessIcon } from "./icons";
+import { AgentsIcon, ClockIcon, LiveIcon, ProcessIcon } from "./icons";
 import { hookRow, integrationRows, type HookRow, type IntegrationRow } from "./integrationRows";
 import { formatAgo, formatTime } from "./labels";
 import { PageHeader, StatusDot } from "./Page";
@@ -81,7 +81,6 @@ export function Integrations({
     <main className="min-h-0 min-w-0 overflow-y-auto px-6 py-5" aria-label="Integrations">
       <div>
         <PageHeader
-          icon={PlugIcon}
           title="Integrations"
           description={status ? `${followed} ${followed === 1 ? "app" : "apps"} followed · ${liveAgents} live ${liveAgents === 1 ? "agent" : "agents"}` : "The coding apps Agentopia follows."}
         />

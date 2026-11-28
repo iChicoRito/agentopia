@@ -311,6 +311,21 @@ function robots(): void {
 
 function assets(): void {
   const tiles = officeTiles();
+  const collection = tiles.filter(t => t.props?.category || t.props?.piece === "win" || t.props?.material);
+  const materials = collection.filter(t => t.props?.material);
+  const groups = [materials, ...["win","seating","furniture","decor","equipment"].map(group =>
+    collection.filter(t => t.props?.category === group || t.props?.piece === group))];
+  const gallery = new Grid(6 * 4 * 38, 10 * 68);
+  gallery.rect(0,0,gallery.width,gallery.height,C.void.base);
+  groups.forEach((group,column) => {
+    const frames = column === 0 ? group.flatMap(t => tiles.slice(tiles.indexOf(t),tiles.indexOf(t)+4)) : group;
+    frames.forEach((t,i) => {
+      const x = (column*4+i%4)*38 + Math.floor((38-t.grid.width)/2);
+      const y = (Math.floor(i/4)+1)*68 - t.grid.height - 3;
+      gallery.blit(t.grid,x,y);
+    });
+  });
+  writePng("docs/art/office-collection@2x.png",gallery.scale(2));
   const ts = tileset("office", "tiles.png", tiles);
   write("src/assets/office/tiles.png", ts.png);
   write("src/assets/office/tiles.tsj", json(ts.tsj));

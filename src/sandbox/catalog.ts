@@ -1,13 +1,4 @@
-/**
- * The My Office asset catalogue, built once from the shipped tileset.
- *
- * The task brief says "79 current + 16 legacy" panel items. The verified tileset (FACTS-P3.md) gives
- * 67 current + 1 composite Sofa + 10 legacy = 78: the two seat halves (`sofa_far`, `sofa_near`) are folded
- * into the composite `sofa_pair`, and 6 of the 16 legacy ids are the blue/cream *wall pieces* — they are
- * WALL_THEMES entries, never panel assets. So ASSETS holds 78 items.
- *
- * Everything comes from small data tables plus the tileset; the tile ledger is proved in catalog.test.ts.
- */
+/** My Office catalog. Existing tile IDs are stable. Collection entries come from atlas metadata. */
 import { DEFAULT_TSJ } from "../office/layout";
 import type { AssetLayer, AssetView, CatalogAsset, CategoryId, Facing, FloorMaterial, WallTheme } from "./types";
 
@@ -15,6 +6,8 @@ import type { AssetLayer, AssetView, CatalogAsset, CategoryId, Facing, FloorMate
 const FACINGS: readonly Facing[] = ["sw", "se", "ne", "nw"];
 
 interface RawTile {
+  imagewidth: number;
+  imageheight: number;
   id: number;
   x: number;
   y: number;
@@ -34,6 +27,13 @@ const TILE_FACE = new Map<number, Facing>();
 /** Every tile that carries an asset and a facing: `asset|facing` → gid. Covers `_join`/`_open` twins too. */
 const VIEW_GID = new Map<string, number>();
 
+const materials: [string,string,number][] = [];
+const themeIds = new Set<string>();
+const collectionGroups: [CategoryId,null,string[]][] = [];
+const seatFronts: [number,string,Facing][] = [];
+const title = (id: string) => id.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+export const ATLAS_SIZE = { width: RAW[0].imagewidth, height: RAW[0].imageheight };
+
 for (const t of RAW) {
   const gid = t.id + 1;
   const p = new Map(t.properties.map((x) => [x.name, x.value]));
@@ -42,6 +42,14 @@ for (const t of RAW) {
   SIZE.set(gid, { w, h });
   const asset = p.get("asset");
   const facing = p.get("facing");
+  const material = p.get("material");
+  if (typeof material === "string") materials.push(["floor_"+material,title(material),gid]);
+  const theme = p.get("theme");
+  if (typeof theme === "string") themeIds.add(theme);
+  const category = p.get("category");
+  if (typeof asset === "string" && category && facing === "sw") collectionGroups.push([category as CategoryId,null,[asset]]);
+  const owner = p.get("seatOwner");
+  if (typeof owner === "string") seatFronts.push([gid,owner,facing as Facing]);
   if (typeof asset !== "string" || typeof facing !== "string" || !FACINGS.includes(facing as Facing)) continue;
   TILE_ASSET.set(gid, asset);
   TILE_FACE.set(gid, facing as Facing);
@@ -104,9 +112,10 @@ const FLOOR_SPEC: readonly [id: string, label: string, base: number][] = [
   ["floor_walk_lane_mid", "Walkway lane, middle", 257],
   ["floor_slate", "Slate", 261],
   ["floor_lab", "Lab tile", 265],
+  ...materials,
 ];
 
-/** The 11 floor materials. `gid` is the base tile; resolve.ts picks the edge tile from the cell. */
+/** The floor materials. `gid` is the base tile; resolve.ts picks the edge tile from the cell. */
 export const FLOORS: readonly FloorMaterial[] = FLOOR_SPEC.map(([id, label, gid]) => ({ id, label, gid, legacy: false }));
 
 const FLOOR_BY_ID = new Map(FLOORS.map((f) => [f.id, f]));
@@ -131,17 +140,23 @@ type Pieces = {
 };
 const g4 = (sw: number, se: number, ne: number, nw: number): Record<Facing, number> => ({ sw, se, ne, nw });
 
+function themeRecord(id: string): [string,string,boolean,Pieces] {
+  const piece = (kind: string) => Object.fromEntries(FACINGS.map(facing =>
+    [facing, VIEW_GID.get(key(`wall_${id}_${kind}`, facing))!])) as Record<Facing,number>;
+  return [id,title(id),false,{plain:piece("plain"),win:piece("win"),edge:piece("edge"),corner:piece("corner")}];
+}
 const WALL_SPEC: readonly [id: string, label: string, legacy: boolean, pieces: Pieces][] = [
   ["research", "Research", false, { plain: g4(269, 272, 346, 347), win: g4(270, 273, 348, 349), edge: g4(271, 274, 350, 351), corner: g4(275, 352, 353, 354) }],
   ["conference", "Conference", false, { plain: g4(276, 279, 355, 356), win: g4(277, 280, 357, 358), edge: g4(278, 281, 359, 360), corner: g4(282, 361, 362, 363) }],
   ["architecture", "Architecture", false, { plain: g4(283, 286, 364, 365), win: g4(284, 287, 366, 367), edge: g4(285, 288, 368, 369), corner: g4(289, 370, 371, 372) }],
   ["lounge", "Lounge", false, { plain: g4(290, 293, 373, 374), win: g4(291, 294, 375, 376), edge: g4(292, 295, 377, 378), corner: g4(296, 379, 380, 381) }],
   ["hall", "Hall", false, { plain: g4(297, 300, 382, 383), win: g4(298, 301, 384, 385), edge: g4(299, 302, 386, 387), corner: g4(303, 388, 389, 390) }],
+  ...Array.from(themeIds,themeRecord),
   ["blue", "Blue", true, { plain: g4(13, 15, 123, 124), win: g4(14, 16, 125, 126), edge: null, corner: g4(17, 127, 128, 129) }],
   ["cream", "Cream", true, { plain: g4(18, 20, 130, 131), win: g4(19, 21, 132, 133), edge: null, corner: g4(22, 134, 135, 136) }],
 ];
 
-/** The 7 wall themes: 5 current + legacy blue and cream. */
+/** Wall themes, including legacy blue and cream. */
 export const WALL_THEMES: readonly WallTheme[] = WALL_SPEC.map(([id, label, legacy]) => ({ id, label, legacy }));
 
 const PIECES = new Map(WALL_SPEC.map(([id, , , pieces]) => [id, pieces]));
@@ -167,7 +182,7 @@ export function wallThemeById(id: string): WallTheme | undefined {
 
 // ---- front overlays: renderer-only tiles that sit over a seat
 
-/** gid, the seat it covers, its facing (12 tiles). */
+/** gid, the seat it covers, its facing. */
 const FRONT_SPEC: readonly [gid: number, asset: string, facing: Facing][] = [
   [60, "task_chair", "ne"],
   [61, "task_chair", "nw"],
@@ -181,12 +196,13 @@ const FRONT_SPEC: readonly [gid: number, asset: string, facing: Facing][] = [
   [118, "sofa_near", "ne"],
   [120, "sofa_far", "nw"],
   [122, "sofa_near", "nw"],
+  ...seatFronts,
 ];
 
 const FRONT = new Map(FRONT_SPEC.map(([gid, asset, facing]) => [key(asset, facing), gid]));
 const FRONT_BY_GID = new Map(FRONT_SPEC.map(([gid, asset, facing]) => [gid, { asset, facing }]));
 
-/** The 12 front overlays: renderer-only tiles drawn over a seat, never a placed asset. */
+/** The front overlays: renderer-only tiles drawn over a seat, never a placed asset. */
 export const FRONT_TILES: readonly { gid: number; asset: string; facing: Facing }[] = FRONT_SPEC.map(([gid, asset, facing]) => ({ gid, asset, facing }));
 
 /** The overlay a seat's front is drawn with, if the tileset has one. */
@@ -209,6 +225,7 @@ const GROUPS: readonly [CategoryId, string | null, string[]][] = [
   ["walls", "half_wall", ["half_wall_research", "half_wall_conference", "half_wall_architecture", "half_wall_lounge", "half_wall_engineering", "half_wall_qa", "half_wall_reception"]],
   ["walls", "door", ["room_door_research", "room_door_conference", "room_door_architecture", "room_door_lounge", "room_door_engineering", "room_door_qa", "room_door_reception"]],
   ["walls", null, ["entrance_door"]],
+  ...collectionGroups,
   ["walls", "front_wall", ["front_wall_cream"]],
   ["walls", "half_wall", ["half_wall_blue", "half_wall_cream"]],
   ["walls", "front_wall", ["front_wall_blue"]],
@@ -227,6 +244,8 @@ const ASSET_SPEC = GROUPS.flatMap(([category, family, ids]) => ids.map((id) => [
 
 /** Short user-facing labels that the id alone cannot say well; the rest are title-cased. */
 const LABELS: Readonly<Record<string, string>> = {
+  printer_3d: "3D printer",
+  bottle_rack_dispenser: "Bottle rack dispenser",
   half_wall_research: "Research partition",
   half_wall_conference: "Conference partition",
   half_wall_architecture: "Architecture partition",
@@ -279,8 +298,6 @@ const LABELS: Readonly<Record<string, string>> = {
   plant_tall: "Tall plant",
 };
 
-const title = (id: string) => id.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
-
 /** mat is the only ground asset; the seven plaque signs hang on a back wall. */
 function layerOf(id: string): AssetLayer {
   if (id === "mat") return "ground";
@@ -315,7 +332,7 @@ function viewsOf(id: string, layer: AssetLayer): Partial<Record<Facing, AssetVie
   return out;
 }
 
-/** The 78 panel items: 67 current + the composite Sofa + 10 legacy. */
+/** Placeable panel items, including the composite sofa and legacy assets. */
 export const ASSETS: readonly CatalogAsset[] = ASSET_SPEC.map(([id, category, family]) => ({
   id,
   label: LABELS[id] ?? title(id),
@@ -348,8 +365,7 @@ export function gidOfView(asset: string, facing: Facing): number | undefined {
 }
 
 /**
- * The 308 tiles that are a base asset's view: every tile with an asset and a facing (316) minus the 8 sofa
- * halves. Includes the sign ne/nw twins a wall sign never uses; excludes `_join`/`_open` twins and theme pieces.
+ * Base object views, including unused sign facings. The composite sofa owns its two halves.
  */
 export const TILE_VIEWS: readonly { gid: number; asset: string; facing: Facing }[] = RAW.flatMap((t) => {
   const gid = t.id + 1;

@@ -25,7 +25,7 @@ import type { CategoryId, Facing } from "./types";
 
 const FACINGS: readonly Facing[] = ["sw", "se", "ne", "nw"];
 
-/** Every tile of the 540-tile tileset, with the bucket it came from. A gid in two buckets is a bug. */
+/** Every tile of the 920-tile tileset, with the bucket it came from. A gid in two buckets is a bug. */
 function ledger(): Map<number, string> {
   const out = new Map<number, string>();
   const add = (gid: number, bucket: string) => {
@@ -61,33 +61,29 @@ function ledger(): Map<number, string> {
 const countOf = (bucket: string) => [...ledger().values()].filter((b) => b === bucket).length;
 
 describe("catalog", () => {
-  it("accounts_for_all_540_tiles_exactly_once", () => {
+  it("accounts_for_all_920_tiles_exactly_once", () => {
     const all = ledger();
-    expect(all.size).toBe(540);
-    expect([...all.keys()].sort((a, b) => a - b)).toEqual(Array.from({ length: 540 }, (_, i) => i + 1));
-    // The FACTS-P3.md ledger: 308 asset views, 8 sofa halves (inside the composite's parts),
-    // 44 floor tiles, 104 theme pieces, 32 joins, 32 opens, 12 front overlays.
-    expect(countOf("asset view")).toBe(308);
+    expect(all.size).toBe(920);
+    expect([...all.keys()].sort((a, b) => a - b)).toEqual(Array.from({ length: 920 }, (_, i) => i + 1));
+    expect(countOf("asset view")).toBe(468);
     expect(countOf("sofa half")).toBe(8);
-    expect(countOf("floor")).toBe(44);
-    expect(countOf("wall plain") + countOf("wall win") + countOf("wall corner") + countOf("wall edge")).toBe(104);
+    expect(countOf("floor")).toBe(84);
+    expect(countOf("wall plain") + countOf("wall win") + countOf("wall corner") + countOf("wall edge")).toBe(264);
     expect(countOf("join")).toBe(32);
     expect(countOf("open")).toBe(32);
-    expect(countOf("front")).toBe(12);
+    expect(countOf("front")).toBe(32);
   });
 
   it("has_the_ledger_counts_per_wall_kind", () => {
-    expect(countOf("wall plain")).toBe(28); // 7 themes x 4 facings
-    expect(countOf("wall win")).toBe(28);
-    expect(countOf("wall edge")).toBe(20); // 5 current themes x 4: the legacy themes have none
-    expect(countOf("wall corner")).toBe(28);
+    expect(countOf("wall plain")).toBe(68); // 17 themes x 4 facings
+    expect(countOf("wall win")).toBe(68);
+    expect(countOf("wall edge")).toBe(60); // 15 current themes x 4: the legacy themes have none
+    expect(countOf("wall corner")).toBe(68);
   });
 
-  it("has_78_assets_in_the_facts_split", () => {
-    // FACTS-P3.md: 67 current + the composite Sofa + 10 legacy. Not the brief's "79 + 16": the two seat
-    // halves fold into the composite, and 6 of the 16 legacy ids are wall-theme pieces, not panel assets.
-    expect(ASSETS).toHaveLength(78);
-    expect(ASSETS.filter((a) => !a.legacy)).toHaveLength(68); // 67 + sofa_pair
+  it("has_118_assets_in_the_facts_split", () => {
+    expect(ASSETS).toHaveLength(118);
+    expect(ASSETS.filter((a) => !a.legacy)).toHaveLength(108);
     expect(ASSETS.filter((a) => a.legacy)).toHaveLength(10);
     expect(ASSETS.filter((a) => a.legacy).map((a) => a.id)).toEqual([
       "half_wall_blue",
@@ -103,16 +99,16 @@ describe("catalog", () => {
     ]);
   });
 
-  it("has_7_wall_themes_and_2_are_legacy", () => {
-    expect(WALL_THEMES).toHaveLength(7);
+  it("has_17_wall_themes_and_2_are_legacy", () => {
+    expect(WALL_THEMES).toHaveLength(17);
     expect(WALL_THEMES.filter((w) => w.legacy).map((w) => w.id)).toEqual(["blue", "cream"]);
-    expect(WALL_THEMES.filter((w) => !w.legacy).map((w) => w.id)).toEqual(["research", "conference", "architecture", "lounge", "hall"]);
+    expect(WALL_THEMES.filter((w) => !w.legacy).map((w) => w.id)).toEqual(["research", "conference", "architecture", "lounge", "hall", "exposed_brick", "timber_slats", "acoustic_panels", "board_formed_concrete", "subway_tile", "corrugated_steel", "wainscoting", "fluted_plaster", "stacked_stone", "perforated_metal"]);
     for (const w of WALL_THEMES) expect(wallPieces(w.id)!.edge === null).toBe(w.legacy);
     expect(wallPieces("nope")).toBeUndefined();
   });
 
-  it("has_11_floor_materials_with_edge_tiles", () => {
-    expect(FLOORS).toHaveLength(11);
+  it("has_21_floor_materials_with_edge_tiles", () => {
+    expect(FLOORS).toHaveLength(21);
     for (const f of FLOORS) {
       expect(f.legacy).toBe(false);
       const g = floorGids(f.id)!;
@@ -189,10 +185,10 @@ describe("catalog", () => {
     }
     expect(ASSETS.some((a) => a.category === "floors")).toBe(false);
     expect(ASSETS.filter((a) => a.category === "walls")).toHaveLength(22); // 7 half + 7 door + entrance + front cream + 6 legacy
-    expect(ASSETS.filter((a) => a.category === "seating")).toHaveLength(6);
-    expect(ASSETS.filter((a) => a.category === "furniture")).toHaveLength(25);
-    expect(ASSETS.filter((a) => a.category === "decor")).toHaveLength(17);
-    expect(ASSETS.filter((a) => a.category === "equipment")).toHaveLength(8);
+    expect(ASSETS.filter((a) => a.category === "seating")).toHaveLength(16);
+    expect(ASSETS.filter((a) => a.category === "furniture")).toHaveLength(35);
+    expect(ASSETS.filter((a) => a.category === "decor")).toHaveLength(27);
+    expect(ASSETS.filter((a) => a.category === "equipment")).toHaveLength(18);
   });
 
   it("labels_are_short_and_unique", () => {
@@ -217,9 +213,9 @@ describe("catalog", () => {
     expect(wallThemeById("lounge")!.label).toBe("Lounge");
     expect(wallThemeById("nope")).toBeUndefined();
     expect(tileRect(0)).toBeNull();
-    expect(tileRect(541)).toBeNull();
+    expect(tileRect(921)).toBeNull();
     expect(tileSize(0)).toBeNull();
-    for (let gid = 1; gid <= 540; gid++) {
+    for (let gid = 1; gid <= 920; gid++) {
       const r = tileRect(gid)!;
       expect(r.w).toBeGreaterThan(0);
       expect(r.h).toBeGreaterThan(0);
