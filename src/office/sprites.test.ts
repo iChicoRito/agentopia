@@ -9,6 +9,10 @@ import screensJson from "../assets/sprites/screens.json";
 import { swapRamp, tagFor } from "./characters/sprites";
 import { activityFor, EXPLORE } from "./activityMap";
 import type { AgentState } from "../types/agent";
+import { ROBOTS } from "./characters/identity";
+
+const refRobots = import.meta.glob<typeof robotJson>("../assets/sprites/reference-robots/*.json", { eager: true, import: "default" });
+const robotSheets = Object.fromEntries(ROBOTS.map((id) => [id, refRobots[`../assets/sprites/reference-robots/${id}.json`]]));
 
 describe("sprites", () => {
   it("swapRamp replaces only the four ramp colours", () => {
@@ -31,7 +35,7 @@ describe("sprites", () => {
 
   it("every sheet has a tag for every anim the activity map uses, in every facing", () => {
     const states: AgentState[] = ["discovered", "idle", "processing", "planning", "architecting", "researching", "reading", "coding", "refactoring", "executing", "testing", "debugging", "reviewing", "delegating", "collaborating", "waiting", "permission_required", "error", "completed", "disconnected"];
-    const sheets = { claude: mascotJson, codex: codexJson, deepseek: deepseekJson, gemini: geminiJson, robot: robotJson } as const;
+    const sheets = { claude: mascotJson, codex: codexJson, deepseek: deepseekJson, gemini: geminiJson, robot: robotJson, ...robotSheets } as const;
     for (const [id, json] of Object.entries(sheets)) {
       const tags = new Set(json.meta.frameTags.map((t) => t.name));
       for (const s of states)
@@ -41,7 +45,7 @@ describe("sprites", () => {
         }
     }
     for (const t of ["ring_parent", "ring_sub", "ring_parent_dotted", "ring_sub_dotted"]) expect(new Set(mascotJson.meta.frameTags.map((x) => x.name)).has(t), t).toBe(true);
-    for (const json of [codexJson, deepseekJson, geminiJson, robotJson]) expect(json.meta).toMatchObject({ pivot: { x: 15, y: 28 } });
+    for (const json of [codexJson, deepseekJson, geminiJson, robotJson, ...Object.values(robotSheets)]) expect(json.meta).toMatchObject({ pivot: { x: 15, y: 28 } });
   });
 
   it("the indicator sheet has the four chat bubbles and the screen sheet every screen the activity map asks for", () => {
