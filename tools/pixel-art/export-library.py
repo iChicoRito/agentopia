@@ -44,33 +44,77 @@ def crop(image, x, y, width, height):
     return image.crop((x, y, x + width, y + height))
 
 
-def page(path, title, body):
+def page(path, prefix, title, actions, content, navigation=""):
+    layout = "workspace catalog" if navigation else "workspace"
+    back = "" if navigation else f'<a class="back" href="{prefix}index.html">All assets</a>'
     path.write_text(f"""<!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title>
-<style>
-  body {{ background: #171b22; color: #edf0f5; font: 1rem/1.5 system-ui, sans-serif;
-          max-width: 80rem; margin: auto; padding: 1rem; }}
-  a {{ color: #a6d6ff; }}
-  nav, .grid {{ display: flex; flex-wrap: wrap; gap: .75rem; }}
-  .card {{ display: grid; align-content: start; justify-items: center; text-align: center;
-           gap: .35rem; width: 9rem; padding: .5rem; background: #222833; border-radius: .4rem;
-           overflow-wrap: anywhere; }}
-  .card img {{ width: 100%; height: 5rem; object-fit: contain; image-rendering: pixelated; }}
-  details {{ margin: .5rem 0; }}
-  summary {{ cursor: pointer; }}
-</style>
-<h1>{escape(title)}</h1>
-{body}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title)} | Agentopia</title>
+  <link rel="stylesheet" href="{prefix}art-library.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="{prefix}index.html"><img src="{prefix}icons/32x32.png" alt="">Agentopia</a>
+    </div>
+  </header>
+  <div class="{layout}">
+    {navigation}
+    <main>
+      {back}
+      <header class="page-heading">
+        <h1>{escape(title)}</h1>
+        <div class="actions">{actions}</div>
+      </header>
+      {content}
+    </main>
+  </div>
+</body>
 </html>
 """, encoding="utf-8")
 
 
 def card(label, image, href):
-    return (f'<a class="card" href="{escape(href)}">'
-            f'<img src="{escape(image)}" alt="" loading="lazy"><span>{escape(label)}</span></a>')
+    return (f'<a class="cell" href="{escape(href)}">'
+            f'<img src="{escape(image)}" alt="" loading="lazy">'
+            f'<span class="cell-label">{escape(label)}</span></a>')
+
+
+def display_name(name):
+    logo = re.fullmatch(r"Square(\d+)x(\d+)Logo", name)
+    if logo:
+        return f"{logo[1]} × {logo[2]} logo"
+    if name == "StoreLogo":
+        return "Store logo"
+    return {"codex": "Codex", "deepseek": "DeepSeek", "gemini": "Gemini"}.get(
+        name, name.replace("-", " ").capitalize()
+    )
+
+
+def action(label, href, primary=False):
+    classes = "action primary" if primary else "action"
+    return f'<a class="{classes}" href="{escape(href)}">{escape(label)}</a>'
+
+
+def animation_strips(groups):
+    rows = []
+    for index, (animation, directions) in enumerate(groups.items()):
+        strips = []
+        count = 0
+        for direction, cards in directions.items():
+            heading = f"<h3>{escape(display_name(direction))}</h3>" if direction else ""
+            strips.append(f'<div class="direction">{heading}<div class="grid frames">'
+                          + "".join(cards) + "</div></div>")
+            count += len(cards)
+        open_state = " open" if index == 0 else ""
+        rows.append(f'<details class="animation"{open_state}>'
+                    f'<summary>{escape(display_name(animation))}'
+                    f'<span class="count">{count} {"frame" if count == 1 else "frames"}</span></summary>'
+                    '<div class="directions">' + "".join(strips) + "</div></details>")
+    return '<section class="animations"><h2>Animation frames</h2>' + "".join(rows) + "</section>"
 
 
 def sprite_sheets(output, sections):
@@ -94,7 +138,7 @@ def sprite_sheets(output, sections):
             for key, entry in sheet["frames"].items():
                 box = entry["frame"]
                 frames.append((key, crop(image, box["x"], box["y"], box["w"], box["h"])))
-        groups = defaultdict(list)
+        groups = defaultdict(lambda: defaultdict(list))
         seen = set()
         preview_tag = {"Reference robots": "idle_s", "Characters": "idle_sw"}.get(category)
         if name == "claude":
@@ -108,26 +152,26 @@ def sprite_sheets(output, sections):
                 path = Path("frames") / animation / direction
                 label = f"{animation} · {direction}"
             else:
-                path = Path("frames") / slug(tag_name)
-                label = slug(tag_name)
+                animation = slug(tag_name)
+                direction = ""
+                path = Path("frames") / animation
+                label = animation
             files = frames[tag["from"]:tag["to"] + 1]
             assert len(files) == tag["to"] - tag["from"] + 1 and files
             (destination / path).mkdir(parents=True)
             for index, (key, frame) in enumerate(files):
                 frame_path = path / f"{slug(label)}-{index:02d}.png"
                 frame.save(destination / frame_path)
-                groups[label].append(card(f"Frame {index:02d}", frame_path.as_posix(), frame_path.as_posix()))
+                groups[animation][direction].append(card(f"Frame {index:02d}", frame_path.as_posix(),
+                                                        frame_path.as_posix()))
                 seen.add(key)
                 if index == 0 and (preview_tag is None or tag_name == preview_tag):
                     title = name if preview_tag else label
                     sections[category].append((title, folder / frame_path, folder / "index.html"))
         assert len(seen) == len(frames), f"Missing frames in {metadata}"
-        links = ('<p><a href="' + '../' * len(folder.parts) + 'index.html">All assets</a> · '
-                 f'<a href="{source.name}">Full sprite sheet</a> · '
-                 f'<a href="{metadata.name}">Animation metadata</a></p>')
-        details = "".join(f'<details><summary>{escape(label)}</summary><div class="grid">'
-                          + "".join(cards) + "</div></details>" for label, cards in groups.items())
-        page(destination / "index.html", name.replace("-", " ").title(), links + details)
+        actions = action("Sprite sheet", source.name, primary=True) + action("Frame metadata", metadata.name)
+        page(destination / "index.html", "../" * len(folder.parts), display_name(name),
+             actions, animation_strips(groups))
 
 
 def office_tiles(output, sections):
@@ -182,6 +226,7 @@ def overview(output, sections):
 
 
 def export(output):
+    copyfile(Path(__file__).with_name("art-library.css"), output / "art-library.css")
     sections = defaultdict(list)
     sprite_sheets(output, sections)
     office_tiles(output, sections)
@@ -194,15 +239,23 @@ def export(output):
     ordered = sorted(sections, key=lambda category: (category != "Characters",
                      category != "Reference robots", category))
     sections = {category: sorted(sections[category]) for category in ordered}
-    nav = "".join(f'<a href="#{slug(category)}">{escape(category)}</a>' for category in sections)
-    content = "".join(f'<h2 id="{slug(category)}">{escape(category)}</h2><div class="grid">'
-                      + "".join(card(label, image.as_posix(), href.as_posix()) for label, image, href in items)
-                      + "</div>" for category, items in sections.items())
     overview(output, sections)
-    page(output / "index.html", "Agentopia art library",
-         '<p><a href="all-assets.png">Complete overview PNG</a> · '
-         '<a href="office/atlas/tiles.png">Office tile atlas</a></p>'
-         f"<nav>{nav}</nav>{content}")
+    catalog_page(output, sections)
+
+
+def catalog_page(output, sections):
+    links = "".join(f'<a href="#{slug(category)}">{escape(category)}</a>' for category in sections)
+    navigation = ('<nav class="rail" aria-labelledby="categories"><h2 id="categories">Categories</h2>'
+                  f'<div class="rail-links">{links}</div></nav>')
+    content = "".join(
+        f'<section class="section" id="{slug(category)}"><div class="section-heading">'
+        f'<h2>{escape(category)}</h2><span class="count">{len(items)}</span></div><div class="grid">'
+        + "".join(card(display_name(label), image.as_posix(), href.as_posix()) for label, image, href in items)
+        + "</div></section>" for category, items in sections.items()
+    )
+    actions = (action("Overview PNG", "all-assets.png", primary=True)
+               + action("Office tile atlas", "office/atlas/tiles.png"))
+    page(output / "index.html", "", "Art library", actions, content, navigation)
 
 
 def main():
