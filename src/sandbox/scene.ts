@@ -15,7 +15,7 @@ import { assetById, tileMeta } from "./catalog";
 import { assetAt, ghostLayers, hopsAt, insideOffice, landingSpots } from "./grid";
 import { officeToDoc } from "./resolve";
 import { roomKind, spotsFor } from "./rooms";
-import { takeLanded } from "./store";
+import { takeLanded, takeRemoved } from "./store";
 import type { DocObject, Ghost, OfficeDoc, Room, RoomDraft, SandboxOffice } from "./types";
 
 TextureStyle.defaultOptions.scaleMode = "nearest";
@@ -26,6 +26,8 @@ const CURSOR = 0x94a3b8;
 /** How far a smoke puff drifts over its life, in art pixels: outward along the floor, and up. */
 const PUFF_SPREAD = 4;
 const PUFF_RISE = 3;
+/** Art pixels above the floor the removal pop is centred at, about the middle of a desk's height. */
+const POP_LIFT = 10;
 
 /**
  * The sandbox's Pixi scene: draws one OfficeDoc at a time and redraws only what changed.
@@ -72,10 +74,15 @@ export class SandboxScene {
   private fitted = false;
   /** Hops in flight, by uid → when they started. A map, so two assets landing together both finish. */
   private readonly hops = new Map<number, number>();
-  /** Smoke where an asset landed (prompt-10), over the office; each puff is destroyed after its last frame. */
+  /** Smoke where an asset landed and a pop where one was removed, over the office; each is destroyed after its last frame. */
   private readonly fx = new Container();
   private smoke: FrameObject[] = [];
-  private readonly puffs: { sprite: Sprite; start: number; x: number; y: number; dx: number }[] = [];
+  /** A greyer smoke, played with the pop where an asset was removed. */
+  private darkSmoke: FrameObject[] = [];
+  private pop: FrameObject[] = [];
+  /** The same burst without the "POP!" text, played with the smoke when an asset lands. */
+  private sparks: FrameObject[] = [];
+  private readonly puffs: { sprite: Sprite; frames: FrameObject[]; start: number; x: number; y: number; dx: number; rise: number }[] = [];
 
   /** The pattern around the office (prompt-10), behind the world. */
   private readonly backdrop = new Backdrop();
@@ -95,7 +102,11 @@ export class SandboxScene {
     img.src = tilesUrl;
     const [, fxImg] = await Promise.all([img.decode(), loadImage(fxUrl)]);
     this.tex = sliceTiles(JSON.parse(tsjRaw) as Tsj, Texture.from(img));
-    this.smoke = cut(fxImg, fxJson).get("smoke") ?? [];
+    const fx = cut(fxImg, fxJson);
+    this.smoke = fx.get("smoke") ?? [];
+    this.darkSmoke = fx.get("darkSmoke") ?? [];
+    this.pop = fx.get("pop") ?? [];
+    this.sparks = fx.get("sparks") ?? [];
 
     this.objects.addChild(this.ghostRoot);
     this.world.addChild(this.ground, this.roomLayer, this.groundObjects, this.marks, this.objects, this.fx);
@@ -145,6 +156,10 @@ export class SandboxScene {
     if (landed) {
       if (!landed.moved) this.bounce(landed.uid);
       this.puff(landed.uid);
+    }
+    for (const r of takeRemoved()) {
+      this.smokeAt(r, this.darkSmoke);
+      this.burst(r, this.pop);
     }
     if (!this.fitted) {
       this.fitted = true;
@@ -344,25 +359,45 @@ export class SandboxScene {
     this.hops.set(uid, performance.now());
   }
 
-  /** Smoke at the footprint's corners of the asset that just landed, each puff drifting outward as it plays. */
+  /** Smoke at the footprint's corners of the asset that just landed, each puff drifting outward, and sparks over it. */
   private puff(uid: number): void {
     const a = this.office?.assets.find((p) => p.uid === uid);
     const view = a ? assetById(a.asset)?.views[a.facing] : undefined;
-    if (!a || !view || this.smoke.length === 0) return;
+    if (!a || !view) return;
+    const r = { tx: a.tx, ty: a.ty, w: view.w, h: view.h };
+    this.smokeAt(r, this.smoke);
+    this.burst(r, this.sparks);
+  }
+
+  /** A smoke puff (`smoke` or `darkSmoke`) at each of a footprint's corners, each drifting outward. */
+  private smokeAt(r: { tx: number; ty: number; w: number; h: number }, frames: FrameObject[]): void {
+    if (frames.length === 0) return;
     const now = performance.now();
-    for (const spot of landingSpots(a.tx, a.ty, view.w, view.h)) {
-      const sprite = new Sprite(this.smoke[0].texture);
+    for (const spot of landingSpots(r.tx, r.ty, r.w, r.h)) {
+      const sprite = new Sprite(frames[0].texture);
       sprite.anchor.set(0.5, 1);
       sprite.position.set(spot.x, spot.y);
       this.fx.addChild(sprite);
-      this.puffs.push({ sprite, start: now, x: spot.x, y: spot.y, dx: spot.dx });
+      this.puffs.push({ sprite, frames, start: now, x: spot.x, y: spot.y, dx: spot.dx, rise: PUFF_RISE });
     }
   }
 
+  /** A burst (`pop` or `sparks`) over the middle of a footprint, lifted to about where the asset stands. */
+  private burst(r: { tx: number; ty: number; w: number; h: number }, frames: FrameObject[]): void {
+    if (frames.length === 0) return;
+    const c = tileToScreen(r.tx + r.w / 2, r.ty + r.h / 2);
+    const sprite = new Sprite(frames[0].texture);
+    sprite.anchor.set(0.5);
+    const y = c.y - POP_LIFT;
+    sprite.position.set(Math.round(c.x), Math.round(y));
+    this.fx.addChild(sprite);
+    this.puffs.push({ sprite, frames, start: performance.now(), x: Math.round(c.x), y: Math.round(y), dx: 0, rise: 0 });
+  }
+
   private stepPuffs(now: number): void {
-    const life = this.smoke.reduce((sum, f) => sum + f.time, 0);
     for (let i = this.puffs.length - 1; i >= 0; i--) {
       const p = this.puffs[i];
+      const life = p.frames.reduce((sum, f) => sum + f.time, 0);
       const t = now - p.start;
       if (t >= life) {
         p.sprite.destroy();
@@ -370,11 +405,11 @@ export class SandboxScene {
         continue;
       }
       let frame = 0;
-      for (let end = this.smoke[0].time; end <= t; end += this.smoke[frame].time) frame++;
-      p.sprite.texture = this.smoke[frame].texture;
+      for (let end = p.frames[0].time; end <= t; end += p.frames[frame].time) frame++;
+      p.sprite.texture = p.frames[frame].texture;
       // Whole art pixels: the puff stays as crisp as the office under it.
       const k = t / life;
-      p.sprite.position.set(p.x + Math.round(p.dx * PUFF_SPREAD * k), p.y - Math.round(PUFF_RISE * k));
+      p.sprite.position.set(p.x + Math.round(p.dx * PUFF_SPREAD * k), p.y - Math.round(p.rise * k));
     }
   }
 

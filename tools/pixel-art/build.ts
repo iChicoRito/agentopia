@@ -7,7 +7,7 @@ import { DEEPSEEK } from "./character-deepseek.ts";
 import { GEMINI } from "./character-gemini.ts";
 import { ROBOT } from "./character-robot.ts";
 import { CFRAME, characterFrames, characterGrid, characterMeta, FACINGS, type Design } from "./characters.ts";
-import { smokeFrames } from "./effects.ts";
+import { effectFrames, popFrames, smokeFrames } from "./effects.ts";
 import { BACK_THEMES, chair, desk, HALF_THEMES, layer, monitor, woodFloor, type WallTheme } from "./furniture.ts";
 import { Grid } from "./grid.ts";
 import { appIco, appIcon } from "./icon.ts";
@@ -302,13 +302,13 @@ function signs(tiles: TileSpec[]): Grid {
   return sheet;
 }
 
-/** My Office's effect sprites (prompt-10): the smoke puff where an asset lands, and a preview of its frames. */
+/** My Office's effect sprites (prompt-10): the smoke puff where an asset lands, the pop and dark smoke where one is removed, and a preview. */
 function effects(): void {
-  const fx = smokeFrames();
+  const fx = effectFrames();
   const fs = sheet("effects.png", fx.frames, fx.tags);
   write("src/assets/sprites/effects.png", fs.png);
   write("src/assets/sprites/effects.json", json(fs.json));
-  writePng("docs/art/smoke@4x.png", sheetOf([fx.frames.map((f) => f.grid)]).scale(4));
+  writePng("docs/art/smoke@4x.png", sheetOf([smokeFrames().frames.map((f) => f.grid), smokeFrames(true).frames.map((f) => f.grid), popFrames().frames.map((f) => f.grid)]).scale(4));
 }
 
 function robots(): void {

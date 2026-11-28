@@ -77,6 +77,292 @@
     "w": 27,
     "h": 16
    }
+  },
+  "pop_0": {
+   "frame": {
+    "x": 162,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "pop_1": {
+   "frame": {
+    "x": 193,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "pop_2": {
+   "frame": {
+    "x": 224,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "pop_3": {
+   "frame": {
+    "x": 255,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "pop_4": {
+   "frame": {
+    "x": 286,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "pop_5": {
+   "frame": {
+    "x": 317,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "pop_6": {
+   "frame": {
+    "x": 348,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "pop_7": {
+   "frame": {
+    "x": 379,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_0": {
+   "frame": {
+    "x": 410,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_1": {
+   "frame": {
+    "x": 441,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_2": {
+   "frame": {
+    "x": 472,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_3": {
+   "frame": {
+    "x": 503,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_4": {
+   "frame": {
+    "x": 534,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_5": {
+   "frame": {
+    "x": 565,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_6": {
+   "frame": {
+    "x": 596,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "sparks_7": {
+   "frame": {
+    "x": 627,
+    "y": 0,
+    "w": 31,
+    "h": 31
+   },
+   "duration": 60,
+   "sourceSize": {
+    "w": 31,
+    "h": 31
+   }
+  },
+  "darkSmoke_0": {
+   "frame": {
+    "x": 658,
+    "y": 0,
+    "w": 27,
+    "h": 16
+   },
+   "duration": 80,
+   "sourceSize": {
+    "w": 27,
+    "h": 16
+   }
+  },
+  "darkSmoke_1": {
+   "frame": {
+    "x": 685,
+    "y": 0,
+    "w": 27,
+    "h": 16
+   },
+   "duration": 80,
+   "sourceSize": {
+    "w": 27,
+    "h": 16
+   }
+  },
+  "darkSmoke_2": {
+   "frame": {
+    "x": 712,
+    "y": 0,
+    "w": 27,
+    "h": 16
+   },
+   "duration": 80,
+   "sourceSize": {
+    "w": 27,
+    "h": 16
+   }
+  },
+  "darkSmoke_3": {
+   "frame": {
+    "x": 739,
+    "y": 0,
+    "w": 27,
+    "h": 16
+   },
+   "duration": 80,
+   "sourceSize": {
+    "w": 27,
+    "h": 16
+   }
+  },
+  "darkSmoke_4": {
+   "frame": {
+    "x": 766,
+    "y": 0,
+    "w": 27,
+    "h": 16
+   },
+   "duration": 80,
+   "sourceSize": {
+    "w": 27,
+    "h": 16
+   }
+  },
+  "darkSmoke_5": {
+   "frame": {
+    "x": 793,
+    "y": 0,
+    "w": 27,
+    "h": 16
+   },
+   "duration": 80,
+   "sourceSize": {
+    "w": 27,
+    "h": 16
+   }
   }
  },
  "meta": {
@@ -84,8 +370,8 @@
   "image": "effects.png",
   "format": "RGBA8888",
   "size": {
-   "w": 162,
-   "h": 16
+   "w": 820,
+   "h": 31
   },
   "scale": "1",
   "frameTags": [
@@ -93,6 +379,24 @@
     "name": "smoke",
     "from": 0,
     "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "pop",
+    "from": 6,
+    "to": 13,
+    "direction": "forward"
+   },
+   {
+    "name": "sparks",
+    "from": 14,
+    "to": 21,
+    "direction": "forward"
+   },
+   {
+    "name": "darkSmoke",
+    "from": 22,
+    "to": 27,
     "direction": "forward"
    }
   ]
