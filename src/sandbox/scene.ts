@@ -1,16 +1,21 @@
 import "pixi.js/unsafe-eval"; // Pixi builds shader code with new Function otherwise; the CSP forbids eval.
-import { Application, Container, Graphics, Sprite, Texture, TextureStyle } from "pixi.js";
+import { Application, Container, Graphics, Sprite, Texture, TextureStyle, type FrameObject } from "pixi.js";
 import tilesUrl from "../assets/office/tiles.png";
 import tsjRaw from "../assets/office/tiles.tsj?raw";
+import fxJson from "../assets/sprites/effects.json";
+import fxUrl from "../assets/sprites/effects.png";
+import { Backdrop } from "../office/backdrop";
+import type { Background } from "../office/backgrounds";
+import { cut, loadImage } from "../office/characters/sprites";
 import { fitZoom, zoomAt, zoomStep, type Camera } from "../office/camera";
 import { depthOf, LAYER } from "../office/depth";
 import { screenToTile, tileToScreen } from "../office/iso";
 import { mapBounds, placeTile, sliceTiles, type Art, type Tsj } from "../office/tileArt";
 import { assetById, tileMeta } from "./catalog";
-import { assetAt, ghostLayers, hopsAt, insideOffice } from "./grid";
+import { assetAt, ghostLayers, hopsAt, insideOffice, landingSpots } from "./grid";
 import { officeToDoc } from "./resolve";
 import { roomKind, spotsFor } from "./rooms";
-import { takePlacedUid } from "./store";
+import { takeLanded } from "./store";
 import type { DocObject, Ghost, OfficeDoc, Room, RoomDraft, SandboxOffice } from "./types";
 
 TextureStyle.defaultOptions.scaleMode = "nearest";
@@ -18,6 +23,9 @@ TextureStyle.defaultOptions.scaleMode = "nearest";
 const OK = 0x22c55e;
 const BAD = 0xef4444;
 const CURSOR = 0x94a3b8;
+/** How far a smoke puff drifts over its life, in art pixels: outward along the floor, and up. */
+const PUFF_SPREAD = 4;
+const PUFF_RISE = 3;
 
 /**
  * The sandbox's Pixi scene: draws one OfficeDoc at a time and redraws only what changed.
@@ -64,6 +72,13 @@ export class SandboxScene {
   private fitted = false;
   /** Hops in flight, by uid → when they started. A map, so two assets landing together both finish. */
   private readonly hops = new Map<number, number>();
+  /** Smoke where an asset landed (prompt-10), over the office; each puff is destroyed after its last frame. */
+  private readonly fx = new Container();
+  private smoke: FrameObject[] = [];
+  private readonly puffs: { sprite: Sprite; start: number; x: number; y: number; dx: number }[] = [];
+
+  /** The pattern around the office (prompt-10), behind the world. */
+  private readonly backdrop = new Backdrop();
 
   cam: Camera = { x: 0, y: 0, zoom: 1 };
   /** Fit on resize until the user moves the view, as the live office does. */
@@ -78,15 +93,20 @@ export class SandboxScene {
 
     const img = new Image();
     img.src = tilesUrl;
-    await img.decode();
+    const [, fxImg] = await Promise.all([img.decode(), loadImage(fxUrl)]);
     this.tex = sliceTiles(JSON.parse(tsjRaw) as Tsj, Texture.from(img));
+    this.smoke = cut(fxImg, fxJson).get("smoke") ?? [];
 
     this.objects.addChild(this.ghostRoot);
-    this.world.addChild(this.ground, this.roomLayer, this.groundObjects, this.marks, this.objects);
-    this.app.stage.addChild(this.world);
+    this.world.addChild(this.ground, this.roomLayer, this.groundObjects, this.marks, this.objects, this.fx);
+    this.app.stage.addChild(this.backdrop.sprite, this.world);
     if (!this.app.renderer) return; // destroyed while the atlas loaded
     this.app.ticker.add(() => this.frame());
-    this.app.renderer.on("resize", () => !this.userMoved && this.fit());
+    this.app.renderer.on("resize", () => {
+      this.sizeBackdrop();
+      if (!this.userMoved) this.fit();
+    });
+    this.sizeBackdrop();
     this.watchScale();
     if (this.office) this.sync(this.office);
   }
@@ -120,9 +140,12 @@ export class SandboxScene {
     this.size = { w: doc.width, h: doc.height };
     this.drawGround(doc);
     this.drawFurniture(doc);
-    // Only a confirm asks the scene to hop; an open or a size change moves many uids and must not hop.
-    const placed = takePlacedUid();
-    if (placed !== null) this.bounce(placed);
+    // Only a confirm lands an asset; an open or a size change moves many uids and must not hop or smoke.
+    const landed = takeLanded();
+    if (landed) {
+      if (!landed.moved) this.bounce(landed.uid);
+      this.puff(landed.uid);
+    }
     if (!this.fitted) {
       this.fitted = true;
       this.fit();
@@ -321,10 +344,57 @@ export class SandboxScene {
     this.hops.set(uid, performance.now());
   }
 
+  /** Smoke at the footprint's corners of the asset that just landed, each puff drifting outward as it plays. */
+  private puff(uid: number): void {
+    const a = this.office?.assets.find((p) => p.uid === uid);
+    const view = a ? assetById(a.asset)?.views[a.facing] : undefined;
+    if (!a || !view || this.smoke.length === 0) return;
+    const now = performance.now();
+    for (const spot of landingSpots(a.tx, a.ty, view.w, view.h)) {
+      const sprite = new Sprite(this.smoke[0].texture);
+      sprite.anchor.set(0.5, 1);
+      sprite.position.set(spot.x, spot.y);
+      this.fx.addChild(sprite);
+      this.puffs.push({ sprite, start: now, x: spot.x, y: spot.y, dx: spot.dx });
+    }
+  }
+
+  private stepPuffs(now: number): void {
+    const life = this.smoke.reduce((sum, f) => sum + f.time, 0);
+    for (let i = this.puffs.length - 1; i >= 0; i--) {
+      const p = this.puffs[i];
+      const t = now - p.start;
+      if (t >= life) {
+        p.sprite.destroy();
+        this.puffs.splice(i, 1);
+        continue;
+      }
+      let frame = 0;
+      for (let end = this.smoke[0].time; end <= t; end += this.smoke[frame].time) frame++;
+      p.sprite.texture = this.smoke[frame].texture;
+      // Whole art pixels: the puff stays as crisp as the office under it.
+      const k = t / life;
+      p.sprite.position.set(p.x + Math.round(p.dx * PUFF_SPREAD * k), p.y - Math.round(PUFF_RISE * k));
+    }
+  }
+
+  /** The pattern around the office, its tint and speed; undefined or "none" shows the plain backdrop. */
+  setBackground(bg: Background | undefined): void {
+    this.backdrop.set(bg);
+    this.backdrop.step(performance.now(), this.dpr);
+  }
+
+  private sizeBackdrop(): void {
+    this.backdrop.resize(this.app.screen.width, this.app.screen.height);
+  }
+
   private frame(): void {
+    const now = performance.now();
+    this.backdrop.step(now, this.dpr);
+    if (this.puffs.length) this.stepPuffs(now);
     if (this.hops.size === 0) return;
     // Each hop restores its own base y when it lands, so overlapping hops cannot leave an offset behind.
-    const { lift, landed } = hopsAt(this.hops, performance.now());
+    const { lift, landed } = hopsAt(this.hops, now);
     for (const [uid, px] of lift) {
       const prefix = `${uid}:`;
       for (const [key, s] of this.furniture) if (key.startsWith(prefix)) s.y = (this.baseY.get(key) ?? 0) - px;
@@ -415,12 +485,15 @@ export class SandboxScene {
     this.baseY.clear();
     this.placement.clear();
     this.hops.clear();
+    for (const p of this.puffs) p.sprite.destroy();
+    this.puffs.length = 0;
     this.size = null;
     // A new size is a new office: fit it again, as the first build does.
     this.fitted = false;
   }
 
   destroy(): void {
+    this.backdrop.destroy();
     if (!this.app.renderer) return;
     // Not `true`: that also releases Pixi's global pools, which the other office's renderer (the live office or My
     // Office, both mounted at once) still draws with; its next frame then fails and its canvas stays blank.

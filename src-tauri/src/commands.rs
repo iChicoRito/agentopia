@@ -142,6 +142,18 @@ pub async fn save_office(app: tauri::AppHandle, name: String, text: String) -> R
     Ok(name)
 }
 
+/// Deletes one saved office's file.
+#[tauri::command]
+pub async fn delete_office(app: tauri::AppHandle, name: String) -> Result<(), String> {
+    layouts::delete(&offices_dir(&app)?, &name).map_err(|e| format!("{e:#}"))
+}
+
+/// Renames one saved office's file; refused when another office has the new name.
+#[tauri::command]
+pub async fn rename_office(app: tauri::AppHandle, from: String, to: String) -> Result<(), String> {
+    layouts::rename(&offices_dir(&app)?, &from, &to).map_err(|e| format!("{e:#}"))
+}
+
 /// The user's color for one agent (0–15); it lasts for the agent's session.
 #[tauri::command]
 pub async fn set_agent_color(rt: State<'_, RuntimeHandle>, key: String, color: u8) -> Result<(), String> {

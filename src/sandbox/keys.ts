@@ -21,8 +21,8 @@ export type KeyAction =
 
 export const TOOL_KEYS: Readonly<Record<ToolKey, string>> = { select: "V", pan: "H", floor: "F", wall: "W", paint: "P", erase: "E", room: "M" };
 
-/** Keys 1 to 6 open these asset tabs, in panel order. */
-export const TAB_KEYS: readonly CategoryId[] = ["floors", "walls", "seating", "furniture", "decor", "equipment"];
+/** Keys 1 to 7 open these asset tabs, in panel order. */
+export const TAB_KEYS: readonly CategoryId[] = ["floors", "walls", "seating", "furniture", "decor", "equipment", "background"];
 
 const BY_LETTER = new Map(Object.entries(TOOL_KEYS).map(([tool, key]) => [key.toLowerCase(), tool as ToolKey]));
 
@@ -35,12 +35,12 @@ export const SHORTCUTS: readonly { keys: string; what: string }[] = [
   { keys: "P", what: "Repaint a placed piece in another finish" },
   { keys: "E", what: "Eraser" },
   { keys: "M", what: "Mark rooms" },
-  { keys: "1–6", what: "Asset tabs" },
+  { keys: "1–7", what: "Asset tabs (7 is the background)" },
   { keys: "R", what: "Turn the asset in hand" },
   { keys: "Enter", what: "Place it" },
   { keys: "Esc", what: "Put it down and go back to Select" },
   { keys: "Delete", what: "Remove the picked-up asset" },
-  { keys: "Ctrl+S", what: "Save" },
+  { keys: "Ctrl+S", what: "Save now (changes also save by themselves)" },
   { keys: "+  −  0", what: "Zoom in, out, fit the office" },
   { keys: "Space + drag", what: "Move the view with any tool" },
   { keys: "?", what: "This tour" },
@@ -52,7 +52,7 @@ export function actionForKey(e: { key: string; ctrlKey: boolean; metaKey: boolea
   if (e.ctrlKey) return e.key.toLowerCase() === "s" ? { kind: "save" } : null;
   const tool = BY_LETTER.get(e.key.toLowerCase());
   if (tool) return { kind: "tool", tool };
-  const tab = /^[1-6]$/.test(e.key) ? TAB_KEYS[Number(e.key) - 1] : undefined;
+  const tab = /^[1-7]$/.test(e.key) ? TAB_KEYS[Number(e.key) - 1] : undefined;
   if (tab) return { kind: "tab", tab };
   switch (e.key) {
     case "r":

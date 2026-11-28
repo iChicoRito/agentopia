@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ASSETS, assetById } from "./catalog";
-import { useSandbox, takePlacedUid } from "./store";
+import { useSandbox, takeLanded } from "./store";
 import type { CatalogAsset, PlacedAsset, SandboxOffice, Tool, WallPaint } from "./types";
 
 const fresh = (assets: PlacedAsset[] = [], width = 6, height = 5): SandboxOffice => ({
@@ -378,26 +378,52 @@ describe("tools", () => {
   });
 });
 
-describe("the just-placed hop signal", () => {
-  it("reports the uid of a confirm exactly once", () => {
+describe("the landing signal (hop and smoke)", () => {
+  it("reports a new asset exactly once", () => {
     open();
-    expect(takePlacedUid(), "nothing placed yet").toBeNull();
+    expect(takeLanded(), "nothing placed yet").toBeNull();
     state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
     state().press(1, 1);
     state().confirm();
     const uid = state().office!.assets[0].uid;
-    expect(takePlacedUid(), "the scene hops the new asset").toBe(uid);
-    expect(takePlacedUid(), "and only once").toBeNull();
+    expect(takeLanded(), "the scene hops the new asset and puffs smoke").toEqual({ uid, moved: false });
+    expect(takeLanded(), "and only once").toBeNull();
   });
 
-  it("does not report an opened office or a move, so nothing hops on load", () => {
+  it("reports a confirmed move as moved, and never an opened office", () => {
     open([placed(desk, 1, 1)]);
-    expect(takePlacedUid(), "an open is not a placement").toBeNull();
+    expect(takeLanded(), "an open is not a placement").toBeNull();
+    const uid = state().office!.assets[0].uid;
     state().edit(1, 1);
     state().press(4, 3);
     state().confirm();
     expect(state().office?.assets[0]).toMatchObject({ tx: 4, ty: 3 });
-    expect(takePlacedUid(), "a move is not a new placement").toBeNull();
+    expect(takeLanded(), "a move puffs smoke but does not hop").toEqual({ uid, moved: true });
+  });
+
+  it("reports nothing for a move that was put back", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    state().cancel();
+    expect(takeLanded()).toBeNull();
+  });
+});
+
+describe("the background", () => {
+  it("is part of the office and saves like any change", () => {
+    open();
+    state().setBackground({ pattern: "stars", tint: "ember", motion: "slow" });
+    expect(state().office?.background).toEqual({ pattern: "stars", tint: "ember", motion: "slow" });
+    expect(state().dirty).toBe(true);
+    expect(state().status).toBe("Background: Starfield");
+  });
+
+  it("does not mark the office changed when the same background is picked again", () => {
+    open();
+    state().setBackground({ pattern: "rain", tint: "night", motion: "normal" });
+    useSandbox.setState({ dirty: false });
+    state().setBackground({ pattern: "rain", tint: "night", motion: "normal" });
+    expect(state().dirty).toBe(false);
   });
 });
 

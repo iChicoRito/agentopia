@@ -1,5 +1,6 @@
 /** The My Office store: the office being edited, the active tool and the ghost. Pure and synchronous. */
 import { create } from "zustand";
+import { patternById } from "../office/backgrounds";
 import { assetById } from "./catalog";
 import { assetAt, cellsOnLine, check, isWallCell } from "./grid";
 import { OFFICE_TYPES } from "./presets";
@@ -14,17 +15,20 @@ import { ROTATE_CW, type Facing, type Ghost, type PlacedAsset, type Room, type R
 let stroke: { active: boolean; last: { tx: number; ty: number } | null } = { active: false, last: null };
 let painted = new Set<string>();
 
-/** The uid the last `confirm` placed, for the scene's hop. Read once and cleared: an explicit signal, not a guess. */
-let placedUid: number | null = null;
+/**
+ * The asset the last `confirm` put down, for the scene's landing (prompt-10): a new asset hops and puffs smoke, a moved
+ * one only puffs. Read once and cleared: an explicit signal, not a guess.
+ */
+let landed: { uid: number; moved: boolean } | null = null;
 
 /** The cell a room drag started on; null when no room is being drawn. */
 let roomAnchor: { tx: number; ty: number } | null = null;
 
-/** The asset just placed, for the scene to hop; null when nothing was placed since the last call. */
-export function takePlacedUid(): number | null {
-  const uid = placedUid;
-  placedUid = null;
-  return uid;
+/** The asset just put down, for the scene's landing; null when nothing landed since the last call. */
+export function takeLanded(): { uid: number; moved: boolean } | null {
+  const was = landed;
+  landed = null;
+  return was;
 }
 
 /** A ghost for `asset` at a cell, already checked. */
@@ -136,7 +140,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
 
     open: (office, fromFile) => {
       stroke = { active: false, last: null };
-      placedUid = null;
+      landed = null;
       roomAnchor = null;
       set({
         office,
@@ -156,7 +160,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
 
     close: () => {
       stroke = { active: false, last: null };
-      placedUid = null;
+      landed = null;
       roomAnchor = null;
       set({ office: null, savedName: null, dirty: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "", roomDraft: null });
     },
@@ -326,6 +330,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
           const assets = office.assets.map((a) =>
             a.uid === g.editing ? { uid: a.uid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty } : a,
           );
+          landed = { uid: g.editing, moved: true };
           return {
             office: withOffice(office, { assets }),
             dirty: true,
@@ -336,8 +341,8 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         }
         const placed: PlacedAsset = { uid: office.nextUid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty };
         const updated = withOffice(office, { assets: [...office.assets, placed], nextUid: office.nextUid + 1 });
-        // The scene hops this one uid; an explicit signal, so opening an office never makes it hop.
-        placedUid = placed.uid;
+        // The scene lands this one uid; an explicit signal, so opening an office never makes it hop.
+        landed = { uid: placed.uid, moved: false };
         // Staying armed with the same asset is what makes a row of chairs one click each.
         const fresh = ghostAt(updated, g.asset, g.facing, g.tx, g.ty, null, false);
         return {
@@ -385,6 +390,13 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       set((s) => {
         if (!s.office || !s.office.rooms.some((r) => r.area === area)) return s;
         return { office: withOffice(s.office, { rooms: s.office.rooms.filter((r) => r.area !== area) }), dirty: true, status: "Cleared " + roomLabel(area) };
+      }),
+
+    setBackground: (background) =>
+      set((s) => {
+        const was = s.office?.background;
+        if (!s.office || (was?.pattern === background.pattern && was.tint === background.tint && was.motion === background.motion)) return s;
+        return { office: withOffice(s.office, { background }), dirty: true, status: "Background: " + (patternById(background.pattern)?.label ?? "none") };
       }),
   };
 });

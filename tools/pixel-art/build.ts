@@ -1,4 +1,4 @@
-// Art build: `npm run art -- [command]`. Defaults to sample and assets; robots exports just the reference robots, default just the Default office map and preview.
+// Art build: `npm run art -- [command]`. Defaults to sample and assets; robots exports just the reference robots, default just the Default office map and preview, effects just My Office's smoke sheet.
 import { mkdirSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { sheet } from "./aseprite.ts";
@@ -7,6 +7,7 @@ import { DEEPSEEK } from "./character-deepseek.ts";
 import { GEMINI } from "./character-gemini.ts";
 import { ROBOT } from "./character-robot.ts";
 import { CFRAME, characterFrames, characterGrid, characterMeta, FACINGS, type Design } from "./characters.ts";
+import { smokeFrames } from "./effects.ts";
 import { BACK_THEMES, chair, desk, HALF_THEMES, layer, monitor, woodFloor, type WallTheme } from "./furniture.ts";
 import { Grid } from "./grid.ts";
 import { appIco, appIcon } from "./icon.ts";
@@ -301,6 +302,15 @@ function signs(tiles: TileSpec[]): Grid {
   return sheet;
 }
 
+/** My Office's effect sprites (prompt-10): the smoke puff where an asset lands, and a preview of its frames. */
+function effects(): void {
+  const fx = smokeFrames();
+  const fs = sheet("effects.png", fx.frames, fx.tags);
+  write("src/assets/sprites/effects.png", fs.png);
+  write("src/assets/sprites/effects.json", json(fs.json));
+  writePng("docs/art/smoke@4x.png", sheetOf([fx.frames.map((f) => f.grid)]).scale(4));
+}
+
 function robots(): void {
   for (const { name, png, json: metadata } of referenceRobotSheets()) {
     const path = `src/assets/sprites/reference-robots/${name}`;
@@ -341,6 +351,7 @@ function assets(): void {
   const is = sheet("indicators.png", ind.frames, ind.tags);
   write("src/assets/sprites/indicators.png", is.png);
   write("src/assets/sprites/indicators.json", json(is.json));
+  effects();
   // Characters other than Claude: one sheet each, wrapped into rows of 16 frames.
   for (const [name, d] of Object.entries(CHARACTERS)) {
     const c = characterFrames(d);
@@ -377,7 +388,7 @@ function assets(): void {
   writePng("src-tauri/icons/icon.png", appIcon(512));
 }
 
-const commands: Record<string, () => void> = { sample, assets, robots, default: () => defaultOffice() };
+const commands: Record<string, () => void> = { sample, assets, robots, effects, default: () => defaultOffice() };
 const cmd = process.argv[2];
 if (cmd && !commands[cmd]) {
   console.error(`unknown command ${cmd}; known: ${Object.keys(commands).join(", ")}`);

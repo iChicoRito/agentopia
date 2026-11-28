@@ -1,3 +1,4 @@
+import { readBackground, type Background } from "./backgrounds";
 import type { Tile } from "./iso";
 
 /**
@@ -43,6 +44,8 @@ export type OfficeMap = {
   seatAt(tx: number, ty: number): Furniture | undefined;
   /** False when a backrest, sofa arm or glass blocks the step from (tx, ty) to (tx + dx, ty + dy). */
   crosses(tx: number, ty: number, dx: number, dy: number): boolean;
+  /** The pattern around the office: a saved My Office office's map properties (ADR-0018); absent for the other maps. */
+  background?: Background;
 };
 
 /** The facing of each grid step, and the side of a tile it leaves through. */
@@ -121,7 +124,11 @@ export function loadOffice(tmj: unknown, tsj: unknown): OfficeMap {
     return { area: area(p.area), tx: Math.floor((o.x as number) / TH), ty: Math.floor((o.y as number) / TH), facing: (p.facing as Facing) ?? "sw", anim: String(p.anim ?? "idle"), ...(role ? { role } : {}) };
   });
   const inside = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < width && ty < height;
+  // Decoration only: an unknown pattern is the plain backdrop, never a reason to refuse the map.
+  const mapProps = props(m);
+  const background = readBackground(mapProps.background, mapProps.backgroundTint, mapProps.backgroundMotion);
   return {
+    ...(background ? { background } : {}),
     width, height, floor, walls, furniture, areas, interactions, tiles,
     isBlocked: (tx, ty) => !inside(tx, ty) || blocked[ty * width + tx] === 1,
     areaAt: (tx, ty) => {

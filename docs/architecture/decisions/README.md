@@ -20,5 +20,6 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0013](0013-central-operations-hub.md) | Central Operations Hub: one floor, three bands, a central corridor | accepted, Reception strip, front-room extent and corridor floor replaced by 0014; default office replaced by 0015 |
 | [0014](0014-floor-plan-office-themed-walls-walkways.md) | Floor-plan office: continuous themed walls, walkways and room props | accepted |
 | [0015](0015-square-default-office.md) | A square 20×20 Default office is the default; the 40×26 office stays as the Built-in office | accepted |
-| [0016](0016-my-office-sandbox.md) | My Office is a separate sandbox; its saved offices are Tiled `.tmj` files in `offices\` with `officeType` and `formatVersion` | accepted, empty rooms and "never in Settings" replaced by 0017 |
-| [0017](0017-my-office-rooms-and-live-layout.md) | My Office rooms: marked rectangles whose seats and shelves become spots; a saved office can be the live office (`@office:<name>`) | accepted |
+| [0016](0016-my-office-sandbox.md) | My Office is a separate sandbox; its saved offices are Tiled `.tmj` files in `offices\` with `officeType` and `formatVersion` | accepted, empty rooms and "never in Settings" replaced by 0017; the 240 px panel and manual save replaced by 0018 |
+| [0017](0017-my-office-rooms-and-live-layout.md) | My Office rooms: marked rectangles whose seats and shelves become spots; a saved office can be the live office (`@office:<name>`) | accepted, reload on every save replaced by 0018 |
+| [0018](0018-my-office-autosave-edit-delete-backgrounds.md) | My Office saves by itself; saved offices can be edited (name, size, type) and deleted; offices keep an animated background; the Assets panel is 288 px | accepted |

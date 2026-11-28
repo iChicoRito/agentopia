@@ -1,7 +1,20 @@
 /** Tile rules for My Office: what stands where, whether an asset may go on a cell, and the few
  *  renderer decisions that are pure enough to test. No store, no Pixi. */
+import { tileToScreen } from "../office/iso";
 import { assetById } from "./catalog";
 import type { AssetLayer, Check, Facing, PlacedAsset, SandboxOffice } from "./types";
+
+/**
+ * Where the landing smoke rises (prompt-10): the footprint's left, front and right corners in art pixels, each with the
+ * way it drifts on screen (-1 left, 0 straight up, 1 right). The back corner is hidden behind the asset.
+ */
+export function landingSpots(tx: number, ty: number, w: number, h: number): { x: number; y: number; dx: number }[] {
+  return [
+    { ...tileToScreen(tx, ty + h), dx: -1 },
+    { ...tileToScreen(tx + w, ty + h), dx: 0 },
+    { ...tileToScreen(tx + w, ty), dx: 1 },
+  ];
+}
 
 /** Row 0 and column 0 are the back walls: the only cells a WallPaint may sit on. */
 export function isWallCell(tx: number, ty: number): boolean {

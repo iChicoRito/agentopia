@@ -92,7 +92,7 @@ export function MyOfficeView({ liveLayout, onLayoutChange }: { liveLayout: strin
       ) : (
         <StartScreen files={files} liveLayout={liveLayout} />
       )}
-      <NewOfficeDialog open={files.newOpen} onOpenChange={files.setNewOpen} />
+      <NewOfficeDialog open={files.newOpen} onOpenChange={files.setNewOpen} onSubmit={files.create} />
       {files.dialogs}
       {tour && open && (
         <Tour

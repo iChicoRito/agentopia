@@ -205,3 +205,40 @@ describe("My Office format: rooms (ADR-0017)", () => {
     expect("errors" in result ? result.errors : []).toContain('no "entrance" area');
   });
 });
+
+describe("My Office format: background (prompt-10)", () => {
+  test("a background round-trips as three map properties, and the version stays", () => {
+    const doc: OfficeDoc = { ...office(), background: { pattern: "stars", tint: "plum", motion: "normal" } };
+    const text = toTmj(doc);
+    const props = (JSON.parse(text) as Json).properties!;
+    expect(props.filter((p) => p.name.startsWith("background")).map((p) => [p.name, p.value])).toEqual([
+      ["background", "stars"],
+      ["backgroundTint", "plum"],
+      ["backgroundMotion", "normal"],
+    ]);
+    expect(props.find((p) => p.name === "formatVersion")?.value).toBe(FORMAT_VERSION);
+    const back = fromTmj(text);
+    expect("doc" in back && back.doc).toEqual(doc);
+  });
+
+  test("the plain backdrop writes nothing and reads back as no background", () => {
+    const text = toTmj({ ...office(), background: { pattern: "none", tint: "night", motion: "slow" } });
+    expect((JSON.parse(text) as Json).properties!.some((p) => p.name.startsWith("background"))).toBe(false);
+    const back = fromTmj(text);
+    expect("doc" in back && back.doc.background).toBeUndefined();
+  });
+
+  test("a pattern this app does not know opens the office with the plain backdrop", () => {
+    const map = JSON.parse(toTmj(office())) as Json;
+    map.properties!.push({ name: "background", type: "string", value: "lava-lamp" }, { name: "backgroundTint", type: "string", value: "plum" });
+    const back = fromTmj(JSON.stringify(map));
+    expect("doc" in back, "still opens").toBe(true);
+    expect("doc" in back && back.doc.background).toBeUndefined();
+  });
+
+  test("the live office reads the background with the office, and draws none for a map without one", () => {
+    const text = toTmj({ ...office(), background: { pattern: "rain", tint: "ocean", motion: "slow" } });
+    expect(loadOffice(JSON.parse(text), DEFAULT_TSJ).background).toEqual({ pattern: "rain", tint: "ocean", motion: "slow" });
+    expect(loadOffice(JSON.parse(toTmj(office())), DEFAULT_TSJ).background).toBeUndefined();
+  });
+});

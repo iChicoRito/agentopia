@@ -5,6 +5,7 @@ import ramps from "../assets/agent-ramps.json";
 import tilesUrl from "../assets/office/tiles.png";
 import tsjRaw from "../assets/office/tiles.tsj?raw";
 import type { AgentView } from "../types/agent";
+import { Backdrop } from "./backdrop";
 import { stateLabel } from "../ui/labels";
 import { bubbleFor, iconFor } from "./bubbles";
 import { fitZoom, easeCamera, frameOn, wheelZoom, zoomAt, zoomStep, type Camera } from "./camera";
@@ -55,6 +56,8 @@ class Scene {
   /** Indicators and bubbles: above every object, so a bookshelf never hides a "!". */
   readonly icons = new Container();
   readonly overlay = new Container();
+  /** The pattern a saved My Office office keeps around it (ADR-0018), behind the world; hidden for the other maps. */
+  private readonly backdrop = new Backdrop();
   readonly mascots = new Map<string, Mascot>();
   private readonly liveHelpers = new Map<string, number>();
   private readonly desks = new Map<string, { x: number; y: number; z: number; axis: "x" | "y" } | null>();
@@ -85,10 +88,15 @@ class Scene {
     this.sprites = await loadSprites();
     await this.buildMap();
     this.world.addChild(this.objects, this.icons);
-    this.app.stage.addChild(this.world, this.overlay);
+    this.app.stage.addChild(this.backdrop.sprite, this.world, this.overlay);
+    this.backdrop.set(this.map.background);
+    this.backdrop.resize(this.app.screen.width, this.app.screen.height);
     this.fit();
     this.app.ticker.add((t) => this.frame(t.deltaMS));
-    this.app.renderer.on("resize", () => !this.userMoved && this.fit());
+    this.app.renderer.on("resize", () => {
+      this.backdrop.resize(this.app.screen.width, this.app.screen.height);
+      if (!this.userMoved) this.fit();
+    });
     this.watchScale();
   }
 
@@ -277,6 +285,7 @@ class Scene {
 
   private frame(dtMs: number): void {
     const now = performance.now();
+    this.backdrop.step(now, this.dpr);
     if (this.onFps && now - this.fpsAt > 1000) {
       this.fpsAt = now;
       this.onFps(this.app.ticker.FPS);
@@ -413,6 +422,7 @@ class Scene {
   }
 
   destroy(): void {
+    this.backdrop.destroy();
     // Not `true`: that also releases Pixi's global pools, which the other office's renderer (the live office or My
     // Office, both mounted at once) still draws with; its next frame then fails and its canvas stays blank.
     this.app.destroy({ removeView: true }, { children: true });
@@ -427,6 +437,7 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
   const latest = useRef({ agents, selectedKey, onSelect, onFps, active });
   latest.current = { agents, selectedKey, onSelect, onFps, active };
   const [zoom, setZoom] = useState(1);
+  const wheel = useRef(0); // touchpads send many small deltas; add them up to whole steps
 
   useEffect(() => {
     const el = host.current!;
@@ -434,6 +445,16 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
     let ready = false;
     let disposed = false;
     s.onZoom = setZoom;
+    // Wheel zooms around the cursor. A native listener, not React's passive onWheel: the page must not scroll too.
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (!ready) return;
+      const r = el.getBoundingClientRect();
+      const z = wheelZoom(wheel.current, e.deltaY);
+      wheel.current = z.acc;
+      if (z.steps) s.zoomBy(z.steps, e.clientX - r.left, e.clientY - r.top);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
     s.init(el)
       .then(() => {
         if (disposed) return s.destroy();
@@ -454,6 +475,7 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
     const resize = new ResizeObserver(() => ready && el.clientWidth > 0 && s.app.resize());
     resize.observe(el);
     return () => {
+      el.removeEventListener("wheel", onWheel);
       resize.disconnect();
       disposed = true;
       document.removeEventListener("visibilitychange", onVisibility);
@@ -479,9 +501,8 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
     else s.app.stop();
   }, [active]);
 
-  // Wheel zooms around the cursor; drag pans; double-click fits the whole office; + − 0 and the buttons zoom around the centre.
+  // Wheel zooms around the cursor (mount effect); drag pans; double-click fits the whole office; + − 0 and the buttons zoom around the centre.
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const wheel = useRef(0); // touchpads send many small deltas; add them up to whole steps
   return (
     <div
       className="relative h-full w-full outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -503,12 +524,6 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
         className="absolute inset-0 overflow-hidden bg-office-backdrop"
         aria-label="Office view"
         role="img"
-        onWheel={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          const z = wheelZoom(wheel.current, e.deltaY);
-          wheel.current = z.acc;
-          if (z.steps) scene.current?.zoomBy(z.steps, e.clientX - r.left, e.clientY - r.top);
-        }}
         onPointerDown={(e) => {
           e.currentTarget.parentElement?.focus({ preventScroll: true });
           drag.current = { x: e.clientX, y: e.clientY };

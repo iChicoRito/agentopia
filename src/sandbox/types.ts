@@ -15,13 +15,15 @@
  * - Components: MyOfficeView, Toolbar, ToolDock, StartScreen, NewOfficeDialog, OfficeFiles, OfficePicker, Tour;
  *   AssetPanel, RoomsPanel, Thumb, OfficeThumb; SandboxCanvas, PlacementBar.
  *
- * Save: saveOffice(name, toTmj(officeToDoc(office))), then useSandbox.getState().saved(name).
+ * Save: automatic (OfficeFiles.tsx, prompt-10): each change is written by saveOffice(name, toTmj(officeToDoc(office))) a
+ *   moment later, then useSandbox.getState().saved(name). A new office is written when it is created.
  * Load: readOffice(name), then fromTmj(text), then docToOffice(doc, name), then useSandbox.getState().open(office, true).
  * New: useSandbox.getState().open(newOffice(name, width, height, type), false).
  */
 import type { AreaId, Facing, Interaction } from "../office/tiled";
+import type { Background } from "../office/backgrounds";
 
-export type { AreaId, Facing, Interaction };
+export type { AreaId, Background, Facing, Interaction };
 
 /** Smallest and largest office side, in tiles. */
 export const OFFICE_MIN_SIDE = 8;
@@ -36,8 +38,8 @@ export const ROTATE_CW: Readonly<Record<Facing, Facing>> = { sw: "nw", nw: "ne",
 /** Office types. A type sets only the starting floor and walls of a new office (presets.ts). */
 export type OfficeTypeId = "blank" | "startup" | "corporate" | "lab" | "studio";
 
-/** The asset panel's tabs. */
-export type CategoryId = "floors" | "walls" | "seating" | "furniture" | "decor" | "equipment";
+/** The asset panel's tabs. "background" holds no assets: it picks the pattern around the office (src/office/backgrounds.ts). */
+export type CategoryId = "floors" | "walls" | "seating" | "furniture" | "decor" | "equipment" | "background";
 
 /** What the right-hand panel shows: one asset category, or the Rooms view. */
 export type PanelTab = CategoryId | "rooms";
@@ -146,6 +148,8 @@ export interface SandboxOffice {
   nextUid: number;
   /** The marked rooms, at most one per area id. */
   rooms: Room[];
+  /** The animated pattern around the office (prompt-10); absent: the plain backdrop. */
+  background?: Background;
 }
 
 /** One drawn furniture object. uid: the placed asset it draws (both halves of a sofa share one); null in files that My Office did not write. */
@@ -168,6 +172,8 @@ export interface OfficeDoc {
   furniture: DocObject[];
   /** The marked rooms. The file's `interactions` layer is derived from them on save (rooms.ts), never read back. */
   areas: Room[];
+  /** The pattern around the office: map properties `background`, `backgroundTint`, `backgroundMotion`. */
+  background?: Background;
 }
 
 /** A placement check (grid.ts). cells: the footprint's cells that are inside the office. */
@@ -211,7 +217,7 @@ export interface SandboxState {
   office: SandboxOffice | null;
   /** The name last saved to or loaded from; null: never saved. */
   savedName: string | null;
-  /** True after any change since the last open or save. */
+  /** True while a change is not written yet (the autosave writes it a moment later). */
   dirty: boolean;
   tool: Tool;
   ghost: Ghost | null;
@@ -259,4 +265,6 @@ export interface SandboxState {
   remove(): void;
   /** Clear a marked room. */
   removeRoom(area: AreaId): void;
+  /** Pick the pattern around the office, its colours and its speed. */
+  setBackground(background: Background): void;
 }

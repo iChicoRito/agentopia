@@ -110,6 +110,26 @@ pub fn write(dir: &Path, name: &str, text: &str) -> anyhow::Result<()> {
     })
 }
 
+/// Deletes one saved office (`<name>.tmj`). A valid name never leaves the folder, so only that file can go.
+pub fn delete(dir: &Path, name: &str) -> anyhow::Result<()> {
+    anyhow::ensure!(valid_name(name), "not an office name: {name:?}");
+    let file = dir.join(format!("{name}.tmj"));
+    std::fs::remove_file(&file).with_context(|| format!("cannot delete {}", file.display()))
+}
+
+/// Renames one saved office. Refused when another office has the new name; Windows file names ignore case, so
+/// `lab` to `Lab` is the same file and only its spelling changes.
+pub fn rename(dir: &Path, from: &str, to: &str) -> anyhow::Result<()> {
+    anyhow::ensure!(valid_name(from), "not an office name: {from:?}");
+    anyhow::ensure!(valid_name(to), "not an office name: {to:?}");
+    anyhow::ensure!(!is_device_name(to), "\"{to}\" is a name Windows keeps for devices");
+    let source = dir.join(format!("{from}.tmj"));
+    let target = dir.join(format!("{to}.tmj"));
+    anyhow::ensure!(source.is_file(), "there is no office called {from}");
+    anyhow::ensure!(from.eq_ignore_ascii_case(to) || !target.exists(), "an office called {to} already exists");
+    std::fs::rename(&source, &target).with_context(|| format!("cannot rename {} to {}", source.display(), target.display()))
+}
+
 /// Creates the folder and copies the Default map (as `default-office.tmj`), the Built-in map (as
 /// `built-in-office.tmj`) and their tileset into it.
 /// Files already there are never overwritten.
@@ -243,6 +263,43 @@ mod tests {
             .filter_map(|e| e.ok())
             .any(|e| e.file_name().to_string_lossy().ends_with(".agentic-office-tmp"));
         assert!(!tmp, "the temp file is renamed away");
+    }
+
+    #[test]
+    fn delete_removes_only_that_office() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        write(&offices, "lab", "{}").unwrap();
+        write(&offices, "loft", "{}").unwrap();
+        delete(&offices, "lab").unwrap();
+        assert_eq!(list_offices(&offices), ["loft"]);
+        assert!(delete(&offices, "lab").is_err(), "already gone");
+        for bad in [r"..\loft", "a/b", ".hidden", ""] {
+            assert!(delete(&offices, bad).is_err(), "{bad:?} must be refused");
+        }
+        assert_eq!(list_offices(&offices), ["loft"], "a refused name deletes nothing");
+    }
+
+    #[test]
+    fn rename_moves_and_refuses_a_taken_name() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        write(&offices, "lab", "one").unwrap();
+        write(&offices, "loft", "two").unwrap();
+        rename(&offices, "lab", "studio").unwrap();
+        assert_eq!(list_offices(&offices), ["loft", "studio"]);
+        assert_eq!(read(&offices, "studio").unwrap(), "one");
+        let taken = rename(&offices, "studio", "LOFT").unwrap_err().to_string();
+        assert!(taken.contains("already exists"), "{taken}");
+        assert_eq!(read(&offices, "loft").unwrap(), "two", "the other office is untouched");
+        // Only the spelling changes: Windows sees one file.
+        rename(&offices, "studio", "Studio").unwrap();
+        assert_eq!(list_offices(&offices), ["Studio", "loft"]);
+        for bad in [r"..\x", "con", ""] {
+            assert!(rename(&offices, "Studio", bad).is_err(), "{bad:?} must be refused");
+        }
+        assert!(rename(&offices, "absent", "other").is_err(), "no such office");
+        assert_eq!(list_offices(&offices), ["Studio", "loft"]);
     }
 
     #[test]

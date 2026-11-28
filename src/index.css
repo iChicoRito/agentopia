@@ -108,6 +108,13 @@
     scrollbar-color: var(--muted-foreground) transparent;
   }
 
+  /* The window itself never scrolls or bounces: a trackpad swipe past an edge must not shift the app (prompt-10). Panels scroll inside. */
+  html, body, #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   button:enabled, select:enabled, [role="checkbox"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }

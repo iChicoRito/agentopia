@@ -1,0 +1,28 @@
+# 0018. My Office saves by itself; saved offices can be edited and deleted; offices keep an animated background
+
+- Status: accepted
+- Date: 2026-11-28
+
+## Context
+
+prompt-10 asks for five changes to My Office that touch saved files and earlier rulings: edits must save by themselves instead of through a Save button; a saved office card needs a right-click menu with Edit and Delete; the office dialog must also edit an office; an office gets an animated background pattern around it; and the Assets panel must use its space better. ADR-0016 ruled a fixed 240 px panel and listed "no delete or rename of a saved office" as a consequence. The user chose (2026-11-28) that Edit changes the name, size and type, and that the panel widens to 288 px with three columns.
+
+## Decision
+
+- **Every change saves by itself.** `OfficeFiles.tsx` writes the open office 600 ms after the last change (a brush stroke is one write), one write at a time on a single promise chain, so an autosave never races Save a copy or another write. A write that finishes after a newer change leaves the office dirty and the next write catches up. Hiding the window and leaving the view write at once. The toolbar shows "Saving…", "Saved", or "Not saved" with Retry; only a failure is announced to screen readers. Ctrl+S writes at once. The Save button and the "Discard unsaved changes?" question are gone; Back, New and Open ask only when the last write failed ("Leave without saving?").
+- **A new office is written when it is created.** Its name must be free (any case), so the dialog shows a taken name as an error and starts from a free name ("My office 2"). Every open office therefore has a file for the autosave to write. Save a copy stays: it writes the office under a new name and keeps editing the copy.
+- **The live office reloads when the user leaves the builder**, not on every autosave: it would rebuild its Pixi scene and replay every agent's entrance a few times a second. Agents get the changes when the user goes Back, opens another office, or leaves My Office.
+- **Edit and Delete on the start page.** A right-click (or Shift+F10, the Menu key) on a saved office card opens a menu with "Edit office…" and "Delete office…". Edit opens the office dialog filled in with that office: renaming renames the file (`rename_office`; a case-only rename is allowed, another office's name is refused), resizing keeps every asset whose footprint still fits and clips rooms to the new size (the dialog says first what is cut), and a new type repaints only the floor and wall cells still in the old type's defaults (`editOffice` in `presets.ts`). Delete asks first and removes the file (`delete_office`). When the layout setting names the office (in any case), a rename moves the setting to the new name and a delete moves it to the Default office first, so the setting never names a missing file. The setting is read from Settings, not taken from the office agents work in: when an office fails the live office's check, agents use the Default office, but the setting still names it.
+- **The background is part of the office and its file, and both offices draw it.** `src/office/backgrounds.ts` defines fifteen animated pixel patterns (Checker, Blueprint, Honeycomb, Circuit, Stripes, Zigzag, Dots, Waves, Clouds, Starfield, Snow, Rain, Bubbles, Confetti, Code rain), fourteen dark tints made from the art palette's ramps (Black and Graphite among them), and three speeds (Still, Slow, Normal). `src/office/backdrop.ts` tiles the pattern behind the office, fixed to the screen, so it never covers the floor and never moves with the camera; Still, or reduced motion in Windows, holds it. A saved office keeps it as the map properties `background`, `backgroundTint` and `backgroundMotion`; the plain backdrop writes none. `formatVersion` stays 1: an older app ignores the properties, and a pattern this app does not know opens as the plain backdrop, never as an error. The live office (the Agentopia page) draws it too: `loadOffice` reads the properties into `OfficeMap.background`, so a saved office chosen as the layout shows its background there; the built-in maps have none.
+- **The Assets panel is 288 px wide**, with one row of seven icon tabs (the seventh is Background, key 7), the Legacy and Windows switches in the category header, and a three-column grid. This replaces ADR-0016's 240 px. The panel still has no resize handle.
+- **Placing or moving an asset puffs smoke.** The art tool draws the puff (`tools/pixel-art/effects.ts`, `npm run art -- effects`, sheet `src/assets/sprites/effects.png`). The store signals the asset that landed (`takeLanded`); a new asset hops and puffs, a moved one only puffs.
+
+## Consequences
+
+- Easier: no work is lost to a forgotten save, and the office list always matches what is on disk.
+- Easier: a saved office can be renamed, resized, retyped and deleted without Tiled or Explorer, and agents' setting follows it.
+- Harder: there is no "don't save" any more. Leaving an office keeps every change; Save a copy before an experiment is the way back. There is still no undo.
+- Harder: the live office lags the builder until the user leaves it.
+- Harder: an app quit within about half a second of the last change can lose that change.
+- Harder: Edit rewrites the whole file, so a hand-made file that My Office can open but did not write is rewritten in My Office's form.
+- What this replaces: ADR-0016's 240 px panel ruling and its "no delete or rename" consequence; the manual save of ADR-0016 and ADR-0017 (ADR-0017's "saving the live office reloads it" now happens when the user leaves the builder). The rest of both stands.

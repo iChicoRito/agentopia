@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TSJ } from "../office/layout";
-import { existingName, isDeviceName, NAME_HINT, nameProblem, newOffice, OFFICE_TYPES, SIZE_PRESETS } from "./presets";
-import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE } from "./types";
+import { ASSETS } from "./catalog";
+import { editOffice, existingName, isDeviceName, NAME_HINT, nameProblem, newOffice, OFFICE_TYPES, SIZE_PRESETS, uniqueName } from "./presets";
+import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, type SandboxOffice } from "./types";
 
 const names = new Set(((DEFAULT_TSJ as { tiles: { properties: { name: string; value: unknown }[] }[] }).tiles.map((t) => t.properties.find((p) => p.name === "name")!.value as string)));
 
@@ -128,5 +129,71 @@ describe("presets", () => {
     // Mirror of valid_name in src-tauri/src/layouts.rs: first char alnum, then alnum/space/_/./-, <= 64.
     for (const ok of ["A", "lab 2", "a.b-c_d", "x".repeat(64)]) expect(nameProblem(ok)).toBeNull();
     for (const bad of ["x".repeat(65), "9/7", "a:b", "a\\b", "a\nb"]) expect(nameProblem(bad)).toBe(NAME_HINT);
+  });
+});
+
+describe("editOffice", () => {
+  const desk = ASSETS.find((a) => a.layer === "object" && a.views.sw?.w === 2 && a.views.sw?.h === 1)!;
+  const chair = ASSETS.find((a) => a.layer === "object" && a.views.sw?.w === 1 && a.views.sw?.h === 1)!;
+  /** A 12×12 Startup office with a desk in the far corner, a chair near the front and two rooms. */
+  const built = (): SandboxOffice => ({
+    ...newOffice("Loft", 12, 12, "startup"),
+    assets: [
+      { uid: 1, asset: desk.id, facing: "sw", tx: 1, ty: 1 },
+      { uid: 2, asset: chair.id, facing: "sw", tx: 10, ty: 10 },
+    ],
+    nextUid: 3,
+    rooms: [
+      { area: "engineering", tx: 1, ty: 1, w: 4, h: 4 },
+      { area: "lounge", tx: 8, ty: 8, w: 4, h: 4 },
+    ],
+  });
+
+  it("growing keeps everything and gives the new cells the type's floor and walls", () => {
+    const { office, cut } = editOffice(built(), { name: "Loft", width: 20, height: 16, type: "startup" });
+    expect(cut).toEqual({ assets: 0, rooms: 0, clipped: 0 });
+    expect([office.width, office.height]).toEqual([20, 16]);
+    expect(office.floor).toHaveLength(20 * 16);
+    expect(office.floor.every((f) => f === "floor_wood")).toBe(true);
+    expect(office.walls[15], "a new back-wall cell on row 0").toEqual({ theme: "lounge", window: true });
+    expect(office.assets).toEqual(built().assets);
+    expect(office.rooms).toEqual(built().rooms);
+    expect(office.nextUid, "uids keep counting").toBe(3);
+  });
+
+  it("shrinking cuts what no longer fits and clips rooms at the new edge", () => {
+    const { office, cut } = editOffice(built(), { name: "Loft", width: 10, height: 9, type: "startup" });
+    expect(office.assets.map((a) => a.uid), "the chair at 10,10 is outside").toEqual([1]);
+    expect(office.rooms, "the lounge at 8,8 keeps 2×1 of its cells").toEqual([
+      { area: "engineering", tx: 1, ty: 1, w: 4, h: 4 },
+      { area: "lounge", tx: 8, ty: 8, w: 2, h: 1 },
+    ]);
+    expect(cut).toEqual({ assets: 1, rooms: 0, clipped: 1 });
+    expect(editOffice(built(), { name: "Loft", width: 8, height: 8, type: "startup" }).cut, "the lounge goes").toEqual({ assets: 1, rooms: 1, clipped: 0 });
+  });
+
+  it("a new type repaints only the cells still on the old type's floor and walls", () => {
+    const office = built();
+    office.floor[13] = "floor_carpet";
+    office.walls[3] = { theme: "hall", window: false };
+    const { office: next } = editOffice(office, { name: "Loft", width: 12, height: 12, type: "lab" });
+    expect(next.type).toBe("lab");
+    expect(next.floor[13], "the user's own carpet stays").toBe("floor_carpet");
+    expect(next.floor.filter((f) => f === "floor_lab")).toHaveLength(143);
+    expect(next.walls[3], "the user's own wall stays").toEqual({ theme: "hall", window: false });
+    expect(next.walls[6], "a Startup wall becomes a Tech Lab wall and keeps its window").toEqual({ theme: "research", window: true });
+  });
+
+  it("renames without touching anything else", () => {
+    const { office } = editOffice(built(), { name: "Studio", width: 12, height: 12, type: "startup" });
+    expect(office).toEqual({ ...built(), name: "Studio" });
+  });
+});
+
+describe("uniqueName", () => {
+  it("is the base name while it is free, then counts up, ignoring case", () => {
+    expect(uniqueName([], "My office")).toBe("My office");
+    expect(uniqueName(["my office"], "My office")).toBe("My office 2");
+    expect(uniqueName(["My office", "MY OFFICE 2", "Lab"], "My office")).toBe("My office 3");
   });
 });
