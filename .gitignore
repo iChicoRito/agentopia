@@ -20,3 +20,6 @@ logs
 
 # Rust / Tauri (src-tauri has its own .gitignore for target/ and gen/schemas)
 /target
+
+# Generated art browsing and export copies
+/art-library/
