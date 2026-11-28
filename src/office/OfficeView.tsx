@@ -10,7 +10,7 @@ import { stateLabel } from "../ui/labels";
 import { bubbleFor, iconFor } from "./bubbles";
 import { fitZoom, easeCamera, frameOn, wheelZoom, zoomAt, zoomStep, type Camera } from "./camera";
 import { CharacterController, EXIT_MS, needsMascot } from "./characters/controller";
-import { characterFor } from "./characters/identity";
+import { characterFor, robotFor } from "./characters/identity";
 import { Reservations } from "./characters/reservations";
 import { loadSprites, sheetFor, tagFor, type SpriteSet } from "./characters/sprites";
 import { depthOf, LAYER } from "./depth";
@@ -350,7 +350,8 @@ class Scene {
 
   private draw(m: Mascot, now: number): void {
     const { ctrl, view } = m;
-    const character = characterFor(view.model, view.harness);
+    // Sub-agents are robots picked by their task, whatever model runs them; lead agents keep their model's character.
+    const character = view.parentKey ? robotFor(view.agentType, view.title) : characterFor(view.model, view.harness);
     const sheet = sheetFor(this.sprites, character, view.color);
     const p = tileToScreen(ctrl.x, ctrl.y);
     m.root.position.set(Math.round(p.x), Math.round(p.y));

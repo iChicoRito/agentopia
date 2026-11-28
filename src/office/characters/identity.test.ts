@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { characterFor } from "./identity";
+import { characterFor, robotFor } from "./identity";
 
 describe("characterFor", () => {
   it("picks the character from the model, provider prefixes included", () => {
@@ -25,5 +25,32 @@ describe("characterFor", () => {
     expect(characterFor(null, "gemini_cli")).toBe("gemini");
     expect(characterFor(null, "open_code")).toBe("robot");
     expect(characterFor("", "generic")).toBe("robot");
+  });
+});
+
+describe("robotFor", () => {
+  it("picks the robot from the sub-agent's task", () => {
+    expect(robotFor("Explore", null)).toBe("astronaut");
+    expect(robotFor("Plan", null)).toBe("wizard");
+    expect(robotFor("code-reviewer", null)).toBe("glasses");
+    expect(robotFor("web-fetch", null)).toBe("antenna");
+    expect(robotFor("caveman:cavecrew-builder", null)).toBe("hard-hat");
+    expect(robotFor(null, "Run the test suite")).toBe("goggles");
+    expect(robotFor(null, "Fix the login bug")).toBe("cat");
+    expect(robotFor(null, "Write the README")).toBe("bow-tie");
+    expect(robotFor(null, "Run npm install")).toBe("terminal");
+    expect(robotFor(null, "Scaffold the project")).toBe("sprout");
+    expect(robotFor(null, "Monitor the dev server")).toBe("headphones");
+  });
+
+  it("trusts the agent type over the title, and reads the title when the type says nothing", () => {
+    expect(robotFor("Explore", "Plan the refactor")).toBe("astronaut");
+    expect(robotFor("general-purpose", "general-purpose: Research auth libraries")).toBe("antenna");
+  });
+
+  it("falls back to the plain orange robot", () => {
+    expect(robotFor(null, null)).toBe("orange");
+    expect(robotFor("general-purpose", "general-purpose: Handle it")).toBe("orange");
+    expect(robotFor("", "")).toBe("orange");
   });
 });

@@ -14,7 +14,11 @@ import robotUrl from "../../assets/sprites/robot.png";
 import screensJson from "../../assets/sprites/screens.json";
 import screensUrl from "../../assets/sprites/screens.png";
 import ramps from "../../assets/agent-ramps.json";
-import type { CharacterId } from "./identity";
+import { ROBOTS, type CharacterId, type RobotId } from "./identity";
+
+const robotPngs = import.meta.glob<string>("../../assets/sprites/reference-robots/*.png", { eager: true, import: "default", query: "?url" });
+const robotJsons = import.meta.glob<SheetJson>("../../assets/sprites/reference-robots/*.json", { eager: true, import: "default" });
+const robotPath = (id: RobotId, ext: string) => `../../assets/sprites/reference-robots/${id}.${ext}`;
 
 type SheetJson = {
   frames: Record<string, { frame: { x: number; y: number; w: number; h: number }; duration: number }>;
@@ -32,6 +36,8 @@ export type SpriteSet = {
   gemini: Sheet;
   /** The Custom Agent robot in an agent colour (palette-swapped on first use). */
   robot(color: number): Sheet;
+  /** The 12 reference robots drawn for sub-agents, in their own colours (prompt-11). */
+  robots: Record<RobotId, Sheet>;
   indicators: Anims;
   screens: Anims;
 };
@@ -92,6 +98,7 @@ export async function loadSprites(): Promise<SpriteSet> {
   );
   const claude = ramps.map((ramp) => sheet(swapped(mascotImg, ramp), mascotJson as SheetJson, { ...(mascotJson as SheetJson).meta, ...CLAUDE }));
   const robots = new Map<number, Sheet>();
+  const refImgs = await Promise.all(ROBOTS.map((id) => loadImage(robotPngs[robotPath(id, "png")])));
   return {
     claude,
     codex: sheet(codexImg, codexJson as SheetJson),
@@ -102,6 +109,7 @@ export async function loadSprites(): Promise<SpriteSet> {
       if (!robots.has(c)) robots.set(c, sheet(swapped(robotImg, ramps[c]), robotJson as SheetJson));
       return robots.get(c)!;
     },
+    robots: Object.fromEntries(ROBOTS.map((id, i) => [id, sheet(refImgs[i], robotJsons[robotPath(id, "json")])])) as Record<RobotId, Sheet>,
     indicators: cut(indicatorImg, indicatorJson as SheetJson),
     screens: cut(screensImg, screensJson as SheetJson),
   };
@@ -109,7 +117,10 @@ export async function loadSprites(): Promise<SpriteSet> {
 
 /** The sheet a character is drawn from: Claude in its own orange, the robot in the agent's colour, the others as drawn. */
 export function sheetFor(s: SpriteSet, character: CharacterId, color: number): Sheet {
-  return character === "claude" ? s.claude[0] : character === "robot" ? s.robot(color) : s[character];
+  if (character === "claude") return s.claude[0];
+  if (character === "robot") return s.robot(color);
+  if (character === "codex" || character === "deepseek" || character === "gemini") return s[character];
+  return s.robots[character];
 }
 
 /**

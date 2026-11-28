@@ -89,6 +89,7 @@ The app uses the front-facing Custom Agent robot with a white body for its icon.
 - The 12 robots from `references/robot-sprite-sheets/` have editable pixel grids in `tools/pixel-art/reference-robot-art.ts`. Each grid uses the robot's sampled colors, with the outline and shading drawn into the grid.
 - `npm run art -- robots` exports just these PNG and Aseprite JSON pairs to `src/assets/sprites/reference-robots/`. The full art build also exports them.
 - Frames are 32×32 with pivot (15, 28). All 21 mascot animation timings are used for eight directions (`s`, `se`, `e`, `ne`, `n`, `nw`, `w`, `sw`). A tag such as `walk_sw` selects the animation and direction. Robot gestures use body movement and lifted feet.
+- Every sub-agent is drawn as one of these robots, whatever its model (prompt-11); lead agents keep their model's character. `robotFor` in `src/office/characters/identity.ts` picks the robot from the sub-agent's type first (Claude's `Explore`, `Plan`; Codex's role), then its task title. First match wins: cat = debugging, goggles = testing, glasses = review, wizard = planning and architecture, antenna = web and docs research, astronaut = exploring code, hard-hat = building and editing code, bow-tie = docs and writing, terminal = shell commands, sprout = setup and scaffolding, headphones = monitoring. Anything else (general-purpose, unknown) is the plain orange robot. The robots keep their own colours; the floor ring under them carries the agent's colour.
 
 ### Indicators and chat bubbles
 

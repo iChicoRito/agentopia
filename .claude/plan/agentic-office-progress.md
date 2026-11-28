@@ -918,3 +918,13 @@ pm run build clean. Art deterministic after the final map edit. The office was a
 - Not checked: the real Tauri window (WebView2), because the user's installed Agentopia was running on the same data folder; real touchpad gestures (elastic overscroll cannot be produced from a script); Windows display scaling at 125% and 150%; screen readers.
 - Follow-up (user): more background colours, black included, five more patterns, and the background on the Agentopia page. Tints 6 → 14 (Black from the dark device ramp with deeper grounds, Graphite, Forest, Sand, Gold, Wine, Rose, Violet; two rows of seven in the panel); patterns 10 → 15 (Honeycomb, Circuit, Zigzag, Snow, Confetti). `backgrounds.ts` moved to `src/office/` and the tiling sprite into `Backdrop` (`src/office/backdrop.ts`), used by both scenes; `loadOffice` reads the background into `OfficeMap.background`, so the live office draws it. Checks: `tsc` clean, the sandbox and background tests pass (213), the format test now checks the live map keeps the background. Browser: the live office drew a saved office's Honeycomb in Gold; changing that office to Waves in Teal in My Office and switching to Agentopia redrew it; all 15 swatches and 14 colours shown; no console errors.
 - Follow-up (user): the first-office page drops the big office picture for an empty state in a dashed box that fills the page: the My Office icon in a square tile, the title, the line on how, and New office (`src/components/ui/empty.tsx`, the shadcn/ui Empty parts with this app's tokens). Browser: dark, light and 900×600 fit without scrolling; New office opens the dialog.
+
+## Milestone 16 (prompt-11: sub-agents as task-based robots, 2026-11-28)
+
+- Plan: one session, inline, plan approved by the user.
+- Ruling (user): sub-agents (any agent with a parent) are drawn as one of the 12 reference robots chosen by task, never by model; lead agents keep `characterFor`. Mapping approved as proposed: cat debug, goggles test, glasses review, wizard plan/architecture, antenna research, astronaut explore, hard-hat build, bow-tie docs, terminal shell, sprout setup, headphones monitor, orange fallback (`robotFor`).
+- Ruling (user): the robot is recomputed from the current agent type and title each frame, not locked at first sight — cost: a renamed sub-agent can change robot.
+- Ruling: the list and details icons (`agentIcon`) still show the model's logo — cost: none; only the office sprite changes.
+- Checks: `npm test` 493 passed (55 files; `icon.test.ts` timed out once under full-suite load and passed on rerun); `npm run build` passed; the sprite test now checks every reference robot has every activity's tag in all four facings.
+- Not checked: the real Tauri window with real sub-agents.
+
