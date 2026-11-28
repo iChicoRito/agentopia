@@ -1,4 +1,5 @@
 import { DEFAULT_TSJ, parseLayout } from "../office/layout";
+import { readBackground } from "../office/backgrounds";
 import type { OfficeMap } from "../office/tiled";
 import { roomKind, roomsOverlap, spotsFor } from "./rooms";
 import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, type DocObject, type OfficeDoc, type Room } from "./types";
@@ -108,6 +109,10 @@ export function toTmj(doc: OfficeDoc): string {
     properties: [
       { name: "officeType", type: "string", value: doc.officeType },
       { name: "formatVersion", type: "int", value: FORMAT_VERSION },
+      // Optional decoration (prompt-10): an older app ignores these and shows the plain backdrop, so the version stays.
+      ...(doc.background && doc.background.pattern !== "none"
+        ? [str("background", doc.background.pattern), str("backgroundTint", doc.background.tint), str("backgroundMotion", doc.background.motion)]
+        : []),
     ],
   };
   return JSON.stringify(tmj);
@@ -228,17 +233,19 @@ export function fromTmj(text: string): { doc: OfficeDoc } | { errors: string[] }
       else if ((version as number) <= 0) errors.push(`"formatVersion" is ${String(version)}: not a version`);
     }
     if (errors.length) return { errors: errors.slice(0, MAX_ERRORS) };
-    return {
-      doc: {
-        width: w,
-        height: h,
-        officeType: officeType as string,
-        floor: grid.floor as number[],
-        walls: grid.walls as number[],
-        furniture,
-        areas: rooms,
-      },
+    const doc: OfficeDoc = {
+      width: w,
+      height: h,
+      officeType: officeType as string,
+      floor: grid.floor as number[],
+      walls: grid.walls as number[],
+      furniture,
+      areas: rooms,
     };
+    // Never an error: a background the app does not know is the plain backdrop.
+    const background = readBackground(props.background, props.backgroundTint, props.backgroundMotion);
+    if (background) doc.background = background;
+    return { doc };
   } catch (e) {
     return { errors: [`not a Tiled map: ${e instanceof Error ? e.message : String(e)}`] };
   }

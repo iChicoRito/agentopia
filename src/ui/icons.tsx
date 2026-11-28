@@ -48,7 +48,6 @@ export {
   Maximize as ExpandIcon,
   Plus as PlusIcon,
   Minus as MinusIcon,
-  Save as SaveIcon,
   FolderTree as FolderTreeIcon,
   Folder as FolderIcon,
   FolderOpen as FolderOpenIcon,

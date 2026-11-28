@@ -39,7 +39,7 @@ export type SpriteSet = {
 // The Claude sheet stays byte-identical (prompt-02), so its seated and head numbers live here: 2 leg rows, head 13 px above the feet.
 const CLAUDE = { legRows: 2, hover: 0, top: 13 };
 
-async function loadImage(url: string): Promise<HTMLImageElement> {
+export async function loadImage(url: string): Promise<HTMLImageElement> {
   const img = new Image();
   img.src = url;
   await img.decode();
@@ -58,7 +58,7 @@ export function swapRamp(data: Uint8ClampedArray, from: readonly string[], to: r
   }
 }
 
-function cut(source: HTMLCanvasElement | HTMLImageElement, json: SheetJson): Anims {
+export function cut(source: HTMLCanvasElement | HTMLImageElement, json: SheetJson): Anims {
   const base = Texture.from(source);
   const names = Object.keys(json.frames);
   const textures = names.map((n) => {

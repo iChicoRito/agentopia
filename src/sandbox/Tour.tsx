@@ -39,7 +39,7 @@ const STEPS: readonly Step[] = [
   {
     target: "[data-tour='files']",
     title: "Your office file",
-    body: "Start a new office, open a saved one, save it (Ctrl+S), or save a copy under a new name. The arrow on the far left goes back to the My Office start screen.",
+    body: "Start a new office, open a saved one, or save a copy under a new name. Every change saves by itself; the note beside the name says when it is saved. The arrow on the far left goes back to the My Office start screen.",
     side: "bottom",
   },
   {
@@ -63,14 +63,14 @@ const STEPS: readonly Step[] = [
   {
     target: "[data-tour='asset-tabs']",
     title: "Asset categories",
-    body: "Floors, walls, seating, furniture, decor and equipment. The keys 1 to 6 switch between them.",
+    body: "Floors, walls, seating, furniture, decor, equipment, and the background around the office. The keys 1 to 7 switch between them.",
     side: "left",
     tab: "floors",
   },
   {
     target: "[data-tour='asset-grid']",
     title: "Assets",
-    body: "Click an asset to pick it up; click it again or press Esc to put it down. Desks, partitions, doors, boards and signs come in several finishes, and a strip above the list swaps them. Show legacy adds older art.",
+    body: "Click an asset to pick it up; click it again or press Esc to put it down. Desks, partitions, doors, boards and signs come in several finishes, and a strip above the list swaps them. The Legacy switch adds older art.",
     side: "left",
     tab: "floors",
   },

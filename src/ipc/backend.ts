@@ -134,6 +134,10 @@ export const listOffices = () => invoke<string[]>("list_offices");
 export const readOffice = (name: string) => invoke<string>("read_office", { name });
 /** Saves one office under `name` (overwrites a file of that name) and returns the name. */
 export const saveOffice = (name: string, text: string) => invoke<string>("save_office", { name, text });
+/** Deletes one saved office's file. */
+export const deleteOffice = (name: string) => invoke<void>("delete_office", { name });
+/** Renames one saved office's file; fails when another office has the new name (case ignored, as Windows does). */
+export const renameOffice = (from: string, to: string) => invoke<void>("rename_office", { from, to });
 
 export const loadSettings = () => invoke<AppSettings>("get_settings");
 /** Saves every setting at once; returns what is now in effect. */

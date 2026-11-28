@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ASSETS, assetById } from "./catalog";
-import { assetAt, cellsOnLine, check, ghostLayers, hopLift, hopsAt, HOP_MS, HOP_PX, insideOffice, isWallCell } from "./grid";
+import { assetAt, cellsOnLine, check, ghostLayers, hopLift, hopsAt, HOP_MS, HOP_PX, insideOffice, isWallCell, landingSpots } from "./grid";
 import type { CatalogAsset, PlacedAsset, SandboxOffice, WallPaint } from "./types";
 
 const office = (assets: PlacedAsset[], width = 6, height = 5): SandboxOffice => ({
@@ -35,6 +35,19 @@ const sign = find((a) => a.layer === "wall" && a.views.sw !== undefined && a.vie
 const table = ASSETS.find((a) => a.id === "meeting_table") ?? find((a) => a.views.sw?.w === 2 && a.views.sw?.h === 2);
 
 const uid = (a: CatalogAsset, tx: number, ty: number): PlacedAsset => ({ uid: 1, asset: a.id, facing: "sw", tx, ty });
+
+describe("landingSpots", () => {
+  it("puts the smoke at the footprint's left, front and right corners, each drifting outward", () => {
+    // A 1×1 asset at the origin: its diamond's corners are 16 px to the sides and 16 px down at the front.
+    expect(landingSpots(0, 0, 1, 1)).toEqual([
+      { x: -16, y: 8, dx: -1 },
+      { x: 0, y: 16, dx: 0 },
+      { x: 16, y: 8, dx: 1 },
+    ]);
+    // A 2×1 desk at (2, 3): the front corner is (4, 4) in tiles.
+    expect(landingSpots(2, 3, 2, 1)[1]).toEqual({ x: 0, y: 64, dx: 0 });
+  });
+});
 
 describe("isWallCell", () => {
   it("is true on row 0 and column 0 only", () => {

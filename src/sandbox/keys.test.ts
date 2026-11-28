@@ -17,16 +17,17 @@ describe("My Office keys", () => {
     for (const key of Object.values(TOOL_KEYS)) expect(press(key)?.kind).toBe("tool");
   });
 
-  it("opens_the_six_asset_tabs_with_1_to_6", () => {
-    expect(["1", "2", "3", "4", "5", "6"].map((k) => press(k))).toEqual([
+  it("opens_the_seven_asset_tabs_with_1_to_7", () => {
+    expect(["1", "2", "3", "4", "5", "6", "7"].map((k) => press(k))).toEqual([
       { kind: "tab", tab: "floors" },
       { kind: "tab", tab: "walls" },
       { kind: "tab", tab: "seating" },
       { kind: "tab", tab: "furniture" },
       { kind: "tab", tab: "decor" },
       { kind: "tab", tab: "equipment" },
+      { kind: "tab", tab: "background" },
     ]);
-    expect(press("7")).toBeNull();
+    expect(press("8")).toBeNull();
   });
 
   it("keeps_the_old_keys_rotate_cancel_remove_and_zoom", () => {

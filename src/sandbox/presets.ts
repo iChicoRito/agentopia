@@ -1,5 +1,6 @@
-/** The starting floors and walls a new office can begin with, the size choices the New office dialog offers, and the name rule both dialogs share. */
-import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, OFFICE_NAME_RE, type OfficeTypeId, type SandboxOffice, type WallPaint } from "./types";
+/** The starting floors and walls a new office can begin with, the size choices the office dialog offers, an edit of a saved office's name, size and type, and the name rule the dialogs share. */
+import { assetById } from "./catalog";
+import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, OFFICE_NAME_RE, type OfficeTypeId, type Room, type SandboxOffice, type WallPaint } from "./types";
 
 /** One office type: the floor every cell gets, the wall theme, and whether the walls start with windows. */
 export interface OfficeType {
@@ -61,6 +62,12 @@ export function existingName(saved: readonly string[], name: string): string | n
   return saved.find((n) => n.toLowerCase() === name.toLowerCase()) ?? null;
 }
 
+/** `base` while no saved office has it (any case), else `base 2`, `base 3`…: the New office dialog's starting name. */
+export function uniqueName(saved: readonly string[], base: string): string {
+  if (!existingName(saved, base)) return base;
+  for (let n = 2; ; n++) if (!existingName(saved, `${base} ${n}`)) return `${base} ${n}`;
+}
+
 /** Walls run along row 0 (facing sw) and column 0 (facing se), with a window every third cell. */
 const isWall = (tx: number, ty: number) => tx === 0 || ty === 0;
 const isWindow = (tx: number, ty: number) => (tx > 0 && tx % 3 === 0) || (ty > 0 && ty % 3 === 0);
@@ -80,4 +87,55 @@ export function newOffice(name: string, width: number, height: number, type: Off
     }
   }
   return { name, type: picked.id, width: w, height: h, floor, walls, assets: [], nextUid: 1, rooms: [] };
+}
+
+/** What an edit leaves out: placed assets that no longer fit, rooms with no cell left, and rooms made smaller. */
+export interface EditCut {
+  assets: number;
+  rooms: number;
+  clipped: number;
+}
+
+/**
+ * Edit office (prompt-10): the same office under a new name, size and type. Cells inside both sizes keep their floor
+ * and back-wall paint, except that cells still on the old type's floor or wall theme take the new type's: the user's
+ * own painting stays. New cells start as a new office of that type would. Assets whose footprint no longer fits are
+ * cut; rooms are clipped to the new size, and cut when no cell is left. Uids and everything else carry over.
+ */
+export function editOffice(office: SandboxOffice, to: { name: string; width: number; height: number; type: OfficeTypeId }): { office: SandboxOffice; cut: EditCut } {
+  const base = newOffice(to.name, to.width, to.height, to.type);
+  const { width: w, height: h } = base;
+  const from = OFFICE_TYPES.find((t) => t.id === office.type);
+  const into = OFFICE_TYPES.find((t) => t.id === base.type) ?? OFFICE_TYPES[0];
+  const floor = base.floor.slice();
+  const walls = base.walls.slice();
+  for (let ty = 0; ty < Math.min(h, office.height); ty++) {
+    for (let tx = 0; tx < Math.min(w, office.width); tx++) {
+      const was = ty * office.width + tx;
+      const i = ty * w + tx;
+      const material = office.floor[was];
+      floor[i] = from && material === from.floor ? into.floor : material;
+      // Only the back rows hold walls; there a cell keeps its paint, or its lack of one.
+      if (tx !== 0 && ty !== 0) continue;
+      const paint = office.walls[was];
+      walls[i] = paint && from && paint.theme === from.theme ? { ...paint, theme: into.theme } : paint;
+    }
+  }
+  const assets = office.assets.filter((a) => {
+    const view = assetById(a.asset)?.views[a.facing];
+    return view !== undefined && a.tx + view.w <= w && a.ty + view.h <= h;
+  });
+  const rooms: Room[] = [];
+  let clipped = 0;
+  for (const r of office.rooms) {
+    const rw = Math.min(r.tx + r.w, w) - r.tx;
+    const rh = Math.min(r.ty + r.h, h) - r.ty;
+    if (rw < 1 || rh < 1) continue;
+    if (rw !== r.w || rh !== r.h) clipped++;
+    rooms.push({ ...r, w: rw, h: rh });
+  }
+  return {
+    office: { ...office, name: base.name, type: base.type, width: w, height: h, floor, walls, assets, rooms },
+    cut: { assets: office.assets.length - assets.length, rooms: office.rooms.length - rooms.length, clipped },
+  };
 }

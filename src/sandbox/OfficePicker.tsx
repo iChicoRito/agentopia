@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { TriangleAlert } from "lucide-react";
+import { SquarePen, Trash2, TriangleAlert } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "../components/ui/button";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "../components/ui/context-menu";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import { listOffices, OFFICE_LAYOUT_PREFIX, readOffice } from "../ipc/backend";
 import { DEFAULT_TSJ, parseLayout } from "../office/layout";
@@ -112,21 +113,49 @@ function CardFace({ name, saved, live }: { name: string; saved: Saved | null; li
 
 const CARD = "group flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow,translate]";
 
-/** A saved office on the start page: one click opens it. */
-export function OfficeTile({ name, live, onOpen, disabled }: { name: string; live: boolean; onOpen(): void; disabled?: boolean }) {
+/** A saved office on the start page: one click opens it; a right-click (or the Menu key) offers Edit and Delete. */
+export function OfficeTile({ name, live, onOpen, onEdit, onDelete, disabled }: {
+  name: string;
+  live: boolean;
+  onOpen(): void;
+  onEdit(): void;
+  onDelete(): void;
+  disabled?: boolean;
+}) {
   const ref = useRef<HTMLButtonElement>(null);
   const saved = useSaved(name, ref);
   return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={onOpen}
-      disabled={disabled}
-      aria-label={`Open ${name}`}
-      className={cn(CARD, "border-border outline-none hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-lg hover:shadow-black/20 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60")}
-    >
-      <CardFace name={name} saved={saved} live={live} />
-    </button>
+    <ContextMenu>
+      <ContextMenuTrigger
+        render={
+          <button
+            ref={ref}
+            type="button"
+            onClick={onOpen}
+            disabled={disabled}
+            aria-label={`Open ${name}`}
+            className={cn(
+              CARD,
+              "border-border outline-none hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-lg hover:shadow-black/20 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 data-popup-open:border-foreground/40",
+            )}
+          />
+        }
+      >
+        <CardFace name={name} saved={saved} live={live} />
+      </ContextMenuTrigger>
+      <ContextMenuContent aria-label={`${name} actions`}>
+        {/* A file that cannot be read has nothing to edit; it can still be deleted. */}
+        <ContextMenuItem onClick={onEdit} disabled={disabled || (saved !== null && "errors" in saved)}>
+          <SquarePen aria-hidden />
+          Edit office…
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive" onClick={onDelete} disabled={disabled}>
+          <Trash2 aria-hidden />
+          Delete office…
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 

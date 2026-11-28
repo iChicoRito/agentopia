@@ -33,6 +33,7 @@ export function SandboxCanvas() {
   const status = useSandbox((s) => s.status);
   const roomDraft = useSandbox((s) => s.roomDraft);
   const showRooms = useSandbox((s) => s.tab === "rooms");
+  const background = useSandbox((s) => s.office?.background);
   /** The camera callback runs outside render; only pinned overlays need a re-render per camera move. */
   const follow = useRef(false);
   follow.current = ghost?.parked === true || showRooms;
@@ -76,6 +77,7 @@ export function SandboxCanvas() {
         s.setGhost(now.ghost);
         s.setCursor(now.tool.kind === "place" || now.tool.kind === "pan" ? null : now.cursor, now.tool.kind === "erase");
         s.setRooms(now.office?.rooms ?? [], now.roomDraft, now.showRooms);
+        s.setBackground(now.office?.background);
         apply();
       })
       .catch((err) => console.error("sandbox canvas failed to start", err));
@@ -101,7 +103,18 @@ export function SandboxCanvas() {
       e.preventDefault();
     };
     window.addEventListener("keydown", zoomKeys);
+    // Wheel zooms around the pointer. A native listener, not React's passive onWheel: the page must not scroll too.
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (!ready) return;
+      const r = el.getBoundingClientRect();
+      const z = wheelZoom(wheel.current, e.deltaY);
+      wheel.current = z.acc;
+      if (z.steps) s.zoomBy(z.steps, e.clientX - r.left, e.clientY - r.top);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
     return () => {
+      el.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", zoomKeys);
       resize.disconnect();
       disposed = true;
@@ -128,6 +141,10 @@ export function SandboxCanvas() {
   useEffect(() => {
     scene.current?.setRooms(office?.rooms ?? [], roomDraft, showRooms);
   }, [office?.rooms, roomDraft, showRooms]);
+
+  useEffect(() => {
+    scene.current?.setBackground(background);
+  }, [background]);
 
   /** The cell under the pointer (the top corner of its diamond). */
   const tile = (e: { clientX: number; clientY: number }): { tx: number; ty: number } | null => {
@@ -192,12 +209,6 @@ export function SandboxCanvas() {
         role="img"
         aria-label="Office canvas"
         onContextMenu={(e) => e.preventDefault()}
-        onWheel={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          const z = wheelZoom(wheel.current, e.deltaY);
-          wheel.current = z.acc;
-          if (z.steps) scene.current?.zoomBy(z.steps, e.clientX - r.left, e.clientY - r.top);
-        }}
         onPointerDown={(e) => {
           e.currentTarget.parentElement?.focus({ preventScroll: true });
           press.current = null;
