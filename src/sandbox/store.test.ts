@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ASSETS, assetById } from "./catalog";
-import { useSandbox, takeLanded } from "./store";
+import { useSandbox, takeLanded, takeRemoved } from "./store";
 import type { CatalogAsset, PlacedAsset, SandboxOffice, Tool, WallPaint } from "./types";
 
 const fresh = (assets: PlacedAsset[] = [], width = 6, height = 5): SandboxOffice => ({
@@ -587,5 +587,31 @@ describe("close (Back to My Office)", () => {
     useSandbox.setState({ dirty: true, savedName: "test", status: "Moved" });
     state().close();
     expect(state()).toMatchObject({ office: null, savedName: null, dirty: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "", roomDraft: null });
+  });
+});
+
+describe("the removal signal (pop)", () => {
+  it("reports each removed footprint once, from Delete and from the eraser, and nothing for an open", () => {
+    open([placed(desk, 1, 1)]);
+    expect(takeRemoved(), "an open removes nothing").toEqual([]);
+    state().edit(1, 1);
+    state().remove();
+    const view = desk.views.sw!;
+    expect(takeRemoved()).toEqual([{ tx: 1, ty: 1, w: view.w, h: view.h }]);
+    expect(takeRemoved(), "only once").toEqual([]);
+
+    open([placed(desk, 1, 1)]);
+    state().setTool({ kind: "erase" });
+    state().press(1, 1);
+    state().release();
+    expect(takeRemoved()).toEqual([{ tx: 1, ty: 1, w: view.w, h: view.h }]);
+  });
+
+  it("is cleared when another office opens", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    state().remove();
+    open();
+    expect(takeRemoved()).toEqual([]);
   });
 });

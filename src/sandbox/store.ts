@@ -24,6 +24,22 @@ let landed: { uid: number; moved: boolean } | null = null;
 /** The cell a room drag started on; null when no room is being drawn. */
 let roomAnchor: { tx: number; ty: number } | null = null;
 
+/** Footprints of assets removed since the scene last asked, for its pop. Read once and cleared, like `landed`. */
+let removed: { tx: number; ty: number; w: number; h: number }[] = [];
+
+/** The footprints removed since the last call (eraser, Delete, the placement bar's remove). */
+export function takeRemoved(): { tx: number; ty: number; w: number; h: number }[] {
+  const was = removed;
+  removed = [];
+  return was;
+}
+
+/** Note a removal for the scene's pop. */
+function popAt(a: PlacedAsset): void {
+  const view = assetById(a.asset)?.views[a.facing];
+  removed.push({ tx: a.tx, ty: a.ty, w: view?.w ?? 1, h: view?.h ?? 1 });
+}
+
 /** The asset just put down, for the scene's landing; null when nothing landed since the last call. */
 export function takeLanded(): { uid: number; moved: boolean } | null {
   const was = landed;
@@ -123,6 +139,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     const view = assetById(there.asset)?.views[there.facing];
     for (let y = there.ty; y < there.ty + (view?.h ?? 1); y++)
       for (let x = there.tx; x < there.tx + (view?.w ?? 1); x++) painted.add(`${x},${y}`);
+    popAt(there);
     set({ office: withOffice(office, { assets: office.assets.filter((a) => a.uid !== there.uid) }), dirty: true, status: "Removed " + label(there.asset) });
   };
 
@@ -141,6 +158,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     open: (office, fromFile) => {
       stroke = { active: false, last: null };
       landed = null;
+      removed = [];
       roomAnchor = null;
       set({
         office,
@@ -161,6 +179,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     close: () => {
       stroke = { active: false, last: null };
       landed = null;
+      removed = [];
       roomAnchor = null;
       set({ office: null, savedName: null, dirty: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "", roomDraft: null });
     },
@@ -377,6 +396,8 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       set((s) => {
         if (!s.office || s.ghost?.editing == null) return s;
         const uid = s.ghost.editing;
+        const gone = s.office.assets.find((a) => a.uid === uid);
+        if (gone) popAt(gone);
         return {
           office: withOffice(s.office, { assets: s.office.assets.filter((a) => a.uid !== uid) }),
           ghost: null,
