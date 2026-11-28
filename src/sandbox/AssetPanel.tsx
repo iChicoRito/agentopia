@@ -136,26 +136,32 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
   const shown = (legacy: boolean) => showLegacy || !legacy;
   const arm = (id: string, next: Tool) => setTool(slotTool(tool, id, next));
 
+  const assetSlots = ASSETS.filter((a) => a.category === tab && shown(a.legacy)).flatMap((a) => {
+    const first = firstView(a);
+    if (!first) return [];
+    return [{ id: a.id, gid: gidOf(a), label: a.label, footprint: `${first.view.w}×${first.view.h}`, active: isSwatchActive(tool, a.id), legacy: a.legacy, onClick: () => arm(a.id, { kind: "place", asset: a.id, facing: first.facing }) }];
+  });
   const slots: (SlotProps & { id: string })[] =
     tab === "floors"
       ? FLOORS.map((f) => ({ id: f.id, gid: f.gid, label: f.label, footprint: "1×1", active: isSwatchActive(tool, f.id), legacy: f.legacy, onClick: () => arm(f.id, { kind: "floor", material: f.id }) }))
       : tab === "walls"
-        ? WALL_THEMES.filter((w) => shown(w.legacy)).map((w) => ({
-            id: w.id,
-            gid: wallPieces(w.id)?.plain.sw ?? 0,
-            label: `${w.label} wall`,
-            footprint: "1×1",
-            active: isSwatchActive(tool, w.id),
-            legacy: w.legacy,
-            onClick: () => arm(w.id, { kind: "wall", theme: w.id, window: windowed }),
-          }))
-        : ASSETS.filter((a) => a.category === tab && shown(a.legacy)).flatMap((a) => {
-            const first = firstView(a);
-            if (!first) return [];
-            return [{ id: a.id, gid: gidOf(a), label: a.label, footprint: `${first.view.w}×${first.view.h}`, active: isSwatchActive(tool, a.id), legacy: a.legacy, onClick: () => arm(a.id, { kind: "place", asset: a.id, facing: first.facing }) }];
-          });
+        ? // The wall brushes first, then the placeable wall pieces (half walls, doors, front walls).
+          [
+            ...WALL_THEMES.filter((w) => shown(w.legacy)).map((w) => ({
+              id: w.id,
+              gid: wallPieces(w.id)?.plain.sw ?? 0,
+              label: `${w.label} wall`,
+              footprint: "1×1",
+              active: isSwatchActive(tool, w.id),
+              legacy: w.legacy,
+              onClick: () => arm(w.id, { kind: "wall", theme: w.id, window: windowed }),
+            })),
+            ...assetSlots,
+          ]
+        : assetSlots;
   // The Legacy switch shows only where it changes the list.
-  const hasLegacy = tab === "walls" ? WALL_THEMES.some((w) => w.legacy) : tab !== "floors" && tab !== "background" && ASSETS.some((a) => a.category === tab && a.legacy);
+  const hasLegacy =
+    (tab === "walls" && WALL_THEMES.some((w) => w.legacy)) || (tab !== "floors" && tab !== "background" && ASSETS.some((a) => a.category === tab && a.legacy));
 
   // The paint strip stays up for both the place and paint tools; under paint it also marks the active finish.
   const picked = tool.kind === "place" || tool.kind === "paint" ? assetById(tool.asset) : undefined;
