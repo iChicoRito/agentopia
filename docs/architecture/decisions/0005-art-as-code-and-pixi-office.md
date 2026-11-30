@@ -20,3 +20,4 @@ Milestone 3 adds the isometric office and the agent mascots. The spec asks for p
 - Art quality depends on hand-written drawing code; complex shapes cost more code than in a paint program.
 - The bundle grows by PixiJS (about 650 kB in total, loaded from disk).
 - Pixi generates shader code with `new Function`; the app imports `pixi.js/unsafe-eval` so the strict CSP needs no `unsafe-eval`.
+- The CSP also allows `media-src 'self' data:`: Vite inlines small sound files as `data:` URIs, so UI sounds play in the embedded release build.

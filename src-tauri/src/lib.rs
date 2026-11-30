@@ -77,6 +77,8 @@ pub fn run() {
             app.manage(runtime);
             app.manage(desktop::CompactBounds::default());
             desktop::build_tray(app)?;
+            // the icon the user applied last time, before the window can be seen
+            desktop::apply_saved_icon(app.handle());
             // the window is created hidden; autostart passes --hidden to start in the tray
             if desktop::starts_hidden(&std::env::args().collect::<Vec<_>>()) {
                 desktop::hide_main(app.handle());
@@ -95,6 +97,7 @@ pub fn run() {
             commands::set_generic_signatures,
             commands::set_integration_enabled,
             commands::set_compact,
+            commands::set_app_icon,
             commands::get_settings,
             commands::save_settings,
             commands::list_sessions,

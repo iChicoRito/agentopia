@@ -12,6 +12,8 @@ The installer is NSIS only (no MSI) and installs for the current user, without a
 
 Content Security Policy: set in `src-tauri/tauri.conf.json` (milestone 3). The release build embeds the UI, so the CSP applies there. Check after every change to the CSP or to how the office loads assets: the release exe must show the office with its textures, live agents and a moving activity feed. Development mode runs without a CSP (Tauri's script nonces would block Vite's inline preamble).
 
+The CSP also allows `media-src 'self' data:` because Vite inlines small sound files as `data:` URIs. After changing UI sounds or the CSP, check the release exe plays them.
+
 ## Replace an Agentic Office installation
 
 Windows gives Agentopia a new installed-app entry. Uninstall Agentic Office first and leave "Delete the application data" unchecked. Then install Agentopia. It uses the same data folders and opens your existing history, layouts, and settings. If you used live hooks or Start with Windows, enable them again after installing.

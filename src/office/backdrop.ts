@@ -1,15 +1,37 @@
-import { Texture, TilingSprite } from "pixi.js";
-import { MOTIONS, patternById, tileCanvas, tintById, type Background, type Pattern } from "./backgrounds";
+import { Container, Sprite, Texture, TilingSprite } from "pixi.js";
+import { useLogoTheme } from "../store/logoTheme";
+import { LOGO_THEMES, paintBackground } from "../ui/logo/logoCore";
+import { createParticleField, type ParticleField } from "../ui/logo/particleField";
+import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, patternById, tileCanvas, tintById, type Background, type Pattern } from "./backgrounds";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
+/** The stored particle amount, kept inside the contract's range; anything unknown is the default. */
+const particleAmount = (particles: number | undefined): number =>
+  typeof particles === "number" && Number.isFinite(particles) ? Math.min(PARTICLES_MAX, Math.max(PARTICLES_MIN, particles)) : PARTICLES_DEFAULT;
+
+/** The Agentopia gradient is painted once at this size and stretched to the screen. */
+const GRADIENT_SIZE = 512;
+
+/** A stored theme id, or `active` for the one picked in Settings (also when the id is not one this app knows). */
+const logoTheme = (theme: string | undefined): string =>
+  theme && LOGO_THEMES.some((t) => t.id === theme) ? theme : ACTIVE_LOGO_THEME;
+
 /**
- * An office's background on screen (prompt-10): one tiling sprite at the back of the stage, fixed to the screen, so it
- * never covers the floor and does not move with the camera. My Office and the live office both draw one. Hidden for
- * the plain backdrop, which the page shows through the transparent canvas.
+ * An office's background on screen: one layer at the back of the stage, fixed to the screen, so it never covers the
+ * floor and does not move with the camera. My Office and the live office both draw one.
+ *
+ * A pattern (prompt-10) is a tiling sprite of its tile's frames. The Agentopia background (prompt-13) is a logo theme's
+ * gradient stretched behind everything, plus that theme's particle field at art-pixel resolution, scaled up with
+ * nearest-neighbour; a click in the office sparkles there. Hidden for the plain backdrop, which the page shows
+ * through the transparent canvas.
  */
 export class Backdrop {
-  readonly sprite = new TilingSprite({ texture: Texture.EMPTY });
+  /** The layer the scenes add to the stage, behind the world. */
+  readonly sprite = new Container();
+  private readonly tiles = new TilingSprite({ texture: Texture.EMPTY });
+  private readonly gradient = new Sprite({ texture: Texture.EMPTY });
+  private readonly particles = new Sprite({ texture: Texture.EMPTY });
   private frames: Texture[] = [];
   private key = "";
   private pattern: Pattern | null = null;
@@ -18,33 +40,60 @@ export class Backdrop {
   private time = 0;
   private last = performance.now();
   private readonly reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  /** The office size in CSS pixels, as the scenes resize the backdrop. */
+  private width = 0;
+  private height = 0;
+  private dpr = window.devicePixelRatio || 1;
+  /** The Agentopia background: whether it is shown, its theme, its particle amount, and what it draws with. */
+  private agentopia = false;
+  private theme = "";
+  private amount = PARTICLES_DEFAULT;
+  private gradientTexture: Texture | null = null;
+  private field: ParticleField | null = null;
+  private fieldTexture: Texture | null = null;
+  private unsubscribeTheme: (() => void) | null = null;
 
   constructor() {
+    this.sprite.addChild(this.gradient, this.tiles, this.particles);
     this.sprite.visible = false;
+    this.tiles.visible = false;
+    this.gradient.visible = false;
+    this.particles.visible = false;
   }
 
-  /** The pattern, its tint and its speed; undefined or "none" shows the plain backdrop. */
+  /** The pattern or Agentopia background, its colours and its speed; undefined or "none" shows the plain backdrop. */
   set(bg: Background | undefined): void {
-    const pattern = bg ? (patternById(bg.pattern) ?? null) : null;
-    const key = pattern && bg ? `${pattern.id}:${bg.tint}` : "";
+    const agentopia = bg?.pattern === AGENTOPIA_PATTERN;
+    const pattern = bg && !agentopia ? (patternById(bg.pattern) ?? null) : null;
+    const theme = agentopia ? logoTheme(bg.theme) : "";
+    const key = agentopia ? `${AGENTOPIA_PATTERN}:${theme}` : pattern && bg ? `${pattern.id}:${bg.tint}` : "";
     if (key !== this.key) {
-      // Let go of the old frames before they are destroyed: the sprite must never point at a destroyed texture.
-      this.sprite.texture = Texture.EMPTY;
-      for (const t of this.frames) t.destroy(true);
-      const tint = tintById(bg?.tint ?? "");
-      this.frames = pattern ? Array.from({ length: pattern.frames }, (_, f) => Texture.from(tileCanvas(pattern, tint, f))) : [];
-      if (this.frames.length) this.sprite.texture = this.frames[0];
+      this.clear();
+      if (agentopia) this.buildAgentopia(theme);
+      else if (pattern && bg) {
+        const tint = tintById(bg.tint);
+        this.frames = Array.from({ length: pattern.frames }, (_, f) => Texture.from(tileCanvas(pattern, tint, f)));
+        this.tiles.texture = this.frames[0];
+        this.tiles.visible = true;
+      }
       this.key = key;
     }
     this.pattern = pattern;
+    this.agentopia = agentopia;
     this.speed = MOTIONS.find((m) => m.id === bg?.motion)?.speed ?? 0;
-    this.sprite.visible = this.frames.length > 0;
+    this.sprite.visible = agentopia || this.frames.length > 0;
+    if (agentopia) {
+      // Live: a slider changes the amount without a new field or gradient.
+      this.amount = particleAmount(bg.particles);
+      this.layout();
+    }
   }
 
   /** The canvas size in CSS pixels. */
   resize(width: number, height: number): void {
-    this.sprite.width = width;
-    this.sprite.height = height;
+    this.width = width;
+    this.height = height;
+    this.layout();
   }
 
   /** Drift and frame at `now`. Still, or reduced motion in Windows, holds the pattern where it is. */
@@ -52,22 +101,135 @@ export class Backdrop {
     // Capped, so the pattern does not leap after the window was hidden and the ticker paused.
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
+    if (dpr !== this.dpr) {
+      this.dpr = dpr;
+      this.layout();
+    }
+    if (this.agentopia) {
+      // Reduced motion holds the particles and their bursts, as the logo does; the gradient stays.
+      const on = !this.reducedMotion.matches;
+      this.particles.visible = on;
+      if (this.field && on) {
+        this.field.draw(now);
+        this.fieldTexture?.source.update();
+      }
+      return;
+    }
     const p = this.pattern;
     if (!p || !this.sprite.visible) return;
     if (!this.reducedMotion.matches) this.time += dt * this.speed;
     // Whole device pixels per art pixel, as the camera's integer zoom: the pattern moves smoothly and stays crisp.
     const art = Math.max(2, Math.round(2 * dpr));
     const t = this.time;
-    this.sprite.tileScale.set(art / dpr);
-    this.sprite.tilePosition.set(Math.round(mod(p.drift[0] * t, p.w) * art) / dpr, Math.round(mod(p.drift[1] * t, p.h) * art) / dpr);
+    this.tiles.tileScale.set(art / dpr);
+    this.tiles.tilePosition.set(Math.round(mod(p.drift[0] * t, p.w) * art) / dpr, Math.round(mod(p.drift[1] * t, p.h) * art) / dpr);
     const tex = this.frames[p.frames > 1 ? Math.floor(t * p.fps) % p.frames : 0];
-    if (tex && this.sprite.texture !== tex) this.sprite.texture = tex;
+    if (tex && this.tiles.texture !== tex) this.tiles.texture = tex;
   }
 
-  /** Frees the pattern's textures; the sprite itself goes with the stage. */
+  /** A sparkle burst at the pointer, in CSS px inside the office; nothing for the other backgrounds. */
+  burst(cssX: number, cssY: number): void {
+    if (!this.agentopia || !this.field || this.width <= 0 || this.height <= 0 || this.reducedMotion.matches) return;
+    this.field.burst(
+      Math.min(this.field.width - 1, Math.max(0, Math.floor((cssX / this.width) * this.field.width))),
+      Math.min(this.field.height - 1, Math.max(0, Math.floor((cssY / this.height) * this.field.height))),
+    );
+  }
+
+  /** Frees every texture and the live theme subscription; the layer itself goes with the stage. */
   destroy(): void {
-    this.sprite.texture = Texture.EMPTY;
+    this.clear();
+  }
+
+  /** Start the Agentopia background: the gradient at once, the particle field once the size is known. */
+  private buildAgentopia(themeChoice: string): void {
+    this.agentopia = true;
+    this.gradient.visible = true;
+    if (themeChoice === ACTIVE_LOGO_THEME) {
+      this.applyTheme(useLogoTheme.getState().theme);
+      this.unsubscribeTheme = useLogoTheme.subscribe((s, prev) => {
+        if (s.theme !== prev.theme) this.applyTheme(s.theme);
+      });
+    } else {
+      this.applyTheme(themeChoice);
+    }
+  }
+
+  /** One theme's gradient and particles. A theme change swaps both. */
+  private applyTheme(theme: string): void {
+    this.theme = theme;
+    this.paintGradient(theme);
+    this.field?.setTheme(theme);
+  }
+
+  /** The theme gradient in a small canvas, stretched smoothly to the screen. */
+  private paintGradient(theme: string): void {
+    const canvas = document.createElement("canvas");
+    canvas.width = GRADIENT_SIZE;
+    canvas.height = GRADIENT_SIZE;
+    paintBackground(canvas.getContext("2d")!, theme, GRADIENT_SIZE, GRADIENT_SIZE);
+    const texture = Texture.from(canvas);
+    texture.source.scaleMode = "linear";
+    this.gradient.texture = Texture.EMPTY;
+    this.gradientTexture?.destroy(true);
+    this.gradientTexture = texture;
+    this.gradient.texture = texture;
+    this.gradient.width = this.width;
+    this.gradient.height = this.height;
+  }
+
+  /** One office art pixel in CSS pixels; the particle field uses the same size, so it stays as crisp as the office. */
+  private artSize(): number {
+    return Math.max(2, Math.round(2 * this.dpr)) / this.dpr;
+  }
+
+  /** Size every layer for the current office size and scale, and give the field that size (once, and on a change). */
+  private layout(): void {
+    this.tiles.width = this.width;
+    this.tiles.height = this.height;
+    this.gradient.width = this.width;
+    this.gradient.height = this.height;
+    if (!this.agentopia || this.width <= 0 || this.height <= 0) return;
+    const art = this.artSize();
+    const width = Math.max(1, Math.ceil(this.width / art));
+    const height = Math.max(1, Math.ceil(this.height / art));
+    if (!this.field || this.field.width !== width || this.field.height !== height) {
+      this.fieldTexture?.destroy(true);
+      this.fieldTexture = null;
+      this.particles.texture = Texture.EMPTY;
+      this.field = createParticleField({ theme: this.theme, width, height });
+      this.fieldTexture = Texture.from(this.field.canvas);
+      this.fieldTexture.source.scaleMode = "nearest";
+      this.particles.texture = this.fieldTexture;
+    }
+    this.particles.width = width * art;
+    this.particles.height = height * art;
+    this.particles.visible = !this.reducedMotion.matches;
+    // Also after a rebuild (first layout, resize or device scale): a new field starts at 100%.
+    this.field.setAmount(this.amount);
+  }
+
+  /** Drop every texture and the live theme subscription, whichever background was shown. */
+  private clear(): void {
+    this.sprite.visible = false;
+    this.tiles.visible = false;
+    this.gradient.visible = false;
+    this.particles.visible = false;
+    this.tiles.texture = Texture.EMPTY;
     for (const t of this.frames) t.destroy(true);
     this.frames = [];
+    this.pattern = null;
+    this.agentopia = false;
+    this.unsubscribeTheme?.();
+    this.unsubscribeTheme = null;
+    this.gradient.texture = Texture.EMPTY;
+    this.gradientTexture?.destroy(true);
+    this.gradientTexture = null;
+    this.particles.texture = Texture.EMPTY;
+    this.fieldTexture?.destroy(true);
+    this.fieldTexture = null;
+    this.field = null;
+    this.theme = "";
+    this.key = "";
   }
 }

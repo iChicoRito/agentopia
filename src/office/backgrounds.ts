@@ -8,6 +8,8 @@
  * line shade on a ground darkened from it, so the office stays the brightest thing on screen.
  */
 
+import { LOGO_THEMES } from "../ui/logo/logoCore";
+
 export type PatternId =
   | "none"
   | "checker"
@@ -38,11 +40,24 @@ export type PatternId =
 export type TintId = "black" | "graphite" | "night" | "ocean" | "teal" | "forest" | "sage" | "sand" | "gold" | "ember" | "wine" | "rose" | "violet" | "plum";
 export type Motion = "still" | "slow" | "normal";
 
+/** A background kind outside PATTERNS (prompt-13): an Agentopia logo theme's gradient, particles and click sparkles. */
+export const AGENTOPIA_PATTERN = "agentopia";
+/** `Background.theme`: follow the logo theme chosen in Settings → Logo theme. */
+export const ACTIVE_LOGO_THEME = "active";
+/** The particle amount for `agentopia`: 0 is off (clicks still sparkle), 1 is 100%, 2 is 200%. */
+export const PARTICLES_MIN = 0;
+export const PARTICLES_MAX = 2;
+export const PARTICLES_DEFAULT = 1;
+
 /** The background an office keeps: the pattern ("none" is the plain backdrop), its colours and its speed. */
 export interface Background {
-  pattern: PatternId;
+  pattern: PatternId | typeof AGENTOPIA_PATTERN;
   tint: TintId;
   motion: Motion;
+  /** Only for `agentopia`: a logo theme id, or `active` to follow the one picked in Settings. */
+  theme?: string;
+  /** Only for `agentopia`: the ambient particle amount, `PARTICLES_MIN` to `PARTICLES_MAX` (1 is 100%). */
+  particles?: number;
 }
 
 export const DEFAULT_BACKGROUND: Background = { pattern: "none", tint: "night", motion: "slow" };
@@ -800,14 +815,22 @@ export function tileCanvas(pattern: Pattern, tint: Tint, frame: number): HTMLCan
 
 /**
  * The background stored in a saved office's map properties, or undefined for the plain backdrop. Lenient: an unknown
- * pattern (a newer app's) is the plain backdrop and an unknown tint or speed the default, never an error, because a
- * background is decoration and must not stop an office from opening.
+ * pattern (a newer app's) is the plain backdrop and an unknown tint, speed, logo theme or particle amount the default,
+ * never an error, because a background is decoration and must not stop an office from opening.
  */
-export function readBackground(pattern: unknown, tint: unknown, motion: unknown): Background | undefined {
-  if (typeof pattern !== "string" || !patternById(pattern)) return undefined;
-  return {
-    pattern: pattern as PatternId,
+export function readBackground(pattern: unknown, tint: unknown, motion: unknown, theme?: unknown, particles?: unknown): Background | undefined {
+  if (pattern !== AGENTOPIA_PATTERN && (typeof pattern !== "string" || !patternById(pattern))) return undefined;
+  const background: Background = {
+    pattern: pattern as Background["pattern"],
     tint: TINTS.some((t) => t.id === tint) ? (tint as TintId) : DEFAULT_BACKGROUND.tint,
     motion: MOTIONS.some((m) => m.id === motion) ? (motion as Motion) : DEFAULT_BACKGROUND.motion,
   };
+  if (pattern === AGENTOPIA_PATTERN) {
+    background.theme = typeof theme === "string" && LOGO_THEMES.some((t) => t.id === theme) ? theme : ACTIVE_LOGO_THEME;
+    background.particles =
+      typeof particles === "number" && Number.isFinite(particles)
+        ? Math.min(PARTICLES_MAX, Math.max(PARTICLES_MIN, Math.round(particles * 10) / 10))
+        : PARTICLES_DEFAULT;
+  }
+  return background;
 }

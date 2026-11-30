@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { Alert } from "../components/ui/alert";
+import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Switch } from "../components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { loadSettings, saveSettings, type AppSettings } from "../ipc/backend";
-import { BellIcon, DatabaseIcon, PaletteIcon, PowerIcon } from "./icons";
+import { loadSettings, saveSettings, setAppIcon, type AppSettings } from "../ipc/backend";
+import { useUiSound } from "../sound/scope";
+import { playUi } from "../sound/ui";
+import { useLogoTheme } from "../store/logoTheme";
+import { BellIcon, CheckIcon, DatabaseIcon, FailedIcon, PaletteIcon, PowerIcon } from "./icons";
+import { AgentopiaLogo, LOGO_THEMES } from "./logo/AgentopiaLogo";
+import { renderAppIconPNG } from "./logo/appIcon";
+import { AppIconPreview } from "./logo/AppIconPreview";
+import { ThemeBackdrop } from "./logo/ThemeBackdrop";
 import { PageHeader, SectionCard, SettingRow } from "./Page";
 
 /** The color theme choice; "system" follows Windows' app mode. Kept in localStorage `appearance.theme`. */
@@ -20,6 +28,27 @@ const THEMES: { id: Theme; label: string }[] = [
 /** The backend accepts these (settings.rs RETENTION_CHOICES). */
 const RETENTION_DAYS = [7, 30, 90];
 
+/** The applied icon choice on this device: a logo theme id, or "default". The icon itself is the PNG the backend saved. */
+const APP_ICON_KEY = "appearance.appIcon";
+
+/** The applied icon theme saved on this device, or null when the default icon is in use. */
+function storedAppIcon(): string | null {
+  try {
+    const id = localStorage.getItem(APP_ICON_KEY);
+    return id && LOGO_THEMES.some((t) => t.id === id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberAppIcon(theme: string): void {
+  try {
+    localStorage.setItem(APP_ICON_KEY, theme);
+  } catch {
+    // storage can be unavailable; the icon itself is already applied
+  }
+}
+
 /** Application preferences. Each change is saved at once; the backend returns what is in effect. */
 export function SettingsView({ theme, onThemeChange }: {
   theme: Theme;
@@ -27,12 +56,60 @@ export function SettingsView({ theme, onThemeChange }: {
 }) {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const sound = useUiSound();
+  const logoTheme = useLogoTheme((s) => s.theme);
+  const setLogoTheme = useLogoTheme((s) => s.setTheme);
+  // The picker starts on the applied theme, or on the default icon's theme (the bundled golden "A").
+  const [iconTheme, setIconTheme] = useState(() => storedAppIcon() ?? "golden");
+  const [defaultInUse, setDefaultInUse] = useState(() => storedAppIcon() === null);
+  const [iconBusy, setIconBusy] = useState(false);
+  const [iconStatus, setIconStatus] = useState<{ text: string; error: boolean } | null>(null);
   useEffect(() => {
     loadSettings().then(setSettings, (e) => setError(String(e)));
   }, []);
   const save = (next: AppSettings) => {
     setError(null);
-    return saveSettings(next).then(setSettings, (e) => setError(String(e)));
+    return saveSettings(next).then(setSettings, (e) => {
+      setError(String(e));
+      playUi("error");
+    });
+  };
+  const applyIcon = () => {
+    setIconBusy(true);
+    setIconStatus(null);
+    renderAppIconPNG(iconTheme)
+      .then((png) => setAppIcon(png))
+      .then(
+        () => {
+          rememberAppIcon(iconTheme);
+          setDefaultInUse(false);
+          setIconStatus({ text: "Icon applied", error: false });
+          playUi("success");
+        },
+        (e) => {
+          setIconStatus({ text: String(e), error: true });
+          playUi("error");
+        },
+      )
+      .finally(() => setIconBusy(false));
+  };
+  const useDefaultIcon = () => {
+    setIconBusy(true);
+    setIconStatus(null);
+    setAppIcon(null)
+      .then(
+        () => {
+          rememberAppIcon("default");
+          setDefaultInUse(true);
+          setIconStatus({ text: "Default icon in use", error: false });
+          playUi("success");
+        },
+        (e) => {
+          setIconStatus({ text: String(e), error: true });
+          playUi("error");
+        },
+      )
+      .finally(() => setIconBusy(false));
   };
 
   return (
@@ -68,12 +145,92 @@ export function SettingsView({ theme, onThemeChange }: {
           <SectionCard icon={PaletteIcon} title="Appearance" description="How Agentopia looks on this computer.">
             <fieldset className="px-4 py-4">
               <legend className="sr-only">Color theme</legend>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {THEMES.map((t) => (
-                  <ThemeCard key={t.id} theme={t.id} label={t.label} checked={theme === t.id} onSelect={() => onThemeChange(t.id)} />
+                  <ThemeCard
+                    key={t.id}
+                    theme={t.id}
+                    label={t.label}
+                    checked={theme === t.id}
+                    onSelect={() => {
+                      onThemeChange(t.id);
+                      sound("click");
+                    }}
+                  />
                 ))}
               </div>
             </fieldset>
+            <div className="border-t border-border px-4 py-4 md:grid md:grid-cols-2 md:items-start md:gap-6">
+              <div className="min-w-0">
+                <label htmlFor="logo-theme" className="text-sm font-medium text-foreground">Logo theme</label>
+                <p className="mt-0.5 text-sm text-muted-foreground">The Agentopia logo in the sidebar, shown live below.</p>
+                <div className="relative mt-3 grid h-52 place-items-center overflow-hidden rounded-xl border border-border" aria-hidden>
+                  <ThemeBackdrop theme={logoTheme} />
+                  <AgentopiaLogo theme={logoTheme} size="preview" className="relative z-10" />
+                </div>
+                <div className="mt-2">
+                  <Select
+                    value={logoTheme}
+                    items={LOGO_THEMES.map((t) => ({ value: t.id, label: t.label }))}
+                    onValueChange={(id) => id !== null && setLogoTheme(id)}
+                  >
+                    <SelectTrigger id="logo-theme" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LOGO_THEMES.map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="mt-6 min-w-0 md:mt-0">
+                <label htmlFor="app-icon" className="text-sm font-medium text-foreground">App icon</label>
+                <p className="mt-0.5 text-sm text-muted-foreground">The Agentopia icon on the taskbar, title bar and tray.</p>
+                <div className="mt-3 grid h-52 place-items-center overflow-hidden rounded-xl border border-border">
+                  <AppIconPreview theme={iconTheme} />
+                </div>
+                <div className="mt-2">
+                  <Select
+                    value={iconTheme}
+                    items={LOGO_THEMES.map((t) => ({ value: t.id, label: t.label }))}
+                    onValueChange={(id) => id !== null && setIconTheme(id)}
+                  >
+                    <SelectTrigger id="app-icon" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LOGO_THEMES.map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Button type="button" onClick={applyIcon} disabled={iconBusy || (defaultInUse && iconTheme === "golden")}>
+                    Apply icon
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={useDefaultIcon} disabled={iconBusy}>
+                    Use default (Golden)
+                  </Button>
+                  {iconStatus && (
+                    <span role="status" className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground wrap-anywhere">
+                      {iconStatus.error ? (
+                        <FailedIcon aria-hidden className="size-3.5 shrink-0" />
+                      ) : (
+                        <CheckIcon aria-hidden className="size-3.5 shrink-0" />
+                      )}
+                      {iconStatus.text}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
           </SectionCard>
         </TabsContent>
         <TabsContent value="notifications">

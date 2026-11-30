@@ -1,14 +1,16 @@
 import { TooltipProvider } from "./components/ui/tooltip";
 import { IconButton } from "./ui/IconButton";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { HistoryView } from "./history/HistoryView";
 import { ReplayBar } from "./history/ReplayBar";
 import { connectBackend, getReplay, loadMonitorStatus, loadSettings, OFFICE_LAYOUT_PREFIX, onCompact, onWindowVisible, readLayout, readOffice, setCompact, type MonitorStatus, type ReplayData, type SessionSummary } from "./ipc/backend";
+import { useMusic } from "./music/player";
 import { BUILTIN_MAP, DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
 import type { OfficeMap } from "./office/tiled";
 import { OfficeView } from "./office/OfficeView";
 import { replayFrame, type ReplayKind } from "./replay";
+import { playUi } from "./sound/ui";
 import { useAgents, useReplayAgents, type AgentsStore } from "./store/agents";
 import { ShownStore } from "./store/shown";
 
@@ -61,8 +63,10 @@ function useOfficeLayout(): { map: OfficeMap; name: string; key: string; error: 
         if (layout === "default") return use({ map: DEFAULT_MAP, name: "default", error: null });
         if (layout === "@builtin") return use({ map: BUILTIN_MAP, name: "@builtin", error: null });
         const office = layout.startsWith(OFFICE_LAYOUT_PREFIX) ? layout.slice(OFFICE_LAYOUT_PREFIX.length) : null;
-        const fallback = (why: string) =>
+        const fallback = (why: string) => {
+          playUi("error");
           use({ map: DEFAULT_MAP, name: "default", error: `${office !== null ? `My office "${office}"` : `Layout "${layout}"`} is not used: ${why}` });
+        };
         try {
           // A saved office passes the same check as a layout: its rooms and spots must make a walkable office.
           const r = parseLayout(await (office !== null ? readOffice(office) : readLayout(layout)), DEFAULT_TSJ);
@@ -112,6 +116,7 @@ function Office({ active, store, map }: { active: boolean; store: AgentsStore; m
 
 function App() {
   const [connectError, setConnectError] = useState<string | null>(null);
+  const booted = useRef(false);
   const [view, setView] = useState<View>("office");
   const [agentsOpen, toggleAgents] = usePanel("panel.agents", true);
   const [feedOpen, toggleFeed] = usePanel("panel.feed", true);
@@ -169,20 +174,30 @@ function App() {
   const startReplay = (session: SessionSummary) => {
     setReplayError(null);
     setReplayLoading(session.key);
+    playUi("loading");
     getReplay(session.key)
       .then((data) => {
         useReplayAgents.setState({ seq: 0, agents: {}, colors: {}, events: [], selected: null });
         // a new id remounts the replay office and its player, so a second replay starts from its own beginning
         setReplay({ session, data, id: Date.now() });
         setView("office");
+        playUi("open");
       })
-      .catch((err) => setReplayError(String(err)))
+      .catch((err) => {
+        setReplayError(String(err));
+        playUi("error");
+      })
       .finally(() => setReplayLoading(null));
   };
   useEffect(() => {
     const off = onCompact(setCompactState);
     return () => void off.then((f) => f());
   }, []);
+
+  // The player is app-wide: it keeps playing while MyOfficeView mounts and unmounts.
+  useEffect(() => {
+    useMusic.getState().setRoute(compact ? "office" : view);
+  }, [view, compact]);
 
   useEffect(() => {
     if (!REPLAY) return;
@@ -202,10 +217,16 @@ function App() {
         else {
           disconnect = off;
           setConnectError(null);
+          if (!booted.current) {
+            booted.current = true;
+            playUi("boot");
+          }
         }
       })
       .catch((err) => {
-        if (!connection.signal.aborted) setConnectError(String(err));
+        if (connection.signal.aborted) return;
+        setConnectError(String(err));
+        playUi("error");
       });
     return () => {
       connection.abort();

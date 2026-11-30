@@ -12,7 +12,7 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0005](0005-art-as-code-and-pixi-office.md) | Office art is code; the office is drawn with PixiJS from the unified format only | accepted, partly replaced by 0010 |
 | [0006](0006-hook-relay-and-named-pipe.md) | Hooks reach the app through a tiny relay and a named pipe; hook entries are only appended | accepted |
 | [0007](0007-opencode-database-plugin-and-other-tools.md) | OpenCode is read from its database, with an optional plugin; other tools use the generic adapter | accepted |
-| [0008](0008-desktop-shell-and-installer.md) | The desktop shell lives in the backend; the installer is NSIS per user and cleans up on uninstall | accepted |
+| [0008](0008-desktop-shell-and-installer.md) | The desktop shell lives in the backend; the installer is NSIS per user and cleans up on uninstall | accepted, app icon superseded by 0023 |
 | [0009](0009-history-retention-and-replay.md) | History is kept for a set number of days, and replay re-runs stored events through the backend state machine | accepted |
 | [0010](0010-characters-codenames-departments.md) | A character per model, codenames, five departments, and agents that sit | accepted, size and departments replaced by 0011 |
 | [0011](0011-expanded-office.md) | A larger office: ten departments, forty desks, and rooms each state keeps | accepted, room positions and seat count replaced by 0013; default office replaced by 0015 |
@@ -22,6 +22,9 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0015](0015-square-default-office.md) | A square 20×20 Default office is the default; the 40×26 office stays as the Built-in office | accepted |
 | [0016](0016-my-office-sandbox.md) | My Office is a separate sandbox; its saved offices are Tiled `.tmj` files in `offices\` with `officeType` and `formatVersion` | accepted, empty rooms and "never in Settings" replaced by 0017; the 240 px panel and manual save replaced by 0018 |
 | [0017](0017-my-office-rooms-and-live-layout.md) | My Office rooms: marked rectangles whose seats and shelves become spots; a saved office can be the live office (`@office:<name>`) | accepted, reload on every save replaced by 0018 |
-| [0018](0018-my-office-autosave-edit-delete-backgrounds.md) | My Office saves by itself; saved offices can be edited (name, size, type) and deleted; offices keep an animated background; the Assets panel is 288 px | accepted |
+| [0018](0018-my-office-autosave-edit-delete-backgrounds.md) | My Office saves by itself; saved offices can be edited (name, size, type) and deleted; offices keep an animated background; the Assets panel is 288 px | accepted, background kinds extended by 0021 |
 | [0019](0019-install-missing-harnesses.md) | Integrations detects harnesses in well-known install folders and installs a missing one with its official installer in a visible window | accepted |
 | [0020](0020-built-in-offices-on-my-office-page.md) | Built-in offices and layouts-folder offices are picked on the My Office page; Settings has no layout dropdown | accepted |
+| [0021](0021-agentopia-office-background.md) | Offices can show the Agentopia logo theme's gradient, particles and click sparkles as their background, saved as `backgroundTheme` | accepted |
+| [0022](0022-runtime-app-icon.md) | The running app's window and tray icon can be set from a PNG saved in the app data folder; the .exe and shortcuts keep theirs | accepted |
+| [0023](0023-default-app-icon-golden-a.md) | The bundled app icon is the golden "A" of the default logo theme | accepted |

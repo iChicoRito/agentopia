@@ -211,6 +211,11 @@ class Scene {
     this.applyCamera();
   }
 
+  /** A sparkle burst in an Agentopia background at the pointer, in CSS px inside the canvas; nothing otherwise. */
+  burstAt(cssX: number, cssY: number): void {
+    this.backdrop.burst(cssX, cssY);
+  }
+
   /** Zoom buttons and keys: around the centre of the view. */
   zoomCentre(step: number): void {
     this.cam = zoomStep(this.cam, step, this.app.canvas.width, this.app.canvas.height);
@@ -528,6 +533,8 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
         role="img"
         onPointerDown={(e) => {
           e.currentTarget.parentElement?.focus({ preventScroll: true });
+          const rect = e.currentTarget.getBoundingClientRect();
+          scene.current?.burstAt(e.clientX - rect.left, e.clientY - rect.top);
           drag.current = { x: e.clientX, y: e.clientY };
         }}
         onPointerMove={(e) => {
