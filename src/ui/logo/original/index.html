@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentopia Logo Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, quiet and exact, in the shadcn/ui system (zinc neutrals)
+   IDEA a product's asset studio: preview, configure, export
+   PICTURE the live PixiJS stage, large, top left
+   COLOUR shadcn zinc: white / zinc-950 ink, zinc borders; the logo themes bring all the colour
+   TYPE Geist + Geist Mono
+   LAYOUT laptop: stage + export left, theme list + motion right (sticky); phone: stage, themes, export, code */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#09090b);--fg:light-dark(#09090b,#fafafa);--card:light-dark(#ffffff,#0c0c0e);
+--muted:light-dark(#f4f4f5,#27272a);--mfg:light-dark(#71717a,#a1a1aa);--border:light-dark(#e4e4e7,#27272a);
+--input:light-dark(#e4e4e7,#3f3f46);--primary:light-dark(#18181b,#fafafa);--pfg:light-dark(#fafafa,#18181b);
+--accent:light-dark(#f4f4f5,#1f1f23);--ring:light-dark(#a1a1aa,#71717a);--r:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.hdr{border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.hdr-in{max-width:1280px;margin:0 auto;height:56px;display:flex;align-items:center;gap:12px;padding:0 max(16px,3vw)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.brand canvas{height:26px;width:auto;image-rendering:pixelated}
+.brand span{color:var(--mfg);font-weight:400}
+.sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-weight:500;color:var(--fg);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.dot.off{background:#f59e0b}
+.wrap{max-width:1280px;margin:0 auto;padding:28px max(16px,3vw) 56px}
+.title h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.025em;margin:0}
+.title p{color:var(--mfg);margin:6px 0 0;font-size:15px;max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;margin-top:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px}
+.side{position:sticky;top:76px}
+.card{border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 1px 2px rgb(0 0 0/.04)}
+.ch{padding:18px 20px 0;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ct{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.3}
+.cd{color:var(--mfg);margin:2px 0 0;font-size:14px}
+.cc{padding:16px 20px 20px}
+.cf{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;color:var(--mfg);font-size:13px;flex-wrap:wrap}
+.tg{display:inline-flex;padding:3px;background:var(--muted);border-radius:var(--r);gap:2px;flex-wrap:wrap}
+.tg button{height:30px;padding:0 11px;border:0;border-radius:6px;background:transparent;color:var(--mfg);font-weight:500;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.tg button:hover{color:var(--fg)}
+.tg button[aria-pressed=true]{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+:root[data-theme=dark] .tg button[aria-pressed=true],.dk .tg button[aria-pressed=true]{background:var(--card)}
+button:focus-visible,input:focus-visible,[role=option]:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r);border:1px solid transparent;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn-p{background:var(--primary);color:var(--pfg)}
+.btn-p:hover{opacity:.9}
+.btn-o{background:var(--bg);border-color:var(--border)}
+.btn-o:hover{background:var(--accent)}
+.btn-sm{height:30px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:progress}
+.tb{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.stage{position:relative;aspect-ratio:16/9;max-height:62vh;width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#111}
+.stage.light{background:#fff}
+.stage.check{background:repeating-conic-gradient(#e4e4e7 0 25%,#fafafa 0 50%) 0 0/20px 20px}
+.bgl{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+.stage.light .bgl,.stage.check .bgl{display:none}
+#pixi{position:absolute;inset:0;z-index:2}
+#pixi canvas{display:block;width:100%;height:100%}
+.search{position:relative;margin-bottom:10px}
+.search svg{position:absolute;left:10px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--mfg)}
+.search input{width:100%;height:36px;border:1px solid var(--input);border-radius:var(--r);background:transparent;color:var(--fg);font:inherit;font-size:14px;padding:0 10px 0 32px}
+.list{max-height:min(56vh,520px);overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:6px;background:transparent;text-align:left;cursor:pointer}
+.opt:hover{background:var(--accent)}
+.opt[aria-selected=true]{background:var(--muted)}
+.opt b{display:block;font-weight:500;font-size:14px}
+.opt small{display:block;color:var(--mfg);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .ck{opacity:0;width:16px;height:16px}
+.opt[aria-selected=true] .ck{opacity:1}
+.sw{width:28px;height:28px;border-radius:6px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12)}
+.sw i{position:absolute;width:9px;height:9px;border-radius:2px;top:9.5px}
+.empty{color:var(--mfg);padding:14px 8px;font-size:14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.row:first-child{border-top:0;padding-top:0}
+.row:last-child{padding-bottom:0}
+.row div{flex:1}
+.row b{font-weight:500;display:block}
+.row small{color:var(--mfg);font-size:13px}
+.sw-t{width:36px;height:20px;border-radius:99px;border:0;background:var(--input);position:relative;cursor:pointer;flex:none;padding:0}
+.sw-t::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.25);transition:transform .15s}
+.sw-t[aria-checked=true]{background:var(--primary)}
+.sw-t[aria-checked=true]::after{transform:translateX(16px);background:var(--pfg)}
+.xg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}
+.field{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;margin-bottom:12px}
+.field label,.field>span{font-weight:500;font-size:14px}
+.field>.tg{justify-self:start}
+.px{color:var(--mfg);font-size:13px;margin-left:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pv{border-radius:10px;border:1px solid var(--border);min-height:120px;display:grid;place-items:center;overflow:hidden;background:repeating-conic-gradient(#e4e4e7 0 25%,#fafafa 0 50%) 0 0/16px 16px}
+.pv.solid{background:var(--muted)}
+.pv canvas{max-width:100%;height:auto;display:block;image-rendering:pixelated}
+.status{color:var(--mfg);font-size:13px;margin:10px 0 0;min-height:20px}
+.tabs{margin-bottom:12px}
+.code{position:relative;border:1px solid var(--border);border-radius:var(--r);background:var(--muted)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.65}
+.code-h{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;border-bottom:1px solid var(--border);color:var(--mfg);font-size:13px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mfg);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{font-size:13px;white-space:nowrap}
+.hint{font-size:13px;color:var(--mfg)}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}.side{order:-1}.list{max-height:300px}}
+@media(max-width:980px){.col.main{display:contents}#cardPreview{order:-2}}
+@media(max-width:720px){.stage{aspect-ratio:4/3}.xg{grid-template-columns:minmax(0,1fr)}.xg>div:last-child{order:-1}.search input{font-size:16px}}
+@media(max-width:480px){.field{grid-template-columns:minmax(0,1fr)}.title h1{font-size:26px}.hdr .badge.hide{display:none}}
+@media(prefers-reduced-motion:reduce){.bgl,.sw-t::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="hdr-in">
+  <div class="brand"><canvas id="brandA" aria-hidden="true"></canvas>Agentopia <span>Logo kit</span></div>
+  <div class="sp"></div>
+  <span class="badge hide">50 themes</span>
+  <span class="badge" id="rend"><i class="dot off"></i>Loading</span>
+</div></header>
+
+<main class="wrap">
+  <div class="title">
+    <h1>Logo kit</h1>
+    <p>The AGENTOPIA logo as true pixel art, drawn live with PixiJS. Pick a theme, check it on any background, and export sharp PNGs.</p>
+  </div>
+
+  <div class="grid">
+    <div class="col main">
+      <section class="card" id="cardPreview" aria-labelledby="pvT">
+        <div class="ch">
+          <div><h2 class="ct" id="pvT">Preview</h2><p class="cd" id="pvD">Golden</p></div>
+          <div class="tb">
+            <div class="tg" role="group" aria-label="Logo">
+              <button data-mode="word" aria-pressed="true">Full word</button>
+              <button data-mode="A" aria-pressed="false">Letter A</button>
+            </div>
+            <div class="tg" role="group" aria-label="Stage background">
+              <button data-bg="theme" aria-pressed="true">Theme</button>
+              <button data-bg="light" aria-pressed="false">White</button>
+              <button data-bg="check" aria-pressed="false">Transparent</button>
+            </div>
+          </div>
+        </div>
+        <div class="cc">
+          <div class="stage" id="stage"><div class="bgl" id="bgA"></div><div class="bgl" id="bgB"></div><div id="pixi"></div></div>
+        </div>
+        <div class="cf"><span>Click the stage for a sparkle burst.</span><span class="sp"></span><span class="mono" id="scaleTag">×1</span></div>
+      </section>
+
+      <section class="card" aria-labelledby="xT">
+        <div class="ch"><div><h2 class="ct" id="xT">Export PNG</h2><p class="cd">Saves exactly the frame in the live preview, at full size.</p></div></div>
+        <div class="cc xg">
+          <div>
+            <div class="field"><span>Logo</span><div class="tg" role="group" aria-label="Export logo">
+              <button data-xm="word" aria-pressed="true">Full word</button><button data-xm="A" aria-pressed="false">Letter A</button></div></div>
+            <div class="field"><span>Background</span><div class="tg" role="group" aria-label="Export background">
+              <button data-xb="theme" aria-pressed="true">Theme</button><button data-xb="dark" aria-pressed="false">Dark</button><button data-xb="light" aria-pressed="false">Light</button><button data-xb="transparent" aria-pressed="false">None</button></div></div>
+            <div class="field"><span>Framing</span><div class="tg" role="group" aria-label="Framing">
+              <button data-xf="tight" aria-pressed="true" id="xfTight">Tight</button><button data-xf="wide" aria-pressed="false">16:9</button></div></div>
+            <div class="field"><span>Size</span><div><div class="tg" role="group" aria-label="Size">
+              <button data-xs="4" aria-pressed="false">4×</button><button data-xs="8" aria-pressed="true">8×</button><button data-xs="16" aria-pressed="false">16×</button><button data-xs="32" aria-pressed="false">32×</button></div>
+              <div class="px mono" id="xpx"></div></div></div>
+            <div class="field"><label for="xp">Particles</label><div><button class="sw-t" id="xp" role="switch" aria-checked="true" aria-label="Include particles"></button></div></div>
+            <div class="acts">
+              <button class="btn btn-p" id="xgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Export PNG</button>
+              <button class="btn btn-o" id="xall">All 50 themes (.zip)</button>
+            </div>
+          </div>
+          <div>
+            <div class="pv" id="pv"><canvas id="pvc" aria-label="Live export preview"></canvas></div>
+            <p class="status" id="xmsg" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="uT">
+        <div class="ch"><div><h2 class="ct" id="uT">Use it in your project</h2><p class="cd">One ES module, about 85 KB, no image files. Works with PixiJS v8.</p></div></div>
+        <div class="cc">
+          <div class="tg tabs" role="tablist" aria-label="Code">
+            <button role="tab" id="tabQ" aria-pressed="true" aria-selected="true" aria-controls="panQ">Quick start</button>
+            <button role="tab" id="tabA" aria-pressed="false" aria-selected="false" aria-controls="panA">API</button>
+          </div>
+          <div id="panQ" role="tabpanel" aria-labelledby="tabQ">
+            <div class="code"><div class="code-h"><span class="mono">main.js</span><button class="btn btn-o btn-sm" id="copyBtn">Copy</button></div><pre id="snippet">import * as PIXI from 'pixi.js';
+import { createAgentopiaLogo, createBackground } from './agentopia-logo.js';
+
+const app = new PIXI.Application();
+await app.init({ resizeTo: window, antialias: false });
+document.body.appendChild(app.canvas);
+
+const bg = createBackground(PIXI, 'golden', app.screen.width, app.screen.height);
+const logo = createAgentopiaLogo(PIXI, { theme: 'golden' });
+app.stage.addChild(bg.sprite, logo.sprite);
+
+const fit = () => {
+  const { width: w, height: h } = app.screen;
+  bg.resize(w, h);
+  logo.resize(w, h, 5);                 // 5 screen px per logo pixel
+  logo.sprite.position.set(w / 2, h / 2);
+};
+fit();
+app.renderer.on('resize', fit);
+app.ticker.add(() => logo.update(performance.now()));
+
+// logo.setTheme('neon'); bg.setTheme('neon');
+// logo.setMode('A'); fit();</pre></div>
+          </div>
+          <div id="panA" role="tabpanel" aria-labelledby="tabA" hidden>
+            <div class="tbl"><table>
+              <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td><code>createAgentopiaLogo(PIXI, opts)</code></td><td>Logo sprite. Options: <code>theme</code>, <code>mode</code> ('word' or 'A'), <code>bounce</code>, <code>shine</code>, <code>particles</code>, <code>clickBurst</code>.</td></tr>
+                <tr><td><code>logo.resize(w, h, scale)</code></td><td>Fills w × h with particles and draws the logo at a whole-number scale. Call again on window resize.</td></tr>
+                <tr><td><code>logo.setTheme(name)</code></td><td>Swaps colours and particles. Pass an array of 37 hex colours for a custom theme.</td></tr>
+                <tr><td><code>logo.setMode('A')</code></td><td>Shows only the letter A, or <code>'word'</code> for the full logo. Re-run <code>resize</code> after.</td></tr>
+                <tr><td><code>logo.state</code></td><td>Live switches: <code>bounce</code>, <code>shine</code>, <code>particles</code>, <code>density</code>, <code>speed</code>.</td></tr>
+                <tr><td><code>logo.burst(x, y)</code></td><td>Sparkle burst at a point in logo pixels.</td></tr>
+                <tr><td><code>createBackground(PIXI, theme, w, h)</code></td><td>Soft theme gradient sprite with <code>setTheme</code> and <code>resize</code>. <code>backgroundCSS(theme)</code> gives the same as CSS.</td></tr>
+                <tr><td><code>renderPNG(opts)</code></td><td>Still PNG as a Blob. <code>backdrop</code>: 'theme', 'dark', 'light' or 'transparent'; <code>framing</code>: 'tight' or 'wide'; <code>scale</code>; <code>mode</code>; <code>particles</code>.</td></tr>
+                <tr><td><code>THEMES</code></td><td>The 50 theme names.</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col side">
+      <section class="card" aria-labelledby="thT">
+        <div class="ch"><div><h2 class="ct" id="thT">Theme</h2><p class="cd">Colours, particles and background change together.</p></div></div>
+        <div class="cc">
+          <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Search 50 themes" autocomplete="off" aria-label="Search themes" aria-controls="list"></div>
+          <div class="list" id="list" role="listbox" aria-label="Themes" tabindex="-1"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="mT">
+        <div class="ch"><div><h2 class="ct" id="mT">Motion</h2></div></div>
+        <div class="cc">
+          <div class="row"><div><b>Letter bounce</b><small>Letters hop in a wave</small></div><button class="sw-t" role="switch" data-k="bounce" aria-checked="true" aria-label="Letter bounce"></button></div>
+          <div class="row"><div><b>Shine sweep</b><small>A light pass every few seconds</small></div><button class="sw-t" role="switch" data-k="shine" aria-checked="true" aria-label="Shine sweep"></button></div>
+          <div class="row"><div><b>Particles</b><small id="pdesc">Embers and sparkles</small></div><button class="sw-t" role="switch" data-k="particles" aria-checked="true" aria-label="Particles"></button></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@8.14.0/dist/pixi.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="module">
+import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS, paintBackground, renderPNG, BACKDROPS, LOGO, THEMES } from './agentopia-logo.js';
+{
+  const NAMES = {golden:'Golden',summer:'Summer beach',winter:'Winter',halloween:'Halloween',galaxy:'Galaxy',christmas:'Christmas',sakura:'Sakura',ocean:'Ocean',autumn:'Autumn',neon:'Neon',desert:'Desert',candy:'Candy',jungle:'Rainforest jungle',volcano:'Volcano lava',aurora:'Arctic aurora',valentine:'Valentine',lunar:'Lunar New Year',easter:'Easter pastel',newyear:'New Year fireworks',forest:'Enchanted forest',matrix:'Matrix',ice:'Ice crystal',slime:'Toxic slime',vaporwave:'Vaporwave',coral:'Coral reef',starry:'Starry night',rainy:'Rainy day',sunflower:'Sunflower field',chocolate:'Chocolate caramel',tropical:'Tropical fruit',gameboy:'Gameboy classic',pirate:'Pirate treasure',noir:'Monochrome noir',rainbow:'Rainbow pride',tokyo:'Neon Tokyo',egypt:'Egyptian gold',abyss:'Underwater abyss',sunrise:'Mountain sunrise',fire:'Fire blaze',storm:'Electric storm',stone:'Earth & stone',blackhole:'Black hole',strawberry:'Kawaii strawberry',lemonade:'Lemonade summer',rosegold:'Rose gold luxe',emerald:'Emerald royalty',holo:'Holographic',glitch:'Glitch',blueprint:'Blueprint',arcade:'Arcade CRT'};
+  const DESC = {golden:'Embers and sparkles',summer:'Bubbles and sparkles',winter:'Snowfall',halloween:'Bats, wisps and stars',galaxy:'Starfield',christmas:'Snow and gold sparkles',sakura:'Drifting petals',ocean:'Rising bubbles',autumn:'Tumbling leaves',neon:'Light streaks',desert:'Blowing dust',candy:'Confetti',jungle:'Fireflies and leaves',volcano:'Lava embers and ash',aurora:'Aurora shimmer and stars',valentine:'Floating hearts',lunar:'Gold coins and fireworks',easter:'Eggs and blossoms',newyear:'Fireworks and confetti',forest:'Fireflies and fairy dust',matrix:'Code rain',ice:'Ice shards and snow',slime:'Drips and bubbles',vaporwave:'Stars and glowing orbs',coral:'Fish and bubbles',starry:'Shooting stars',rainy:'Rain with splashes',sunflower:'Bees and pollen',chocolate:'Sprinkles and chips',tropical:'Fruit slices',gameboy:'Blinking pixels',pirate:'Coins and gems',noir:'Film grain and scratches',rainbow:'Rainbow hearts',tokyo:'Neon rain',egypt:'Sand and gold glints',abyss:'Jellyfish glow',sunrise:'Mist and birds',fire:'Flames and embers',storm:'Lightning and rain',stone:'Pebbles and dust',blackhole:'Spiralling inflow',strawberry:'Strawberries and hearts',lemonade:'Fizz and lemon slices',rosegold:'Rose-gold glitter',emerald:'Emeralds and gold',holo:'Prism sparkles',glitch:'Torn streaks and RGB split',blueprint:'Registration marks on a grid',arcade:'Coins and scanline roll'};
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById(id);
+  const host = $('pixi'), stage = $('stage'), tag = $('scaleTag');
+  const opts = { theme: 'golden', bounce: !reduce, shine: !reduce, particles: !reduce };
+  const cur = { theme: opts.theme, mode: 'word' };
+  let logo, place, setBg, onTheme = () => {};
+  const R = Math.max(1, Math.round(devicePixelRatio || 1));
+  const press = (sel, b) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
+
+  // ---------- stage ----------
+  if (window.PIXI) {
+    const app = new PIXI.Application();
+    await app.init({ resizeTo: host, backgroundAlpha: 0, antialias: false, resolution: R, autoDensity: true });
+    host.appendChild(app.canvas);
+    const bgs = [createBackground(PIXI, opts.theme, app.screen.width, app.screen.height), createBackground(PIXI, opts.theme, app.screen.width, app.screen.height)];
+    let front = 0, fade = 1;
+    bgs[1].sprite.alpha = 0;
+    app.stage.addChild(bgs[0].sprite, bgs[1].sprite);
+    setBg = (name) => {
+      const nb = bgs[1 - front];
+      nb.setTheme(name); nb.sprite.alpha = reduce ? 1 : 0;
+      app.stage.setChildIndex(bgs[front].sprite, 0); app.stage.setChildIndex(nb.sprite, 1);
+      front = 1 - front; fade = reduce ? 1 : 0;
+    };
+    app.ticker.add(() => { if (fade < 1) { fade = Math.min(1, fade + app.ticker.deltaMS / 450); bgs[front].sprite.alpha = fade; } });
+    logo = createAgentopiaLogo(PIXI, opts);
+    logo.showBg = (on) => bgs.forEach(b => b.sprite.visible = on);
+    app.stage.addChild(logo.sprite);
+    place = () => {
+      const W = app.screen.width, H = app.screen.height;
+      bgs.forEach(b => b.resize(W, H));
+      const sd = Math.max(1, Math.floor(Math.min(W * R * 0.9 / (logo.logoWidth + 8), H * R * 0.8 / (logo.logoHeight + 12))));
+      logo.resize(W, H, sd / R);                    // whole device pixels per logo pixel
+      logo.sprite.position.set(Math.round(W / 2), Math.round(H / 2));
+      tag.textContent = '×' + sd;
+    };
+    app.renderer.on('resize', place);
+    app.ticker.add(() => logo.update(performance.now()));
+    $('rend').innerHTML = '<i class="dot"></i>PixiJS ' + (PIXI.VERSION || '8');
+  } else {
+    const c = document.createElement('canvas');
+    const core = createLogoCanvas({ ...opts, canvas: c });
+    c.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;cursor:pointer';
+    host.appendChild(c);
+    logo = { setTheme: (n) => core.setTheme(n), setMode: (m) => core.setMode(m), state: core.state, showBg: () => {} };
+    c.addEventListener('pointerdown', (e) => { const r = c.getBoundingClientRect(); core.burst((e.clientX - r.left) / r.width * core.width, (e.clientY - r.top) / r.height * core.height); });
+    place = () => {
+      const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
+      const sd = Math.max(1, Math.floor(Math.min(W * R * 0.9 / (core.glyphWidth + 8), H * R * 0.8 / (core.glyphHeight + 12)))), s = sd / R;
+      core.resize(Math.ceil(W / s) + 2, Math.ceil(H / s) + 2);
+      c.style.width = core.width * s + 'px'; c.style.height = core.height * s + 'px'; tag.textContent = '×' + sd;
+    };
+    const loop = (t) => { core.draw(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    const layers = [$('bgA'), $('bgB')]; let front = 0;
+    layers[0].style.background = backgroundCSS(opts.theme); layers[0].style.opacity = 1;
+    setBg = (name) => { const nb = layers[1 - front], old = layers[front]; nb.style.background = backgroundCSS(name); nb.style.zIndex = 1; old.style.zIndex = 0; nb.style.opacity = 1; front = 1 - front; setTimeout(() => { if (old !== layers[front]) old.style.opacity = 0; }, 460); };
+    const stageRO = new ResizeObserver(place); stageRO.observe(host);
+    $('rend').innerHTML = '<i class="dot off"></i>Canvas fallback';
+  }
+  place();
+
+  // ---------- brand mark: the A in the current theme ----------
+  const brand = createLogoCanvas({ mode: 'A', theme: opts.theme, canvas: $('brandA'), particles: false, bounce: false, shine: false });
+  brand.resize(brand.glyphWidth + 8, brand.glyphHeight + 8); brand.draw(0);
+
+  // ---------- theme list ----------
+  const list = $('list'), q = $('q');
+  const swatch = (n) => LOGO.swatch.slice(0, 3).map((i, k) => `<i style="background:#${LOGO.themes[n][i]};left:${3 + k * 8}px"></i>`).join('');
+  function renderList() {
+    const f = q.value.trim().toLowerCase();
+    const items = THEMES.filter(n => !f || (NAMES[n] + ' ' + DESC[n]).toLowerCase().includes(f));
+    list.innerHTML = items.length ? items.map(n => `<button class="opt" role="option" id="o-${n}" data-t="${n}" aria-selected="${n === cur.theme}" tabindex="${n === cur.theme ? 0 : -1}"><span class="sw" style="background:${backgroundCSS(n)}">${swatch(n)}</span><span><b>${NAMES[n]}</b><small>${DESC[n]}</small></span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>`).join('') : '<div class="empty">No theme matches that search.</div>';
+  }
+  function applyTheme(t, focus) {
+    if (t === cur.theme) return;
+    cur.theme = t; logo.setTheme(t); setBg(t); onTheme(t);
+    brand.setTheme(t); brand.draw(0);
+    $('pvD').textContent = NAMES[t]; $('pdesc').textContent = DESC[t];
+    list.querySelectorAll('.opt').forEach(o => { const on = o.dataset.t === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; if (on && focus) { o.focus({ preventScroll: true }); o.scrollIntoView({ block: 'nearest' }); } });
+  }
+  renderList();
+  q.addEventListener('input', renderList);
+  list.addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (o) applyTheme(o.dataset.t, true); });
+  list.addEventListener('keydown', (e) => {
+    const opts_ = [...list.querySelectorAll('.opt')]; if (!opts_.length) return;
+    let i = opts_.findIndex(o => o === document.activeElement);
+    if (e.key === 'ArrowDown') i = Math.min(opts_.length - 1, i + 1); else if (e.key === 'ArrowUp') i = Math.max(0, i - 1);
+    else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = opts_.length - 1; else return;
+    e.preventDefault(); applyTheme(opts_[i].dataset.t, true);
+  });
+  q.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); const o = list.querySelector('.opt'); if (o) applyTheme(o.dataset.t, true); } });
+
+  // ---------- stage controls ----------
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    cur.mode = b.dataset.mode; logo.setMode(cur.mode); place(); press('[data-mode]', b);
+  }));
+  document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
+    stage.classList.remove('light', 'check'); if (b.dataset.bg !== 'theme') stage.classList.add(b.dataset.bg);
+    logo.showBg(b.dataset.bg === 'theme'); press('[data-bg]', b);
+  }));
+  document.querySelectorAll('.sw-t[data-k]').forEach(b => {
+    b.setAttribute('aria-checked', !!logo.state[b.dataset.k]);
+    b.addEventListener('click', () => { const k = b.dataset.k; logo.state[k] = !logo.state[k]; b.setAttribute('aria-checked', logo.state[k]); });
+  });
+
+  // ---------- export: live preview, and export saves that exact frame ----------
+  const X = { mode: 'word', backdrop: 'theme', framing: 'tight', scale: 8, particles: true };
+  const msg = $('xmsg'), pv = $('pv'), pvc = $('pvc'), pctx = pvc.getContext('2d');
+  let info = '';
+  const say = (t) => { msg.textContent = info ? info + ' · ' + t : t; };
+  const frameSize = (gw, gh) => {
+    if (X.framing === 'wide') { let fh = Math.round(gh * 2.4); const fw = Math.max(Math.round(fh * 16 / 9), Math.round(gw * 1.35)); fh = Math.round(fw * 9 / 16); return [fw, fh]; }
+    const pad = Math.round(gh * 0.3);
+    if (X.mode === 'A') { const side = Math.max(gw, gh) + pad * 2; return [side, side]; }   // the A exports square
+    return [gw + pad * 2, gh + pad * 2];
+  };
+  const pcore = createLogoCanvas({ theme: cur.theme, mode: X.mode, bounce: false, shine: false, particles: X.particles });
+  function updPx() {
+    $('xpx').textContent = `${pcore.width * X.scale} × ${pcore.height * X.scale} px`;
+    pv.classList.toggle('solid', X.backdrop !== 'transparent');
+  }
+  function rebuild() { pcore.setMode(X.mode); const [fw, fh] = frameSize(pcore.glyphWidth, pcore.glyphHeight); pcore.resize(fw, fh); updPx(); }
+  function paintFrame(ctx, w, h) {
+    ctx.clearRect(0, 0, w, h);
+    if (X.backdrop === 'theme') paintBackground(ctx, cur.theme, w, h);
+    else if (BACKDROPS[X.backdrop]) { ctx.fillStyle = BACKDROPS[X.backdrop]; ctx.fillRect(0, 0, w, h); }
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pcore.canvas, 0, 0, w, h);
+  }
+  function previewLoop(t) {
+    pcore.draw(t);
+    const fitW = Math.min(pv.clientWidth - 2, 300 * pcore.width / pcore.height);
+    const s = Math.max(2, Math.ceil(fitW * (devicePixelRatio || 1) / pcore.width));
+    const w = pcore.width * s, h = pcore.height * s;
+    if (pvc.width !== w || pvc.height !== h) { pvc.width = w; pvc.height = h; }
+    pvc.style.width = Math.floor(fitW) + 'px';
+    paintFrame(pctx, w, h);
+    requestAnimationFrame(previewLoop);
+  }
+  rebuild(); requestAnimationFrame(previewLoop);
+  onTheme = (t) => pcore.setTheme(t);
+  const setParticles = (on) => { X.particles = on; pcore.state.particles = on; $('xp').setAttribute('aria-checked', on); if (on) rebuild(); else pcore.setTheme(cur.theme); };
+  const seg = (attr, key, conv, after) => document.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => {
+    X[key] = conv ? conv(b.getAttribute(attr)) : b.getAttribute(attr); press(`[${attr}]`, b); after && after(); updPx();
+  }));
+  seg('data-xm', 'mode', null, () => { $('xfTight').textContent = X.mode === 'A' ? '1:1' : 'Tight'; rebuild(); });
+  seg('data-xf', 'framing', null, rebuild);
+  seg('data-xs', 'scale', Number);
+  seg('data-xb', 'backdrop', null, () => setParticles(X.backdrop !== 'transparent'));
+  $('xp').addEventListener('click', () => setParticles(!X.particles));
+
+  let downloads = null;
+  if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+  const fname = (t) => `agentopia-${X.mode === 'A' ? 'A' : 'word'}-${t}-${X.backdrop}-${X.scale}x`;
+  async function save(filename, data) {
+    if (!downloads) { say('Saving isn’t available in this view.'); return; }
+    try { await downloads.save({ filename, data }); say('Saved ' + filename); }
+    catch (err) {
+      const c = err && err.code;
+      say(c === 'declined' ? 'Save cancelled.' : c === 'rate_limited' ? 'A save prompt is already open. Try again in a moment.' : c === 'host_unavailable' ? 'This app can’t save files. Open the page in a browser to export.' : 'Couldn’t save the file' + (c ? ' (' + c + ').' : '.'));
+    }
+  }
+  $('xgo').addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true; info = '';
+    try {
+      const out = document.createElement('canvas');
+      out.width = pcore.width * X.scale; out.height = pcore.height * X.scale;
+      paintFrame(out.getContext('2d'), out.width, out.height);
+      const blob = await new Promise((res, rej) => out.toBlob(bl => bl ? res(bl) : rej(new Error('PNG encode failed')), 'image/png'));
+      info = `${out.width} × ${out.height} px, ${(blob.size / 1024).toFixed(0)} KB`; say('Saving…');
+      await save(fname(cur.theme) + '.png', blob);
+    } catch (err) { info = ''; say('Export failed: ' + (err && err.message || err)); }
+    b.disabled = false;
+  });
+  $('xall').addEventListener('click', async (e) => {
+    info = '';
+    if (!window.JSZip) { say('The zip library didn’t load, so batch export isn’t available.'); return; }
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      const zip = new JSZip();
+      for (let i = 0; i < THEMES.length; i++) {
+        const t = THEMES[i]; say(`Rendering ${i + 1} of ${THEMES.length}: ${NAMES[t]}…`);
+        const r = await renderPNG({ theme: t, mode: X.mode, backdrop: X.backdrop, framing: X.framing, scale: X.scale, particles: X.particles });
+        zip.file(fname(t) + '.png', r.blob);
+        await new Promise(r => setTimeout(r, 0));
+      }
+      say('Packing zip…');
+      const blob = await zip.generateAsync({ type: 'blob' });
+      info = `${THEMES.length} PNGs, ${(blob.size / 1048576).toFixed(1)} MB`; say('Saving…');
+      await save(`agentopia-${X.mode === 'A' ? 'A' : 'word'}-all-themes-${X.backdrop}-${X.scale}x.zip`, blob);
+    } catch (err) { info = ''; say('Export failed: ' + (err && err.message || err)); }
+    b.disabled = false;
+  });
+
+  // ---------- code tabs + copy ----------
+  const tabs = [[$('tabQ'), $('panQ')], [$('tabA'), $('panA')]];
+  tabs.forEach(([t]) => t.addEventListener('click', () => tabs.forEach(([tt, p]) => { const on = tt === t; tt.setAttribute('aria-pressed', on); tt.setAttribute('aria-selected', on); p.hidden = !on; })));
+  $('copyBtn').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText($('snippet').textContent); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => b.textContent = 'Copy', 1600);
+  });
+}
+</script>
+</body>
+</html>

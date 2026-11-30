@@ -2,10 +2,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/toolti
 import { cn } from "cn";
 import { useRef, type ComponentType } from "react";
 import type { MonitorStatus } from "../ipc/backend";
+import { useUiSound } from "../sound/scope";
 import { useAgents } from "../store/agents";
-import appIcon from "../../src-tauri/icons/32x32.png";
+import { useLogoTheme } from "../store/logoTheme";
 import { AgentList } from "./AgentList";
 import { HistoryIcon, MyOfficeIcon, OfficeIcon, PlugIcon, SettingsIcon } from "./icons";
+import { AgentopiaLogo } from "./logo/AgentopiaLogo";
 import { StatusDot } from "./Page";
 import { ResizeHandle, usePanelSize } from "./ResizeHandle";
 
@@ -33,6 +35,8 @@ export function NavRail({ connectError, status, view, onView, agentsOpen, onTogg
   const nav = useRef<HTMLElement>(null);
   const [width, setWidth] = usePanelSize("panel.agents.width");
   const live = useAgents((s) => Object.values(s.agents).filter((a) => a.state !== "disconnected").length);
+  const logoTheme = useLogoTheme((s) => s.theme);
+  const sound = useUiSound();
   const problems = [...(connectError ? ["Not watching right now: " + connectError] : []), ...(status?.errors ?? [])];
   const watching = status ? `Watching ${status.watchedRoots.length} folders:\n${status.watchedRoots.join("\n")}` : "Starting to watch";
   const health = problems.length ? `${problems.length} ${problems.length === 1 ? "issue" : "issues"}` : status ? "Watching" : "Starting";
@@ -52,9 +56,8 @@ export function NavRail({ connectError, status, view, onView, agentsOpen, onTogg
       {agentsOpen && (
         <ResizeHandle panel={nav} edge="right" min={200} max={() => Math.max(240, window.innerWidth * 0.4)} label="Resize the agents panel" onResize={setWidth} />
       )}
-      <div className="mb-4 flex min-h-9 shrink-0 items-center gap-2.5 px-2">
-        <img src={appIcon} alt="" className="size-8 shrink-0" />
-        <span className="text-sm font-semibold whitespace-nowrap text-foreground">Agentopia</span>
+      <div className="mb-4 flex min-h-9 shrink-0 items-center justify-center">
+        <AgentopiaLogo theme={logoTheme} size="rail" />
       </div>
       {VIEWS.map(({ id, label, Icon }) => {
         const active = view === id;
@@ -63,7 +66,10 @@ export function NavRail({ connectError, status, view, onView, agentsOpen, onTogg
             key={id}
             type="button"
             aria-current={active ? "page" : undefined}
-            onClick={() => onView(id)}
+            onClick={() => {
+              sound("navigate");
+              onView(id);
+            }}
             className={cn(
               "group flex h-9 w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
               active ? "bg-brand/12 font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
