@@ -10,6 +10,9 @@ import { Input } from "../components/ui/input";
 import {
   deleteOffice, listOffices, loadSettings, OFFICE_LAYOUT_PREFIX, onWindowVisible, readOffice, renameOffice, saveOffice, saveSettings,
 } from "../ipc/backend";
+import { playSandbox } from "../sound/sandbox";
+import { SoundScope } from "../sound/scope";
+import { playUi } from "../sound/ui";
 import { asLayout, fromTmj, toTmj } from "./format";
 import { OfficePicker } from "./OfficePicker";
 import { existingName, nameProblem } from "./presets";
@@ -261,7 +264,10 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
   const run = useCallback((task: () => Promise<void>) => {
     useFiles.setState({ busy: true, error: null });
     task()
-      .catch((e) => setError(message(e)))
+      .catch((e) => {
+        setError(message(e));
+        playUi("error");
+      })
       .finally(() => useFiles.setState({ busy: false }));
   }, []);
 
@@ -304,7 +310,11 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
 
   const save = () => {
     if (!office) return;
-    void flushSave().then(() => !useSandbox.getState().dirty && useSandbox.getState().say("Saved"));
+    void flushSave().then(() => {
+      if (useSandbox.getState().dirty) return playSandbox("error");
+      useSandbox.getState().say("Saved");
+      playSandbox("office-save");
+    });
   };
 
   const saveAs = () => {
@@ -330,6 +340,7 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
       if (!snapshot) return;
       await queue(() => writeOffice(snapshot, hit ?? name));
       setSaveAsOpen(false);
+      playUi("success");
     });
   };
 
@@ -365,8 +376,10 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
       await setLayout(OFFICE_LAYOUT_PREFIX + name, onLayoutChange);
       autosave.liveStale = false;
       useSandbox.getState().say(`Agents now work in ${name}`);
+      playSandbox("success");
     } catch (e) {
       setError(message(e));
+      playSandbox("error");
     }
   };
 
@@ -376,6 +389,7 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
     const check = asLayout(doc);
     if ("errors" in check) {
       // The checklist shows what is missing; the status line names it at once.
+      playSandbox("error");
       const st = useSandbox.getState();
       st.setTab("rooms");
       const missing = roomStatus(office.rooms, spotsFor(doc))
@@ -386,7 +400,10 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
     }
     void flushSave().then(() => {
       const s = useSandbox.getState();
-      if (s.dirty || s.savedName === null) return setError(useFiles.getState().saveError ?? "The office could not be saved");
+      if (s.dirty || s.savedName === null) {
+        setError(useFiles.getState().saveError ?? "The office could not be saved");
+        return playSandbox("error");
+      }
       void goLive(s.savedName);
     });
   };
@@ -421,6 +438,7 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
             <AlertDialogClose render={<Button variant="outline">Cancel</Button>} />
             <Button
               variant="destructive"
+              sound={false}
               onClick={() => {
                 // Confirm wins: answer first, then close, so the dismiss handler cannot report a cancel.
                 confirm?.onConfirm();
@@ -433,6 +451,7 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
         </AlertDialogContent>
       </AlertDialog>
 
+      <SoundScope.Provider value="ui">
       <Dialog open={saveAsOpen} onOpenChange={(open) => { setSaveAsOpen(open); if (!open) setError(null); }}>
         <DialogContent aria-label="Save a copy">
           <form
@@ -460,11 +479,12 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
             {errorLine}
             <div className="flex justify-end gap-2">
               <DialogClose render={<Button type="button" variant="outline">Cancel</Button>} />
-              <Button type="submit" disabled={busy || !nameOk || confirm !== null}>Save copy</Button>
+              <Button type="submit" sound={false} disabled={busy || !nameOk || confirm !== null}>Save copy</Button>
             </div>
           </form>
         </DialogContent>
       </Dialog>
+      </SoundScope.Provider>
 
       <OfficePicker
         open={loadOpen}

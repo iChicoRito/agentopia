@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { Button } from "../components/ui/button";
 import { IconButton } from "../ui/IconButton";
 import { OfficeIcon } from "../ui/icons";
+import { playSandbox } from "../sound/sandbox";
 import { asLayout } from "./format";
 import { officeToDoc } from "./resolve";
 import { friendlyError, roomColor, roomStatus, spotsFor, type RoomStatus } from "./rooms";
@@ -49,7 +50,10 @@ export function RoomsPanel({ onUseLive, live }: { onUseLive(): void; live: boole
         <button
           type="button"
           aria-pressed={armed}
-          onClick={() => setTool(armed ? { kind: "select" } : { kind: "room", area: line.kind.id })}
+          onClick={() => {
+            setTool(armed ? { kind: "select" } : { kind: "room", area: line.kind.id });
+            playSandbox("tool-switch");
+          }}
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors outline-none hover:bg-muted/70 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span aria-hidden className="size-3.5 shrink-0 rounded-[4px] ring-1 ring-black/20 ring-inset" style={{ background: roomColor(line.kind.id) }} />
@@ -62,7 +66,7 @@ export function RoomsPanel({ onUseLive, live }: { onUseLive(): void; live: boole
             (ok ? <CircleCheck aria-hidden className="size-3.5 shrink-0 text-positive" /> : <CircleDashed aria-hidden className="size-3.5 shrink-0 text-attention" />)}
         </button>
         {line.room && (
-          <IconButton type="button" variant="ghost" size="icon-xs" aria-label={`Clear the ${line.kind.label}`} tooltip={`Clear the ${line.kind.label}`} onClick={() => removeRoom(line.kind.id)}>
+          <IconButton type="button" variant="ghost" size="icon-xs" aria-label={`Clear the ${line.kind.label}`} tooltip={`Clear the ${line.kind.label}`} sound={false} onClick={() => removeRoom(line.kind.id)}>
             <X />
           </IconButton>
         )}
@@ -97,7 +101,7 @@ export function RoomsPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           <p className="px-1 py-1 text-xs text-positive">Agents work in this office now.</p>
         ) : (
           <>
-            <Button type="button" className="w-full" disabled={!ready} onClick={onUseLive}>
+            <Button type="button" className="w-full" sound={false} disabled={!ready} onClick={onUseLive}>
               <OfficeIcon aria-hidden />
               Use as live office
             </Button>

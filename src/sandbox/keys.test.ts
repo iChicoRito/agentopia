@@ -17,8 +17,8 @@ describe("My Office keys", () => {
     for (const key of Object.values(TOOL_KEYS)) expect(press(key)?.kind).toBe("tool");
   });
 
-  it("opens_the_seven_asset_tabs_with_1_to_7", () => {
-    expect(["1", "2", "3", "4", "5", "6", "7"].map((k) => press(k))).toEqual([
+  it("opens_the_eight_panel_tabs_with_1_to_8", () => {
+    expect(["1", "2", "3", "4", "5", "6", "7", "8"].map((k) => press(k))).toEqual([
       { kind: "tab", tab: "floors" },
       { kind: "tab", tab: "walls" },
       { kind: "tab", tab: "seating" },
@@ -26,8 +26,9 @@ describe("My Office keys", () => {
       { kind: "tab", tab: "decor" },
       { kind: "tab", tab: "equipment" },
       { kind: "tab", tab: "background" },
+      { kind: "tab", tab: "music" },
     ]);
-    expect(press("8")).toBeNull();
+    expect(press("9")).toBeNull();
   });
 
   it("keeps_the_old_keys_rotate_cancel_remove_and_zoom", () => {

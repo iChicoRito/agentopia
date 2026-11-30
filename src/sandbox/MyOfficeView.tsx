@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
+import { playSandbox } from "../sound/sandbox";
+import { SoundScope } from "../sound/scope";
 import { AssetPanel } from "./AssetPanel";
 import { actionForKey, ownedElsewhere } from "./keys";
 import { NewOfficeDialog } from "./NewOfficeDialog";
@@ -34,6 +36,7 @@ function useBuilderKeys(files: OfficeFiles, openTour: () => void, on: boolean) {
           // An asset tab puts the room tool down, as the Assets switch does.
           if (s.tool.kind === "room") s.setTool({ kind: "select" });
           s.setTab(a.tab);
+          playSandbox("tab");
           break;
         case "rotate":
           s.rotate();
@@ -75,12 +78,16 @@ export function MyOfficeView({ liveLayout, layoutError, onLayoutChange }: { live
   useEffect(() => {
     if (open && !tourSeen()) setTour(true);
   }, [open]);
-  useBuilderKeys(files, () => setTour(true), open && !tour);
+  // Opened by the user: the toolbar's click is its sound; the tour that starts by itself stays silent.
+  const openTour = () => setTour(true);
+  useBuilderKeys(files, openTour, open && !tour);
 
   return (
-    // The toolbar shows only with an office open; without it the start page takes the whole view.
+    // Shared controls inside the builder (Button, Tabs, dialogs) play the sandbox's SoundCN sounds, not the general UI's.
+    <SoundScope.Provider value="sandbox">
+    {/* The toolbar shows only with an office open; without it the start page takes the whole view. */}
     <main ref={root} aria-label="My Office" className={cn("relative grid min-h-0 min-w-0 overflow-hidden", open ? "grid-rows-[auto_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]")}>
-      <Toolbar files={files} onTour={() => setTour(true)} />
+      <Toolbar files={files} onTour={openTour} />
       {open ? (
         <div className="flex min-h-0 min-w-0">
           <div className="relative min-h-0 min-w-0 flex-1">
@@ -105,5 +112,6 @@ export function MyOfficeView({ liveLayout, layoutError, onLayoutChange }: { live
         />
       )}
     </main>
+    </SoundScope.Provider>
   );
 }

@@ -44,17 +44,17 @@ export function PlacementBar({ screenOf }: Props) {
       className="absolute flex items-center gap-0.5 rounded-lg border bg-surface-raised p-1 shadow-md shadow-black/20"
       style={{ left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? "visible" : "hidden" }}
     >
-      <IconButton type="button" aria-label="Confirm placement" tooltip="Confirm (Enter)" disabled={!ghost.check.ok} onClick={confirm}>
+      <IconButton type="button" aria-label="Confirm placement" tooltip="Confirm (Enter)" sound={false} disabled={!ghost.check.ok} onClick={confirm}>
         <Check className="size-4" />
       </IconButton>
-      <IconButton type="button" aria-label="Cancel placement" tooltip="Cancel (Esc)" onClick={cancel}>
+      <IconButton type="button" aria-label="Cancel placement" tooltip="Cancel (Esc)" sound={false} onClick={cancel}>
         <X className="size-4" />
       </IconButton>
-      <IconButton type="button" aria-label="Rotate" tooltip="Rotate (R)" onClick={rotate}>
+      <IconButton type="button" aria-label="Rotate" tooltip="Rotate (R)" sound={false} onClick={rotate}>
         <RotateCw className="size-4" />
       </IconButton>
       {ghost.editing !== null && (
-        <IconButton type="button" aria-label="Remove asset" tooltip="Remove (Delete)" onClick={remove}>
+        <IconButton type="button" aria-label="Remove asset" tooltip="Remove (Delete)" sound={false} onClick={remove}>
           <Trash2 className="size-4" />
         </IconButton>
       )}

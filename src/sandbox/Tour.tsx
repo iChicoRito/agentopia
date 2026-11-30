@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState, type ReactNode, type RefOb
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
 import { Button } from "../components/ui/button";
+import { playSandbox } from "../sound/sandbox";
 import { SHORTCUTS } from "./keys";
 import { useSandbox } from "./store";
 import { Kbd } from "./ToolDock";
@@ -62,8 +63,8 @@ const STEPS: readonly Step[] = [
   },
   {
     target: "[data-tour='asset-tabs']",
-    title: "Asset categories",
-    body: "Floors, walls, seating, furniture, decor, equipment, and the background around the office. The keys 1 to 7 switch between them.",
+    title: "Panel tabs",
+    body: "Floors, walls, seating, furniture, decor, equipment, the background around the office, and the music player. The keys 1 to 8 switch between them.",
     side: "left",
     tab: "floors",
   },
@@ -193,6 +194,7 @@ export function Tour({ root, onClose }: { root: RefObject<HTMLElement | null>; o
 
   const go = (to: number) => {
     if (to < 0) return;
+    playSandbox("tour-step");
     if (to >= STEPS.length) onClose();
     else setI(to);
   };
@@ -231,16 +233,25 @@ export function Tour({ root, onClose }: { root: RefObject<HTMLElement | null>; o
             </span>
             <div className="ml-auto flex items-center gap-2">
               {!last && (
-                <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  sound={false}
+                  onClick={() => {
+                    playSandbox("tour-step");
+                    onClose();
+                  }}
+                >
                   Skip
                 </Button>
               )}
               {i > 0 && (
-                <Button type="button" variant="outline" size="sm" onClick={() => go(i - 1)}>
+                <Button type="button" variant="outline" size="sm" sound={false} onClick={() => go(i - 1)}>
                   Back
                 </Button>
               )}
-              <Button ref={next} type="button" size="sm" onClick={() => go(i + 1)}>
+              <Button ref={next} type="button" size="sm" sound={false} onClick={() => go(i + 1)}>
                 {last ? "Finish" : "Next"}
               </Button>
             </div>

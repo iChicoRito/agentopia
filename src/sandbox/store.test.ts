@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { AGENTOPIA_PATTERN } from "../office/backgrounds";
 import { ASSETS, assetById } from "./catalog";
 import { useSandbox, takeLanded, takeRemoved } from "./store";
 import type { CatalogAsset, PlacedAsset, SandboxOffice, Tool, WallPaint } from "./types";
@@ -424,6 +425,26 @@ describe("the background", () => {
     useSandbox.setState({ dirty: false });
     state().setBackground({ pattern: "rain", tint: "night", motion: "normal" });
     expect(state().dirty).toBe(false);
+  });
+
+  it("keeps the Agentopia theme as part of the choice", () => {
+    open();
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active" });
+    expect(state().office?.background).toEqual({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active" });
+    expect(state().status).toBe("Background: Agentopia");
+    useSandbox.setState({ dirty: false });
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "ember" });
+    expect(state().dirty).toBe(true);
+    expect(state().office?.background?.theme).toBe("ember");
+  });
+
+  it("updates the particle amount live", () => {
+    open();
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active" });
+    useSandbox.setState({ dirty: false });
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active", particles: 0 });
+    expect(state().office?.background?.particles).toBe(0);
+    expect(state().dirty).toBe(true);
   });
 });
 
