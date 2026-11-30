@@ -129,7 +129,7 @@ describe("Default office layout", () => {
     expect(DOOR.ty).toBe(H - 1);
   });
 
-  it("has its own plan: four quadrants round a walkway cross, not the Built-in office's bands", () => {
+  it("has its own plan: four quadrants round a walkway cross, not the old banded plan", () => {
     const at = (id: string) => spec.areas.find((a) => a.name === id)!;
     const quadrant = (id: string) => `${at(id).tx < 9 ? "left" : "right"}-${at(id).ty < 9 ? "back" : "front"}`;
     expect(quadrant("research")).toBe("left-back");

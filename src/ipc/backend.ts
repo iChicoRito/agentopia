@@ -130,8 +130,8 @@ export interface AppSettings {
   notifyError: boolean;
   notifyCompleted: boolean;
   /**
-   * "default" (the Default office), "@builtin" (the Built-in office), the name of a layout in the layouts folder, or
-   * `@office:<name>` for an office saved from My Office (ADR-0017).
+   * "default" (the Default office), the name of a layout in the layouts folder, or `@office:<name>` for an office
+   * saved from My Office (ADR-0017).
    */
   layout: string;
 }
@@ -142,7 +142,7 @@ export const OFFICE_LAYOUT_PREFIX = "@office:";
 /** Custom office layouts: names of the `.tmj` files in the layouts folder. */
 export const listLayouts = () => invoke<string[]>("list_layouts");
 export const readLayout = (name: string) => invoke<string>("read_layout", { name });
-/** Creates the folder with starter copies of the Default and Built-in maps and their tileset, then opens it in Explorer. */
+/** Creates the folder with a starter copy of the Default map and its tileset, then opens it in Explorer. */
 export const openLayoutsFolder = () => invoke<void>("open_layouts_folder");
 
 /** The user's saved offices: names of the `.tmj` files in the offices folder. */

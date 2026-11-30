@@ -19,12 +19,13 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0012](0012-half-walls-library-and-follow-camera.md) | Half walls replace glass, exploration is a Library visit, the camera follows the selected agent, helpers fold in the sidebar | accepted |
 | [0013](0013-central-operations-hub.md) | Central Operations Hub: one floor, three bands, a central corridor | accepted, Reception strip, front-room extent and corridor floor replaced by 0014; default office replaced by 0015 |
 | [0014](0014-floor-plan-office-themed-walls-walkways.md) | Floor-plan office: continuous themed walls, walkways and room props | accepted |
-| [0015](0015-square-default-office.md) | A square 20×20 Default office is the default; the 40×26 office stays as the Built-in office | accepted |
+| [0015](0015-square-default-office.md) | A square 20×20 Default office is the default; the 40×26 office stays as the Built-in office | accepted, Built-in office, office.tmj and @builtin removed by 0024 |
 | [0016](0016-my-office-sandbox.md) | My Office is a separate sandbox; its saved offices are Tiled `.tmj` files in `offices\` with `officeType` and `formatVersion` | accepted, empty rooms and "never in Settings" replaced by 0017; the 240 px panel and manual save replaced by 0018 |
 | [0017](0017-my-office-rooms-and-live-layout.md) | My Office rooms: marked rectangles whose seats and shelves become spots; a saved office can be the live office (`@office:<name>`) | accepted, reload on every save replaced by 0018 |
 | [0018](0018-my-office-autosave-edit-delete-backgrounds.md) | My Office saves by itself; saved offices can be edited (name, size, type) and deleted; offices keep an animated background; the Assets panel is 288 px | accepted, background kinds extended by 0021 |
 | [0019](0019-install-missing-harnesses.md) | Integrations detects harnesses in well-known install folders and installs a missing one with its official installer in a visible window | accepted |
-| [0020](0020-built-in-offices-on-my-office-page.md) | Built-in offices and layouts-folder offices are picked on the My Office page; Settings has no layout dropdown | accepted |
+| [0020](0020-built-in-offices-on-my-office-page.md) | Built-in offices and layouts-folder offices are picked on the My Office page; Settings has no layout dropdown | accepted, Built-in offices group replaced by 0024 |
 | [0021](0021-agentopia-office-background.md) | Offices can show the Agentopia logo theme's gradient, particles and click sparkles as their background, saved as `backgroundTheme` | accepted |
 | [0022](0022-runtime-app-icon.md) | The running app's window and tray icon can be set from a PNG saved in the app data folder; the .exe and shortcuts keep theirs | accepted |
 | [0023](0023-default-app-icon-golden-a.md) | The bundled app icon is the golden "A" of the default logo theme | accepted |
+| [0024](0024-my-office-is-the-default-office.md) | The user's My office (12×12) is the only bundled office: the read-only Default office, with no background; the Built-in office and @builtin are removed | accepted |

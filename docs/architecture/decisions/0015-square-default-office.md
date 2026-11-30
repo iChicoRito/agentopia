@@ -20,6 +20,7 @@ The user chose 20×20 tiles with every Example department, kept the 40×26 offic
 - The setting value `"default"` now means the Default office, so existing installs switch to it with no migration. `"@builtin"` means the Built-in office; `@` cannot start a layout file name, so it never hides a user's file. Settings lists them as "Default" and "Built-in office".
 - "Open layouts folder" copies both maps as `default-office.tmj` and `built-in-office.tmj` with the tileset. It no longer writes `example.tmj`.
 - `realMap.test.ts` (30 coders) tests the Built-in office; `defaultMap.test.ts` tests the Default office at its own size.
+- **Superseded in part by [0024](0024-my-office-is-the-default-office.md): the Built-in office, `src/assets/office/office.tmj` and `"@builtin"` are removed; the user's My office is now the only bundled office.**
 
 ## Consequences
 

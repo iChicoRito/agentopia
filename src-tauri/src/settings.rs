@@ -18,8 +18,8 @@ pub struct AppSettings {
     pub notify_permission: bool,
     pub notify_error: bool,
     pub notify_completed: bool,
-    /// The office layout: "default" (the Default office), "@builtin" (the Built-in office), the name of a file in the
-    /// layouts folder, or `@office:<name>` for an office saved from My Office (ADR-0017).
+    /// The office layout: "default" (the bundled Default office), the name of a file in the layouts folder, or
+    /// `@office:<name>` for an office saved from My Office (ADR-0017).
     pub layout: String,
 }
 
@@ -37,16 +37,13 @@ impl Default for AppSettings {
 }
 
 pub const DEFAULT_LAYOUT: &str = "default";
-/// The 40x26 Built-in office. `@` cannot start a layout file name, so it never hides a user's file.
-pub const BUILTIN_LAYOUT: &str = "@builtin";
 
 /// An office saved from My Office, as a layout: this prefix, then its name (a file in the offices folder).
 pub const OFFICE_PREFIX: &str = "@office:";
 
-/// A layout setting is one of the two bundled offices, a valid layout file name, or a saved office's name.
+/// A layout setting is the Default office, a valid layout file name, or a saved office's name.
 fn known_layout(l: &str) -> bool {
     l == DEFAULT_LAYOUT
-        || l == BUILTIN_LAYOUT
         || crate::layouts::valid_name(l)
         || l.strip_prefix(OFFICE_PREFIX).is_some_and(crate::layouts::valid_name)
 }
@@ -157,9 +154,16 @@ mod tests {
         assert_eq!(load(&db).layout, "my office");
         assert!(save(&db, &AppSettings { layout: r"..\escape".into(), ..Default::default() }).is_err());
         assert_eq!(load(&db).layout, "my office", "a refused name is not saved");
-        save(&db, &AppSettings { layout: BUILTIN_LAYOUT.into(), ..Default::default() }).unwrap();
-        assert_eq!(load(&db).layout, "@builtin");
+        assert!(save(&db, &AppSettings { layout: "@builtin".into(), ..Default::default() }).is_err());
+        assert_eq!(load(&db).layout, "my office", "a refused name is not saved");
         assert!(save(&db, &AppSettings { layout: "@other".into(), ..Default::default() }).is_err());
+    }
+
+    #[test]
+    fn stored_builtin_setting_loads_as_the_default_office() {
+        let db = Db::open_in_memory().unwrap();
+        db.set_setting(LAYOUT_KEY, "@builtin").unwrap();
+        assert_eq!(load(&db).layout, "default", "@builtin is no longer a layout, so it falls back");
     }
 
     #[test]

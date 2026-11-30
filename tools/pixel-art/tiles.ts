@@ -112,7 +112,12 @@ function defs(): Def[] {
     { name: "mat", fp: [2, 1], blocks: false, draw: (g, o) => F.mat(g, o, 0, 0), props: { layer: "ground" } },
   );
   // Chairs are entered from any open side (also from behind, as at a desk); only sofas, armchairs and glass block edges.
-  for (const f of ["ne", "nw", "sw", "se"] as const) d.push({ name: `chair_${f}`, fp: [1, 1], blocks: false, draw: (g, o) => F.chair(g, o, 3, 3, f), props: { seat: true } });
+  // The high backrest stands between the sitter and the viewer in NE and NW, so it is redrawn over the sitter there
+  // (the chair_*_front tiles, appended last so every saved gid is unchanged).
+  for (const f of ["ne", "nw", "sw", "se"] as const) {
+    const towardViewer = F.BEHIND[f] === "sw" || F.BEHIND[f] === "se";
+    d.push({ name: `chair_${f}`, fp: [1, 1], blocks: false, draw: (g, o) => F.chair(g, o, 3, 3, f), props: { seat: true, ...(towardViewer ? { front: `chair_${f}_front` } : {}) } });
+  }
   // ---- Everything below was added for prompt-02. Only ever append: saved layouts store tiles by position. ----
   const NEW_FLOORS = { stone: [F.STONE, C.metal], navy: [F.NAVY, C.chair], cream: [F.CREAM, C.cream] } as const;
   for (const [kind, [pattern, ramp]] of Object.entries(NEW_FLOORS))
@@ -600,7 +605,7 @@ export function officeTiles(): TileSpec[] {
   const floorIds = Object.keys(expansionFloors) as (keyof typeof expansionFloors)[];
   const wallIds = Object.keys(F.expansionWalls) as (keyof typeof F.expansionWalls)[];
   // Append collection tiles after all existing definitions. Saved offices refer to these IDs.
-  return [
+  const tiles = [
     ...withFacings(defs()), ...appended(), ...prompt05(), ...deskStyles(), ...doors(), ...collection(), ...halfCorners(), ...halfWallEnds(),
     ...floorIds.flatMap((id) => expansionFloorDefs(id, 0)),
     ...collectionWallTiles(wallIds),
@@ -610,4 +615,41 @@ export function officeTiles(): TileSpec[] {
     ...halfCorners(wallIds),
     ...halfWallEnds(wallIds),
   ].map(renderTile);
+  // Appended last, so no saved gid moves.
+  for (const facing of ["ne", "nw"] as const) tiles.push(chairFrontTile(tiles, facing));
+  return tiles;
+}
+
+/**
+ * A chair's front tile: the base tile's own pixels for the low part of its backrest. An empty chair looks exactly as
+ * before (the pixels equal the base's), while a sitter is drawn behind that low band. Only NE and NW have the
+ * backrest between the sitter and the viewer. Copied from the rendered base tile, so there is no new top face or
+ * outline at the cut.
+ */
+function chairFrontTile(tiles: TileSpec[], facing: "ne" | "nw"): TileSpec {
+  const base = tiles.find((t) => t.name === `chair_${facing}`)!;
+  const ax = Number(base.props!.ax);
+  const ay = Number(base.props!.ay);
+  // render()'s scratch origin for a 1x1 tile, and the crop offset that anchor implies: grid (i, j) was scratch (i + x0, j + y0).
+  const o: Origin = { ox: SCRATCH / 2, oy: SCRATCH * 0.75 - TILE };
+  const x0 = SCRATCH / 2 - ax;
+  const y0 = SCRATCH * 0.75 - ay;
+  // The backrest box as chair() draws it, and the low band a task chair puts in the front layer (z 7 to 11).
+  const b = facing === "ne" ? { x: 4, y: 11, w: 8, d: 2 } : { x: 11, y: 4, w: 2, d: 8 };
+  const z = [7, 11] as const;
+  const at = (x: number, y: number, h: number): [number, number] => {
+    const [sx, sy] = toScreen(o, x, y, h);
+    return [sx - x0, sy - y0];
+  };
+  const mask = new Grid(base.grid.width, base.grid.height);
+  mask.poly([at(b.x, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x, b.y + b.d, z[1])], 1);
+  mask.poly([at(b.x + b.w, b.y, z[0]), at(b.x + b.w, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x + b.w, b.y, z[1])], 1);
+  const grid = new Grid(base.grid.width, base.grid.height);
+  for (let j = 0; j < grid.height; j++)
+    for (let i = 0; i < grid.width; i++)
+      if (mask.get(i, j) !== -1) grid.px[j * grid.width + i] = base.grid.get(i, j);
+  return {
+    name: `chair_${facing}_front`, grid, footprint: base.footprint,
+    props: { blocks: false, ax: String(ax), ay: String(ay), layer: "front", seatOwner: "chair", facing },
+  };
 }

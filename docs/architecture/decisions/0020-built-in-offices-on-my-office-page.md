@@ -15,6 +15,7 @@ prompt-12 moves every office layout onto the My Office page. Until now the Setti
 - **The layouts group is hidden when the folder has no layouts**, with an "Open layouts folder" button.
 - **A layout error is shown on the My Office page**: "… The Default office is shown."
 - This replaces the Settings page's Office layout dropdown. The rest of ADR-0015, ADR-0017 and ADR-0018 stands.
+- **The "Built-in offices" group is now a single Default office, the user's My office, per [0024](0024-my-office-is-the-default-office.md). The rest of this decision stands.**
 
 ## Consequences
 

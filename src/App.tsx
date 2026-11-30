@@ -6,7 +6,7 @@ import { HistoryView } from "./history/HistoryView";
 import { ReplayBar } from "./history/ReplayBar";
 import { connectBackend, getReplay, loadMonitorStatus, loadSettings, OFFICE_LAYOUT_PREFIX, onCompact, onWindowVisible, readLayout, readOffice, setCompact, type MonitorStatus, type ReplayData, type SessionSummary } from "./ipc/backend";
 import { useMusic } from "./music/player";
-import { BUILTIN_MAP, DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
+import { DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
 import type { OfficeMap } from "./office/tiled";
 import { OfficeView } from "./office/OfficeView";
 import { replayFrame, type ReplayKind } from "./replay";
@@ -48,8 +48,8 @@ function useMonitorStatus(): [MonitorStatus | null, () => void] {
 }
 
 /**
- * The office map chosen on the My Office page: the Default office, the Built-in office, a checked custom layout, or
- * an office saved from My Office (`@office:<name>`, ADR-0017), with the reason when one failed. `key` changes with
+ * The office map chosen on the My Office page: the Default office, a checked custom layout, or an office saved from
+ * My Office (`@office:<name>`, ADR-0017), with the reason when one failed. `key` changes with
  * every load, so a re-saved office of the same name is drawn again (the office scene reads its map once).
  */
 function useOfficeLayout(): { map: OfficeMap; name: string; key: string; error: string | null; reload(): void } {
@@ -61,7 +61,6 @@ function useOfficeLayout(): { map: OfficeMap; name: string; key: string; error: 
     loadSettings()
       .then(async ({ layout }) => {
         if (layout === "default") return use({ map: DEFAULT_MAP, name: "default", error: null });
-        if (layout === "@builtin") return use({ map: BUILTIN_MAP, name: "@builtin", error: null });
         const office = layout.startsWith(OFFICE_LAYOUT_PREFIX) ? layout.slice(OFFICE_LAYOUT_PREFIX.length) : null;
         const fallback = (why: string) => {
           playUi("error");

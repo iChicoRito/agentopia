@@ -109,6 +109,25 @@ describe("office tiles", () => {
     expect(bag.props?.seat).toBe(true);
     expect(bag.props?.edges).toBeUndefined();
     expect(bag.props?.front).toBeUndefined();
+    // The high-back chair's backrest stands between the sitter and the viewer in NE and NW: redrawn in the front layer.
+    for (const f of ["ne", "nw"] as const) {
+      const base = byName.get(`chair_${f}`)!;
+      const front = byName.get(`chair_${f}_front`)!;
+      expect(base.props?.front, f).toBe(`chair_${f}_front`);
+      expect(front.props, f).toMatchObject({ layer: "front", ax: base.props?.ax, ay: base.props?.ay });
+      // Every front pixel is the base tile's own pixel at the same position, so an empty chair cannot show a seam.
+      expect([front.grid.width, front.grid.height], f).toEqual([base.grid.width, base.grid.height]);
+      let opaque = 0;
+      for (let i = 0; i < front.grid.px.length; i++)
+        if (front.grid.px[i] !== -1) {
+          opaque++;
+          expect(front.grid.px[i], `${f} pixel ${i}`).toBe(base.grid.px[i]);
+        }
+      expect(opaque, f).toBeGreaterThan(0);
+    }
+    for (const f of ["sw", "se"] as const) expect(byName.get(`chair_${f}`)?.props?.front, f).toBeUndefined();
+    // Appended last: every earlier gid keeps its position for saved offices.
+    expect(tiles.slice(-2).map((t) => t.name)).toEqual(["chair_ne_front", "chair_nw_front"]);
   });
 
   it("appends the prompt-05 tiles after every earlier gid (gid 249 onwards)", () => {
