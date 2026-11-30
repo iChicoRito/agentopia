@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BACKGROUND, MOTIONS, PATTERNS, readBackground, tileRgba, TINTS } from "./backgrounds";
+import {
+  ACTIVE_LOGO_THEME,
+  AGENTOPIA_PATTERN,
+  DEFAULT_BACKGROUND,
+  MOTIONS,
+  PARTICLES_DEFAULT,
+  PARTICLES_MAX,
+  PARTICLES_MIN,
+  PATTERNS,
+  readBackground,
+  tileRgba,
+  TINTS,
+} from "./backgrounds";
 
 /** Relative luminance (WCAG) of a #rrggbb colour. */
 function luminance(hex: string): number {
@@ -81,5 +93,34 @@ describe("backgrounds", () => {
     expect(readBackground("none", "ember", "slow")).toBeUndefined();
     expect(readBackground(undefined, undefined, undefined)).toBeUndefined();
     expect(MOTIONS.map((m) => m.id)).toEqual(["still", "slow", "normal"]);
+  });
+
+  it("reads the Agentopia background with its logo theme, falling back to the active theme", () => {
+    expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal", "winter")).toEqual({
+      pattern: AGENTOPIA_PATTERN,
+      tint: "plum",
+      motion: "normal",
+      theme: "winter",
+      particles: PARTICLES_DEFAULT,
+    });
+    expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal", ACTIVE_LOGO_THEME)?.theme).toBe(ACTIVE_LOGO_THEME);
+    expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal", "lava")?.theme, "an unknown theme is the active one").toBe(ACTIVE_LOGO_THEME);
+    expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal")?.theme, "a file without the property follows the active theme").toBe(ACTIVE_LOGO_THEME);
+    // Only the Agentopia background carries a theme.
+    expect(readBackground("stars", "ember", "normal", "winter")).toEqual({ pattern: "stars", tint: "ember", motion: "normal" });
+  });
+
+  it("reads the Agentopia particle amount, clamped to 0..2 and rounded to a tenth", () => {
+    const amount = (particles: unknown) => readBackground(AGENTOPIA_PATTERN, "plum", "normal", "winter", particles)?.particles;
+    expect(amount(0.4)).toBe(0.4);
+    expect(amount(0), "0 is off").toBe(PARTICLES_MIN);
+    expect(amount(9), "above the maximum").toBe(PARTICLES_MAX);
+    expect(amount(-1), "below the minimum").toBe(PARTICLES_MIN);
+    expect(amount(0.26), "rounded to a tenth").toBe(0.3);
+    expect(amount(undefined), "missing").toBe(PARTICLES_DEFAULT);
+    expect(amount("2"), "not a number").toBe(PARTICLES_DEFAULT);
+    expect(amount(Number.NaN), "not a number").toBe(PARTICLES_DEFAULT);
+    // Only the Agentopia background carries an amount.
+    expect(readBackground("stars", "ember", "normal", "winter", 0.5)).toEqual({ pattern: "stars", tint: "ember", motion: "normal" });
   });
 });

@@ -1,8 +1,10 @@
 //! The desktop shell around the office: the main window's show and hide, the tray icon and its tooltip.
 
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 use serde::Serialize;
+use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize};
@@ -226,6 +228,107 @@ pub fn tooltip(views: &[AgentView]) -> String {
     format!("Agentopia\n{agents}{prompts}")
 }
 
+/// The custom app icon, in Agentopia's own data folder so the next start can apply it.
+const APP_ICON_FILE: &str = "app-icon.png";
+/// The icon bytes come from the webview: cap the PNG at 2 MiB and its sides at 1024 px before
+/// decoding or saving, so a huge payload cannot use the app's memory or data folder.
+const APP_ICON_MAX_BYTES: usize = 2 * 1024 * 1024;
+const APP_ICON_MAX_SIDE: u32 = 1024;
+
+fn check_icon_bytes(len: usize) -> Result<(), String> {
+    if len > APP_ICON_MAX_BYTES {
+        return Err(format!("the icon PNG is too large ({len} bytes; the limit is 2 MiB)"));
+    }
+    Ok(())
+}
+
+fn check_icon_side(width: u32, height: u32) -> Result<(), String> {
+    if width > APP_ICON_MAX_SIDE || height > APP_ICON_MAX_SIDE {
+        return Err(format!("the icon is {width}x{height}; at most {APP_ICON_MAX_SIDE}x{APP_ICON_MAX_SIDE} is allowed"));
+    }
+    Ok(())
+}
+
+/// A PNG sent by the UI or saved by an earlier run, decoded after both limits are checked.
+fn decode_icon(png: &[u8]) -> Result<Image<'static>, String> {
+    check_icon_bytes(png.len())?;
+    let icon = Image::from_bytes(png).map_err(|e| format!("not a PNG image: {e}"))?;
+    check_icon_side(icon.width(), icon.height())?;
+    Ok(icon)
+}
+
+fn icon_file(dir: &Path) -> PathBuf {
+    dir.join(APP_ICON_FILE)
+}
+
+fn save_icon_file(dir: &Path, png: &[u8]) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(icon_file(dir), png)
+}
+
+fn remove_icon_file(dir: &Path) -> std::io::Result<()> {
+    match std::fs::remove_file(icon_file(dir)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+fn read_icon_file(dir: &Path) -> std::io::Result<Option<Vec<u8>>> {
+    match std::fs::read(icon_file(dir)) {
+        Ok(png) => Ok(Some(png)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+/// The window and the tray icon, at once.
+fn apply_icon(app: &AppHandle, icon: &Image<'_>) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+        window.set_icon(icon.clone())?;
+    }
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        tray.set_icon(Some(icon.clone()))?;
+    }
+    Ok(())
+}
+
+/// Sets the running app's icon from PNG bytes and saves them as `app-icon.png`; `None` restores
+/// the default icon and deletes the saved file.
+pub fn set_app_icon(app: &AppHandle, png: Option<Vec<u8>>) -> Result<(), String> {
+    let icon = match &png {
+        Some(bytes) => decode_icon(bytes)?,
+        None => app.default_window_icon().cloned().ok_or("the app has no default icon")?,
+    };
+    apply_icon(app, &icon).map_err(|e| e.to_string())?;
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    match png {
+        Some(bytes) => save_icon_file(&dir, &bytes).map_err(|e| format!("cannot save the icon: {e}")),
+        None => remove_icon_file(&dir).map_err(|e| format!("cannot remove the saved icon: {e}")),
+    }
+}
+
+/// Applies the icon saved by an earlier run, before the window is shown. A missing file is fine;
+/// one that cannot be read or decoded is logged and ignored.
+pub fn apply_saved_icon(app: &AppHandle) {
+    let Some(dir) = app.path().app_data_dir().ok() else { return };
+    let png = match read_icon_file(&dir) {
+        Ok(Some(png)) => png,
+        Ok(None) => return,
+        Err(e) => {
+            tracing::warn!(error = %e, "cannot read the saved app icon");
+            return;
+        }
+    };
+    match decode_icon(&png) {
+        Ok(icon) => {
+            if let Err(e) = apply_icon(app, &icon) {
+                tracing::warn!(error = %e, "cannot apply the saved app icon");
+            }
+        }
+        Err(e) => tracing::warn!(error = %e, "cannot use the saved app icon; using the default"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -281,5 +384,44 @@ mod tests {
         assert!(starts_hidden(&args(&["agentic-office.exe", "--hidden"])));
         assert!(!starts_hidden(&args(&["agentic-office.exe"])));
         assert!(!starts_hidden(&args(&["agentic-office.exe", "--hidden-not"])));
+    }
+
+    #[test]
+    fn saves_replaces_and_removes_the_icon_file() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(read_icon_file(dir.path()).unwrap(), None);
+        save_icon_file(dir.path(), b"first").unwrap();
+        assert_eq!(read_icon_file(dir.path()).unwrap().as_deref(), Some(&b"first"[..]));
+        save_icon_file(dir.path(), b"second").unwrap();
+        assert_eq!(read_icon_file(dir.path()).unwrap().as_deref(), Some(&b"second"[..]));
+        remove_icon_file(dir.path()).unwrap();
+        assert_eq!(read_icon_file(dir.path()).unwrap(), None);
+        remove_icon_file(dir.path()).expect("removing a missing file is fine");
+    }
+
+    #[test]
+    fn decodes_a_png_and_refuses_bad_bytes() {
+        let png = include_bytes!("../icons/32x32.png");
+        let icon = decode_icon(png).expect("a real PNG");
+        assert!(icon.width() > 0 && icon.height() > 0);
+        assert!(decode_icon(b"not a png at all").is_err());
+    }
+
+    #[test]
+    fn refuses_an_icon_over_2_mib_before_decoding() {
+        assert!(check_icon_bytes(APP_ICON_MAX_BYTES).is_ok());
+        let error = check_icon_bytes(APP_ICON_MAX_BYTES + 1).unwrap_err();
+        assert!(error.contains("2 MiB"), "{error}");
+        let huge = vec![0u8; APP_ICON_MAX_BYTES + 1];
+        assert!(decode_icon(&huge).unwrap_err().contains("too large"));
+    }
+
+    #[test]
+    fn refuses_an_icon_side_over_1024_px() {
+        assert!(check_icon_side(256, 256).is_ok());
+        assert!(check_icon_side(APP_ICON_MAX_SIDE, APP_ICON_MAX_SIDE).is_ok());
+        let error = check_icon_side(APP_ICON_MAX_SIDE + 1, 256).unwrap_err();
+        assert!(error.contains("1024x1024"), "{error}");
+        assert!(check_icon_side(256, APP_ICON_MAX_SIDE + 1).is_err());
     }
 }

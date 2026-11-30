@@ -289,6 +289,13 @@ pub async fn set_compact(app: tauri::AppHandle, compact: bool) -> Result<(), Str
     crate::desktop::set_compact(&app, compact).map_err(|e| e.to_string())
 }
 
+/// Sets the running app's window and tray icon from PNG bytes, or restores the default with `None`.
+/// The choice is saved in Agentopia's data folder and applied again at the next start.
+#[tauri::command]
+pub async fn set_app_icon(app: tauri::AppHandle, png: Option<Vec<u8>>) -> Result<(), String> {
+    crate::desktop::set_app_icon(&app, png)
+}
+
 fn hook_target(rt: &RuntimeHandle, harness: Harness) -> Result<HookTarget, String> {
     installer::target_for(harness, &rt.hook_paths).ok_or_else(|| format!("Agentopia has no live updates for {}", harness.label()))
 }

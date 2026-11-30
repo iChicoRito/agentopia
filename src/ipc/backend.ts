@@ -2,7 +2,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { ReplayFrame } from "../history/player";
 import { FEED_LIMIT, useAgents, type AgentsChanged } from "../store/agents";
+import { playUi } from "../sound/ui";
 import type { AgentEvent, AgentView, Harness } from "../types/agent";
+
+/** One notification sound per kind per 10 s: a busy stream must not become noise. */
+const NOTIFY_GAP_MS = 10_000;
 
 /** Mirror of src-tauri/src/integrations.rs Integration. */
 export interface Integration {
@@ -156,6 +160,9 @@ export const loadSettings = () => invoke<AppSettings>("get_settings");
 /** Saves every setting at once; returns what is now in effect. */
 export const saveSettings = (settings: AppSettings) => invoke<AppSettings>("save_settings", { settings });
 
+/** Sets the running app's window and tray icon from PNG bytes; null restores the default. Kept for the next start. */
+export const setAppIcon = (png: Uint8Array | null) => invoke<void>("set_app_icon", { png: png ? Array.from(png) : null });
+
 /** The backend hid the window to the tray (false) or showed it again (true). */
 export const onWindowVisible = (cb: (visible: boolean) => void) => listen<{ visible: boolean }>("app://visible", (e) => cb(e.payload.visible));
 
@@ -172,7 +179,12 @@ export async function connectBackend(signal: AbortSignal): Promise<UnlistenFn> {
     else early.push(e.payload);
   });
   const offEvents = await listen<{ events: AgentEvent[] }>("events://appended", (e) => {
-    if (!signal.aborted) useAgents.getState().appendEvents(e.payload.events);
+    if (signal.aborted) return;
+    useAgents.getState().appendEvents(e.payload.events);
+    for (const event of e.payload.events) {
+      if (event.kind === "permission_requested") playUi("notify", NOTIFY_GAP_MS);
+      else if (event.kind === "turn_completed" && event.parentAgentId === null) playUi("success", NOTIFY_GAP_MS);
+    }
   }).catch((error) => {
     offAgents();
     throw error;

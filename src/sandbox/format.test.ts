@@ -241,4 +241,32 @@ describe("My Office format: background (prompt-10)", () => {
     expect(loadOffice(JSON.parse(text), DEFAULT_TSJ).background).toEqual({ pattern: "rain", tint: "ocean", motion: "slow" });
     expect(loadOffice(JSON.parse(toTmj(office())), DEFAULT_TSJ).background).toBeUndefined();
   });
+
+  test("an Agentopia background round-trips with its theme and particle amount, and an older file still loads", () => {
+    const active: OfficeDoc = { ...office(), background: { pattern: "agentopia", tint: "plum", motion: "normal", theme: "active", particles: 0 } };
+    const text = toTmj(active);
+    const props = (JSON.parse(text) as Json).properties!;
+    expect(props.filter((p) => p.name.startsWith("background")).map((p) => [p.name, p.value])).toEqual([
+      ["background", "agentopia"],
+      ["backgroundTint", "plum"],
+      ["backgroundMotion", "normal"],
+      ["backgroundTheme", "active"],
+      ["backgroundParticles", 0],
+    ]);
+    expect(fromTmj(text)).toEqual({ doc: active });
+
+    const fixed: OfficeDoc = { ...office(), background: { pattern: "agentopia", tint: "night", motion: "slow", theme: "winter", particles: 0.6 } };
+    expect(fromTmj(toTmj(fixed))).toEqual({ doc: fixed });
+
+    // Saved before backgroundTheme and backgroundParticles existed: it still opens with the defaults.
+    const older = JSON.parse(text) as Json;
+    older.properties = older.properties!.filter((p) => p.name !== "backgroundTheme" && p.name !== "backgroundParticles");
+    const back = fromTmj(JSON.stringify(older));
+    expect("doc" in back && back.doc.background).toEqual({ pattern: "agentopia", tint: "plum", motion: "normal", theme: "active", particles: 1 });
+  });
+
+  test("the live office reads the Agentopia background, its theme and particle amount", () => {
+    const text = toTmj({ ...office(), background: { pattern: "agentopia", tint: "ocean", motion: "slow", theme: "aurora", particles: 1.4 } });
+    expect(loadOffice(JSON.parse(text), DEFAULT_TSJ).background).toEqual({ pattern: "agentopia", tint: "ocean", motion: "slow", theme: "aurora", particles: 1.4 });
+  });
 });
