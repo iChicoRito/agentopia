@@ -8,6 +8,7 @@ declare module "node:fs" {
   export function writeFileSync(path: URL | string, data: Uint8Array | string): void;
   export function mkdirSync(path: URL | string, options?: { recursive?: boolean }): void;
   export function readFileSync(path: URL | string): Uint8Array;
+  export function readdirSync(path: URL | string): string[];
 }
 declare module "node:process" {
   const process: { argv: string[]; exitCode?: number };

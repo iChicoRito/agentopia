@@ -48,8 +48,8 @@ describe("custom layouts", () => {
 
   test("unknown tile ids are refused", () => {
     const m = base();
-    layer(m, "floor").data![0] = 999;
-    expect(errorsOf(m).some((e) => e.includes("floor tile 999"))).toBe(true);
+    layer(m, "floor").data![0] = 99999;
+    expect(errorsOf(m).some((e) => e.includes("floor tile 99999"))).toBe(true);
   });
 
   test("a map larger than 128×128 is refused before it is loaded", () => {

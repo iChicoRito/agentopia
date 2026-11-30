@@ -6,7 +6,7 @@ export type TileSpec = { name: string; grid: Grid; footprint: [number, number]; 
 type TsjTile = { id: number; image: string; imagewidth: number; imageheight: number; x: number; y: number; width: number; height: number; properties: Prop[] };
 export type Tsj = { type: "tileset"; version: "1.10"; tiledversion: string; name: string; tilewidth: number; tileheight: number; tilecount: number; columns: 0; objectalignment: "bottom"; tiles: TsjTile[] };
 
-const ATLAS_WIDTH = 512;
+const ATLAS_WIDTH = 2048;
 const TILE_H = 16; // Tiled stores isometric object positions in tileheight units on both axes.
 
 /**

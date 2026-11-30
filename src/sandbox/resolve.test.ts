@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import defaultTmj from "../assets/office/default.tmj?raw";
-import { FLOORS, assetById, floorGids, gidOfView, wallPieces } from "./catalog";
+import { FLOORS, assetById, endGid, floorGids, gidOfView, wallPieces } from "./catalog";
 import { docToOffice, officeToDoc } from "./resolve";
-import { fromTmj } from "./format";
+import { fromTmj, toTmj } from "./format";
 import { OFFICE_TYPES } from "./presets";
 import { OFFICE_MAX_SIDE, type OfficeDoc, type PlacedAsset, type SandboxOffice, type WallPaint } from "./types";
 
@@ -52,6 +52,54 @@ const errorsOf = (doc: OfficeDoc): string[] => {
 };
 
 describe("officeToDoc and docToOffice", () => {
+  it("joins matching partitions to their low corner and saves short doors alongside painted back walls", () => {
+    const theme = "glazed_brick";
+    const o = wallsAll(office(8, 8, "floor_glazed_mosaic"), theme);
+    o.assets = [
+      { uid: 1, asset: "half_wall_corner_glazed_brick", facing: "sw", tx: 2, ty: 2 },
+      { uid: 2, asset: "half_wall_glazed_brick", facing: "sw", tx: 3, ty: 2 },
+      { uid: 3, asset: "half_wall_glazed_brick", facing: "se", tx: 2, ty: 3 },
+      { uid: 4, asset: "room_door_glazed_brick", facing: "sw", tx: 3, ty: 0 },
+    ];
+    o.nextUid = 5;
+    const doc = officeToDoc(o);
+    expect(doc.furniture.map(({ gid }) => gid)).toEqual([
+      gid("half_wall_corner_glazed_brick", "sw"), gid("half_wall_glazed_brick_join", "sw"),
+      gid("half_wall_glazed_brick_join", "se"), gid("room_door_glazed_brick", "sw"),
+    ]);
+    expect(doc.walls[3]).toBe(wallPieces(theme)!.plain.sw);
+    expect(doc.furniture.some((piece) => piece.coveredWall !== undefined)).toBe(false);
+    const decoded = fromTmj(toTmj(doc));
+    if ("errors" in decoded) throw new Error(decoded.errors.join(", "));
+    expect(read(decoded.doc)).toEqual(o);
+  });
+
+  it("fits a door on each back-wall run and a corner at the junction, and restores the covered paint after reopening", () => {
+    const theme = "glazed_brick";
+    const o = wallsAll(office(8, 8, "floor_glazed_mosaic"), theme);
+    o.walls[2] = paint(theme, true);
+    o.assets = [
+      { uid: 1, asset: "wall_door_glazed_brick", facing: "sw", tx: 2, ty: 0 },
+      { uid: 2, asset: "wall_door_glazed_brick", facing: "se", tx: 0, ty: 2 },
+      { uid: 3, asset: "wall_corner_glazed_brick", facing: "sw", tx: 0, ty: 0 },
+      { uid: 4, asset: "wall_door_glazed_brick", facing: "nw", tx: 0, ty: 4 },
+    ];
+    o.nextUid = 5;
+    const doc = officeToDoc(o);
+    expect(doc.furniture.map((entry) => entry.gid)).toEqual(o.assets.map((a) => gid(a.asset, a.facing)));
+    expect(doc.walls[2]).toBe(0);
+    expect(doc.walls[16]).toBe(0);
+    expect(doc.walls[0]).toBe(0);
+    expect(doc.walls[32]).toBe(wallPieces(theme)!.plain.se);
+    const decoded = fromTmj(toTmj(doc));
+    if ("errors" in decoded) throw new Error(decoded.errors.join(", "));
+    const reopened = read(decoded.doc);
+    expect(reopened).toEqual(o);
+    reopened.assets = [];
+    expect(officeToDoc(reopened).walls[2]).toBe(wallPieces(theme)!.win.sw);
+    expect(officeToDoc(reopened).walls[0]).toBe(wallPieces(theme)!.corner.sw);
+  });
+
   it("round_trips_hand_built_offices", () => {
     const cases: SandboxOffice[] = [];
 
@@ -209,6 +257,52 @@ describe("officeToDoc and docToOffice", () => {
     const furniture = officeToDoc(o).furniture;
     expect(furniture.map((f) => f.gid)).toEqual([gid("half_wall_qa", "sw"), gid("half_wall_qa_join", "sw"), gid("half_wall_qa", "sw")]);
     expect(read(officeToDoc(o)).assets).toHaveLength(3);
+  });
+
+  it("joins_half_walls_that_continue_a_corner_arm", () => {
+    const o = office(12, 8);
+    o.assets = [
+      { uid: 1, asset: "half_wall_corner_qa", facing: "sw", tx: 3, ty: 3 },
+      { uid: 2, asset: "half_wall_qa", facing: "sw", tx: 4, ty: 3 }, // back-edge arm runs on to +x
+      { uid: 3, asset: "half_wall_qa", facing: "se", tx: 3, ty: 4 }, // left-edge arm runs on to +y
+      { uid: 4, asset: "half_wall_qa", facing: "ne", tx: 4, ty: 3 + 2 }, // no corner behind it
+      { uid: 5, asset: "half_wall_lounge", facing: "se", tx: 3, ty: 4 }, // another theme: no join
+    ];
+    o.nextUid = 6;
+    expect(officeToDoc(o).furniture.map((f) => f.gid)).toEqual([
+      gid("half_wall_corner_qa", "sw"),
+      gid("half_wall_qa_join", "sw"),
+      gid("half_wall_qa_join", "se"),
+      gid("half_wall_qa", "ne"),
+      gid("half_wall_lounge", "se"),
+    ]);
+    expect(read(officeToDoc(o)).assets).toHaveLength(5);
+  });
+
+  it("gives_half_walls_that_meet_at_a_corner_end_pieces", () => {
+    const o = office(12, 8);
+    const end = (code: string, facing: "sw" | "se") => endGid("half_wall_qa", facing, code)!;
+    o.assets = [
+      // The front wall (sw, row 4) and the right wall (se, column 3) meet at the outer corner (3,4): v.
+      { uid: 1, asset: "half_wall_qa", facing: "sw", tx: 1, ty: 4 },
+      { uid: 2, asset: "half_wall_qa", facing: "sw", tx: 2, ty: 4 },
+      { uid: 3, asset: "half_wall_qa", facing: "se", tx: 3, ty: 2 },
+      { uid: 4, asset: "half_wall_qa", facing: "se", tx: 3, ty: 3 },
+      // The left wall (se, column 1) ends on the front wall's first piece: c on sw (1,4), s on se (1,3).
+      { uid: 5, asset: "half_wall_qa", facing: "se", tx: 1, ty: 3 },
+      { uid: 6, asset: "half_wall_lounge", facing: "se", tx: 5, ty: 3 }, // another theme: never a corner
+    ];
+    o.nextUid = 7;
+    expect(officeToDoc(o).furniture.map((f) => f.gid)).toEqual([
+      end("cn", "sw"),
+      end("jv", "sw"),
+      gid("half_wall_qa", "se"),
+      end("jv", "se"),
+      end("ns", "se"),
+      gid("half_wall_lounge", "se"),
+    ]);
+    // End pieces read back as the plain asset.
+    expect(read(officeToDoc(o)).assets.map((a) => [a.asset, a.facing, a.tx, a.ty])).toEqual(o.assets.map((a) => [a.asset, a.facing, a.tx, a.ty]));
   });
 
   it("joins_half_walls_that_continue_along_column_0", () => {

@@ -12,8 +12,8 @@ const contrast = (a: string, b: string) => {
 };
 
 describe("backgrounds", () => {
-  it("offers fifteen patterns, each with its own id and name", () => {
-    expect(PATTERNS.length).toBeGreaterThanOrEqual(15);
+  it("offers twenty-five patterns, each with its own id and name", () => {
+    expect(PATTERNS.length).toBeGreaterThanOrEqual(25);
     expect(new Set(PATTERNS.map((p) => p.id)).size).toBe(PATTERNS.length);
     expect(new Set(PATTERNS.map((p) => p.label)).size).toBe(PATTERNS.length);
   });

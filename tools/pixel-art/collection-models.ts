@@ -2,8 +2,8 @@ import { toScreen, type Origin } from "./iso.ts";
 import type { Grid } from "./grid.ts";
 import { C } from "./palette.ts";
 
-type Ink = keyof typeof C;
-type Part = {
+export type Ink = keyof typeof C;
+export type Part = {
   x: number;
   y: number;
   z: number;
@@ -15,7 +15,7 @@ type Part = {
   back: boolean;
   arm?: "left" | "right";
 };
-const box = (x: number, y: number, z: number, w: number, d: number, h: number, ink: Ink, back = false): Part => ({
+export const box = (x: number, y: number, z: number, w: number, d: number, h: number, ink: Ink, back = false): Part => ({
   x,
   y,
   z,
@@ -26,8 +26,8 @@ const box = (x: number, y: number, z: number, w: number, d: number, h: number, i
   back,
   round: false,
 });
-const oval = (...args: Parameters<typeof box>): Part => ({ ...box(...args), round: true });
-const legs = (h: number, ink: Ink = "metal", w = 12, d = 12) =>
+export const oval = (...args: Parameters<typeof box>): Part => ({ ...box(...args), round: true });
+export const legs = (h: number, ink: Ink = "metal", w = 12, d = 12) =>
   [8 - w / 2, 6 + w / 2].flatMap((x) => [8 - d / 2, 6 + d / 2].map((y) => box(x, y, 0, 2, 2, h, ink)));
 const post = (h: number) => [oval(2, 2, 0, 12, 12, 3, "device"), box(7, 7, 2, 2, 2, h - 2, "metal")];
 const cushion = (ink: Ink) => oval(2, 2, 7, 12, 12, 4, ink);
@@ -38,7 +38,7 @@ const vent = (z: number, n: number) => Array.from({ length: n }, (_, i) => box(4
 const shelves = (levels: number[], ink: Ink) => levels.map((z) => box(1, 2, z, 14, 12, 1, ink));
 const pot = (z = 0) => [box(4, 4, z, 8, 8, 5, "pot"), box(3, 3, z + 5, 10, 10, 2, "pot")];
 
-const arm = (side: "left" | "right", part: Part): Part => ({ ...part, arm: side });
+export const arm = (side: "left" | "right", part: Part): Part => ({ ...part, arm: side });
 
 export const seats = {
   mesh_office_chair: [

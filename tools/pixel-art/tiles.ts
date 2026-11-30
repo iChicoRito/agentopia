@@ -1,7 +1,12 @@
 import * as F from "./furniture.ts";
-import { seats, furniture, decor, equipment, drawModel } from "./collection-models.ts";
+import { seats, furniture, decor, equipment, drawModel, type Part } from "./collection-models.ts";
 import { Grid } from "./grid.ts";
 import { TILE, toScreen, type Origin, type Turn } from "./iso.ts";
+import { expansionDecor } from "./office-decor.ts";
+import { expansionEquipment } from "./office-equipment.ts";
+import { expansionFloors, floorPattern } from "./office-floors.ts";
+import { expansionFurniture } from "./office-furniture.ts";
+import { expansionSeats } from "./office-seats.ts";
 import { C, outlineOf } from "./palette.ts";
 import { offsetsFor, screenOffsets, TEST_BENCH_MONITORS, TEST_BENCH_SCREENS, WORKSTATION_MONITORS_DESC } from "./screens.ts";
 import type { TileSpec } from "./tiled.ts";
@@ -12,7 +17,14 @@ const SCRATCH = 192;
  * Draws one tile on a scratch grid with the world origin at the footprint's top corner, outlines it,
  * and crops it. ax/ay: where the footprint's front corner falls inside the image (the app anchors there).
  */
-function render(w: number, h: number, draw: (g: Grid, o: Origin) => void, outline = true, swap = false, turn: Turn = 0, join?: "x" | "y") {
+/** The origin moved so local point (dx, dy) lands where (0, 0) was: the tile `dx, dy` units away, in the same facing. */
+function shifted(o: Origin, dx: number, dy: number): Origin {
+  const [ax, ay] = toScreen(o, 0, 0);
+  const [bx, by] = toScreen(o, dx, dy);
+  return { ...o, ox: o.ox + bx - ax, oy: o.oy + by - ay };
+}
+
+function render(w: number, h: number, draw: (g: Grid, o: Origin) => void, outline = true, swap = false, turn: Turn = 0, join?: "x" | "y", ghost?: (g: Grid, o: Origin) => void) {
   const fx = SCRATCH / 2;
   const fy = SCRATCH * 0.75;
   const o: Origin = { ox: fx - (w - h) * TILE, oy: fy - ((w + h) * TILE) / 2, swap };
@@ -20,7 +32,13 @@ function render(w: number, h: number, draw: (g: Grid, o: Origin) => void, outlin
   const g = new Grid(SCRATCH, SCRATCH);
   draw(g, o);
   if (outline) g.outline(outlineOf);
-  if (join) seamless(g, draw, o, join, outline);
+  if (join) {
+    // The previous piece is the neighbour along `join` that sits behind on screen: a turned piece's local -x may point to world +x.
+    const step = (s: number) => shifted(o, join === "x" ? s : 0, join === "y" ? s : 0);
+    const back = step(-TILE).oy < step(TILE).oy ? step(-TILE) : step(TILE);
+    seamless(g, draw, o, (pair) => draw(pair, back), outline);
+  }
+  if (ghost) seamless(g, draw, o, ghost, outline);
   let [x0, y0, x1, y1] = [SCRATCH, SCRATCH, -1, -1];
   for (let y = 0; y < SCRATCH; y++)
     for (let x = 0; x < SCRATCH; x++)
@@ -37,11 +55,9 @@ function render(w: number, h: number, draw: (g: Grid, o: Origin) => void, outlin
  * ring take the pair's colours, so where the outline met the previous piece the wall face carries on. The far end keeps its
  * outline: the next piece in the run is drawn after it and covers it.
  */
-function seamless(g: Grid, draw: (g: Grid, o: Origin) => void, o: Origin, join: "x" | "y", outline: boolean): void {
+function seamless(g: Grid, draw: (g: Grid, o: Origin) => void, o: Origin, ghost: (g: Grid, o: Origin) => void, outline: boolean): void {
   const pair = new Grid(g.width, g.height);
-  const [ax, ay] = toScreen(o, 0, 0);
-  const [bx, by] = join === "x" ? toScreen(o, -TILE, 0) : toScreen(o, 0, -TILE);
-  draw(pair, { ...o, ox: o.ox + bx - ax, oy: o.oy + by - ay });
+  ghost(pair, o);
   draw(pair, o);
   if (outline) pair.outline(outlineOf);
   for (let i = 0; i < g.px.length; i++) if (g.px[i] !== -1) g.px[i] = pair.px[i];
@@ -53,8 +69,8 @@ function seamless(g: Grid, draw: (g: Grid, o: Origin) => void, o: Origin, join: 
  * drawn over a seated agent), `layer` ("ground": under every agent; "front": over agents on its tile), `screens`
  * (workstation: "dx,dy;dx,dy" of each monitor's screen from the anchor).
  */
-type Def = { name: string; fp: [number, number]; blocks: boolean; draw: (g: Grid, o: Origin) => void; outline?: boolean; props?: Record<string, string | boolean>; swap?: boolean; turn?: Turn; join?: "x" | "y" };
-const FACINGS = ["sw", "se", "ne", "nw"] as const;
+type Def = { name: string; fp: [number, number]; blocks: boolean; draw: (g: Grid, o: Origin) => void; outline?: boolean; props?: Record<string, string | boolean>; swap?: boolean; turn?: Turn; join?: "x" | "y"; ghost?: (g: Grid, o: Origin) => void };
+export const FACINGS = ["sw", "se", "ne", "nw"] as const;
 
 const FLOORS = { wood: [F.WOOD, C.floorWood], blue: [F.BLUE_TILE, C.blueTile], carpet: [F.CARPET, C.carpet] } as const;
 const WALLS = { blue: C.blueWall, cream: C.cream } as const;
@@ -344,7 +360,16 @@ function collection(): Def[] {
       tiles.push({name: `floor_${id}${suffix}`, fp:[1,1], blocks:false, outline:false,
         props:suffix ? {} : {material:id}, draw:(g,o)=>F.floorTile(g,o,(x,y)=>[ramp.light,ramp.base,ramp.shadow][shade(Math.floor(x),Math.floor(y))],ramp,{left,right})});
     }
-  for (const theme of Object.keys(F.collectionWalls) as (keyof typeof F.collectionWalls)[]) {
+  return [
+    ...tiles,
+    ...collectionWallTiles(Object.keys(F.collectionWalls) as (keyof typeof F.collectionWalls)[]),
+    ...collectionObjectTiles({ seating: seats, furniture, decor, equipment }),
+  ];
+}
+
+function collectionWallTiles(themes: (keyof typeof F.collectionWalls | keyof typeof F.expansionWalls)[]): Def[] {
+  const tiles: Def[] = [];
+  for (const theme of themes) {
     for (const kind of ["plain","win","edge","corner"] as const) {
       for (const [index,facing] of FACINGS.entries()) {
         const side = index%2 ? "y" : "x";
@@ -356,7 +381,12 @@ function collection(): Def[] {
       }
     }
   }
-  for (const [category, models] of Object.entries({seating:seats,furniture,decor,equipment})) {
+  return tiles;
+}
+
+function collectionObjectTiles(modelsByCategory: Record<string, Record<string, Part[]>>): Def[] {
+  const tiles: Def[] = [];
+  for (const [category, models] of Object.entries(modelsByCategory)) {
     for (const [asset,parts] of Object.entries(models)) for (const [index,facing] of FACINGS.entries()) {
       const seat = category==="seating";
       const name = `${asset}_${facing}`;
@@ -372,14 +402,212 @@ function collection(): Def[] {
   return tiles;
 }
 
+export const expansionModels = {
+  seating: expansionSeats, furniture: expansionFurniture, decor: expansionDecor, equipment: expansionEquipment,
+};
+
+export const wallFloorPairs = {
+  glazed_brick: ["glazed_mosaic", "window"],
+  bullnose_ceramic: ["hex_ceramic", "window"],
+  square_porcelain: ["octagon_and_dot", "panel"],
+  frosted_glass_block: ["brushed_concrete", "glass"],
+  scalloped_tile: ["scallop_tile", "window"],
+  sandstone_ashlar: ["honed_limestone", "panel"],
+  rusticated_limestone: ["irregular_flagstone", "panel"],
+  tadelakt_plaster: ["saltillo_tile", "panel"],
+  raked_render: ["steel_mesh_grating", "window"],
+  exposed_aggregate: ["basalt_pavers", "panel"],
+  beadboard: ["whitewashed_pine", "panel"],
+  shiplap: ["bamboo_strips", "panel"],
+  coffered_oak: ["walnut_inlay", "panel"],
+  plywood_seams: ["end_grain_wood", "window"],
+  pegboard: ["chevron_oak", "panel"],
+  felt_strips: ["loop_pile_carpet", "panel"],
+  woven_cane: ["woven_sisal", "window"],
+  framed_linen: ["patchwork_carpet", "panel"],
+  pinstripe_wallpaper: ["pinstripe_carpet", "window"],
+  botanical_wallpaper: ["tatami_panels", "window"],
+  riveted_steel: ["raised_access_panels", "panel"],
+  translucent_ribs: ["esd_vinyl", "glass"],
+  enamel_panels: ["marble_veins", "glass"],
+  wire_mesh_panels: ["hazard_stripe_tile", "window"],
+  acoustic_foam: ["studded_rubber", "window"],
+} satisfies Record<keyof typeof F.expansionWalls, [keyof typeof expansionFloors, F.DoorStyle]>;
+
+function pairedFloor(theme: F.PartitionTheme, turn: number) {
+  const pair = wallFloorPairs[theme as keyof typeof wallFloorPairs];
+  return pair && floorPattern(expansionFloors[pair[0]].sample, (4 - turn) % 4);
+}
+
+function lowWallProps(theme: F.PartitionTheme, kind: "partition" | "corner" | "door"): NonNullable<Def["props"]> {
+  const pair = wallFloorPairs[theme as keyof typeof wallFloorPairs];
+  if (!pair) return {};
+  const family = { partition: "half_wall", corner: "half_wall_corner", door: "door" }[kind];
+  return { category: "walls", family, wallTheme: theme, matchingFloor: "floor_" + pair[0], wallFitting: kind, lowWall: true };
+}
+
+function lowWallTiles(themes: (keyof typeof wallFloorPairs)[]): Def[] {
+  const tiles: Def[] = [];
+  for (const theme of themes) {
+    const [material, style] = wallFloorPairs[theme];
+    for (const [index, facing] of FACINGS.entries()) {
+      const side = index % 2 ? "y" : "x";
+      const turn = index < 2 ? 0 : 2;
+      const floor = floorPattern(expansionFloors[material].sample, turn);
+      const edges = ["ne", "nw", "sw", "se"][index];
+      const partition = `half_wall_${theme}`;
+      const door = `room_door_${theme}`;
+      const open = `${door}_open_${facing}`;
+      const draw = (g: Grid, o: Origin) => F.themedHalfWall(g, o, side, theme, {}, floor);
+      tiles.push(
+        { name: `${partition}_${facing}`, fp: [1, 1], blocks: false, turn, draw,
+          props: { ...lowWallProps(theme, "partition"), asset: partition, facing, edges } },
+        { name: `${partition}_join_${facing}`, fp: [1, 1], blocks: false, turn, draw, join: side,
+          props: { asset: partition + "_join", facing, edges } },
+        { name: `${door}_${facing}`, fp: [1, 1], blocks: false, turn,
+          draw: (g, o) => F.roomDoor(g, o, side, theme, false, { floor, style }),
+          props: { ...lowWallProps(theme, "door"), asset: door, facing, door: edges, open } },
+        { name: open, fp: [1, 1], blocks: false, turn,
+          draw: (g, o) => F.roomDoor(g, o, side, theme, true, { floor, style }),
+          props: { asset: door + "_open", facing, door: edges } },
+      );
+    }
+  }
+  return tiles;
+}
+
+function wallFittingTiles(themes: (keyof typeof wallFloorPairs)[]): Def[] {
+  const tiles: Def[] = [];
+  for (const theme of themes) {
+    const [material, style] = wallFloorPairs[theme];
+    for (const [index, facing] of FACINGS.entries()) {
+      const doorAsset = `wall_door_${theme}`;
+      const cornerAsset = `wall_corner_${theme}`;
+      const closed = `${doorAsset}_${facing}`;
+      const open = `${doorAsset}_open_${facing}`;
+      const door = ["ne", "nw", "sw", "se"][index];
+      const edges = ["ne,nw", "nw,sw", "sw,se", "se,ne"][index];
+      const turn = index as Turn;
+      // Undo the fitting's turn when sampling its threshold so it lines up with the painted floor.
+      const pattern = floorPattern(expansionFloors[material].sample, (4 - turn) % 4);
+      const match = { category: "walls", wallTheme: theme, matchingFloor: "floor_" + material, facing };
+      tiles.push(
+        { name: closed, fp: [1, 1], blocks: false, turn,
+          props: { ...match, asset: doorAsset, wallFitting: "door", door, open },
+          draw: (g, o) => F.matchingDoor(g, o, theme, pattern, style, false) },
+        { name: open, fp: [1, 1], blocks: false, turn,
+          props: { asset: doorAsset + "_open", facing, door },
+          draw: (g, o) => F.matchingDoor(g, o, theme, pattern, style, true) },
+        { name: `${cornerAsset}_${facing}`, fp: [1, 1], blocks: false, turn,
+          props: { ...match, asset: cornerAsset, wallFitting: "corner", edges },
+          draw: (g, o) => F.matchingCorner(g, o, theme, pattern) },
+      );
+    }
+  }
+  return tiles;
+}
+
+function expansionFloorDefs(id: keyof typeof expansionFloors, turn: Turn): Def[] {
+  const { ramp, sample } = expansionFloors[id];
+  const pattern = floorPattern(sample, turn);
+  const name = "floor_" + id + (turn === 0 ? "" : "_" + FACINGS[turn]);
+  return EDGES.map(([suffix, left, right]) => ({
+    name: name + suffix, fp: [1, 1], blocks: false, outline: false,
+    props: turn === 0 && !suffix ? { material: id } : undefined,
+    draw: (g, o) => F.floorTile(g, o, pattern, ramp, { left, right }),
+  }));
+}
+
+export function expansionFloorTiles(id: keyof typeof expansionFloors, turn: Turn): TileSpec[] {
+  return expansionFloorDefs(id, turn).map(renderTile);
+}
+
+/**
+ * A corner piece per department half wall, one tile per facing. The sw view has its arms on the tile's back and left
+ * edges, running on to +x and +y; each turn moves them. An arm that runs on toward -x or -y meets a piece drawn before
+ * the corner, so that piece is the corner's ghost and the outline between them goes. An arm toward +x or +y is covered
+ * by the next piece's `_join` twin (src/sandbox/resolve.ts picks it).
+ * shortcut: a lone corner's -x/-y arm end has no outline; add per-neighbour variants if lone corners look wrong.
+ */
+function halfCorners(themes: readonly F.PartitionTheme[] = F.HALF_THEMES): Def[] {
+  // Per turn: which local arms (x: back edge arm, toward local +x; y: left edge arm, toward local +y) end at world -x/-y.
+  const behind: Record<Turn, ("x" | "y")[]> = { 0: [], 1: ["x"], 2: ["x", "y"], 3: ["y"] };
+  return themes.flatMap((theme) =>
+    FACINGS.map((facing, turn): Def => {
+      const floor = pairedFloor(theme, turn);
+      return {
+        name: `half_wall_corner_${theme}_${facing}`, fp: [1, 1], blocks: false, turn: turn as Turn,
+        props: { ...lowWallProps(theme, "corner"), asset: `half_wall_corner_${theme}`, facing, edges: ["ne,nw", "nw,sw", "sw,se", "se,ne"][turn] },
+        draw: (g, o) => F.themedHalfCorner(g, o, theme, floor),
+        ghost: (g, o) => {
+          for (const arm of behind[turn as Turn]) {
+            F.themedHalfWall(g, shifted(o, arm === "x" ? TILE : 0, arm === "y" ? TILE : 0), arm, theme, {}, floor);
+          }
+        },
+      };
+    }),
+  );
+}
+
+/**
+ * End pieces for department half walls on a back ("x", facing sw) or left ("y", facing se) edge, where a crossing half
+ * wall of the same theme meets an end from the next cell. The name's code is low end + high end along the wall:
+ * low n (open), j (continues a run, like `_join`) or c (a crossing piece one cell back across the wall);
+ * high n (open), v (a crossing piece one cell on and one back: the outer corner) or s (a crossing piece one cell on).
+ * Each end that meets a crossing piece runs its cap one unit further; every neighbour is the ghost, so no outline
+ * crosses a joint whichever tile is drawn first. nn and jn are the plain piece and `_join`, so they are not repeated.
+ * src/sandbox/resolve.ts picks the code.
+ */
+function halfWallEnds(themes: readonly F.PartitionTheme[] = F.HALF_THEMES): Def[] {
+  const out: Def[] = [];
+  for (const theme of themes)
+    for (const side of ["x", "y"] as const) {
+      const other = side === "x" ? "y" : "x";
+      const floor = pairedFloor(theme, 0);
+      // A cell offset along the wall (a) and across it (b) as a world shift.
+      const at = (o: Origin, a: number, b: number) => (side === "x" ? shifted(o, a * TILE, b * TILE) : shifted(o, b * TILE, a * TILE));
+      for (const lo of ["n", "j", "c"] as const)
+        for (const hi of ["n", "v", "s"] as const) {
+          if (hi === "n" && lo !== "c") continue;
+          const ext = { lo: lo === "c", hi: hi !== "n" };
+          out.push({
+            name: `half_wall_${theme}_end_${lo}${hi}_${side === "x" ? "sw" : "se"}`, fp: [1, 1], blocks: false,
+            props: { asset: `half_wall_${theme}_end_${lo}${hi}`, facing: side === "x" ? "sw" : "se", edges: side === "x" ? "ne" : "nw" },
+            draw: (g, o) => F.themedHalfWall(g, o, side, theme, ext, floor),
+            ghost: (g, o) => {
+              if (lo === "j") F.themedHalfWall(g, at(o, -1, 0), side, theme, {}, floor);
+              if (lo === "c") F.themedHalfWall(g, at(o, 0, -1), other, theme, { hi: true }, floor);
+              if (hi === "v") F.themedHalfWall(g, at(o, 1, -1), other, theme, { hi: true }, floor);
+              if (hi === "s") F.themedHalfWall(g, at(o, 1, 0), other, theme, { lo: true }, floor);
+            },
+          });
+        }
+    }
+  return out;
+}
+
+function renderTile(t: Def): TileSpec {
+  const r = render(t.fp[0], t.fp[1], t.draw, t.outline ?? true, t.swap, t.turn, t.join, t.ghost);
+  const props: NonNullable<Def["props"]> = { blocks: t.blocks, ax: String(r.ax), ay: String(r.ay), ...t.props };
+  const desk = /^workstation_[a-z]+_se$/.test(t.name);
+  const monitors = desk ? WORKSTATION_MONITORS_DESC : t.name === "test_bench_sw" ? TEST_BENCH_MONITORS : null;
+  // The quarter turn reverses the monitor order along the new footprint's long axis.
+  if (monitors) props.screens = offsetsFor(t.fp, t.draw, monitors, r.origin).reverse().map(([x, y]) => `${x},${y}`).join(";");
+  return { name: t.name, grid: r.grid, footprint: t.fp, props };
+}
+
 export function officeTiles(): TileSpec[] {
-  return [...withFacings(defs()), ...appended(), ...prompt05(), ...deskStyles(), ...doors(), ...collection()].map((t) => {
-    const r = render(t.fp[0], t.fp[1], t.draw, t.outline ?? true, t.swap, t.turn, t.join);
-    const props: NonNullable<Def["props"]> = { blocks: t.blocks, ax: String(r.ax), ay: String(r.ay), ...t.props };
-    const desk = /^workstation_[a-z]+_se$/.test(t.name);
-    const monitors = desk ? WORKSTATION_MONITORS_DESC : t.name === "test_bench_sw" ? TEST_BENCH_MONITORS : null;
-    // The quarter turn reverses the monitor order along the new footprint's long axis.
-    if (monitors) props.screens = offsetsFor(t.fp, t.draw, monitors, r.origin).reverse().map(([x, y]) => `${x},${y}`).join(";");
-    return { name: t.name, grid: r.grid, footprint: t.fp, props };
-  });
+  const floorIds = Object.keys(expansionFloors) as (keyof typeof expansionFloors)[];
+  const wallIds = Object.keys(F.expansionWalls) as (keyof typeof F.expansionWalls)[];
+  // Append collection tiles after all existing definitions. Saved offices refer to these IDs.
+  return [
+    ...withFacings(defs()), ...appended(), ...prompt05(), ...deskStyles(), ...doors(), ...collection(), ...halfCorners(), ...halfWallEnds(),
+    ...floorIds.flatMap((id) => expansionFloorDefs(id, 0)),
+    ...collectionWallTiles(wallIds),
+    ...collectionObjectTiles(expansionModels),
+    ...wallFittingTiles(wallIds),
+    ...lowWallTiles(wallIds),
+    ...halfCorners(wallIds),
+    ...halfWallEnds(wallIds),
+  ].map(renderTile);
 }

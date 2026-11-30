@@ -1,6 +1,6 @@
 /** My Office catalog. Existing tile IDs are stable. Collection entries come from atlas metadata. */
 import { DEFAULT_TSJ } from "../office/layout";
-import type { AssetLayer, AssetView, CatalogAsset, CategoryId, Facing, FloorMaterial, WallTheme } from "./types";
+import type { AssetLayer, AssetView, CatalogAsset, CategoryId, Facing, FloorMaterial, WallFitting, WallTheme } from "./types";
 
 /** The tileset's facing order (tools/pixel-art/tiles.ts). */
 const FACINGS: readonly Facing[] = ["sw", "se", "ne", "nw"];
@@ -29,9 +29,10 @@ const VIEW_GID = new Map<string, number>();
 
 const materials: [string,string,number][] = [];
 const themeIds = new Set<string>();
-const collectionGroups: [CategoryId,null,string[]][] = [];
+const collectionGroups: [CategoryId, string | null, string[]][] = [];
 const seatFronts: [number,string,Facing][] = [];
-const title = (id: string) => id.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const wallFittings = new Map<string, WallFitting>();
+const title = (id: string) => id.replace(/_/g, " ").replace(/\b(?:esd|nas|pcb|ups)\b|^./g, (word) => word.toUpperCase());
 export const ATLAS_SIZE = { width: RAW[0].imagewidth, height: RAW[0].imageheight };
 
 for (const t of RAW) {
@@ -47,7 +48,16 @@ for (const t of RAW) {
   const theme = p.get("theme");
   if (typeof theme === "string") themeIds.add(theme);
   const category = p.get("category");
-  if (typeof asset === "string" && category && facing === "sw") collectionGroups.push([category as CategoryId,null,[asset]]);
+  if (typeof asset === "string" && category && facing === "sw") {
+    const family = p.get("family");
+    collectionGroups.push([category as CategoryId, typeof family === "string" ? family : null, [asset]]);
+    const kind = p.get("wallFitting");
+    const wallTheme = p.get("wallTheme");
+    const floor = p.get("matchingFloor");
+    if ((kind === "partition" || kind === "door" || kind === "corner") && typeof wallTheme === "string" && typeof floor === "string") {
+      wallFittings.set(asset, { kind, theme: wallTheme, floor, ...(p.get("lowWall") === true ? { low: true } : {}) });
+    }
+  }
   const owner = p.get("seatOwner");
   if (typeof owner === "string") seatFronts.push([gid,owner,facing as Facing]);
   if (typeof asset !== "string" || typeof facing !== "string" || !FACINGS.includes(facing as Facing)) continue;
@@ -223,6 +233,7 @@ const LEGACY = new Set(LEGACY_IDS);
 /** id lists by category and family, in panel order; layer, views and legacy are derived from them. */
 const GROUPS: readonly [CategoryId, string | null, string[]][] = [
   ["walls", "half_wall", ["half_wall_research", "half_wall_conference", "half_wall_architecture", "half_wall_lounge", "half_wall_engineering", "half_wall_qa", "half_wall_reception"]],
+  ["walls", "half_wall_corner", ["half_wall_corner_research", "half_wall_corner_conference", "half_wall_corner_architecture", "half_wall_corner_lounge", "half_wall_corner_engineering", "half_wall_corner_qa", "half_wall_corner_reception"]],
   ["walls", "door", ["room_door_research", "room_door_conference", "room_door_architecture", "room_door_lounge", "room_door_engineering", "room_door_qa", "room_door_reception"]],
   ["walls", null, ["entrance_door"]],
   ...collectionGroups,
@@ -253,6 +264,13 @@ const LABELS: Readonly<Record<string, string>> = {
   half_wall_engineering: "Engineering partition",
   half_wall_qa: "QA partition",
   half_wall_reception: "Reception partition",
+  half_wall_corner_research: "Research corner",
+  half_wall_corner_conference: "Conference corner",
+  half_wall_corner_architecture: "Architecture corner",
+  half_wall_corner_lounge: "Lounge corner",
+  half_wall_corner_engineering: "Engineering corner",
+  half_wall_corner_qa: "QA corner",
+  half_wall_corner_reception: "Reception corner",
   half_wall_blue: "Blue partition",
   half_wall_cream: "Cream partition",
   room_door_research: "Research door",
@@ -333,15 +351,20 @@ function viewsOf(id: string, layer: AssetLayer): Partial<Record<Facing, AssetVie
 }
 
 /** Placeable panel items, including the composite sofa and legacy assets. */
-export const ASSETS: readonly CatalogAsset[] = ASSET_SPEC.map(([id, category, family]) => ({
-  id,
-  label: LABELS[id] ?? title(id),
-  category,
-  layer: layerOf(id),
-  views: viewsOf(id, layerOf(id)),
-  family,
-  legacy: LEGACY.has(id),
-}));
+export const ASSETS: readonly CatalogAsset[] = ASSET_SPEC.map(([id, category, family]) => {
+  const fitting = wallFittings.get(id);
+  const layer = layerOf(id);
+  return {
+    id,
+    label: fitting ? title(fitting.theme) + (fitting.low ? " " : " full-height ") + fitting.kind : LABELS[id] ?? title(id),
+    category,
+    layer,
+    views: viewsOf(id, layer),
+    family,
+    legacy: LEGACY.has(id) || Boolean(fitting && !fitting.low),
+    ...(fitting ? { fitting } : {}),
+  };
+});
 
 const ASSET_BY_ID = new Map(ASSETS.map((a) => [a.id, a]));
 
@@ -395,6 +418,11 @@ export function joinGid(asset: string, facing: Facing): number | undefined {
   return VIEW_GID.get(key(`${asset}_join`, facing));
 }
 
+/** A half wall's end piece for a code like "nv" (tools/pixel-art/tiles.ts halfWallEnds), if the tileset has one. */
+export function endGid(asset: string, facing: Facing, code: string): number | undefined {
+  return VIEW_GID.get(key(`${asset}_end_${code}`, facing));
+}
+
 /** The `_open` twin of a door, if the tileset has one. */
 export function openGid(asset: string, facing: Facing): number | undefined {
   return VIEW_GID.get(key(`${asset}_open`, facing));
@@ -420,7 +448,7 @@ export function faceOfGid(gid: number): { asset: string; facing: Facing } | unde
   const asset = TILE_ASSET.get(gid);
   const facing = TILE_FACE.get(gid);
   if (asset === undefined || facing === undefined) return undefined;
-  return { asset: asset.endsWith("_join") || asset.endsWith("_open") ? asset.replace(/_(join|open)$/, "") : asset, facing };
+  return { asset: asset.replace(/_(join|open|end_[ncj][nvs])$/, ""), facing };
 }
 
 /** A wall piece gid → its theme and kind, for reading a saved doc. */

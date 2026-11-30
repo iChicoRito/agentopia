@@ -82,7 +82,7 @@ export function StartScreen({ files, liveLayout }: { files: OfficeFiles; liveLay
         onSubmit={(office) => (editing ? files.updateSaved(editing.name, office).then(() => setVersion((v) => v + 1)) : Promise.resolve())}
       />
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && !removing && setDeleting(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="sandbox-cursors">
           <div className="grid gap-1">
             <AlertDialogTitle>Delete “{deleting}”?</AlertDialogTitle>
             <AlertDialogDescription>

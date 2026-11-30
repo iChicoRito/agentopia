@@ -1,0 +1,3159 @@
+{
+ "cell": {
+  "width": 64,
+  "height": 80
+ },
+ "anchor": {
+  "x": 32,
+  "y": 72
+ },
+ "facings": [
+  "sw",
+  "se",
+  "ne",
+  "nw"
+ ],
+ "sheets": [
+  {
+   "id": "chevron_oak",
+   "category": "floors",
+   "file": "floors/chevron_oak.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "end_grain_wood",
+   "category": "floors",
+   "file": "floors/end_grain_wood.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "whitewashed_pine",
+   "category": "floors",
+   "file": "floors/whitewashed_pine.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "walnut_inlay",
+   "category": "floors",
+   "file": "floors/walnut_inlay.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "bamboo_strips",
+   "category": "floors",
+   "file": "floors/bamboo_strips.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "irregular_flagstone",
+   "category": "floors",
+   "file": "floors/irregular_flagstone.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "honed_limestone",
+   "category": "floors",
+   "file": "floors/honed_limestone.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "brushed_concrete",
+   "category": "floors",
+   "file": "floors/brushed_concrete.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "basalt_pavers",
+   "category": "floors",
+   "file": "floors/basalt_pavers.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "saltillo_tile",
+   "category": "floors",
+   "file": "floors/saltillo_tile.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "hex_ceramic",
+   "category": "floors",
+   "file": "floors/hex_ceramic.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "scallop_tile",
+   "category": "floors",
+   "file": "floors/scallop_tile.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "octagon_and_dot",
+   "category": "floors",
+   "file": "floors/octagon_and_dot.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "glazed_mosaic",
+   "category": "floors",
+   "file": "floors/glazed_mosaic.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "marble_veins",
+   "category": "floors",
+   "file": "floors/marble_veins.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "pinstripe_carpet",
+   "category": "floors",
+   "file": "floors/pinstripe_carpet.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "loop_pile_carpet",
+   "category": "floors",
+   "file": "floors/loop_pile_carpet.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "patchwork_carpet",
+   "category": "floors",
+   "file": "floors/patchwork_carpet.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "woven_sisal",
+   "category": "floors",
+   "file": "floors/woven_sisal.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "tatami_panels",
+   "category": "floors",
+   "file": "floors/tatami_panels.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "esd_vinyl",
+   "category": "floors",
+   "file": "floors/esd_vinyl.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "studded_rubber",
+   "category": "floors",
+   "file": "floors/studded_rubber.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "raised_access_panels",
+   "category": "floors",
+   "file": "floors/raised_access_panels.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "steel_mesh_grating",
+   "category": "floors",
+   "file": "floors/steel_mesh_grating.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "hazard_stripe_tile",
+   "category": "floors",
+   "file": "floors/hazard_stripe_tile.png",
+   "rows": [
+    "base",
+    "left",
+    "right",
+    "both"
+   ]
+  },
+  {
+   "id": "glazed_brick",
+   "category": "walls",
+   "file": "walls/glazed_brick.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_glazed_brick",
+   "category": "walls",
+   "file": "walls/doors/glazed_brick.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "glazed_brick",
+    "floor": "floor_glazed_mosaic",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_glazed_brick",
+   "category": "walls",
+   "file": "walls/corners/glazed_brick.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "glazed_brick",
+    "floor": "floor_glazed_mosaic",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_glazed_brick",
+   "category": "walls",
+   "file": "walls/low/partitions/glazed_brick.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "glazed_brick",
+    "floor": "floor_glazed_mosaic",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_glazed_brick",
+   "category": "walls",
+   "file": "walls/low/doors/glazed_brick.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "glazed_brick",
+    "floor": "floor_glazed_mosaic",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_glazed_brick",
+   "category": "walls",
+   "file": "walls/low/corners/glazed_brick.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "glazed_brick",
+    "floor": "floor_glazed_mosaic",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "bullnose_ceramic",
+   "category": "walls",
+   "file": "walls/bullnose_ceramic.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_bullnose_ceramic",
+   "category": "walls",
+   "file": "walls/doors/bullnose_ceramic.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "bullnose_ceramic",
+    "floor": "floor_hex_ceramic",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_bullnose_ceramic",
+   "category": "walls",
+   "file": "walls/corners/bullnose_ceramic.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "bullnose_ceramic",
+    "floor": "floor_hex_ceramic",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_bullnose_ceramic",
+   "category": "walls",
+   "file": "walls/low/partitions/bullnose_ceramic.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "bullnose_ceramic",
+    "floor": "floor_hex_ceramic",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_bullnose_ceramic",
+   "category": "walls",
+   "file": "walls/low/doors/bullnose_ceramic.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "bullnose_ceramic",
+    "floor": "floor_hex_ceramic",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_bullnose_ceramic",
+   "category": "walls",
+   "file": "walls/low/corners/bullnose_ceramic.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "bullnose_ceramic",
+    "floor": "floor_hex_ceramic",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "square_porcelain",
+   "category": "walls",
+   "file": "walls/square_porcelain.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_square_porcelain",
+   "category": "walls",
+   "file": "walls/doors/square_porcelain.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "square_porcelain",
+    "floor": "floor_octagon_and_dot",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_square_porcelain",
+   "category": "walls",
+   "file": "walls/corners/square_porcelain.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "square_porcelain",
+    "floor": "floor_octagon_and_dot",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_square_porcelain",
+   "category": "walls",
+   "file": "walls/low/partitions/square_porcelain.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "square_porcelain",
+    "floor": "floor_octagon_and_dot",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_square_porcelain",
+   "category": "walls",
+   "file": "walls/low/doors/square_porcelain.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "square_porcelain",
+    "floor": "floor_octagon_and_dot",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_square_porcelain",
+   "category": "walls",
+   "file": "walls/low/corners/square_porcelain.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "square_porcelain",
+    "floor": "floor_octagon_and_dot",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "frosted_glass_block",
+   "category": "walls",
+   "file": "walls/frosted_glass_block.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_frosted_glass_block",
+   "category": "walls",
+   "file": "walls/doors/frosted_glass_block.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "frosted_glass_block",
+    "floor": "floor_brushed_concrete",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_frosted_glass_block",
+   "category": "walls",
+   "file": "walls/corners/frosted_glass_block.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "frosted_glass_block",
+    "floor": "floor_brushed_concrete",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_frosted_glass_block",
+   "category": "walls",
+   "file": "walls/low/partitions/frosted_glass_block.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "frosted_glass_block",
+    "floor": "floor_brushed_concrete",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_frosted_glass_block",
+   "category": "walls",
+   "file": "walls/low/doors/frosted_glass_block.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "frosted_glass_block",
+    "floor": "floor_brushed_concrete",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_frosted_glass_block",
+   "category": "walls",
+   "file": "walls/low/corners/frosted_glass_block.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "frosted_glass_block",
+    "floor": "floor_brushed_concrete",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "scalloped_tile",
+   "category": "walls",
+   "file": "walls/scalloped_tile.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_scalloped_tile",
+   "category": "walls",
+   "file": "walls/doors/scalloped_tile.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "scalloped_tile",
+    "floor": "floor_scallop_tile",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_scalloped_tile",
+   "category": "walls",
+   "file": "walls/corners/scalloped_tile.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "scalloped_tile",
+    "floor": "floor_scallop_tile",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_scalloped_tile",
+   "category": "walls",
+   "file": "walls/low/partitions/scalloped_tile.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "scalloped_tile",
+    "floor": "floor_scallop_tile",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_scalloped_tile",
+   "category": "walls",
+   "file": "walls/low/doors/scalloped_tile.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "scalloped_tile",
+    "floor": "floor_scallop_tile",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_scalloped_tile",
+   "category": "walls",
+   "file": "walls/low/corners/scalloped_tile.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "scalloped_tile",
+    "floor": "floor_scallop_tile",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "sandstone_ashlar",
+   "category": "walls",
+   "file": "walls/sandstone_ashlar.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_sandstone_ashlar",
+   "category": "walls",
+   "file": "walls/doors/sandstone_ashlar.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "sandstone_ashlar",
+    "floor": "floor_honed_limestone",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_sandstone_ashlar",
+   "category": "walls",
+   "file": "walls/corners/sandstone_ashlar.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "sandstone_ashlar",
+    "floor": "floor_honed_limestone",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_sandstone_ashlar",
+   "category": "walls",
+   "file": "walls/low/partitions/sandstone_ashlar.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "sandstone_ashlar",
+    "floor": "floor_honed_limestone",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_sandstone_ashlar",
+   "category": "walls",
+   "file": "walls/low/doors/sandstone_ashlar.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "sandstone_ashlar",
+    "floor": "floor_honed_limestone",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_sandstone_ashlar",
+   "category": "walls",
+   "file": "walls/low/corners/sandstone_ashlar.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "sandstone_ashlar",
+    "floor": "floor_honed_limestone",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "rusticated_limestone",
+   "category": "walls",
+   "file": "walls/rusticated_limestone.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_rusticated_limestone",
+   "category": "walls",
+   "file": "walls/doors/rusticated_limestone.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "rusticated_limestone",
+    "floor": "floor_irregular_flagstone",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_rusticated_limestone",
+   "category": "walls",
+   "file": "walls/corners/rusticated_limestone.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "rusticated_limestone",
+    "floor": "floor_irregular_flagstone",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_rusticated_limestone",
+   "category": "walls",
+   "file": "walls/low/partitions/rusticated_limestone.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "rusticated_limestone",
+    "floor": "floor_irregular_flagstone",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_rusticated_limestone",
+   "category": "walls",
+   "file": "walls/low/doors/rusticated_limestone.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "rusticated_limestone",
+    "floor": "floor_irregular_flagstone",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_rusticated_limestone",
+   "category": "walls",
+   "file": "walls/low/corners/rusticated_limestone.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "rusticated_limestone",
+    "floor": "floor_irregular_flagstone",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "tadelakt_plaster",
+   "category": "walls",
+   "file": "walls/tadelakt_plaster.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_tadelakt_plaster",
+   "category": "walls",
+   "file": "walls/doors/tadelakt_plaster.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "tadelakt_plaster",
+    "floor": "floor_saltillo_tile",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_tadelakt_plaster",
+   "category": "walls",
+   "file": "walls/corners/tadelakt_plaster.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "tadelakt_plaster",
+    "floor": "floor_saltillo_tile",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_tadelakt_plaster",
+   "category": "walls",
+   "file": "walls/low/partitions/tadelakt_plaster.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "tadelakt_plaster",
+    "floor": "floor_saltillo_tile",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_tadelakt_plaster",
+   "category": "walls",
+   "file": "walls/low/doors/tadelakt_plaster.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "tadelakt_plaster",
+    "floor": "floor_saltillo_tile",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_tadelakt_plaster",
+   "category": "walls",
+   "file": "walls/low/corners/tadelakt_plaster.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "tadelakt_plaster",
+    "floor": "floor_saltillo_tile",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "raked_render",
+   "category": "walls",
+   "file": "walls/raked_render.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_raked_render",
+   "category": "walls",
+   "file": "walls/doors/raked_render.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "raked_render",
+    "floor": "floor_steel_mesh_grating",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_raked_render",
+   "category": "walls",
+   "file": "walls/corners/raked_render.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "raked_render",
+    "floor": "floor_steel_mesh_grating",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_raked_render",
+   "category": "walls",
+   "file": "walls/low/partitions/raked_render.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "raked_render",
+    "floor": "floor_steel_mesh_grating",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_raked_render",
+   "category": "walls",
+   "file": "walls/low/doors/raked_render.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "raked_render",
+    "floor": "floor_steel_mesh_grating",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_raked_render",
+   "category": "walls",
+   "file": "walls/low/corners/raked_render.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "raked_render",
+    "floor": "floor_steel_mesh_grating",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "exposed_aggregate",
+   "category": "walls",
+   "file": "walls/exposed_aggregate.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_exposed_aggregate",
+   "category": "walls",
+   "file": "walls/doors/exposed_aggregate.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "exposed_aggregate",
+    "floor": "floor_basalt_pavers",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_exposed_aggregate",
+   "category": "walls",
+   "file": "walls/corners/exposed_aggregate.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "exposed_aggregate",
+    "floor": "floor_basalt_pavers",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_exposed_aggregate",
+   "category": "walls",
+   "file": "walls/low/partitions/exposed_aggregate.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "exposed_aggregate",
+    "floor": "floor_basalt_pavers",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_exposed_aggregate",
+   "category": "walls",
+   "file": "walls/low/doors/exposed_aggregate.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "exposed_aggregate",
+    "floor": "floor_basalt_pavers",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_exposed_aggregate",
+   "category": "walls",
+   "file": "walls/low/corners/exposed_aggregate.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "exposed_aggregate",
+    "floor": "floor_basalt_pavers",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "beadboard",
+   "category": "walls",
+   "file": "walls/beadboard.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_beadboard",
+   "category": "walls",
+   "file": "walls/doors/beadboard.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "beadboard",
+    "floor": "floor_whitewashed_pine",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_beadboard",
+   "category": "walls",
+   "file": "walls/corners/beadboard.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "beadboard",
+    "floor": "floor_whitewashed_pine",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_beadboard",
+   "category": "walls",
+   "file": "walls/low/partitions/beadboard.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "beadboard",
+    "floor": "floor_whitewashed_pine",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_beadboard",
+   "category": "walls",
+   "file": "walls/low/doors/beadboard.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "beadboard",
+    "floor": "floor_whitewashed_pine",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_beadboard",
+   "category": "walls",
+   "file": "walls/low/corners/beadboard.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "beadboard",
+    "floor": "floor_whitewashed_pine",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "shiplap",
+   "category": "walls",
+   "file": "walls/shiplap.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_shiplap",
+   "category": "walls",
+   "file": "walls/doors/shiplap.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "shiplap",
+    "floor": "floor_bamboo_strips",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_shiplap",
+   "category": "walls",
+   "file": "walls/corners/shiplap.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "shiplap",
+    "floor": "floor_bamboo_strips",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_shiplap",
+   "category": "walls",
+   "file": "walls/low/partitions/shiplap.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "shiplap",
+    "floor": "floor_bamboo_strips",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_shiplap",
+   "category": "walls",
+   "file": "walls/low/doors/shiplap.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "shiplap",
+    "floor": "floor_bamboo_strips",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_shiplap",
+   "category": "walls",
+   "file": "walls/low/corners/shiplap.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "shiplap",
+    "floor": "floor_bamboo_strips",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "coffered_oak",
+   "category": "walls",
+   "file": "walls/coffered_oak.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_coffered_oak",
+   "category": "walls",
+   "file": "walls/doors/coffered_oak.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "coffered_oak",
+    "floor": "floor_walnut_inlay",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_coffered_oak",
+   "category": "walls",
+   "file": "walls/corners/coffered_oak.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "coffered_oak",
+    "floor": "floor_walnut_inlay",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_coffered_oak",
+   "category": "walls",
+   "file": "walls/low/partitions/coffered_oak.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "coffered_oak",
+    "floor": "floor_walnut_inlay",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_coffered_oak",
+   "category": "walls",
+   "file": "walls/low/doors/coffered_oak.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "coffered_oak",
+    "floor": "floor_walnut_inlay",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_coffered_oak",
+   "category": "walls",
+   "file": "walls/low/corners/coffered_oak.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "coffered_oak",
+    "floor": "floor_walnut_inlay",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "plywood_seams",
+   "category": "walls",
+   "file": "walls/plywood_seams.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_plywood_seams",
+   "category": "walls",
+   "file": "walls/doors/plywood_seams.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "plywood_seams",
+    "floor": "floor_end_grain_wood",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_plywood_seams",
+   "category": "walls",
+   "file": "walls/corners/plywood_seams.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "plywood_seams",
+    "floor": "floor_end_grain_wood",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_plywood_seams",
+   "category": "walls",
+   "file": "walls/low/partitions/plywood_seams.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "plywood_seams",
+    "floor": "floor_end_grain_wood",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_plywood_seams",
+   "category": "walls",
+   "file": "walls/low/doors/plywood_seams.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "plywood_seams",
+    "floor": "floor_end_grain_wood",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_plywood_seams",
+   "category": "walls",
+   "file": "walls/low/corners/plywood_seams.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "plywood_seams",
+    "floor": "floor_end_grain_wood",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "pegboard",
+   "category": "walls",
+   "file": "walls/pegboard.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_pegboard",
+   "category": "walls",
+   "file": "walls/doors/pegboard.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "pegboard",
+    "floor": "floor_chevron_oak",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_pegboard",
+   "category": "walls",
+   "file": "walls/corners/pegboard.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "pegboard",
+    "floor": "floor_chevron_oak",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_pegboard",
+   "category": "walls",
+   "file": "walls/low/partitions/pegboard.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "pegboard",
+    "floor": "floor_chevron_oak",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_pegboard",
+   "category": "walls",
+   "file": "walls/low/doors/pegboard.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "pegboard",
+    "floor": "floor_chevron_oak",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_pegboard",
+   "category": "walls",
+   "file": "walls/low/corners/pegboard.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "pegboard",
+    "floor": "floor_chevron_oak",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "felt_strips",
+   "category": "walls",
+   "file": "walls/felt_strips.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_felt_strips",
+   "category": "walls",
+   "file": "walls/doors/felt_strips.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "felt_strips",
+    "floor": "floor_loop_pile_carpet",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_felt_strips",
+   "category": "walls",
+   "file": "walls/corners/felt_strips.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "felt_strips",
+    "floor": "floor_loop_pile_carpet",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_felt_strips",
+   "category": "walls",
+   "file": "walls/low/partitions/felt_strips.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "felt_strips",
+    "floor": "floor_loop_pile_carpet",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_felt_strips",
+   "category": "walls",
+   "file": "walls/low/doors/felt_strips.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "felt_strips",
+    "floor": "floor_loop_pile_carpet",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_felt_strips",
+   "category": "walls",
+   "file": "walls/low/corners/felt_strips.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "felt_strips",
+    "floor": "floor_loop_pile_carpet",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "woven_cane",
+   "category": "walls",
+   "file": "walls/woven_cane.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_woven_cane",
+   "category": "walls",
+   "file": "walls/doors/woven_cane.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "woven_cane",
+    "floor": "floor_woven_sisal",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_woven_cane",
+   "category": "walls",
+   "file": "walls/corners/woven_cane.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "woven_cane",
+    "floor": "floor_woven_sisal",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_woven_cane",
+   "category": "walls",
+   "file": "walls/low/partitions/woven_cane.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "woven_cane",
+    "floor": "floor_woven_sisal",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_woven_cane",
+   "category": "walls",
+   "file": "walls/low/doors/woven_cane.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "woven_cane",
+    "floor": "floor_woven_sisal",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_woven_cane",
+   "category": "walls",
+   "file": "walls/low/corners/woven_cane.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "woven_cane",
+    "floor": "floor_woven_sisal",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "framed_linen",
+   "category": "walls",
+   "file": "walls/framed_linen.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_framed_linen",
+   "category": "walls",
+   "file": "walls/doors/framed_linen.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "framed_linen",
+    "floor": "floor_patchwork_carpet",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_framed_linen",
+   "category": "walls",
+   "file": "walls/corners/framed_linen.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "framed_linen",
+    "floor": "floor_patchwork_carpet",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_framed_linen",
+   "category": "walls",
+   "file": "walls/low/partitions/framed_linen.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "framed_linen",
+    "floor": "floor_patchwork_carpet",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_framed_linen",
+   "category": "walls",
+   "file": "walls/low/doors/framed_linen.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "framed_linen",
+    "floor": "floor_patchwork_carpet",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_framed_linen",
+   "category": "walls",
+   "file": "walls/low/corners/framed_linen.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "framed_linen",
+    "floor": "floor_patchwork_carpet",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "pinstripe_wallpaper",
+   "category": "walls",
+   "file": "walls/pinstripe_wallpaper.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_pinstripe_wallpaper",
+   "category": "walls",
+   "file": "walls/doors/pinstripe_wallpaper.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "pinstripe_wallpaper",
+    "floor": "floor_pinstripe_carpet",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_pinstripe_wallpaper",
+   "category": "walls",
+   "file": "walls/corners/pinstripe_wallpaper.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "pinstripe_wallpaper",
+    "floor": "floor_pinstripe_carpet",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_pinstripe_wallpaper",
+   "category": "walls",
+   "file": "walls/low/partitions/pinstripe_wallpaper.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "pinstripe_wallpaper",
+    "floor": "floor_pinstripe_carpet",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_pinstripe_wallpaper",
+   "category": "walls",
+   "file": "walls/low/doors/pinstripe_wallpaper.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "pinstripe_wallpaper",
+    "floor": "floor_pinstripe_carpet",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_pinstripe_wallpaper",
+   "category": "walls",
+   "file": "walls/low/corners/pinstripe_wallpaper.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "pinstripe_wallpaper",
+    "floor": "floor_pinstripe_carpet",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "botanical_wallpaper",
+   "category": "walls",
+   "file": "walls/botanical_wallpaper.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_botanical_wallpaper",
+   "category": "walls",
+   "file": "walls/doors/botanical_wallpaper.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "botanical_wallpaper",
+    "floor": "floor_tatami_panels",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_botanical_wallpaper",
+   "category": "walls",
+   "file": "walls/corners/botanical_wallpaper.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "botanical_wallpaper",
+    "floor": "floor_tatami_panels",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_botanical_wallpaper",
+   "category": "walls",
+   "file": "walls/low/partitions/botanical_wallpaper.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "botanical_wallpaper",
+    "floor": "floor_tatami_panels",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_botanical_wallpaper",
+   "category": "walls",
+   "file": "walls/low/doors/botanical_wallpaper.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "botanical_wallpaper",
+    "floor": "floor_tatami_panels",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_botanical_wallpaper",
+   "category": "walls",
+   "file": "walls/low/corners/botanical_wallpaper.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "botanical_wallpaper",
+    "floor": "floor_tatami_panels",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "riveted_steel",
+   "category": "walls",
+   "file": "walls/riveted_steel.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_riveted_steel",
+   "category": "walls",
+   "file": "walls/doors/riveted_steel.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "riveted_steel",
+    "floor": "floor_raised_access_panels",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_riveted_steel",
+   "category": "walls",
+   "file": "walls/corners/riveted_steel.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "riveted_steel",
+    "floor": "floor_raised_access_panels",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_riveted_steel",
+   "category": "walls",
+   "file": "walls/low/partitions/riveted_steel.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "riveted_steel",
+    "floor": "floor_raised_access_panels",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_riveted_steel",
+   "category": "walls",
+   "file": "walls/low/doors/riveted_steel.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "riveted_steel",
+    "floor": "floor_raised_access_panels",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_riveted_steel",
+   "category": "walls",
+   "file": "walls/low/corners/riveted_steel.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "riveted_steel",
+    "floor": "floor_raised_access_panels",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "translucent_ribs",
+   "category": "walls",
+   "file": "walls/translucent_ribs.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_translucent_ribs",
+   "category": "walls",
+   "file": "walls/doors/translucent_ribs.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "translucent_ribs",
+    "floor": "floor_esd_vinyl",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_translucent_ribs",
+   "category": "walls",
+   "file": "walls/corners/translucent_ribs.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "translucent_ribs",
+    "floor": "floor_esd_vinyl",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_translucent_ribs",
+   "category": "walls",
+   "file": "walls/low/partitions/translucent_ribs.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "translucent_ribs",
+    "floor": "floor_esd_vinyl",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_translucent_ribs",
+   "category": "walls",
+   "file": "walls/low/doors/translucent_ribs.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "translucent_ribs",
+    "floor": "floor_esd_vinyl",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_translucent_ribs",
+   "category": "walls",
+   "file": "walls/low/corners/translucent_ribs.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "translucent_ribs",
+    "floor": "floor_esd_vinyl",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "enamel_panels",
+   "category": "walls",
+   "file": "walls/enamel_panels.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_enamel_panels",
+   "category": "walls",
+   "file": "walls/doors/enamel_panels.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "enamel_panels",
+    "floor": "floor_marble_veins",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_enamel_panels",
+   "category": "walls",
+   "file": "walls/corners/enamel_panels.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "enamel_panels",
+    "floor": "floor_marble_veins",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_enamel_panels",
+   "category": "walls",
+   "file": "walls/low/partitions/enamel_panels.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "enamel_panels",
+    "floor": "floor_marble_veins",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_enamel_panels",
+   "category": "walls",
+   "file": "walls/low/doors/enamel_panels.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "enamel_panels",
+    "floor": "floor_marble_veins",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_enamel_panels",
+   "category": "walls",
+   "file": "walls/low/corners/enamel_panels.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "enamel_panels",
+    "floor": "floor_marble_veins",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "wire_mesh_panels",
+   "category": "walls",
+   "file": "walls/wire_mesh_panels.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_wire_mesh_panels",
+   "category": "walls",
+   "file": "walls/doors/wire_mesh_panels.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "wire_mesh_panels",
+    "floor": "floor_hazard_stripe_tile",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_wire_mesh_panels",
+   "category": "walls",
+   "file": "walls/corners/wire_mesh_panels.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "wire_mesh_panels",
+    "floor": "floor_hazard_stripe_tile",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_wire_mesh_panels",
+   "category": "walls",
+   "file": "walls/low/partitions/wire_mesh_panels.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "wire_mesh_panels",
+    "floor": "floor_hazard_stripe_tile",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_wire_mesh_panels",
+   "category": "walls",
+   "file": "walls/low/doors/wire_mesh_panels.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "wire_mesh_panels",
+    "floor": "floor_hazard_stripe_tile",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_wire_mesh_panels",
+   "category": "walls",
+   "file": "walls/low/corners/wire_mesh_panels.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "wire_mesh_panels",
+    "floor": "floor_hazard_stripe_tile",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "acoustic_foam",
+   "category": "walls",
+   "file": "walls/acoustic_foam.png",
+   "rows": [
+    "plain",
+    "window",
+    "pilaster",
+    "corner"
+   ]
+  },
+  {
+   "id": "wall_door_acoustic_foam",
+   "category": "walls",
+   "file": "walls/doors/acoustic_foam.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "acoustic_foam",
+    "floor": "floor_studded_rubber",
+    "kind": "door"
+   }
+  },
+  {
+   "id": "wall_corner_acoustic_foam",
+   "category": "walls",
+   "file": "walls/corners/acoustic_foam.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "acoustic_foam",
+    "floor": "floor_studded_rubber",
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "half_wall_acoustic_foam",
+   "category": "walls",
+   "file": "walls/low/partitions/acoustic_foam.png",
+   "rows": [
+    "base",
+    "joined"
+   ],
+   "fitting": {
+    "theme": "acoustic_foam",
+    "floor": "floor_studded_rubber",
+    "low": true,
+    "kind": "partition"
+   }
+  },
+  {
+   "id": "room_door_acoustic_foam",
+   "category": "walls",
+   "file": "walls/low/doors/acoustic_foam.png",
+   "rows": [
+    "closed",
+    "open"
+   ],
+   "fitting": {
+    "theme": "acoustic_foam",
+    "floor": "floor_studded_rubber",
+    "low": true,
+    "kind": "door"
+   }
+  },
+  {
+   "id": "half_wall_corner_acoustic_foam",
+   "category": "walls",
+   "file": "walls/low/corners/acoustic_foam.png",
+   "rows": [
+    "corner"
+   ],
+   "fitting": {
+    "theme": "acoustic_foam",
+    "floor": "floor_studded_rubber",
+    "low": true,
+    "kind": "corner"
+   }
+  },
+  {
+   "id": "ladderback_chair",
+   "category": "seating",
+   "file": "seating/ladderback_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "windsor_chair",
+   "category": "seating",
+   "file": "seating/windsor_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "wishbone_chair",
+   "category": "seating",
+   "file": "seating/wishbone_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "cane_back_chair",
+   "category": "seating",
+   "file": "seating/cane_back_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "sled_base_chair",
+   "category": "seating",
+   "file": "seating/sled_base_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "director_chair",
+   "category": "seating",
+   "file": "seating/director_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "butterfly_chair",
+   "category": "seating",
+   "file": "seating/butterfly_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "sling_lounge_chair",
+   "category": "seating",
+   "file": "seating/sling_lounge_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "tufted_club_chair",
+   "category": "seating",
+   "file": "seating/tufted_club_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "channel_back_chair",
+   "category": "seating",
+   "file": "seating/channel_back_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "papasan_chair",
+   "category": "seating",
+   "file": "seating/papasan_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "swivel_pod_chair",
+   "category": "seating",
+   "file": "seating/swivel_pod_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "wicker_lounge_chair",
+   "category": "seating",
+   "file": "seating/wicker_lounge_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "banquette_seat",
+   "category": "seating",
+   "file": "seating/banquette_seat.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "slatted_bench",
+   "category": "seating",
+   "file": "seating/slatted_bench.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "tripod_stool",
+   "category": "seating",
+   "file": "seating/tripod_stool.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "drum_stool",
+   "category": "seating",
+   "file": "seating/drum_stool.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "hairpin_stool",
+   "category": "seating",
+   "file": "seating/hairpin_stool.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "shop_step_stool",
+   "category": "seating",
+   "file": "seating/shop_step_stool.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "piano_stool",
+   "category": "seating",
+   "file": "seating/piano_stool.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "square_pouf",
+   "category": "seating",
+   "file": "seating/square_pouf.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "floor_cushion",
+   "category": "seating",
+   "file": "seating/floor_cushion.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "storage_ottoman",
+   "category": "seating",
+   "file": "seating/storage_ottoman.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "cross_brace_chair",
+   "category": "seating",
+   "file": "seating/cross_brace_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "webbed_chair",
+   "category": "seating",
+   "file": "seating/webbed_chair.png",
+   "rows": [
+    "base",
+    "foreground"
+   ]
+  },
+  {
+   "id": "rolltop_desk",
+   "category": "furniture",
+   "file": "furniture/rolltop_desk.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "writing_bureau",
+   "category": "furniture",
+   "file": "furniture/writing_bureau.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "corner_worktable",
+   "category": "furniture",
+   "file": "furniture/corner_worktable.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "compact_workbench",
+   "category": "furniture",
+   "file": "furniture/compact_workbench.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "potting_bench",
+   "category": "furniture",
+   "file": "furniture/potting_bench.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "console_table",
+   "category": "furniture",
+   "file": "furniture/console_table.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "drop_leaf_table",
+   "category": "furniture",
+   "file": "furniture/drop_leaf_table.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "pedestal_side_table",
+   "category": "furniture",
+   "file": "furniture/pedestal_side_table.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "display_pedestal",
+   "category": "furniture",
+   "file": "furniture/display_pedestal.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "wash_station",
+   "category": "furniture",
+   "file": "furniture/wash_station.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "blueprint_tube_rack",
+   "category": "furniture",
+   "file": "furniture/blueprint_tube_rack.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "tambour_cabinet",
+   "category": "furniture",
+   "file": "furniture/tambour_cabinet.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "key_cabinet",
+   "category": "furniture",
+   "file": "furniture/key_cabinet.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "pigeonhole_shelf",
+   "category": "furniture",
+   "file": "furniture/pigeonhole_shelf.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "ladder_bookcase",
+   "category": "furniture",
+   "file": "furniture/ladder_bookcase.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "cable_cubby",
+   "category": "furniture",
+   "file": "furniture/cable_cubby.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "library_return_bin",
+   "category": "furniture",
+   "file": "furniture/library_return_bin.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "open_coat_rack",
+   "category": "furniture",
+   "file": "furniture/open_coat_rack.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "magazine_rack",
+   "category": "furniture",
+   "file": "furniture/magazine_rack.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "folding_divider",
+   "category": "furniture",
+   "file": "furniture/folding_divider.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "tool_pegboard_stand",
+   "category": "furniture",
+   "file": "furniture/tool_pegboard_stand.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "bistro_counter",
+   "category": "furniture",
+   "file": "furniture/bistro_counter.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "mobile_drawer_unit",
+   "category": "furniture",
+   "file": "furniture/mobile_drawer_unit.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "pedal_recycle_station",
+   "category": "furniture",
+   "file": "furniture/pedal_recycle_station.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "step_ladder",
+   "category": "furniture",
+   "file": "furniture/step_ladder.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "monstera_planter",
+   "category": "decor",
+   "file": "decor/monstera_planter.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "snake_plant",
+   "category": "decor",
+   "file": "decor/snake_plant.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "orchid_stand",
+   "category": "decor",
+   "file": "decor/orchid_stand.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "herb_trough",
+   "category": "decor",
+   "file": "decor/herb_trough.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "moss_terrarium",
+   "category": "decor",
+   "file": "decor/moss_terrarium.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "aquarium_stand",
+   "category": "decor",
+   "file": "decor/aquarium_stand.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "crystal_specimen",
+   "category": "decor",
+   "file": "decor/crystal_specimen.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "meteorite_display",
+   "category": "decor",
+   "file": "decor/meteorite_display.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "stained_glass_stand",
+   "category": "decor",
+   "file": "decor/stained_glass_stand.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "origami_display",
+   "category": "decor",
+   "file": "decor/origami_display.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "chess_display",
+   "category": "decor",
+   "file": "decor/chess_display.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "scale_rocket",
+   "category": "decor",
+   "file": "decor/scale_rocket.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "dinosaur_model",
+   "category": "decor",
+   "file": "decor/dinosaur_model.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "sailboat_model",
+   "category": "decor",
+   "file": "decor/sailboat_model.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "scale_wind_turbine",
+   "category": "decor",
+   "file": "decor/scale_wind_turbine.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "ceramic_totem",
+   "category": "decor",
+   "file": "decor/ceramic_totem.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "kinetic_mobile",
+   "category": "decor",
+   "file": "decor/kinetic_mobile.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "paper_lantern_stand",
+   "category": "decor",
+   "file": "decor/paper_lantern_stand.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "sand_garden",
+   "category": "decor",
+   "file": "decor/sand_garden.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "driftwood_sculpture",
+   "category": "decor",
+   "file": "decor/driftwood_sculpture.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "trophy_pedestal",
+   "category": "decor",
+   "file": "decor/trophy_pedestal.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "bookend_display",
+   "category": "decor",
+   "file": "decor/bookend_display.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "record_crate",
+   "category": "decor",
+   "file": "decor/record_crate.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "hourglass_stand",
+   "category": "decor",
+   "file": "decor/hourglass_stand.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "flip_calendar_stand",
+   "category": "decor",
+   "file": "decor/flip_calendar_stand.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "flatbed_scanner",
+   "category": "equipment",
+   "file": "equipment/flatbed_scanner.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "film_scanner",
+   "category": "equipment",
+   "file": "equipment/film_scanner.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "network_switch",
+   "category": "equipment",
+   "file": "equipment/network_switch.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "network_cable_tester",
+   "category": "equipment",
+   "file": "equipment/network_cable_tester.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "desktop_nas",
+   "category": "equipment",
+   "file": "equipment/desktop_nas.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "ups_tower",
+   "category": "equipment",
+   "file": "equipment/ups_tower.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "oscilloscope",
+   "category": "equipment",
+   "file": "equipment/oscilloscope.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "bench_power_supply",
+   "category": "equipment",
+   "file": "equipment/bench_power_supply.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "soldering_station",
+   "category": "equipment",
+   "file": "equipment/soldering_station.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "bench_multimeter",
+   "category": "equipment",
+   "file": "equipment/bench_multimeter.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "digital_microscope",
+   "category": "equipment",
+   "file": "equipment/digital_microscope.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "laser_cutter",
+   "category": "equipment",
+   "file": "equipment/laser_cutter.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "filament_dryer",
+   "category": "equipment",
+   "file": "equipment/filament_dryer.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "pcb_placement_station",
+   "category": "equipment",
+   "file": "equipment/pcb_placement_station.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "vinyl_cutter",
+   "category": "equipment",
+   "file": "equipment/vinyl_cutter.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "espresso_grinder",
+   "category": "equipment",
+   "file": "equipment/espresso_grinder.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "electric_kettle",
+   "category": "equipment",
+   "file": "equipment/electric_kettle.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "microwave",
+   "category": "equipment",
+   "file": "equipment/microwave.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "induction_hotplate",
+   "category": "equipment",
+   "file": "equipment/induction_hotplate.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "countertop_dishwasher",
+   "category": "equipment",
+   "file": "equipment/countertop_dishwasher.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "conference_camera",
+   "category": "equipment",
+   "file": "equipment/conference_camera.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "podcast_mixer",
+   "category": "equipment",
+   "file": "equipment/podcast_mixer.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "video_switcher",
+   "category": "equipment",
+   "file": "equipment/video_switcher.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "studio_softbox",
+   "category": "equipment",
+   "file": "equipment/studio_softbox.png",
+   "rows": [
+    "base"
+   ]
+  },
+  {
+   "id": "ticket_kiosk",
+   "category": "equipment",
+   "file": "equipment/ticket_kiosk.png",
+   "rows": [
+    "base"
+   ]
+  }
+ ]
+}

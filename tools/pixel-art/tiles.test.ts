@@ -33,7 +33,8 @@ describe("office tiles", () => {
       facings.add(String(facing));
       assets.set(String(asset), facings);
     }
-    for (const [asset, facings] of assets) expect([...facings].sort(), asset).toEqual(["ne", "nw", "se", "sw"]);
+    // Half wall end pieces exist only on the sw and se edges, where resolve.ts uses them.
+    for (const [asset, facings] of assets) expect([...facings].sort(), asset).toEqual(/_end_[ncj][nvs]$/.test(asset) ? ["se", "sw"] : ["ne", "nw", "se", "sw"]);
   });
 
   it("rotates footprints and shows the back of a TV in NE and NW", () => {
@@ -47,7 +48,11 @@ describe("office tiles", () => {
   });
 
   it("turns partition edges with the art", () => {
-    for (const [name, edge] of [["half_wall_x_cream", "ne"], ["half_wall_y_cream", "nw"], ["half_wall_cream_ne", "sw"], ["half_wall_cream_nw", "se"]]) {
+    for (const [name, edge] of [
+      ["half_wall_x_cream", "ne"], ["half_wall_y_cream", "nw"], ["half_wall_cream_ne", "sw"], ["half_wall_cream_nw", "se"],
+      ["wall_corner_glazed_brick_sw", "ne,nw"], ["wall_corner_glazed_brick_se", "nw,sw"],
+      ["wall_corner_glazed_brick_ne", "sw,se"], ["wall_corner_glazed_brick_nw", "se,ne"],
+    ]) {
       expect(tiles.find((t) => t.name === name)?.props?.edges).toBe(edge);
     }
   });
@@ -135,7 +140,9 @@ describe("office tiles", () => {
         expect(t.footprint, t.name).toEqual(closed.footprint);
       }
     }
-    for (const t of tiles.slice(248)) if (t.name.startsWith("wall_")) expect(t.props?.blocks, t.name).toBe(true);
+    for (const t of tiles.slice(248)) {
+      if (t.name.startsWith("wall_") && !t.props?.door && !t.props?.wallFitting) expect(t.props?.blocks, t.name).toBe(true);
+    }
   });
 
   it("appends the department desk styles after the prompt-05 group, each with the dark workstation's screens", () => {
@@ -162,7 +169,7 @@ describe("office tiles", () => {
     expect(tiles.findIndex((t) => t.name === "room_door_x_research"), "after every desk tile").toBe(tiles.findIndex((t) => t.name === "workstation_review_nw") + 1);
     const byName = new Map(tiles.map((t) => [t.name, t]));
     const shut = tiles.filter((t) => typeof t.props?.open === "string");
-    expect(shut).toHaveLength(HALF_THEMES.length * 4 + 4); // each department's door and the entrance, in 4 facings
+    expect(shut).toHaveLength((HALF_THEMES.length + 50) * 4 + 4); // Department, expansion and entrance doors in four facings.
     for (const t of shut) {
       const open = byName.get(String(t.props!.open));
       expect(open, t.name).toBeDefined();
@@ -176,7 +183,8 @@ describe("office tiles", () => {
       }
     }
     // The side the door's wall is on turns with the art, like a half wall's blocked edge.
-    for (const [n, side] of [["room_door_x_qa", "ne"], ["room_door_y_qa", "nw"], ["room_door_qa_ne", "sw"], ["room_door_qa_nw", "se"], ["entrance_door", "ne"]]) {
+    for (const [n, side] of [["room_door_x_qa", "ne"], ["room_door_y_qa", "nw"], ["room_door_qa_ne", "sw"], ["room_door_qa_nw", "se"], ["entrance_door", "ne"],
+      ["wall_door_glazed_brick_sw", "ne"], ["wall_door_glazed_brick_se", "nw"], ["wall_door_glazed_brick_ne", "sw"], ["wall_door_glazed_brick_nw", "se"]]) {
       expect(byName.get(n)?.props?.door, n).toBe(side);
     }
   });

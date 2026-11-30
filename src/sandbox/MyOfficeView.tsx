@@ -10,6 +10,7 @@ import { useSandbox } from "./store";
 import { Toolbar } from "./Toolbar";
 import { pickTool, ToolDock, ToolHint } from "./ToolDock";
 import { markTourSeen, Tour, tourSeen } from "./Tour";
+import "./cursors.css";
 
 /**
  * The builder's window-wide keys (keys.ts): tools, asset tabs, rotate, put down, remove, save and the tour. Zoom keys
@@ -78,7 +79,7 @@ export function MyOfficeView({ liveLayout, onLayoutChange }: { liveLayout: strin
 
   return (
     // The toolbar shows only with an office open; without it the start page takes the whole view.
-    <main ref={root} aria-label="My Office" className={cn("relative grid min-h-0 min-w-0 overflow-hidden", open ? "grid-rows-[auto_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]")}>
+    <main ref={root} aria-label="My Office" className={cn("sandbox-cursors relative grid min-h-0 min-w-0 overflow-hidden", open ? "grid-rows-[auto_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]")}>
       <Toolbar files={files} onTour={() => setTour(true)} />
       {open ? (
         <div className="flex min-h-0 min-w-0">

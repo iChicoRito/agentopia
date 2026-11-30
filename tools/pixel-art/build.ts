@@ -1,4 +1,4 @@
-// Art build: `npm run art -- [command]`. Defaults to sample and assets; robots exports just the reference robots, default just the Default office map and preview, effects just My Office's smoke sheet.
+// Art build: `npm run art -- [command]`. Defaults to sample and assets.
 import { mkdirSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { sheet } from "./aseprite.ts";
@@ -7,6 +7,7 @@ import { DEEPSEEK } from "./character-deepseek.ts";
 import { GEMINI } from "./character-gemini.ts";
 import { ROBOT } from "./character-robot.ts";
 import { CFRAME, characterFrames, characterGrid, characterMeta, FACINGS, type Design } from "./characters.ts";
+import { cursorArt } from "./cursors.ts";
 import { effectFrames, popFrames, smokeFrames } from "./effects.ts";
 import { BACK_THEMES, chair, desk, HALF_THEMES, layer, monitor, woodFloor, type WallTheme } from "./furniture.ts";
 import { Grid } from "./grid.ts";
@@ -16,6 +17,7 @@ import { toScreen, type Origin } from "./iso.ts";
 import { FRAME, mascotFrames, mascotGrid } from "./mascot.ts";
 import { defaultSpec } from "./default.ts";
 import { officeSpec } from "./office.ts";
+import { officeSheetLayout, renderOfficeSheets } from "./office-sheets.ts";
 import { AGENT_RAMPS, C, outlineOf, PALETTE } from "./palette.ts";
 import { encodePng } from "./png.ts";
 import { referenceRobotSheets } from "./reference-robots.ts";
@@ -319,12 +321,24 @@ function robots(): void {
   }
 }
 
+function cursors(): void {
+  for (const [name, grid] of cursorArt()) writePng(`src/assets/cursors/${name}.png`, grid);
+}
+
+function officeSheets(tiles: TileSpec[] = officeTiles()): void {
+  const folder = "src/assets/office/sheets/";
+  const sheets = renderOfficeSheets(tiles);
+  for (const { grid, entry } of sheets) writePng(folder + entry.file, grid);
+  write(folder + "index.json", json({ ...officeSheetLayout, sheets: sheets.map(({ entry }) => entry) }));
+}
+
 function assets(): void {
   const tiles = officeTiles();
+  // This contact sheet documents the original collection of ten assets per category.
   const collection = tiles.filter(t => t.props?.category || t.props?.piece === "win" || t.props?.material);
-  const materials = collection.filter(t => t.props?.material);
+  const materials = collection.filter(t => t.props?.material).slice(0, 10);
   const groups = [materials, ...["win","seating","furniture","decor","equipment"].map(group =>
-    collection.filter(t => t.props?.category === group || t.props?.piece === group))];
+    collection.filter(t => t.props?.category === group || t.props?.piece === group).slice(0, 40))];
   const gallery = new Grid(6 * 4 * 38, 10 * 68);
   gallery.rect(0,0,gallery.width,gallery.height,C.void.base);
   groups.forEach((group,column) => {
@@ -337,6 +351,7 @@ function assets(): void {
   });
   writePng("docs/art/office-collection@2x.png",gallery.scale(2));
   const ts = tileset("office", "tiles.png", tiles);
+  officeSheets(tiles);
   write("src/assets/office/tiles.png", ts.png);
   write("src/assets/office/tiles.tsj", json(ts.tsj));
   const spec = officeSpec(tiles);
@@ -352,6 +367,7 @@ function assets(): void {
   write("src/assets/sprites/indicators.png", is.png);
   write("src/assets/sprites/indicators.json", json(is.json));
   effects();
+  cursors();
   // Characters other than Claude: one sheet each, wrapped into rows of 16 frames.
   for (const [name, d] of Object.entries(CHARACTERS)) {
     const c = characterFrames(d);
@@ -388,7 +404,9 @@ function assets(): void {
   writePng("src-tauri/icons/icon.png", appIcon(512));
 }
 
-const commands: Record<string, () => void> = { sample, assets, robots, effects, default: () => defaultOffice() };
+const commands: Record<string, () => void> = {
+  sample, assets, robots, effects, cursors, "office-sheets": officeSheets, default: () => defaultOffice(),
+};
 const cmd = process.argv[2];
 if (cmd && !commands[cmd]) {
   console.error(`unknown command ${cmd}; known: ${Object.keys(commands).join(", ")}`);

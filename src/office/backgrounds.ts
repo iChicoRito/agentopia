@@ -24,7 +24,17 @@ export type PatternId =
   | "rain"
   | "bubbles"
   | "confetti"
-  | "code";
+  | "code"
+  | "bricks"
+  | "triangles"
+  | "scales"
+  | "plaid"
+  | "metro"
+  | "terminal"
+  | "arcade"
+  | "grove"
+  | "skyline"
+  | "topography";
 export type TintId = "black" | "graphite" | "night" | "ocean" | "teal" | "forest" | "sage" | "sand" | "gold" | "ember" | "wine" | "rose" | "violet" | "plum";
 export type Motion = "still" | "slow" | "normal";
 
@@ -169,6 +179,169 @@ const HEX: readonly [number, number][] = [
 
 /** A 2:1 zigzag (the floor's slope), 4 px deep, repeating every 16 px. */
 const zig = (x: number) => Math.floor(Math.abs((x % 16) - 8) / 2);
+
+/** Which of the tile's four bricks (row by row, two per row) catch a glint on their top-left corner. */
+const BRICKS_LIT: readonly boolean[] = [true, false, false, true];
+
+/** Scale centres in one 32×16 tile: two rows 8 px apart, the second half a scale (8 px) over. */
+const SCALES_CENTRES: readonly [number, number][] = [
+  [0, 0],
+  [16, 0],
+  [8, 8],
+  [24, 8],
+];
+
+/** A pixel belongs to the lowest scale over it (lower rows overlap upper ones), so only each scale's top arc shows. */
+function scalesAt(x: number, y: number): number {
+  const px = x + 0.5;
+  const py = y + 0.5;
+  let front = -Infinity;
+  let dx = 0;
+  let dy = 0;
+  for (const [cx, cy] of SCALES_CENTRES) {
+    for (const oy of [-16, 0, 16]) {
+      const ex = mod(px - cx + 16, 32) - 16;
+      const ey = py - cy - oy;
+      if (ex * ex + ey * ey < 64 && cy + oy > front) {
+        front = cy + oy;
+        dx = ex;
+        dy = ey;
+      }
+    }
+  }
+  const d = Math.hypot(dx, dy);
+  if (dy >= 0 || d < 5) return 0;
+  if (d < 6.5) return 1;
+  // The rim catches the light on the upper left, about 30° to 60° above the scale's left side.
+  return d >= 7 && dx < 0 && -dy > -dx * 0.6 && -dy < -dx * 1.7 ? 3 : 2;
+}
+
+/** Station ticks [x, y], one art pixel beside a route; the second blinks off in frame 1. */
+const METRO_TICKS: readonly [number, number][] = [
+  [6, 17],
+  [11, 28],
+];
+
+/** Three lines of terminal output, 8 px apart: runs of text [start, end) after a 2 px margin, then the caret's x. */
+const TERMINAL_ROWS = (() => {
+  const r = seeded(61);
+  return Array.from({ length: 3 }, () => {
+    const end = 2 + 8 + Math.floor(r() * 17);
+    const runs: [number, number][] = [];
+    for (let x = 2; x < end; ) {
+      const stop = Math.min(x + 2 + Math.floor(r() * 5), end);
+      runs.push([x, stop]);
+      x = stop + 2;
+    }
+    return { runs, caret: end + 2 };
+  });
+})();
+
+/** Two poses of a 5×4 invader, row by row (0 empty, 2 body, 3 the eye): the legs step out, then in. */
+const ARCADE_POSES: readonly (readonly string[])[] = [
+  ["02020", "22322", "22222", "20002"],
+  ["02020", "22322", "22222", "02020"],
+];
+const ARCADE_INVADERS = (() => {
+  const r = seeded(67);
+  // 4 columns × 2 rows of 6×8 cells: four distinct cells, each creature dropped a few pixels down inside its cell.
+  const cells = Array.from({ length: 8 }, (_, i) => i);
+  return Array.from({ length: 4 }, () => {
+    const cell = cells.splice(Math.floor(r() * cells.length), 1)[0];
+    return { x: (cell % 4) * 6, y: Math.floor(cell / 4) * 8 + Math.floor(r() * 4) };
+  });
+})();
+
+/**
+ * Trees and bushes for the grove: one per cell of a 4×2 grid of 8×12 px cells, with one cell left empty, each moved a
+ * little at random so the grid does not show. Every shape keeps at least a pixel of ground inside its cell's edge.
+ */
+const GROVE = (() => {
+  const r = seeded(67);
+  const empty = Math.floor(r() * 8);
+  return Array.from({ length: 8 }, (_, i) => {
+    const tree = i % 3 !== 1;
+    const x = (i % 4) * 8 + (tree ? 3 + Math.floor(r() * 2) : 2 + Math.floor(r() * 4));
+    const y = Math.floor(i / 4) * 12 + (tree ? 3 + Math.floor(r() * 6) : 2 + Math.floor(r() * 8));
+    return { x, y, tree };
+  }).filter((_, i) => i !== empty);
+})();
+
+/** Buildings side by side [left x, width, height], the last one crossing the right edge into the first. */
+const SKYLINE_BUILDINGS: readonly [number, number, number][] = [
+  [6, 10, 10],
+  [16, 8, 14],
+  [24, 12, 20],
+  [36, 9, 12],
+  [45, 7, 16],
+  [52, 10, 9],
+  [62, 8, 19],
+];
+const SKYLINE_WINDOWS = (() => {
+  const r = seeded(67);
+  const list: { x: number; y: number; on: number; lit: boolean; flips: boolean }[] = [];
+  for (const [bx, bw, bh] of SKYLINE_BUILDINGS) {
+    for (let y = 26 - bh; y < 23; y += 3) {
+      for (let u = 2; u < bw - 2; u += 2) {
+        list.push({ x: mod(bx + u, 64), y, on: r() < 0.3 ? 3 : 2, lit: r() < 0.45, flips: false });
+      }
+    }
+  }
+  // Two lit windows that go dark in frame 1, and two dark ones that light up.
+  const lit = list.filter((w) => w.lit);
+  const dark = list.filter((w) => !w.lit);
+  for (const w of [lit[2], lit[lit.length - 3], dark[1], dark[dark.length - 2]]) w.flips = true;
+  return list;
+})();
+/** A building's body, its outline and rooftop line, or the sky above it. */
+function skylineAt(x: number, y: number): number {
+  for (const [bx, bw, bh] of SKYLINE_BUILDINGS) {
+    const u = mod(x - bx, 64);
+    if (u >= bw) continue;
+    const top = 24 - bh;
+    return y < top ? 0 : y === top || u === 0 || u === bw - 1 ? 2 : 1;
+  }
+  return 0;
+}
+
+/** Heights for the contour map: one broad hill and hollow plus two small ripples, every wave a whole number of cycles. */
+const TOPOGRAPHY_FIELD = Array.from({ length: 48 * 32 }, (_, i) => {
+  const u = (2 * Math.PI * (i % 48)) / 48;
+  const v = (2 * Math.PI * Math.floor(i / 48)) / 32;
+  const hill = Math.cos(u - 2.2) + 0.6 * Math.cos(v - 2.6);
+  // Gentle ripples only: a steeper field crosses its levels so often that the contours become noise.
+  return hill + 0.05 * Math.sin(2 * u + v + 0.6) + 0.025 * Math.sin(3 * u - 2 * v + 2.3);
+});
+/** How many of the four evenly spaced levels lie below each pixel's height (0 to 4). */
+const TOPOGRAPHY_BANDS = (() => {
+  const lo = Math.min(...TOPOGRAPHY_FIELD);
+  const hi = Math.max(...TOPOGRAPHY_FIELD);
+  return TOPOGRAPHY_FIELD.map((h) => Math.min(4, Math.floor((5 * (h - lo)) / (hi - lo))));
+})();
+const topographyBand = (x: number, y: number) => TOPOGRAPHY_BANDS[mod(y, 32) * 48 + mod(x, 48)];
+/** The level a contour crosses at a pixel, or -1: the line sits on the uphill side, where a neighbour is a band lower. */
+function topographyLevel(x: number, y: number): number {
+  const b = topographyBand(x, y);
+  const low = Math.min(topographyBand(x + 1, y), topographyBand(x - 1, y), topographyBand(x, y + 1), topographyBand(x, y - 1));
+  return low < b ? b - 1 : -1;
+}
+/** The steepest pixel on each of the two highest contours, by how much the height changes across its neighbours. */
+const TOPOGRAPHY_PEAKS = [2, 3].map((level) => {
+  let best = -1;
+  let at = -1;
+  for (let i = 0; i < 48 * 32; i++) {
+    const x = i % 48;
+    const y = Math.floor(i / 48);
+    if (topographyLevel(x, y) !== level) continue;
+    const h = (dx: number, dy: number) => TOPOGRAPHY_FIELD[mod(y + dy, 32) * 48 + mod(x + dx, 48)];
+    const slope = Math.hypot(h(1, 0) - h(-1, 0), h(0, 1) - h(0, -1));
+    if (slope > best) {
+      best = slope;
+      at = i;
+    }
+  }
+  return at;
+});
 
 export const PATTERNS: readonly Pattern[] = [
   {
@@ -411,6 +584,196 @@ export const PATTERNS: readonly Pattern[] = [
       });
       return px;
     },
+  },
+
+  {
+    // A running-bond brick wall: each brick a soft fill with a shaded bottom and right edge, a few with a glint.
+    id: "bricks",
+    label: "Bricks",
+    w: 32,
+    h: 16,
+    frames: 1,
+    fps: 0,
+    drift: [2, 0],
+    paint: () =>
+      tile(32, 16, (x, y) => {
+        const row = Math.floor(y / 8);
+        // Every other row sits half a brick over; mod carries the split brick across the tile's edge.
+        const u = mod(x - row * 8, 32);
+        const bx = u % 16;
+        const by = y % 8;
+        if (bx >= 14 || by >= 6) return 0;
+        if (bx === 0 && by === 0 && BRICKS_LIT[row * 2 + Math.floor(u / 16)]) return 3;
+        return bx === 13 || by === 5 ? 2 : 1;
+      }),
+  },
+  {
+    // Cells cut on the floor's 2:1 slant into right triangles, the up ones filled, bright where four corners meet.
+    id: "triangles",
+    label: "Triangles",
+    w: 32,
+    h: 16,
+    frames: 1,
+    fps: 0,
+    drift: [-2, -2],
+    paint: () =>
+      tile(32, 16, (x, y) => {
+        if (mod(x + 1, 16) < 2 && mod(y + 1, 8) < 2) return 3;
+        const k = mod(x, 16) - 2 * mod(y, 8);
+        return k === 0 || k === 1 ? 2 : k < 0 ? 1 : 0;
+      }),
+  },
+  {
+    // Overlapping fish scales in rows, each row half a scale over, every arc lit on its upper left.
+    id: "scales",
+    label: "Scales",
+    w: 32,
+    h: 16,
+    frames: 1,
+    fps: 0,
+    drift: [2, 0],
+    paint: () => tile(32, 16, scalesAt),
+  },
+  {
+    // A tartan: two wide bands crossing, darker where they overlap, each with a thin bright twill stripe, on a faint sett.
+    id: "plaid",
+    label: "Plaid",
+    w: 32,
+    h: 32,
+    frames: 1,
+    fps: 0,
+    drift: [3, 3],
+    paint: () =>
+      tile(32, 32, (x, y) => {
+        // The thin stripes skip every other pixel, like a twill weave, so the accent stays rare.
+        if ((x === 14 && y % 2 === 0) || (y === 14 && x % 2 === 1)) return 3;
+        const down = x >= 4 && x < 12;
+        const across = y >= 4 && y < 12;
+        if (down && across) return 2;
+        return down || across || x % 16 === 0 || y % 16 === 0 ? 1 : 0;
+      }),
+  },
+  {
+    // A subway map over faint city blocks: two routes, each with one bend, meet at a ring station that lights up.
+    id: "metro",
+    label: "Metro",
+    w: 32,
+    h: 32,
+    frames: 2,
+    fps: 2,
+    drift: [0, 0],
+    paint: (f) =>
+      tile(32, 32, (x, y) => {
+        const dx = Math.abs(x - 22);
+        const dy = Math.abs(y - 6);
+        if (dx <= 1 && dy <= 1) return dx + dy === 0 ? 0 : f === 0 ? 2 : 3;
+        if (METRO_TICKS.some(([tx, ty], i) => tx === x && ty === y && !(i === 1 && f === 1))) return 3;
+        const first = (y === 18 && x >= 2 && x <= 22) || (x === 22 && y >= 2 && y <= 18);
+        // The second route runs down through the bottom edge and on from the top into its bend.
+        const second = (x === 10 && mod(y - 24, 32) <= 14) || (y === 6 && x >= 10 && x <= 28);
+        if (first || second) return 2;
+        return x % 8 === 0 || y % 8 === 0 ? 1 : 0;
+      }),
+  },
+  {
+    // Lines of terminal output scrolling up on faint scanlines, a block caret at each line's end, one of them blinking.
+    id: "terminal",
+    label: "Terminal",
+    w: 32,
+    h: 24,
+    frames: 2,
+    fps: 2,
+    drift: [0, -2],
+    paint: (f) =>
+      tile(32, 24, (x, y) => {
+        const i = Math.floor(y / 8);
+        const row = TERMINAL_ROWS[i];
+        const k = y % 8;
+        // The middle line's caret is off in frame 1, so frame 0 shows three carets and frame 1 two.
+        const caretOn = f === 0 || i !== 1;
+        // The caret is the pattern's one bright thing: it reads as a cursor, and it shows at any tint.
+        if (caretOn && k >= 1 && k <= 6 && x >= row.caret && x < row.caret + 4) return 3;
+        if ((k === 4 || k === 5) && row.runs.some(([a, b]) => x >= a && x < b)) return 2;
+        return y % 2 === 1 ? 1 : 0;
+      }),
+  },
+  {
+    // Tiny one-eyed invaders scattered on a grid, stepping their legs in and out as they creep down.
+    id: "arcade",
+    label: "Arcade",
+    w: 24,
+    h: 16,
+    frames: 2,
+    fps: 2,
+    drift: [0, 2],
+    paint: (f) => {
+      const px = new Uint8Array(24 * 16);
+      for (const c of ARCADE_INVADERS) {
+        ARCADE_POSES[f].forEach((row, dy) => {
+          for (let dx = 0; dx < 5; dx++) {
+            if (row[dx] !== "0") px[mod(c.y + dy, 16) * 24 + mod(c.x + dx, 24)] = Number(row[dx]);
+          }
+        });
+      }
+      return px;
+    },
+  },
+  {
+    // Little trees and bushes seen from far above: round canopies with a lit leaf, and dark bushes between them.
+    id: "grove",
+    label: "Grove",
+    w: 32,
+    h: 24,
+    frames: 1,
+    fps: 0,
+    drift: [2, 0],
+    paint: () =>
+      tile(32, 24, (x, y) => {
+        for (const g of GROVE) {
+          const dx = x - g.x;
+          const dy = y - g.y;
+          if (!g.tree) {
+            if (dx >= 0 && dx <= 1 && dy >= 0 && dy <= 1) return 2;
+            continue;
+          }
+          const d = Math.max(Math.abs(dx), Math.abs(dy));
+          if (d <= 1) return dx === -1 && dy === -1 ? 3 : 1;
+          // The outline ring without its four corners, so the canopy reads round.
+          if (d === 2 && Math.abs(dx) + Math.abs(dy) < 4) return 2;
+        }
+        return 0;
+      }),
+  },
+  {
+    // A city skyline at night, two towers above the rest, a few windows going dark and others lighting up.
+    id: "skyline",
+    label: "Skyline",
+    w: 64,
+    h: 24,
+    frames: 2,
+    fps: 1,
+    drift: [4, 0],
+    paint: (f) => {
+      const px = tile(64, 24, skylineAt);
+      for (const w of SKYLINE_WINDOWS) if (w.lit !== (w.flips && f === 1)) px[w.y * 64 + w.x] = w.on;
+      return px;
+    },
+  },
+  {
+    // A contour map of gentle hills: four terrace lines, each shaded underneath, the two highest lit where steepest.
+    id: "topography",
+    label: "Topography",
+    w: 48,
+    h: 32,
+    frames: 1,
+    fps: 0,
+    drift: [3, 0],
+    paint: () =>
+      tile(48, 32, (x, y) => {
+        if (TOPOGRAPHY_PEAKS.includes(y * 48 + x)) return 3;
+        if (topographyLevel(x, y) >= 0) return 2;
+        return topographyLevel(x, y - 1) >= 0 ? 1 : 0;
+      }),
   },
 ];
 
