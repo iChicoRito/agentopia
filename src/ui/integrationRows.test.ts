@@ -3,9 +3,9 @@ import type { HookInfo, Integration } from "../ipc/backend";
 import { event, view } from "../test/fixtures";
 import { diffLines, hookRow, integrationRows } from "./integrationRows";
 
-const claude: Integration = { harness: "claude_code", found: ["C:\\Users\\u\\.claude"], monitoring: "passive", running: 2, lastEventMs: 1_000, hooks: null, verified: true, enabled: true };
-const codex: Integration = { harness: "codex", found: ["C:\\Users\\u\\.codex"], monitoring: "not_supported", running: 0, lastEventMs: null, hooks: null, verified: true, enabled: true };
-const gemini: Integration = { harness: "gemini_cli", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, verified: false, enabled: true };
+const claude: Integration = { harness: "claude_code", found: ["C:\\Users\\u\\.claude"], monitoring: "passive", running: 2, lastEventMs: 1_000, hooks: null, program: "C:\\Users\\u\\.claude\\local\\claude.exe", install: null, enabled: true };
+const codex: Integration = { harness: "codex", found: ["C:\\Users\\u\\.codex"], monitoring: "not_supported", running: 0, lastEventMs: null, hooks: null, program: null, install: null, enabled: true };
+const gemini: Integration = { harness: "gemini_cli", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, program: null, install: { command: "npm install -g @google/gemini-cli", needs: "npm" }, enabled: true };
 
 describe("integration rows", () => {
   test("rows list every harness with its monitoring", () => {
@@ -14,22 +14,37 @@ describe("integration rows", () => {
     expect(rows.map((r) => [r.name, r.installed, r.monitoring, r.liveAgents])).toEqual([
       ["Claude Code", true, "Reads its files: sessions, transcripts and running programs", 1],
       ["Codex", true, "Installed, not followed yet", 0],
-      ["Gemini CLI", false, "Untested (not installed on this computer)", 0],
+      ["Gemini CLI", false, "Not installed", 0],
     ]);
     expect(rows[0].running).toBe(2);
   });
 
   test("other tools: the watched program names, or how to send events", () => {
-    const other: Integration = { harness: "generic", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, verified: true, enabled: true };
+    const other: Integration = { harness: "generic", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, program: null, install: null, enabled: true };
     const none = integrationRows([other], [], [])[0];
     expect([none.name, none.installed, none.monitoring]).toEqual(["Other tools", true, "Updates sent through Agentopia's helper program. No programs watched."]);
-    const some = integrationRows([{ ...other, found: ["deepseek", "cmd-code"], running: 1 }], [], [])[0];
-    expect(some.monitoring).toBe("Updates sent through Agentopia's helper program. Seen running (estimated): deepseek, cmd-code");
+    const some = integrationRows([{ ...other, found: ["aider", "goose"], running: 1 }], [], [])[0];
+    expect(some.monitoring).toBe("Updates sent through Agentopia's helper program. Seen running (estimated): aider, goose");
   });
 
-  test("an unverified adapter says so even when its harness is found", () => {
-    const row = integrationRows([{ ...gemini, found: ["C:\\Users\\u\\.gemini\\tmp"] }], [], [])[0];
-    expect(row.monitoring).toBe("Reads its files (untested: built from the app's documentation, not tried on this computer)");
+  test("a missing harness exposes its install info", () => {
+    const row = integrationRows([gemini], [], [])[0];
+    expect(row.installed).toBe(false);
+    expect(row.program).toBeNull();
+    expect(row.install).toEqual({ command: "npm install -g @google/gemini-cli", needs: "npm" });
+  });
+
+  test("a program path counts as installed even with no folders found", () => {
+    const row = integrationRows([{ ...claude, found: [], program: "C:\\Users\\u\\.claude\\local\\claude.exe" }], [], [])[0];
+    expect(row.installed).toBe(true);
+    expect(row.monitoring).toBe("Reads its files: sessions, transcripts and running programs");
+  });
+
+  test("other tools stays installed with no install info", () => {
+    const other: Integration = { harness: "generic", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, program: null, install: null, enabled: true };
+    const row = integrationRows([other], [], [])[0];
+    expect(row.installed).toBe(true);
+    expect(row.install).toBeNull();
   });
 
   test("last seen uses the newer of status and feed", () => {

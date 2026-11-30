@@ -122,6 +122,14 @@ describe("edit and delete from the start page", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
+  it("removes the file and never writes the setting when the layout is a built-in value", async () => {
+    backend.loadSettings.mockResolvedValue(settings("default"));
+    await deleteSavedOffice("Lab", reload);
+    expect(backend.saveSettings).not.toHaveBeenCalled();
+    expect(backend.deleteOffice).toHaveBeenCalledWith("Lab");
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it("renames the file, writes the edited office under the new name, and moves the setting with it", async () => {
     backend.loadSettings.mockResolvedValue(settings("@office:Lab"));
     await updateSavedOffice("Lab", { ...newOffice("Studio", 12, 12, "lab") }, reload);

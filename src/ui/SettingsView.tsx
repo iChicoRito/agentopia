@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { Alert } from "../components/ui/alert";
-import { Button } from "../components/ui/button";
-import { Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Switch } from "../components/ui/switch";
-import { listLayouts, listOffices, loadSettings, OFFICE_LAYOUT_PREFIX, openLayoutsFolder, saveSettings, type AppSettings } from "../ipc/backend";
-import { BellIcon, DatabaseIcon, FolderOpenIcon, InfoIcon, MapIcon, PaletteIcon, PowerIcon } from "./icons";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { loadSettings, saveSettings, type AppSettings } from "../ipc/backend";
+import { BellIcon, DatabaseIcon, PaletteIcon, PowerIcon } from "./icons";
 import { PageHeader, SectionCard, SettingRow } from "./Page";
 
 /** The color theme choice; "system" follows Windows' app mode. Kept in localStorage `appearance.theme`. */
@@ -21,22 +21,14 @@ const THEMES: { id: Theme; label: string }[] = [
 const RETENTION_DAYS = [7, 30, 90];
 
 /** Application preferences. Each change is saved at once; the backend returns what is in effect. */
-export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange }: {
+export function SettingsView({ theme, onThemeChange }: {
   theme: Theme;
   onThemeChange(theme: Theme): void;
-  layoutError: string | null;
-  onLayoutChange(): void;
 }) {
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [layouts, setLayouts] = useState<string[]>([]);
-  /** Offices saved from My Office (ADR-0017): a layout too, once their five rooms are marked. */
-  const [offices, setOffices] = useState<string[]>([]);
-  const refreshLayouts = () =>
-    Promise.all([listLayouts().then(setLayouts), listOffices().then(setOffices)]).catch((e) => setError(String(e)));
   useEffect(() => {
     loadSettings().then(setSettings, (e) => setError(String(e)));
-    refreshLayouts();
   }, []);
   const save = (next: AppSettings) => {
     setError(null);
@@ -45,27 +37,21 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
 
   return (
     <main className="min-h-0 min-w-0 overflow-y-auto px-6 py-5" aria-label="Settings">
-      <div className="grid gap-4">
-        <PageHeader title="Settings" description="Each change is saved at once." />
-        <SectionCard icon={PaletteIcon} title="Appearance" description="How Agentopia looks on this computer.">
-          <fieldset className="px-4 py-4">
-            <legend className="sr-only">Color theme</legend>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
-              {THEMES.map((t) => (
-                <ThemeCard key={t.id} theme={t.id} label={t.label} checked={theme === t.id} onSelect={() => onThemeChange(t.id)} />
-              ))}
-            </div>
-          </fieldset>
-        </SectionCard>
+      <PageHeader title="Settings" description="Each change is saved at once." />
+      <Tabs defaultValue="general">
+        <TabsList activateOnFocus>
+          <TabsTrigger value="general">General</TabsTrigger>
+          <TabsTrigger value="appearance">Appearance</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="data">Data &amp; History</TabsTrigger>
+        </TabsList>
         {error && (
           <Alert variant="destructive" className="wrap-anywhere">
             {error}
           </Alert>
         )}
-        {!settings ? (
-          !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
-        ) : (
-          <>
+        <TabsContent value="general">
+          {settings ? (
             <SectionCard icon={PowerIcon} title="General">
               <SwitchRow
                 checked={settings.autostart}
@@ -74,6 +60,24 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
                 hint="It starts in the tray and follows your agents from the moment you sign in."
               />
             </SectionCard>
+          ) : (
+            !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
+          )}
+        </TabsContent>
+        <TabsContent value="appearance">
+          <SectionCard icon={PaletteIcon} title="Appearance" description="How Agentopia looks on this computer.">
+            <fieldset className="px-4 py-4">
+              <legend className="sr-only">Color theme</legend>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
+                {THEMES.map((t) => (
+                  <ThemeCard key={t.id} theme={t.id} label={t.label} checked={theme === t.id} onSelect={() => onThemeChange(t.id)} />
+                ))}
+              </div>
+            </fieldset>
+          </SectionCard>
+        </TabsContent>
+        <TabsContent value="notifications">
+          {settings ? (
             <SectionCard
               icon={BellIcon}
               title="Notifications"
@@ -83,78 +87,12 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
               <SwitchRow checked={settings.notifyError} onChange={(notifyError) => save({ ...settings, notifyError })} label="An action fails" />
               <SwitchRow checked={settings.notifyCompleted} onChange={(notifyCompleted) => save({ ...settings, notifyCompleted })} label="A lead agent finishes its reply" />
             </SectionCard>
-            <SectionCard icon={MapIcon} title="Office layout" description="The map the office is drawn from.">
-              <SettingRow label="Layout" htmlFor="office-layout">
-                <Select
-                  value={settings.layout}
-                  items={[
-                    { value: "default", label: "Default" },
-                    { value: "@builtin", label: "Built-in office" },
-                    ...layouts.map((name) => ({ value: name, label: name })),
-                    ...offices.map((name) => ({ value: OFFICE_LAYOUT_PREFIX + name, label: name })),
-                  ]}
-                  onOpenChange={(open) => open && void refreshLayouts()}
-                  onValueChange={(layout) => layout && void save({ ...settings, layout }).then(onLayoutChange)}
-                >
-                  <SelectTrigger id="office-layout" className="w-52 max-w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="default">Default</SelectItem>
-                      <SelectItem value="@builtin">Built-in office</SelectItem>
-                    </SelectGroup>
-                    {layouts.length > 0 && (
-                      <>
-                        <SelectSeparator />
-                        <SelectGroup>
-                          <SelectGroupLabel>Layouts folder</SelectGroupLabel>
-                          {layouts.map((name) => (
-                            <SelectItem key={name} value={name}>
-                              {name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </>
-                    )}
-                    {offices.length > 0 && (
-                      <>
-                        <SelectSeparator />
-                        <SelectGroup>
-                          <SelectGroupLabel>My offices</SelectGroupLabel>
-                          {offices.map((name) => (
-                            <SelectItem key={name} value={OFFICE_LAYOUT_PREFIX + name}>
-                              {name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </>
-                    )}
-                  </SelectContent>
-                </Select>
-                <Button variant="outline" size="sm" type="button" onClick={() => void openLayoutsFolder().then(refreshLayouts, (e) => setError(String(e)))}>
-                  <FolderOpenIcon aria-hidden />
-                  Open layouts folder
-                </Button>
-              </SettingRow>
-              <div className="px-4 py-3">
-                <div className="flex gap-2.5 rounded-lg bg-muted/70 px-3 py-2.5 text-sm text-muted-foreground">
-                  <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  <p>
-                    A layout is a map file made in the Tiled editor, kept in that folder. Start from <code className="rounded bg-background px-1 font-mono text-xs text-foreground">default-office.tmj</code> or <code className="rounded bg-background px-1 font-mono text-xs text-foreground">built-in-office.tmj</code> (they use the office's own tiles), keep the five required areas (Reception, Engineering, Meeting room, Library, Lounge) and their seats and spots, and save it under a new name. The other rooms are optional, and a missing one falls back to a room the map has.
-                  </p>
-                </div>
-                <div className="mt-2 flex gap-2.5 rounded-lg bg-muted/70 px-3 py-2.5 text-sm text-muted-foreground">
-                  <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  <p>Offices you build in My Office are listed under My offices. Mark their five rooms there first, then pick one here or use its "Use as live office" button.</p>
-                </div>
-                {layoutError && (
-                  <Alert className="mt-3 border-attention bg-attention-panel wrap-anywhere text-attention">
-                    {layoutError}. The Default office is shown.
-                  </Alert>
-                )}
-              </div>
-            </SectionCard>
+          ) : (
+            !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
+          )}
+        </TabsContent>
+        <TabsContent value="data">
+          {settings ? (
             <SectionCard icon={DatabaseIcon} title="History">
               <SettingRow label="Keep activity for" htmlFor="retention-days" hint={<span id="retention-help">Older events, and the sessions and agents left without them, are removed every hour.</span>}>
                 <Select
@@ -175,9 +113,11 @@ export function SettingsView({ theme, onThemeChange, layoutError, onLayoutChange
                 </Select>
               </SettingRow>
             </SectionCard>
-          </>
-        )}
-      </div>
+          ) : (
+            !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
+          )}
+        </TabsContent>
+      </Tabs>
     </main>
   );
 }

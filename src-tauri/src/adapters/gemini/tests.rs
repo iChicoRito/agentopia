@@ -1,6 +1,6 @@
 //! The Gemini CLI adapter through the whole pipeline: temp `~/.gemini/tmp`, synthetic chat files
-//! shaped like Gemini CLI's source (`chatRecordingService.ts`), fake processes. Unverified: Gemini
-//! CLI is not installed on this computer.
+//! shaped like Gemini CLI's source (`chatRecordingService.ts`), fake processes. Built from the
+//! harness's source; not yet run against a live Gemini CLI.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};

@@ -91,6 +91,7 @@ pub fn run() {
             commands::get_monitor_status,
             commands::preview_hooks,
             commands::apply_hooks,
+            commands::install_harness,
             commands::set_generic_signatures,
             commands::set_integration_enabled,
             commands::set_compact,

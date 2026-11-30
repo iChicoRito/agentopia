@@ -4,16 +4,16 @@ import { cn } from "cn";
 import { Button } from "../components/ui/button";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "../components/ui/context-menu";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
-import { listOffices, OFFICE_LAYOUT_PREFIX, readOffice } from "../ipc/backend";
+import { listOffices, OFFICE_LAYOUT_PREFIX, readLayout, readOffice } from "../ipc/backend";
 import { DEFAULT_TSJ, parseLayout } from "../office/layout";
 import { PlusIcon } from "../ui/icons";
 import { fromTmj } from "./format";
 import { OfficeThumb } from "./OfficeThumb";
+import type { Drawable } from "./picture";
 import { OFFICE_TYPES } from "./presets";
-import type { OfficeDoc } from "./types";
 
-/** A saved office as its card shows it: the picture and whether agents can work in it, or why it cannot be opened. */
-type Saved = { doc: OfficeDoc; ready: boolean } | { errors: string[] };
+/** An office as its card shows it: the picture, whether agents can work in it and its size line, or why it cannot be opened. */
+type Saved = { map: Drawable; ready: boolean; line: string } | { errors: string[] };
 
 /**
  * Files read for the cards. Cleared each time a list of cards appears (the picker opens, the start page mounts), so a
@@ -31,8 +31,10 @@ function readSaved(name: string): Promise<Saved> {
       (text): Saved => {
         const parsed = fromTmj(text);
         if ("errors" in parsed) return { errors: parsed.errors };
-        // The live office's own check, so "Ready for agents" means what Settings will accept.
-        return { doc: parsed.doc, ready: "map" in parseLayout(text, DEFAULT_TSJ) };
+        const doc = parsed.doc;
+        const type = OFFICE_TYPES.find((t) => t.id === doc.officeType)?.label ?? doc.officeType;
+        // The live office's own check, so "Ready for agents" means what the live office will accept.
+        return { map: doc, ready: "map" in parseLayout(text, DEFAULT_TSJ), line: `${doc.width} × ${doc.height} · ${type}` };
       },
       (e): Saved => ({ errors: [String(e)] }),
     );
@@ -78,16 +80,15 @@ function Badge({ tone, children }: { tone: "live" | "ready" | "bad"; children: R
 }
 
 /** What every office card shows: the picture with its badges, then the name, size and type (or why it cannot be read). */
-function CardFace({ name, saved, live }: { name: string; saved: Saved | null; live: boolean }) {
-  const doc = saved && "doc" in saved ? saved.doc : null;
-  const type = doc ? (OFFICE_TYPES.find((t) => t.id === doc.officeType)?.label ?? doc.officeType) : null;
+function CardFace({ name, saved, live, extra }: { name: string; saved: Saved | null; live: boolean; extra?: ReactNode }) {
+  const map = saved && "map" in saved ? saved.map : null;
   return (
     <>
       <span className="relative block aspect-[16/10] bg-office-backdrop">
         {saved === null ? (
           <span aria-hidden className="absolute inset-3 animate-pulse rounded-lg bg-white/5" />
-        ) : doc ? (
-          <OfficeThumb map={doc} className="absolute inset-2" />
+        ) : map ? (
+          <OfficeThumb map={map} className="absolute inset-2" />
         ) : (
           <span className="absolute inset-0 grid place-items-center text-amber-300">
             <TriangleAlert aria-hidden className="size-6" />
@@ -95,7 +96,8 @@ function CardFace({ name, saved, live }: { name: string; saved: Saved | null; li
         )}
         <span className="absolute top-2 left-2 flex flex-wrap gap-1">
           {live && <Badge tone="live">Live</Badge>}
-          {saved && "doc" in saved && saved.ready && !live && <Badge tone="ready">Ready for agents</Badge>}
+          {extra}
+          {saved && "map" in saved && saved.ready && !live && <Badge tone="ready">Ready for agents</Badge>}
           {saved && "errors" in saved && <Badge tone="bad">Can't open</Badge>}
         </span>
       </span>
@@ -104,7 +106,7 @@ function CardFace({ name, saved, live }: { name: string; saved: Saved | null; li
           {name}
         </span>
         <span className="truncate text-xs text-muted-foreground tabular-nums" title={saved && "errors" in saved ? saved.errors.join("\n") : undefined}>
-          {doc ? `${doc.width} × ${doc.height} · ${type}` : saved && "errors" in saved ? saved.errors[0] : "Reading…"}
+          {saved === null ? "Reading…" : "map" in saved ? saved.line : saved.errors[0]}
         </span>
       </span>
     </>
@@ -112,6 +114,43 @@ function CardFace({ name, saved, live }: { name: string; saved: Saved | null; li
 }
 
 const CARD = "group flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow,translate]";
+
+const USE_CARD = cn(CARD, "border-border text-left outline-none hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-lg hover:shadow-black/20 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60");
+
+/** A built-in office on the start page: one click makes it the live office. The app never edits or deletes it. */
+export function BuiltinTile({ name, map, live, disabled, onUse }: { name: string; map: Drawable; live: boolean; disabled?: boolean; onUse(): void }) {
+  return (
+    <button type="button" onClick={onUse} disabled={disabled} aria-label={`Use ${name}`} className={USE_CARD}>
+      {/* ready: false: a built-in office is always usable, so it shows no "Ready for agents" badge. */}
+      <CardFace name={name} saved={{ map, ready: false, line: `${map.width} × ${map.height}` }} live={live} extra={<Badge tone="ready">Built-in</Badge>} />
+    </button>
+  );
+}
+
+/** A layout from the layouts folder: one click makes it the live office. The app never edits or deletes it. */
+export function LayoutTile({ name, live, disabled, onUse }: { name: string; live: boolean; disabled?: boolean; onUse(): void }) {
+  const [saved, setSaved] = useState<Saved | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setSaved(null);
+    readLayout(name).then(
+      (text) => {
+        if (!alive) return;
+        const parsed = parseLayout(text, DEFAULT_TSJ);
+        setSaved("map" in parsed ? { map: parsed.map, ready: true, line: `${parsed.map.width} × ${parsed.map.height}` } : { errors: parsed.errors });
+      },
+      (e) => alive && setSaved({ errors: [String(e)] }),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [name]);
+  return (
+    <button type="button" onClick={onUse} disabled={disabled} aria-label={`Use ${name}`} className={USE_CARD}>
+      <CardFace name={name} saved={saved} live={live} />
+    </button>
+  );
+}
 
 /** A saved office on the start page: one click opens it; a right-click (or the Menu key) offers Edit and Delete. */
 export function OfficeTile({ name, live, onOpen, onEdit, onDelete, disabled }: {
@@ -143,7 +182,7 @@ export function OfficeTile({ name, live, onOpen, onEdit, onDelete, disabled }: {
       >
         <CardFace name={name} saved={saved} live={live} />
       </ContextMenuTrigger>
-      <ContextMenuContent aria-label={`${name} actions`} className="sandbox-cursors">
+      <ContextMenuContent aria-label={`${name} actions`}>
         {/* A file that cannot be read has nothing to edit; it can still be deleted. */}
         <ContextMenuItem onClick={onEdit} disabled={disabled || (saved !== null && "errors" in saved)}>
           <SquarePen aria-hidden />
@@ -230,7 +269,7 @@ export function OfficePicker({ open, onOpenChange, onOpen, onNew, liveLayout, bu
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-label="Open a saved office" className="sandbox-cursors max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] grid-rows-[auto_minmax(0,1fr)_auto]">
+      <DialogContent aria-label="Open a saved office" className="max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] grid-rows-[auto_minmax(0,1fr)_auto]">
         <div className="grid gap-1">
           <DialogTitle>Open office</DialogTitle>
           <DialogDescription>

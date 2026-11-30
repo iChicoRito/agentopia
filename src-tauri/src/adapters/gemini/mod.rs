@@ -1,6 +1,5 @@
-//! Gemini CLI adapter, **unverified**: Gemini CLI is not installed on this computer, so it is built
-//! from Gemini CLI's source (`chatRecordingService.ts`, `chatRecordingTypes.ts`) and synthetic
-//! fixtures only.
+//! Gemini CLI adapter, built from Gemini CLI's source (`chatRecordingService.ts`,
+//! `chatRecordingTypes.ts`) and synthetic fixtures; it has not been run against a live Gemini CLI.
 //!
 //! Gemini CLI appends each session to `~/.gemini/tmp/<project hash>/chats/session-<time>-<id8>.jsonl`;
 //! a subagent's file is `chats/<parent session id>/<its session id>.jsonl`. The first line is a

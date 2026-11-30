@@ -6,6 +6,7 @@ import { Switch } from "../components/ui/switch";
 import { cn } from "cn";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import {
+  installHarness,
   setGenericSignatures,
   setIntegrationEnabled,
   type HookAction,
@@ -30,7 +31,7 @@ const ACTION_LABEL = {
 
 /** The one-word status of a provider, with its colour. */
 function providerStatus(r: IntegrationRow): { label: string; dot: string; text: string } {
-  if (!r.installed) return { label: r.verified ? "Not installed" : "Untested", dot: "bg-muted-foreground/50", text: "text-muted-foreground" };
+  if (!r.installed) return { label: "Not installed", dot: "bg-muted-foreground/50", text: "text-muted-foreground" };
   if (!r.enabled) return { label: "Paused", dot: "bg-muted-foreground", text: "text-muted-foreground" };
   return { label: "Following", dot: "bg-positive", text: "text-positive" };
 }
@@ -76,56 +77,61 @@ export function Integrations({
   );
   const followed = rows.filter((r) => r.installed && r.enabled).length;
   const liveAgents = rows.reduce((n, r) => n + r.liveAgents, 0);
+  const foundApps = rows.filter((r) => r.harness !== "generic" && r.installed).length;
+  const onThisComputer = rows.filter((r) => r.installed);
+  const notInstalled = rows.filter((r) => !r.installed);
 
   return (
     <main className="min-h-0 min-w-0 overflow-y-auto px-6 py-5" aria-label="Integrations">
       <div>
         <PageHeader
           title="Integrations"
-          description={status ? `${followed} ${followed === 1 ? "app" : "apps"} followed · ${liveAgents} live ${liveAgents === 1 ? "agent" : "agents"}` : "The coding apps Agentopia follows."}
+          description={status ? `${foundApps} of 4 coding apps found on this computer · ${followed} ${followed === 1 ? "app" : "apps"} followed · ${liveAgents} live ${liveAgents === 1 ? "agent" : "agents"}` : "The coding apps Agentopia follows."}
         />
         {!status && (
           <Alert role="status" className="text-sm text-muted-foreground wrap-anywhere">Starting to watch…</Alert>
         )}
-        <ul className="grid gap-3">
-          {rows.map((r) => {
-            const st = providerStatus(r);
-            const hooks = r.installed ? hookRow(r.hooks, now, r.harness) : null;
-            return (
-              <li key={r.harness} className="min-w-0">
-                <Card className={cn("gap-0 py-0", !r.installed && "bg-card/60")}>
-                  <div className="flex items-center gap-3 px-4 py-3">
-                    <span
-                      aria-hidden
-                      className={cn("grid size-9 shrink-0 place-items-center rounded-lg border text-sm font-semibold", r.installed ? "bg-muted text-foreground" : "text-muted-foreground")}
-                    >
-                      {r.name.charAt(0)}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <h3 className={cn("text-base font-semibold", r.installed ? "text-foreground" : "text-muted-foreground")}>{r.name}</h3>
-                        <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 text-[11px] leading-5 font-medium", st.text)}>
-                          <StatusDot className={st.dot} />
-                          {st.label}
+        {onThisComputer.length > 0 && (
+          <section>
+            <h3 className="mb-2 text-xs font-medium text-muted-foreground">On this computer</h3>
+            <ul className="grid gap-3">
+              {onThisComputer.map((r) => {
+                const st = providerStatus(r);
+                const hooks = hookRow(r.hooks, now, r.harness);
+                const paths = [...new Set(r.program ? [r.program, ...r.found] : r.found)];
+                return (
+                  <li key={r.harness} className="min-w-0">
+                    <Card className="gap-0 py-0">
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <span
+                          aria-hidden
+                          className="grid size-9 shrink-0 place-items-center rounded-lg border bg-muted text-sm font-semibold text-foreground"
+                        >
+                          {r.name.charAt(0)}
                         </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <h3 className="text-base font-semibold text-foreground">{r.name}</h3>
+                            <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 text-[11px] leading-5 font-medium", st.text)}>
+                              <StatusDot className={st.dot} />
+                              {st.label}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-sm text-muted-foreground">{r.monitoring}</p>
+                        </div>
+                        <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-foreground">
+                          Follow
+                          <Switch
+                            checked={r.enabled}
+                            onCheckedChange={(checked) => {
+                              setIntegrationEnabled(r.harness, checked).then(
+                                onHooksChanged,
+                                onHooksChanged,
+                              );
+                            }}
+                          />
+                        </label>
                       </div>
-                      <p className="mt-0.5 text-sm text-muted-foreground">{r.monitoring}</p>
-                    </div>
-                    <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-foreground">
-                      Follow
-                      <Switch
-                        checked={r.enabled}
-                        onCheckedChange={(checked) => {
-                          setIntegrationEnabled(r.harness, checked).then(
-                            onHooksChanged,
-                            onHooksChanged,
-                          );
-                        }}
-                      />
-                    </label>
-                  </div>
-                  {r.installed && (
-                    <>
                       <div className="grid grid-cols-1 border-t sm:grid-cols-3 sm:divide-x">
                         <Stat icon={ProcessIcon} label="Running">
                           {r.running === 1 ? "1 process" : `${r.running} processes`}
@@ -147,12 +153,18 @@ export function Integrations({
                         ) : (
                           <Block label="Found on this computer">
                             <ul className="rounded-md bg-muted/70 px-2.5 py-1.5">
-                              {r.found.map((path) => (
+                              {paths.map((path) => (
                                 <li key={path} className="font-mono text-xs leading-5 break-all text-foreground">
                                   {path}
                                 </li>
                               ))}
                             </ul>
+                          </Block>
+                        )}
+                        {r.install && (
+                          <Block label="Install">
+                            <p className="mb-2 text-sm text-muted-foreground">The {r.name} command was not found on this computer.</p>
+                            <InstallBlock row={r} onChanged={onHooksChanged} />
                           </Block>
                         )}
                         {hooks && (
@@ -180,26 +192,111 @@ export function Integrations({
                           </Block>
                         )}
                       </div>
-                    </>
-                  )}
-                  {setup?.harness === r.harness && (
-                    <HookSetup
-                      harness={r.harness}
-                      name={r.name}
-                      action={setup.action}
-                      onDone={(applied) => {
-                        setSetup(null);
-                        if (applied) onHooksChanged();
-                      }}
-                    />
-                  )}
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+                      {setup?.harness === r.harness && (
+                        <HookSetup
+                          harness={r.harness}
+                          name={r.name}
+                          action={setup.action}
+                          onDone={(applied) => {
+                            setSetup(null);
+                            if (applied) onHooksChanged();
+                          }}
+                        />
+                      )}
+                    </Card>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {notInstalled.length > 0 && (
+          <section className="mt-5">
+            <h3 className="mb-2 text-xs font-medium text-muted-foreground">Not installed</h3>
+            <ul className="grid gap-3">
+              {notInstalled.map((r) => (
+                <li key={r.harness} className="min-w-0">
+                  <MissingHarnessCard row={r} onChanged={onHooksChanged} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </main>
+  );
+}
+
+/** A coding app that is not on this computer, with its official install command. */
+function MissingHarnessCard({ row, onChanged }: { row: IntegrationRow; onChanged: () => void }) {
+  return (
+    <Card className="gap-0 bg-card/60 py-0">
+      <div className="flex items-center gap-3 px-4 py-3">
+        <span
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-lg border text-sm font-semibold text-muted-foreground"
+        >
+          {row.name.charAt(0)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-semibold text-muted-foreground">{row.name}</h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">Not on this computer.</p>
+        </div>
+      </div>
+      {row.install && (
+        <div className="border-t px-4 py-3">
+          <InstallBlock row={row} onChanged={onChanged} />
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** The official install command and its Install button, for a harness whose CLI is missing. */
+function InstallBlock({ row, onChanged }: { row: IntegrationRow; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [launched, setLaunched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const install = row.install;
+  if (!install) return null;
+  const needsFirst = install.needs;
+  const run = () => {
+    setBusy(true);
+    setError(null);
+    installHarness(row.harness)
+      .then(() => {
+        setLaunched(true);
+        onChanged();
+      })
+      .catch((e) => setError(String(e)))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="grid gap-3">
+      <Block label="Install command">
+        <ul className="rounded-md bg-muted/70 px-2.5 py-1.5">
+          <li className="font-mono text-xs leading-5 break-all whitespace-pre-wrap text-foreground">
+            {install.command}
+          </li>
+        </ul>
+      </Block>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Button size="sm" disabled={busy || needsFirst !== null} onClick={run}>
+          {busy ? "Installing…" : launched ? "Install again" : "Install"}
+        </Button>
+        {needsFirst !== null && (
+          <span className="text-sm text-muted-foreground">Needs Node.js first: https://nodejs.org</span>
+        )}
+        {launched && (
+          <span role="status" className="text-sm text-foreground">Installing in a separate window. This page updates when it finishes.</span>
+        )}
+      </div>
+      {error && (
+        <Alert variant="destructive" className="text-sm wrap-anywhere">
+          {error}
+        </Alert>
+      )}
+    </div>
   );
 }
 
@@ -258,7 +355,7 @@ function SignatureEditor({
       <Input
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="program names, e.g. deepseek, cmd-code"
+        placeholder="program names, e.g. aider, goose"
         aria-label="Program names to watch, separated by commas"
         className="min-w-0 flex-1 font-mono text-xs"
       />

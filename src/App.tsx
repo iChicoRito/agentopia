@@ -46,9 +46,9 @@ function useMonitorStatus(): [MonitorStatus | null, () => void] {
 }
 
 /**
- * The office map chosen in Settings: the Default office, the Built-in office, a checked custom layout, or an office
- * saved from My Office (`@office:<name>`, ADR-0017), with the reason when one failed. `key` changes with every load,
- * so a re-saved office of the same name is drawn again (the office scene reads its map once).
+ * The office map chosen on the My Office page: the Default office, the Built-in office, a checked custom layout, or
+ * an office saved from My Office (`@office:<name>`, ADR-0017), with the reason when one failed. `key` changes with
+ * every load, so a re-saved office of the same name is drawn again (the office scene reads its map once).
  */
 function useOfficeLayout(): { map: OfficeMap; name: string; key: string; error: string | null; reload(): void } {
   const [state, setState] = useState<{ map: OfficeMap; name: string; error: string | null; load: number }>({ map: DEFAULT_MAP, name: "default", error: null, load: 0 });
@@ -248,9 +248,9 @@ function App() {
                 {!compact && <AgentDetails />}
               </div>
               {!compact && view === "integrations" && <Integrations status={status} onHooksChanged={reloadStatus} />}
-              {!compact && view === "settings" && <SettingsView theme={theme} onThemeChange={changeTheme} layoutError={layout.error} onLayoutChange={layout.reload} />}
+              {!compact && view === "settings" && <SettingsView theme={theme} onThemeChange={changeTheme} />}
               {!compact && view === "history" && <HistoryView onReplay={startReplay} busyKey={replayLoading} replayError={replayError} />}
-              {!compact && view === "myoffice" && <MyOfficeView liveLayout={layout.name} onLayoutChange={layout.reload} />}
+              {!compact && view === "myoffice" && <MyOfficeView liveLayout={layout.name} layoutError={layout.error} onLayoutChange={layout.reload} />}
             </div>
             {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
           </div>
