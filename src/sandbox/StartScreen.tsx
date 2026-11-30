@@ -4,6 +4,7 @@ import { Button } from "../components/ui/button";
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "../components/ui/dialog";
 import { listLayouts, listOffices, OFFICE_LAYOUT_PREFIX, openLayoutsFolder } from "../ipc/backend";
 import { BUILTIN_MAP, DEFAULT_MAP } from "../office/layout";
+import { playSandbox } from "../sound/sandbox";
 import { PageHeader } from "../ui/Page";
 import { NewOfficeDialog, type EditTarget } from "./NewOfficeDialog";
 import { setLayout, type OfficeFiles } from "./OfficeFiles";
@@ -68,7 +69,10 @@ export function StartScreen({ files, liveLayout, layoutError, onLayoutChange }: 
         setEditing({ name, office });
         setEditOpen(true);
       },
-      (e) => setFailure(`“${name}” cannot be edited: ${message(e)}`),
+      (e) => {
+        playSandbox("error");
+        setFailure(`“${name}” cannot be edited: ${message(e)}`);
+      },
     );
   };
 
@@ -80,8 +84,14 @@ export function StartScreen({ files, liveLayout, layoutError, onLayoutChange }: 
     files
       .deleteSaved(name)
       .then(
-        () => setVersion((v) => v + 1),
-        (e) => setFailure(`“${name}” could not be deleted: ${message(e)}`),
+        () => {
+          playSandbox("office-delete");
+          setVersion((v) => v + 1);
+        },
+        (e) => {
+          playSandbox("error");
+          setFailure(`“${name}” could not be deleted: ${message(e)}`);
+        },
       )
       .finally(() => {
         setRemoving(false);
@@ -95,15 +105,24 @@ export function StartScreen({ files, liveLayout, layoutError, onLayoutChange }: 
     setSwitching(true);
     setFailure(null);
     setLayout(layout, onLayoutChange)
-      .catch((e) => setFailure(`The office could not be switched: ${message(e)}`))
+      .catch((e) => {
+        playSandbox("error");
+        setFailure(`The office could not be switched: ${message(e)}`);
+      })
       .finally(() => setSwitching(false));
   };
 
   const openFolder = () => {
     setFailure(null);
     openLayoutsFolder().then(
-      () => setVersion((v) => v + 1),
-      (e) => setFailure(`The layouts folder could not be opened: ${message(e)}`),
+      () => {
+        playSandbox("open");
+        setVersion((v) => v + 1);
+      },
+      (e) => {
+        playSandbox("error");
+        setFailure(`The layouts folder could not be opened: ${message(e)}`);
+      },
     );
   };
 
@@ -111,7 +130,7 @@ export function StartScreen({ files, liveLayout, layoutError, onLayoutChange }: 
   if (names === null) return null;
 
   const folderButton = (
-    <Button variant="outline" size="sm" type="button" onClick={openFolder}>
+    <Button variant="outline" size="sm" type="button" sound={false} onClick={openFolder}>
       Open layouts folder
     </Button>
   );
@@ -135,7 +154,7 @@ export function StartScreen({ files, liveLayout, layoutError, onLayoutChange }: 
           </div>
           <div className="flex justify-end gap-2">
             <AlertDialogClose render={<Button variant="outline" disabled={removing}>Cancel</Button>} />
-            <Button variant="destructive" onClick={confirmDelete} disabled={removing}>
+            <Button variant="destructive" sound={false} onClick={confirmDelete} disabled={removing}>
               Delete office
             </Button>
           </div>

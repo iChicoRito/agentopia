@@ -419,6 +419,11 @@ export class SandboxScene {
     this.backdrop.step(performance.now(), this.dpr);
   }
 
+  /** A sparkle burst where the user pressed the office, in canvas CSS px; only an Agentopia background shows one. */
+  burstAt(cssX: number, cssY: number): void {
+    this.backdrop.burst(cssX, cssY);
+  }
+
   private sizeBackdrop(): void {
     this.backdrop.resize(this.app.screen.width, this.app.screen.height);
   }

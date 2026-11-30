@@ -1,18 +1,23 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Armchair, BrickWall, Flower2, Grid2x2, LampDesk, Monitor, Wallpaper, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Armchair, BrickWall, Check, Flower2, Grid2x2, LampDesk, Monitor, Music, Wallpaper, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 import { Switch } from "../components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
-import { DEFAULT_BACKGROUND, MOTIONS, PATTERNS, tileRgba, tintById, TINTS, type Background, type Pattern, type Tint } from "../office/backgrounds";
+import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, DEFAULT_BACKGROUND, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, PATTERNS, tileRgba, tintById, TINTS, type Background, type Pattern, type Tint } from "../office/backgrounds";
+import { playSandbox } from "../sound/sandbox";
+import { useLogoTheme } from "../store/logoTheme";
+import { LOGO_THEMES } from "../ui/logo/logoCore";
+import { logoMarkURL } from "../ui/logo/logoMark";
 import { ASSETS, FLOORS, WALL_THEMES, assetById, floorById, wallPieces } from "./catalog";
 import { TAB_KEYS, TOOL_KEYS } from "./keys";
+import { MusicPanel } from "./MusicPanel";
 import { RoomsPanel } from "./RoomsPanel";
 import { useSandbox } from "./store";
 import { Thumb } from "./Thumb";
 import { Kbd, pickTool } from "./ToolDock";
-import type { CatalogAsset, CategoryId, Facing, Tool } from "./types";
+import type { CatalogAsset, Facing, PanelTab, Tool } from "./types";
 
-const TABS: readonly { id: CategoryId; label: string; Icon: LucideIcon }[] = [
+const TABS: readonly { id: PanelTab; label: string; Icon: LucideIcon }[] = [
   { id: "floors", label: "Floors", Icon: Grid2x2 },
   { id: "walls", label: "Walls", Icon: BrickWall },
   { id: "seating", label: "Seating", Icon: Armchair },
@@ -20,6 +25,7 @@ const TABS: readonly { id: CategoryId; label: string; Icon: LucideIcon }[] = [
   { id: "decor", label: "Decor", Icon: Flower2 },
   { id: "equipment", label: "Equipment", Icon: Monitor },
   { id: "background", label: "Background", Icon: Wallpaper },
+  { id: "music", label: "Music", Icon: Music },
 ];
 
 /** Plain words for the paint hint; the ids alone would read badly ("half_wall"). */
@@ -162,14 +168,17 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
   const setTab = useSandbox((s) => s.setTab);
   const [windowed, setWindowed] = useState(() => useSandbox.getState().brush.wall.window);
   const [showLegacy, setShowLegacy] = useState(false);
-  /** The asset tab to come back to from the Rooms view. */
-  const lastCategory = useRef<CategoryId>("floors");
+  /** The panel tab to come back to from the Rooms view. */
+  const lastCategory = useRef<PanelTab>("floors");
   if (tab !== "rooms") lastCategory.current = tab;
   const rooms = tab === "rooms";
   const category = TABS.find((t) => t.id === tab) ?? TABS[0];
 
   const shown = (legacy: boolean) => showLegacy || !legacy;
-  const arm = (id: string, next: Tool) => setTool(slotTool(tool, id, next));
+  const arm = (id: string, next: Tool) => {
+    setTool(slotTool(tool, id, next));
+    playSandbox("asset-pick");
+  };
 
   /** One card: the asset's first view, named, with the floor its wall piece is paired with. */
   const slotOf = (a: CatalogAsset): Slot | null => {
@@ -219,7 +228,8 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
   const groups: readonly SlotGroup[] = tab === "walls" ? wallGroups : [{ label: null, slots }];
   // The Legacy switch shows only where it changes the list.
   const hasLegacy =
-    (tab === "walls" && WALL_THEMES.some((w) => w.legacy)) || (tab !== "floors" && tab !== "background" && ASSETS.some((a) => a.category === tab && a.legacy));
+    (tab === "walls" && WALL_THEMES.some((w) => w.legacy)) ||
+    (tab !== "floors" && tab !== "background" && tab !== "music" && ASSETS.some((a) => a.category === tab && a.legacy));
 
   // The paint strip stays up for both the place and paint tools; under paint it also marks the active finish.
   const picked = tool.kind === "place" || tool.kind === "paint" ? assetById(tool.asset) : undefined;
@@ -235,6 +245,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
     // Leaving the Rooms view puts the room tool down, so a drag on the office no longer draws a room.
     if (tool.kind === "room") setTool({ kind: "select" });
     setTab(lastCategory.current);
+    playSandbox("tab");
   };
 
   return (
@@ -265,7 +276,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           ))}
         </div>
         {!rooms && (
-          <div className="grid grid-cols-7 gap-0.5" role="group" aria-label="Asset categories" data-tour="asset-tabs">
+          <div className="grid grid-cols-8 gap-0.5" role="group" aria-label="Panel tabs" data-tour="asset-tabs">
             {TABS.map((t) => {
               const key = String(TAB_KEYS.indexOf(t.id) + 1);
               const on = tab === t.id;
@@ -278,7 +289,10 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
                         aria-pressed={on}
                         aria-label={t.label}
                         aria-keyshortcuts={key}
-                        onClick={() => setTab(t.id)}
+                        onClick={() => {
+                          setTab(t.id);
+                          playSandbox("tab");
+                        }}
                         className={cn(
                           "grid h-9 place-items-center rounded-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                           on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -306,25 +320,39 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           <div className="flex min-h-11 items-center justify-between gap-2 px-3 pt-2.5 pb-2">
             <h3 className="flex min-w-0 items-baseline gap-1.5 text-sm font-semibold text-foreground">
               {category.label}
-              {tab !== "background" && <span className="text-xs font-normal text-muted-foreground tabular-nums">{slots.length}</span>}
+              {tab !== "background" && tab !== "music" && <span className="text-xs font-normal text-muted-foreground tabular-nums">{slots.length}</span>}
             </h3>
             <div className="flex shrink-0 items-center gap-3">
               {tab === "walls" && (
                 <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
                   Windows
-                  <Switch checked={windowed} onCheckedChange={setWindowed} />
+                  <Switch
+                    checked={windowed}
+                    sound={false}
+                    onCheckedChange={(on) => {
+                      setWindowed(on);
+                      playSandbox(on ? "toggle-on" : "toggle-off");
+                    }}
+                  />
                 </label>
               )}
               {hasLegacy && (
                 <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
                   Legacy
-                  <Switch checked={showLegacy} onCheckedChange={setShowLegacy} />
+                  <Switch
+                    checked={showLegacy}
+                    sound={false}
+                    onCheckedChange={(on) => {
+                      setShowLegacy(on);
+                      playSandbox(on ? "toggle-on" : "toggle-off");
+                    }}
+                  />
                 </label>
               )}
             </div>
           </div>
 
-          {tab !== "background" && family && variants.length > 0 && (
+          {tab !== "background" && tab !== "music" && family && variants.length > 0 && (
             <div className="mx-3 mb-2 rounded-lg border border-border bg-muted/30 p-2">
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {tool.kind === "paint" || repaintable ? `Click a placed ${FAMILY_WORDS[family] ?? family} to repaint it` : `Swap for another ${FAMILY_WORDS[family] ?? family}`}
@@ -340,7 +368,10 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
                             type="button"
                             aria-pressed={on}
                             aria-label={v.label}
-                            onClick={() => setTool(variantTool(tool, v.id, repaintable))}
+                            onClick={() => {
+                              setTool(variantTool(tool, v.id, repaintable));
+                              playSandbox("asset-pick");
+                            }}
                             className={cn(
                               "grid size-11 place-items-center rounded-md bg-muted/70 ring-inset transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                               on ? "ring-2 ring-selected-edge" : "ring-1 ring-foreground/5 hover:bg-muted",
@@ -359,7 +390,9 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           )}
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3" data-tour="asset-grid">
-            {tab === "background" ? (
+            {tab === "music" ? (
+              <MusicPanel />
+            ) : tab === "background" ? (
               <BackgroundPicker />
             ) : slots.length > 0 ? (
               <div className="grid gap-4">
@@ -434,94 +467,243 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+const BACKGROUND_SECTIONS = [
+  { id: "patterns", label: "Patterns" },
+  { id: "themes", label: "Logo themes" },
+] as const;
+type BackgroundSection = (typeof BACKGROUND_SECTIONS)[number]["id"];
+
 /**
- * The Background tab (prompt-10): the animated pattern around the office, its colour and its speed. Each pick changes
- * the office, so it saves with it.
+ * The Background tab (prompt-10): the animated pattern around the office, its colour and its speed, or an Agentopia
+ * logo-theme gradient with its particles. Each pick changes the office, so it saves with it; the section switch is only
+ * a view.
  */
 function BackgroundPicker() {
   const current = useSandbox((s) => s.office?.background) ?? DEFAULT_BACKGROUND;
   const setBackground = useSandbox((s) => s.setBackground);
+  const activeLogoTheme = useLogoTheme((s) => s.theme);
   const pick = (patch: Partial<Background>) => setBackground({ ...current, ...patch });
   const tint = tintById(current.tint);
   const plain = current.pattern === "none";
+  const agentopia = current.pattern === AGENTOPIA_PATTERN;
+  const activeThemeOn = agentopia && current.theme === ACTIVE_LOGO_THEME;
+  const activeThemeLabel = LOGO_THEMES.find((t) => t.id === activeLogoTheme)?.label ?? activeLogoTheme;
+  const particles = current.particles ?? PARTICLES_DEFAULT;
+  const themeMarks = useMemo(() => new Map(LOGO_THEMES.map((t) => [t.id, logoMarkURL(t.id, 56, 40)])), []);
+  const activeMark = useMemo(() => logoMarkURL(activeLogoTheme, 56, 40), [activeLogoTheme]);
+  const themeRowClass = (on: boolean) =>
+    cn(
+      "flex w-full items-center gap-2.5 rounded-lg border px-2 py-2 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+      on ? "border-brand bg-brand/7 ring-1 ring-brand" : "border-transparent hover:border-border hover:bg-muted/60",
+    );
+  /** Arrow keys move through the theme radios and choose the one they land on, as a radiogroup does. */
+  const moveTheme = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (step === 0) return;
+    e.preventDefault();
+    const rows = e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="radio"]');
+    if (!rows?.length) return;
+    const next = rows[(index + step + rows.length) % rows.length];
+    next.focus();
+    next.click();
+  };
+  const [section, setSection] = useState<BackgroundSection>(agentopia ? "themes" : "patterns");
+  const shownAgentopia = useRef(agentopia);
+  // Opens on the current background's section and follows it when it changes elsewhere (undo, opening another office).
+  useEffect(() => {
+    if (shownAgentopia.current === agentopia) return;
+    shownAgentopia.current = agentopia;
+    setSection(agentopia ? "themes" : "patterns");
+  }, [agentopia]);
+
+  const showSection = (next: BackgroundSection) => {
+    if (next === section) return;
+    playSandbox("tab");
+    setSection(next);
+  };
 
   return (
     <div className="grid gap-5">
-      <div role="group" aria-label="Patterns" className="grid grid-cols-3 gap-1.5">
-        <button type="button" aria-pressed={plain} onClick={() => pick({ pattern: "none" })} className={cardClass(plain, "chosen")}>
-          <span aria-hidden className="block aspect-[38/26] w-full rounded-md bg-office-backdrop" />
-          <span className={cn("truncate px-0.5 text-[11px] leading-tight", plain ? "font-semibold" : "")}>None</span>
-        </button>
-        {PATTERNS.map((p) => {
-          const on = current.pattern === p.id;
+      <div role="radiogroup" aria-label="Background sections" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+        {BACKGROUND_SECTIONS.map((s) => {
+          const on = section === s.id;
           return (
-            <button key={p.id} type="button" aria-pressed={on} onClick={() => pick({ pattern: p.id })} className={cardClass(on, "chosen")}>
-              <PatternSwatch pattern={p} tint={tint} />
-              <span className={cn("truncate px-0.5 text-[11px] leading-tight", on ? "font-semibold" : "")}>{p.label}</span>
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              tabIndex={on ? 0 : -1}
+              data-section={s.id}
+              onClick={() => showSection(s.id)}
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                e.preventDefault();
+                const next: BackgroundSection = section === "patterns" ? "themes" : "patterns";
+                showSection(next);
+                e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-section="${next}"]`)?.focus();
+              }}
+              className={cn(
+                "flex h-8 items-center justify-center rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {s.label}
             </button>
           );
         })}
       </div>
 
-      <Field label="Colour">
-        <div className="grid grid-cols-7 gap-1.5">
-          {TINTS.map((t) => {
-            const on = current.tint === t.id;
-            return (
-              <Tooltip key={t.id}>
-                <TooltipTrigger
-                  render={
+      {section === "patterns" ? (
+        <>
+          <div role="group" aria-label="Patterns" className="grid grid-cols-3 gap-1.5">
+            <button type="button" aria-pressed={plain} onClick={() => pick({ pattern: "none" })} className={cardClass(plain, "chosen")}>
+              <span aria-hidden className="block aspect-[38/26] w-full rounded-md bg-office-backdrop" />
+              <span className={cn("truncate px-0.5 text-[11px] leading-tight", plain ? "font-semibold" : "")}>None</span>
+            </button>
+            {PATTERNS.map((p) => {
+              const on = current.pattern === p.id;
+              return (
+                <button key={p.id} type="button" aria-pressed={on} onClick={() => pick({ pattern: p.id })} className={cardClass(on, "chosen")}>
+                  <PatternSwatch pattern={p} tint={tint} />
+                  <span className={cn("truncate px-0.5 text-[11px] leading-tight", on ? "font-semibold" : "")}>{p.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {!agentopia && (
+            <Field label="Colour">
+              <div className="grid grid-cols-7 gap-1.5">
+                {TINTS.map((t) => {
+                  const on = current.tint === t.id;
+                  return (
+                    <Tooltip key={t.id}>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            aria-pressed={on}
+                            aria-label={t.label}
+                            disabled={plain}
+                            onClick={() => pick({ tint: t.id })}
+                            className={cn(
+                              "relative grid aspect-square place-items-center rounded-md border transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40",
+                              on ? "border-brand ring-1 ring-brand" : "border-foreground/10 hover:border-foreground/40",
+                            )}
+                            style={{ background: t.colors[0] }}
+                          />
+                        }
+                      >
+                        <span aria-hidden className="size-2.5 rounded-[2px]" style={{ background: t.colors[3], outline: `2px solid ${t.colors[2]}` }} />
+                      </TooltipTrigger>
+                      <TooltipContent>{t.label}</TooltipContent>
+                    </Tooltip>
+                  );
+                })}
+              </div>
+            </Field>
+          )}
+
+          {!agentopia && (
+            <Field label="Motion">
+              <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+                {MOTIONS.map((m) => {
+                  const on = current.motion === m.id;
+                  return (
                     <button
+                      key={m.id}
                       type="button"
                       aria-pressed={on}
-                      aria-label={t.label}
                       disabled={plain}
-                      onClick={() => pick({ tint: t.id })}
+                      onClick={() => pick({ motion: m.id })}
                       className={cn(
-                        "relative grid aspect-square place-items-center rounded-md border transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40",
-                        on ? "border-brand ring-1 ring-brand" : "border-foreground/10 hover:border-foreground/40",
+                        "h-7 rounded-md text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+                        on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
                       )}
-                      style={{ background: t.colors[0] }}
-                    />
-                  }
-                >
-                  <span aria-hidden className="size-2.5 rounded-[2px]" style={{ background: t.colors[3], outline: `2px solid ${t.colors[2]}` }} />
-                </TooltipTrigger>
-                <TooltipContent>{t.label}</TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </div>
-      </Field>
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
+          )}
 
-      <Field label="Motion">
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
-          {MOTIONS.map((m) => {
-            const on = current.motion === m.id;
-            return (
+          <p className="text-xs leading-snug text-muted-foreground">
+            {plain
+              ? "Pick a pattern to choose its colour and motion. It fills the space around the office, never the floor."
+              : "It fills the space around the office, never the floor. With animation effects off in Windows it stays still."}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="grid gap-1.5">
+            <span className="text-xs font-medium text-muted-foreground">Agentopia</span>
+            <div role="radiogroup" aria-label="Logo themes" className="grid gap-1">
               <button
-                key={m.id}
                 type="button"
-                aria-pressed={on}
-                disabled={plain}
-                onClick={() => pick({ motion: m.id })}
-                className={cn(
-                  "h-7 rounded-md text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
-                  on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
-                )}
+                role="radio"
+                aria-checked={activeThemeOn}
+                tabIndex={activeThemeOn || !agentopia ? 0 : -1}
+                onClick={() => pick({ pattern: AGENTOPIA_PATTERN, theme: ACTIVE_LOGO_THEME })}
+                onKeyDown={(e) => moveTheme(e, 0)}
+                className={themeRowClass(activeThemeOn)}
               >
-                {m.label}
+                <img src={activeMark} alt="" width={56} height={40} className="h-10 w-14 shrink-0 rounded-md" />
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block text-xs leading-tight", activeThemeOn && "font-semibold")}>Active logo theme</span>
+                  <span className="block text-[10px] leading-tight text-muted-foreground">{activeThemeLabel}</span>
+                </span>
+                {activeThemeOn && <Check aria-hidden className="size-4 shrink-0 text-primary" />}
               </button>
-            );
-          })}
-        </div>
-      </Field>
+              {LOGO_THEMES.map((t, i) => {
+                const on = agentopia && current.theme === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    tabIndex={on ? 0 : -1}
+                    onClick={() => pick({ pattern: AGENTOPIA_PATTERN, theme: t.id })}
+                    onKeyDown={(e) => moveTheme(e, i + 1)}
+                    className={themeRowClass(on)}
+                  >
+                    <img src={themeMarks.get(t.id)} alt="" width={56} height={40} className="h-10 w-14 shrink-0 rounded-md" />
+                    <span className={cn("min-w-0 flex-1 text-xs leading-snug", on && "font-semibold")}>{t.label}</span>
+                    {on && <Check aria-hidden className="size-4 shrink-0 text-primary" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-      <p className="text-xs leading-snug text-muted-foreground">
-        {plain
-          ? "Pick a pattern to choose its colour and motion. It fills the space around the office, never the floor."
-          : "It fills the space around the office, never the floor. With animation effects off in Windows it stays still."}
-      </p>
+          <label className="grid gap-1">
+            <span className="flex items-center justify-between px-0.5 text-xs font-medium text-muted-foreground">
+              <span>Particles</span>
+              <span className="tabular-nums">{particles === 0 ? "Off" : `${Math.round(particles * 100)}%`}</span>
+            </span>
+            <input
+              type="range"
+              min={PARTICLES_MIN}
+              max={PARTICLES_MAX}
+              step={0.1}
+              value={particles}
+              disabled={!agentopia}
+              aria-label="Particles"
+              aria-valuetext={particles === 0 ? "Off" : `${Math.round(particles * 100)}%`}
+              onChange={(e) => pick({ particles: Number(e.target.value) })}
+              className="w-full accent-primary disabled:opacity-50"
+            />
+          </label>
+          {!agentopia && <p className="text-xs leading-snug text-muted-foreground">Pick a logo theme first</p>}
+
+          <p className="text-xs leading-snug text-muted-foreground">
+            The logo theme's gradient, its floating particles, and a sparkle where you click. It fills the space around the office, never the floor.
+          </p>
+        </>
+      )}
     </div>
   );
 }

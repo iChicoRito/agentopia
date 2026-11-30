@@ -1,6 +1,7 @@
 /** The My Office store: the office being edited, the active tool and the ghost. Pure and synchronous. */
 import { create } from "zustand";
-import { patternById } from "../office/backgrounds";
+import { playSandbox } from "../sound/sandbox";
+import { AGENTOPIA_PATTERN, patternById } from "../office/backgrounds";
 import { assetById } from "./catalog";
 import { assetAt, cellsOnLine, check, isWallCell } from "./grid";
 import { OFFICE_TYPES } from "./presets";
@@ -101,46 +102,51 @@ function brushOf(office: SandboxOffice): SandboxState["brush"] {
 }
 
 export const useSandbox = create<SandboxState>()((set, get) => {
-  /** Paint one floor or wall cell. Shared by press and drag so their rules cannot drift. */
-  const paintCell = (tx: number, ty: number): void => {
+  /**
+   * Paint one floor or wall cell. Shared by press and drag so their rules cannot drift. Returns what happened, so the
+   * press plays one sound for the stroke and the drag stays silent.
+   */
+  const paintCell = (tx: number, ty: number): "paint" | "error" | null => {
     const { office, tool } = get();
-    if (!office || (tool.kind !== "floor" && tool.kind !== "wall")) return;
-    if (tx < 0 || ty < 0 || tx >= office.width || ty >= office.height) return;
+    if (!office || (tool.kind !== "floor" && tool.kind !== "wall")) return null;
+    if (tx < 0 || ty < 0 || tx >= office.width || ty >= office.height) return null;
     const i = ty * office.width + tx;
     if (tool.kind === "floor") {
       // The same material is no change: the office must not go dirty for a click that paints nothing.
-      if (office.floor[i] === tool.material) return;
+      if (office.floor[i] === tool.material) return null;
       const floor = office.floor.slice();
       floor[i] = tool.material;
       set({ office: withOffice(office, { floor }), dirty: true });
-      return;
+      return "paint";
     }
     if (!isWallCell(tx, ty)) {
       set({ status: "Walls stand only on the back rows" });
-      return;
+      return "error";
     }
     const painted = office.walls[i];
-    if (painted?.theme === tool.theme && painted.window === tool.window) return;
+    if (painted?.theme === tool.theme && painted.window === tool.window) return null;
     const walls = office.walls.slice();
     walls[i] = { theme: tool.theme, window: tool.window };
     set({ office: withOffice(office, { walls }), dirty: true });
+    return "paint";
   };
 
   /**
    * Erase the top asset on one cell. Its whole footprint then counts as done for this stroke, so the mat under a
    * removed desk stays until the next stroke. Shared by press and drag, like paintCell.
    */
-  const eraseCell = (tx: number, ty: number): void => {
+  const eraseCell = (tx: number, ty: number): boolean => {
     const { office } = get();
-    if (!office || painted.has(`${tx},${ty}`)) return;
+    if (!office || painted.has(`${tx},${ty}`)) return false;
     painted.add(`${tx},${ty}`);
     const there = assetAt(office, tx, ty);
-    if (!there) return;
+    if (!there) return false;
     const view = assetById(there.asset)?.views[there.facing];
     for (let y = there.ty; y < there.ty + (view?.h ?? 1); y++)
       for (let x = there.tx; x < there.tx + (view?.w ?? 1); x++) painted.add(`${x},${y}`);
     popAt(there);
     set({ office: withOffice(office, { assets: office.assets.filter((a) => a.uid !== there.uid) }), dirty: true, status: "Removed " + label(there.asset) });
+    return true;
   };
 
   return {
@@ -234,13 +240,14 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       if (tool.kind === "select") {
         // A click on a placed asset picks it up to move, turn or remove, as a right-click does. Empty floor: nothing.
         const there = assetAt(s.office, tx, ty);
+        if (there) playSandbox("asset-pick");
         set(there ? { ghost: ghostAt(s.office, there.asset, there.facing, there.tx, there.ty, there.uid, true), status: "" } : { status: "" });
         return;
       }
       if (tool.kind === "pan") return;
       if (tool.kind === "erase") {
         stroke = { active: true, last: { tx, ty } };
-        eraseCell(tx, ty);
+        if (eraseCell(tx, ty)) playSandbox("delete");
         return;
       }
       if (tool.kind === "room") {
@@ -252,7 +259,8 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         // The press opens the stroke and owns its first cell, so dragging back over it is a no-op.
         stroke = { active: true, last: { tx, ty } };
         painted.add(`${tx},${ty}`);
-        paintCell(tx, ty);
+        const did = paintCell(tx, ty);
+        if (did) playSandbox(did);
         return;
       }
       // paint: swap a placed asset for one of the same family
@@ -261,10 +269,12 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       const there = assetAt(s.office, tx, ty);
       const seen = there ? assetById(there.asset) : undefined;
       if (target?.family == null) {
+        playSandbox("error");
         set({ status: "This asset has no other finishes" });
         return;
       }
       if (!there || seen?.family !== target.family || there.asset === tool.asset) {
+        playSandbox("error");
         set({ status: `Click a placed ${target.family} to repaint it` });
         return;
       }
@@ -314,23 +324,26 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       if (!office || !roomDraft.ok) {
         // The refused rectangle goes; its reason stays on the status line.
         set({ roomDraft: null, status: roomDraft.reason ?? "" });
+        playSandbox("error");
         return;
       }
       const room = roomDraft.room;
       // One rectangle per room: drawing a room again moves it.
       const rooms = [...office.rooms.filter((r) => r.area !== room.area), room];
       set({ office: withOffice(office, { rooms }), dirty: true, roomDraft: null, status: "Marked " + roomLabel(room.area) });
+      playSandbox("room-draw");
     },
 
-    rotate: () =>
-      set((s) => {
-        if (!s.ghost || !s.office) return s;
-        const facing = nextFacing(s.ghost.asset, s.ghost.facing);
-        if (facing === s.ghost.facing) return s;
-        const g = s.ghost;
-        const ghost = ghostAt(s.office, g.asset, facing, g.tx, g.ty, g.editing, g.parked);
-        return withGhost(g, ghost, s.status);
-      }),
+    rotate: () => {
+      const s = get();
+      if (!s.ghost || !s.office) return;
+      const facing = nextFacing(s.ghost.asset, s.ghost.facing);
+      if (facing === s.ghost.facing) return;
+      const g = s.ghost;
+      const ghost = ghostAt(s.office, g.asset, facing, g.tx, g.ty, g.editing, g.parked);
+      set(withGhost(g, ghost, s.status));
+      playSandbox("rotate");
+    },
 
     nudge: (dx, dy) =>
       set((s) => {
@@ -340,84 +353,109 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         return withGhost(g, ghost, s.status);
       }),
 
-    confirm: () =>
-      set((s) => {
-        const g = s.ghost;
-        if (!g || !g.check.ok || !s.office) return s;
-        const office = s.office;
-        if (g.editing !== null) {
-          const assets = office.assets.map((a) =>
-            a.uid === g.editing ? { uid: a.uid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty } : a,
-          );
-          landed = { uid: g.editing, moved: true };
-          return {
-            office: withOffice(office, { assets }),
-            dirty: true,
-            status: "Moved " + label(g.asset),
-            tool: { kind: "select" },
-            ghost: null,
-          };
-        }
-        const placed: PlacedAsset = { uid: office.nextUid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty };
-        const updated = withOffice(office, { assets: [...office.assets, placed], nextUid: office.nextUid + 1 });
-        // The scene lands this one uid; an explicit signal, so opening an office never makes it hop.
-        landed = { uid: placed.uid, moved: false };
-        // Staying armed with the same asset is what makes a row of chairs one click each.
-        const fresh = ghostAt(updated, g.asset, g.facing, g.tx, g.ty, null, false);
-        return {
-          office: updated,
+    confirm: () => {
+      const s = get();
+      const g = s.ghost;
+      if (!g || !s.office) return;
+      if (!g.check.ok) {
+        playSandbox("drop-invalid");
+        return;
+      }
+      const office = s.office;
+      if (g.editing !== null) {
+        const assets = office.assets.map((a) =>
+          a.uid === g.editing ? { uid: a.uid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty } : a,
+        );
+        landed = { uid: g.editing, moved: true };
+        set({
+          office: withOffice(office, { assets }),
           dirty: true,
-          // The fresh ghost sits on the cell just filled, so a red one says why instead of the good news.
-          ...withGhost(null, fresh, "Placed " + label(g.asset)),
-          tool: { kind: "place", asset: g.asset, facing: g.facing },
-        };
-      }),
+          status: "Moved " + label(g.asset),
+          tool: { kind: "select" },
+          ghost: null,
+        });
+        playSandbox("move");
+        return;
+      }
+      const placed: PlacedAsset = { uid: office.nextUid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty };
+      const updated = withOffice(office, { assets: [...office.assets, placed], nextUid: office.nextUid + 1 });
+      // The scene lands this one uid; an explicit signal, so opening an office never makes it hop.
+      landed = { uid: placed.uid, moved: false };
+      // Staying armed with the same asset is what makes a row of chairs one click each.
+      const fresh = ghostAt(updated, g.asset, g.facing, g.tx, g.ty, null, false);
+      set({
+        office: updated,
+        dirty: true,
+        // The fresh ghost sits on the cell just filled, so a red one says why instead of the good news.
+        ...withGhost(null, fresh, "Placed " + label(g.asset)),
+        tool: { kind: "place", asset: g.asset, facing: g.facing },
+      });
+      playSandbox("place");
+    },
 
     // An edit never touched the office, so there is nothing to put back: dropping the ghost is the restore.
     cancel: () => {
       stroke = { active: false, last: null };
       roomAnchor = null;
       set({ ghost: null, tool: { kind: "select" }, status: "", roomDraft: null });
+      playSandbox("cancel");
     },
 
-    edit: (tx, ty) =>
-      set((s) => {
-        if (!s.office) return s;
-        const there = assetAt(s.office, tx, ty);
-        // A miss is only a message: a right-click to look around must not drop a parked placement.
-        if (!there) return { status: "Nothing to edit here" };
-        return {
-          ghost: ghostAt(s.office, there.asset, there.facing, there.tx, there.ty, there.uid, true),
-          status: "",
-        };
-      }),
+    edit: (tx, ty) => {
+      const s = get();
+      if (!s.office) return;
+      const there = assetAt(s.office, tx, ty);
+      // A miss is only a message: a right-click to look around must not drop a parked placement.
+      if (!there) {
+        set({ status: "Nothing to edit here" });
+        return;
+      }
+      set({
+        ghost: ghostAt(s.office, there.asset, there.facing, there.tx, there.ty, there.uid, true),
+        status: "",
+      });
+      playSandbox("asset-pick");
+    },
 
-    remove: () =>
-      set((s) => {
-        if (!s.office || s.ghost?.editing == null) return s;
-        const uid = s.ghost.editing;
-        const gone = s.office.assets.find((a) => a.uid === uid);
-        if (gone) popAt(gone);
-        return {
-          office: withOffice(s.office, { assets: s.office.assets.filter((a) => a.uid !== uid) }),
-          ghost: null,
-          tool: { kind: "select" },
-          dirty: true,
-          status: "Removed " + label(s.ghost.asset),
-        };
-      }),
+    remove: () => {
+      const s = get();
+      if (!s.office || s.ghost?.editing == null) return;
+      const uid = s.ghost.editing;
+      const gone = s.office.assets.find((a) => a.uid === uid);
+      if (gone) popAt(gone);
+      set({
+        office: withOffice(s.office, { assets: s.office.assets.filter((a) => a.uid !== uid) }),
+        ghost: null,
+        tool: { kind: "select" },
+        dirty: true,
+        status: "Removed " + label(s.ghost.asset),
+      });
+      playSandbox("delete");
+    },
 
-    removeRoom: (area) =>
-      set((s) => {
-        if (!s.office || !s.office.rooms.some((r) => r.area === area)) return s;
-        return { office: withOffice(s.office, { rooms: s.office.rooms.filter((r) => r.area !== area) }), dirty: true, status: "Cleared " + roomLabel(area) };
-      }),
+    removeRoom: (area) => {
+      const s = get();
+      if (!s.office || !s.office.rooms.some((r) => r.area === area)) return;
+      set({ office: withOffice(s.office, { rooms: s.office.rooms.filter((r) => r.area !== area) }), dirty: true, status: "Cleared " + roomLabel(area) });
+      playSandbox("room-remove");
+    },
 
-    setBackground: (background) =>
-      set((s) => {
-        const was = s.office?.background;
-        if (!s.office || (was?.pattern === background.pattern && was.tint === background.tint && was.motion === background.motion)) return s;
-        return { office: withOffice(s.office, { background }), dirty: true, status: "Background: " + (patternById(background.pattern)?.label ?? "none") };
-      }),
+    setBackground: (background) => {
+      const s = get();
+      const was = s.office?.background;
+      const same =
+        was?.pattern === background.pattern &&
+        was.tint === background.tint &&
+        was.motion === background.motion &&
+        was.theme === background.theme &&
+        was.particles === background.particles;
+      if (!s.office || same) return;
+      const label = patternById(background.pattern)?.label ?? (background.pattern === AGENTOPIA_PATTERN ? "Agentopia" : "none");
+      set({ office: withOffice(s.office, { background }), dirty: true, status: "Background: " + label });
+      // A particle-slider step changes only the amount; it must stay silent while it is dragged.
+      if (was?.pattern !== background.pattern || was.tint !== background.tint || was.motion !== background.motion || was.theme !== background.theme) {
+        playSandbox("background");
+      }
+    },
   };
 });

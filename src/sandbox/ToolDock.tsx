@@ -1,6 +1,7 @@
 import { BrickWall, Eraser, Hand, MousePointer2, Paintbrush, PaintRoller, SquareDashed, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
+import { playSandbox } from "../sound/sandbox";
 import { FLOORS, WALL_THEMES, assetById } from "./catalog";
 import { TOOL_KEYS, type ToolKey } from "./keys";
 import { ROOMS, roomKind } from "./rooms";
@@ -45,17 +46,24 @@ export function pickTool(key: ToolKey): void {
     case "select":
     case "pan":
     case "erase":
-      return s.setTool({ kind: key });
+      s.setTool({ kind: key });
+      break;
     case "floor":
       s.setTab("floors");
-      return s.setTool({ kind: "floor", material: s.brush.floor });
+      s.setTool({ kind: "floor", material: s.brush.floor });
+      break;
     case "wall":
       s.setTab("walls");
-      return s.setTool({ kind: "wall", theme: s.brush.wall.theme, window: s.brush.wall.window });
+      s.setTool({ kind: "wall", theme: s.brush.wall.theme, window: s.brush.wall.window });
+      break;
     case "paint": {
       const t = s.tool;
       if (t.kind === "paint") return;
-      if (t.kind === "place" && assetById(t.asset)?.family) return s.setTool({ kind: "paint", asset: t.asset });
+      if (t.kind === "place" && assetById(t.asset)?.family) {
+        s.setTool({ kind: "paint", asset: t.asset });
+        break;
+      }
+      playSandbox("error");
       return s.say("Pick a desk, partition, door, board or sign first, then repaint");
     }
     case "room": {
@@ -64,9 +72,11 @@ export function pickTool(key: ToolKey): void {
       // The first required room still unmarked: the order the checklist reads.
       const marked = new Set(s.office?.rooms.map((r) => r.area));
       const next = ROOMS.find((r) => r.required && !marked.has(r.id)) ?? ROOMS[0];
-      return s.setTool({ kind: "room", area: next.id });
+      s.setTool({ kind: "room", area: next.id });
+      break;
     }
   }
+  playSandbox("tool-switch");
 }
 
 /** What a click does right now, in one line for the hint above the office. */

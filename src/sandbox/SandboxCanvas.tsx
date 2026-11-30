@@ -211,6 +211,8 @@ export function SandboxCanvas() {
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           e.currentTarget.parentElement?.focus({ preventScroll: true });
+          const r = e.currentTarget.getBoundingClientRect();
+          scene.current?.burstAt(e.clientX - r.left, e.clientY - r.top);
           press.current = null;
           if (e.button === 2) {
             // Picks the asset under the pointer; nothing to pan or paint.

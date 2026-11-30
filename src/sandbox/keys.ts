@@ -3,14 +3,14 @@
  * tour. Letter keys, editor style (the user's choice). Arrows, Enter and Space-drag stay on the focused canvas
  * (SandboxCanvas), where a focused button cannot be holding them.
  */
-import type { CategoryId } from "./types";
+import type { PanelTab } from "./types";
 
 /** The tools on the dock, each with one key. */
 export type ToolKey = "select" | "pan" | "floor" | "wall" | "paint" | "erase" | "room";
 
 export type KeyAction =
   | { kind: "tool"; tool: ToolKey }
-  | { kind: "tab"; tab: CategoryId }
+  | { kind: "tab"; tab: PanelTab }
   | { kind: "rotate" }
   | { kind: "cancel" }
   | { kind: "remove" }
@@ -21,8 +21,8 @@ export type KeyAction =
 
 export const TOOL_KEYS: Readonly<Record<ToolKey, string>> = { select: "V", pan: "H", floor: "F", wall: "W", paint: "P", erase: "E", room: "M" };
 
-/** Keys 1 to 7 open these asset tabs, in panel order. */
-export const TAB_KEYS: readonly CategoryId[] = ["floors", "walls", "seating", "furniture", "decor", "equipment", "background"];
+/** Keys 1 to 8 open these panel tabs, in panel order (7 is the background, 8 the music player). */
+export const TAB_KEYS: readonly PanelTab[] = ["floors", "walls", "seating", "furniture", "decor", "equipment", "background", "music"];
 
 const BY_LETTER = new Map(Object.entries(TOOL_KEYS).map(([tool, key]) => [key.toLowerCase(), tool as ToolKey]));
 
@@ -35,7 +35,7 @@ export const SHORTCUTS: readonly { keys: string; what: string }[] = [
   { keys: "P", what: "Repaint a placed piece in another finish" },
   { keys: "E", what: "Eraser" },
   { keys: "M", what: "Mark rooms" },
-  { keys: "1–7", what: "Asset tabs (7 is the background)" },
+  { keys: "1–8", what: "Panel tabs (7 is the background, 8 the music)" },
   { keys: "R", what: "Turn the asset in hand" },
   { keys: "Enter", what: "Place it" },
   { keys: "Esc", what: "Put it down and go back to Select" },
@@ -52,7 +52,7 @@ export function actionForKey(e: { key: string; ctrlKey: boolean; metaKey: boolea
   if (e.ctrlKey) return e.key.toLowerCase() === "s" ? { kind: "save" } : null;
   const tool = BY_LETTER.get(e.key.toLowerCase());
   if (tool) return { kind: "tool", tool };
-  const tab = /^[1-7]$/.test(e.key) ? TAB_KEYS[Number(e.key) - 1] : undefined;
+  const tab = /^[1-8]$/.test(e.key) ? TAB_KEYS[Number(e.key) - 1] : undefined;
   if (tab) return { kind: "tab", tab };
   switch (e.key) {
     case "r":
