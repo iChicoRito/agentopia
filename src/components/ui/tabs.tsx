@@ -1,11 +1,17 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cn } from "cn"
+import { useUiSound } from "../../sound/scope"
 
-function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
+function Tabs({ className, onValueChange, ...props }: TabsPrimitive.Root.Props) {
+  const sound = useUiSound()
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
       className={cn("flex flex-col gap-4", className)}
+      onValueChange={(value, details) => {
+        sound("tab")
+        onValueChange?.(value, details)
+      }}
       {...props}
     />
   )

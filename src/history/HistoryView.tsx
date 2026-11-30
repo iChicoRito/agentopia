@@ -5,6 +5,7 @@ import { Button } from "../components/ui/button";
 import { cn } from "cn";
 import { useEffect, useMemo, useState } from "react";
 import { listSessions, type SessionSummary } from "../ipc/backend";
+import { playUi } from "../sound/ui";
 import { ChevronLeftIcon, ChevronRightIcon, EmptyIcon, FolderIcon, PlayIcon } from "../ui/icons";
 import { PageHeader, StatusDot } from "../ui/Page";
 import { PAGE_SIZE, historyRows, pageOf, workspaceOptions, type HistoryRow } from "./historyRows";
@@ -33,7 +34,10 @@ export function HistoryView({ onReplay, busyKey, replayError }: { onReplay(s: Se
   useEffect(() => {
     setSessions(null);
     setPage(0);
-    listSessions(workspace || null).then(setSessions, (e) => setError(String(e)));
+    listSessions(workspace || null).then(setSessions, (e) => {
+      setError(String(e));
+      playUi("error");
+    });
   }, [workspace]);
   const rows = useMemo(() => historyRows(sessions ?? [], Date.now()), [sessions]);
   const byKey = useMemo(() => new Map((sessions ?? []).map((s) => [s.key, s])), [sessions]);

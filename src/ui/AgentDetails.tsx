@@ -1,6 +1,7 @@
 import { IconButton } from "./IconButton";
 import { cn } from "cn";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { playUi } from "../sound/ui";
 import { useShown } from "../store/shown";
 import { formatDuration } from "../history/historyRows";
 import { folderName, formatTime } from "./labels";
@@ -165,7 +166,12 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       variant="ghost"
       size="icon-xs"
-      onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true), () => {})}
+      onClick={() =>
+        void navigator.clipboard.writeText(text).then(() => {
+          setCopied(true);
+          playUi("success");
+        }, () => {})
+      }
       tooltip={copied ? "Copied" : `Copy ${label.toLowerCase()}`}
       aria-label={`Copy ${label.toLowerCase()}`}
       className="ml-auto size-5 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100"

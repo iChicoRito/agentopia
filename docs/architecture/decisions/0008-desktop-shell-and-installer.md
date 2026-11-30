@@ -15,7 +15,7 @@ Milestone 5 makes Agentic Office a desktop app people leave running: a tray, one
 - **Compact mode** resizes the main window (480×320, always on top, only the office); it is not remembered across restarts.
 - **Autostart entry quoted.** The plugin writes the `Run` command with the exe path unquoted; the app rewrites the same value with the path quoted (the per-user install folder has a space).
 - **Installer: NSIS only, per user.** `NSIS_HOOK_PREUNINSTALL` runs `agentic-office.exe --uninstall-cleanup` and deletes the start-with-Windows values, after the running-app check succeeds. It skips cleanup in update mode. When setup runs the old uninstaller in place (`$EXEDIR == $INSTDIR`), the hook sets `$UpdateMode` to 1 so NSIS also preserves autostart and shortcuts. The cleanup removes our Codex hooks and OpenCode plugin through the same preview, apply and backup path as Integrations → Remove. It finds the user's folders from `USERPROFILE`, `APPDATA` and `LOCALAPPDATA`, which also lets the real uninstaller be tested against a temp tree.
-- **App icon** drawn by the art tool from the mascot glyph at whole-pixel scales (ADR-0005).
+- **App icon** drawn by the art tool from the mascot glyph at whole-pixel scales (ADR-0005). **Superseded in part by [0023](0023-default-app-icon-golden-a.md): the bundled icon is now the golden "A" of the default logo theme.**
 
 ## Consequences
 

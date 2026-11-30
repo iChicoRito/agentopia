@@ -60,7 +60,7 @@ My Office uses pixel-art cursors on its canvas, controls, and dialogs. The canva
 
 The character comes from the agent's model (`characterFor`, `src/office/characters/identity.ts`): Claude → the mascot, GPT/Codex → the terminal cloud, DeepSeek → the whale, Gemini → the sparkle, every other model → the Custom Agent robot. The app is only a hint when the model is unknown.
 
-The app uses the front-facing Custom Agent robot with a white body for its icon. The art build writes the Windows icon and PNGs in `src-tauri/icons/`. The sidebar and browser tab use the 32 px PNG.
+The app's default icon is the golden "A" of the Agentopia wordmark (ADR-0023): the single glyph from `LOGO.solo` in the golden palette, on the golden theme's gradient, in a rounded square with transparent corners. The art build writes the Windows icon and PNGs in `src-tauri/icons/` from the same composition as the runtime icon (ADR-0022): 14% padding, an 18% corner radius, whole-pixel glyph, no particles. The sidebar and browser tab use the 32 px PNG.
 
 ### The Claude mascot (unchanged)
 

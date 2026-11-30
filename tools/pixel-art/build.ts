@@ -11,7 +11,7 @@ import { cursorArt } from "./cursors.ts";
 import { effectFrames, popFrames, smokeFrames } from "./effects.ts";
 import { BACK_THEMES, chair, desk, HALF_THEMES, layer, monitor, woodFloor, type WallTheme } from "./furniture.ts";
 import { Grid } from "./grid.ts";
-import { appIco, appIcon } from "./icon.ts";
+import { appIco, appIcon, type IconImage } from "./icon.ts";
 import { indicatorFrames } from "./indicators.ts";
 import { toScreen, type Origin } from "./iso.ts";
 import { FRAME, mascotFrames, mascotGrid } from "./mascot.ts";
@@ -35,6 +35,7 @@ function write(rel: string, data: Uint8Array | string): void {
   console.log(`wrote ${rel}`);
 }
 const writePng = (rel: string, g: Grid) => write(rel, encodePng(g.width, g.height, g.toRgba()));
+const writeIcon = (rel: string, img: IconImage) => write(rel, encodePng(img.width, img.height, img.rgba));
 const json = (v: unknown) => JSON.stringify(v, null, 1) + "\n";
 
 /** Puts a sprite so its feet (bottom center of the drawn pixels) stand on world point (wx, wy). */
@@ -396,12 +397,15 @@ function assets(): void {
   writePng("docs/art/corridor@4x.png", corridor(tiles, spec).scale(4));
   writePng("docs/art/reception@4x.png", reception(tiles, spec).scale(4));
 
-  // App and tray icons (the files tauri.conf.json lists; the other template icons are not used on Windows).
+  // App and tray icons, drawn as the golden "A" (ADR-0023). The Windows Store template PNGs are refreshed too, so no
+  // old template logo stays behind; icon.icns (macOS) is not generated.
   write("src-tauri/icons/icon.ico", appIco());
-  writePng("src-tauri/icons/32x32.png", appIcon(32));
-  writePng("src-tauri/icons/128x128.png", appIcon(128));
-  writePng("src-tauri/icons/128x128@2x.png", appIcon(256));
-  writePng("src-tauri/icons/icon.png", appIcon(512));
+  writeIcon("src-tauri/icons/32x32.png", appIcon(32));
+  writeIcon("src-tauri/icons/128x128.png", appIcon(128));
+  writeIcon("src-tauri/icons/128x128@2x.png", appIcon(256));
+  writeIcon("src-tauri/icons/icon.png", appIcon(512));
+  for (const size of [30, 44, 71, 89, 107, 142, 150, 284, 310]) writeIcon(`src-tauri/icons/Square${size}x${size}Logo.png`, appIcon(size));
+  writeIcon("src-tauri/icons/StoreLogo.png", appIcon(50));
 }
 
 const commands: Record<string, () => void> = {

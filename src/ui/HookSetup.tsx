@@ -2,6 +2,7 @@ import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { applyHooks, previewHooks, type HookAction, type HookPreview } from "../ipc/backend";
+import { playUi } from "../sound/ui";
 import type { Harness } from "../types/agent";
 import { diffLines, type DiffLine } from "./integrationRows";
 
@@ -42,7 +43,10 @@ export function HookSetup({
     heading.current?.focus();
     previewHooks(harness, action)
       .then((p) => alive && setPreview(p))
-      .catch((e) => alive && setError(String(e)));
+      .catch((e) => {
+        if (alive) setError(String(e));
+        playUi("error");
+      });
     return () => {
       alive = false;
     };
@@ -55,13 +59,18 @@ export function HookSetup({
 
   const apply = () => {
     if (!preview) return;
+    playUi("busy");
     setBusy(true);
     setError(null);
     applyHooks(harness, action, preview.token)
-      .then(() => onDone(true))
+      .then(() => {
+        playUi("success");
+        onDone(true);
+      })
       .catch((e) => {
         setError(String(e));
         setBusy(false);
+        playUi("error");
       });
   };
 

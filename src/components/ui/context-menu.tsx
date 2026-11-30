@@ -1,7 +1,20 @@
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 import { cn } from "cn"
+import { useUiSound } from "../../sound/scope"
 
-const ContextMenu = ContextMenuPrimitive.Root
+function ContextMenu({ onOpenChange, ...props }: ContextMenuPrimitive.Root.Props) {
+  const sound = useUiSound()
+  return (
+    <ContextMenuPrimitive.Root
+      onOpenChange={(open, details) => {
+        if (open) sound("open")
+        onOpenChange?.(open, details)
+      }}
+      {...props}
+    />
+  )
+}
+
 const ContextMenuTrigger = ContextMenuPrimitive.Trigger
 
 /** The menu at the pointer, styled like the select popup. */
@@ -22,7 +35,8 @@ function ContextMenuContent({ className, ...props }: ContextMenuPrimitive.Popup.
   )
 }
 
-function ContextMenuItem({ className, variant = "default", ...props }: ContextMenuPrimitive.Item.Props & { variant?: "default" | "destructive" }) {
+function ContextMenuItem({ className, variant = "default", onClick, ...props }: ContextMenuPrimitive.Item.Props & { variant?: "default" | "destructive" }) {
+  const sound = useUiSound()
   return (
     <ContextMenuPrimitive.Item
       data-slot="context-menu-item"
@@ -32,6 +46,10 @@ function ContextMenuItem({ className, variant = "default", ...props }: ContextMe
         variant === "destructive" && "text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive [&_svg]:text-destructive",
         className
       )}
+      onClick={(event) => {
+        sound("click")
+        onClick?.(event)
+      }}
       {...props}
     />
   )

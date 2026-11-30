@@ -6,6 +6,7 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator,
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import { listOffices, OFFICE_LAYOUT_PREFIX, readLayout, readOffice } from "../ipc/backend";
 import { DEFAULT_TSJ, parseLayout } from "../office/layout";
+import { SoundScope } from "../sound/scope";
 import { PlusIcon } from "../ui/icons";
 import { fromTmj } from "./format";
 import { OfficeThumb } from "./OfficeThumb";
@@ -268,6 +269,7 @@ export function OfficePicker({ open, onOpenChange, onOpen, onNew, liveLayout, bu
   const choose = () => picked && !busy && onOpen(picked);
 
   return (
+    <SoundScope.Provider value="ui">
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-label="Open a saved office" className="max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] grid-rows-[auto_minmax(0,1fr)_auto]">
         <div className="grid gap-1">
@@ -317,12 +319,13 @@ export function OfficePicker({ open, onOpenChange, onOpen, onNew, liveLayout, bu
           <div className="flex items-center justify-end gap-2">
             <p className="mr-auto hidden text-xs text-muted-foreground sm:block">Double-click a card to open it.</p>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button onClick={choose} disabled={busy || !picked}>
+            <Button sound={false} onClick={choose} disabled={busy || !picked}>
               Open
             </Button>
           </div>
         </div>
       </DialogContent>
     </Dialog>
+    </SoundScope.Provider>
   );
 }
