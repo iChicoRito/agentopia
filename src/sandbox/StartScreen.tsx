@@ -2,32 +2,44 @@ import { useEffect, useState } from "react";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "../components/ui/dialog";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../components/ui/empty";
-import { listOffices, OFFICE_LAYOUT_PREFIX } from "../ipc/backend";
-import { MyOfficeIcon, PlusIcon } from "../ui/icons";
+import { listLayouts, listOffices, OFFICE_LAYOUT_PREFIX, openLayoutsFolder } from "../ipc/backend";
+import { BUILTIN_MAP, DEFAULT_MAP } from "../office/layout";
 import { PageHeader } from "../ui/Page";
 import { NewOfficeDialog, type EditTarget } from "./NewOfficeDialog";
-import type { OfficeFiles } from "./OfficeFiles";
-import { forgetSavedOffices, NewOfficeTile, OfficeTile } from "./OfficePicker";
+import { setLayout, type OfficeFiles } from "./OfficeFiles";
+import { BuiltinTile, forgetSavedOffices, LayoutTile, NewOfficeTile, OfficeTile } from "./OfficePicker";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /**
- * My Office with no office open. With saved offices, the page itself lists them: a "New office" card, then a card per
- * office with its picture, name, size and type, and the Live or Ready badge; one click opens it, a right-click edits or
- * deletes it. With none saved yet: an empty state in a dashed box that fills the page, with the My Office icon, what to do, and New office.
+ * My Office with no office open: the start page. Built-in offices, then the offices saved on this computer, then the
+ * ones in the layouts folder, each as a card with its picture. One click opens a saved office or makes a built-in or
+ * layout office the one agents work in; a saved office's right-click offers Edit and Delete.
  */
-export function StartScreen({ files, liveLayout }: { files: OfficeFiles; liveLayout: string }) {
+export function StartScreen({ files, liveLayout, layoutError, onLayoutChange }: {
+  files: OfficeFiles;
+  /** The layout the live office draws, to mark the card agents work in. */
+  liveLayout: string;
+  /** Why the chosen layout could not be loaded; the Default office is shown instead. */
+  layoutError: string | null;
+  /** Redraw the live office after its layout changed. */
+  onLayoutChange(): void;
+}) {
   const [names, setNames] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Bumped after an edit or a delete: the list and every card's picture are read again. */
   const [version, setVersion] = useState(0);
+  /** Names of the layouts-folder files; null until read. */
+  const [layouts, setLayouts] = useState<string[] | null>(null);
+  const [layoutsError, setLayoutsError] = useState<string | null>(null);
+  /** A card's office is being made the live one. */
+  const [switching, setSwitching] = useState(false);
   /** The office in the Edit dialog. Kept after the dialog closes, so its closing frames still show that office. */
   const [editing, setEditing] = useState<Omit<EditTarget, "live"> | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
-  /** Why the last edit or delete could not be done. */
+  /** Why the last edit, delete, layout switch or folder open could not be done. */
   const [failure, setFailure] = useState<string | null>(null);
 
   // Read fresh on every visit (Back from the builder included) and after each change, so the cards show the files.
@@ -38,6 +50,13 @@ export function StartScreen({ files, liveLayout }: { files: OfficeFiles; liveLay
       (e) => {
         setError(String(e));
         setNames([]);
+      },
+    );
+    listLayouts().then(
+      (list) => setLayouts([...list].sort((a, b) => a.localeCompare(b))),
+      (e) => {
+        setLayoutsError(String(e));
+        setLayouts([]);
       },
     );
   }, [version]);
@@ -70,8 +89,32 @@ export function StartScreen({ files, liveLayout }: { files: OfficeFiles; liveLay
       });
   };
 
+  /** Make the built-in office or layout agents work in; a failure says why and keeps the old one. */
+  const switchTo = (layout: string) => {
+    if (switching) return;
+    setSwitching(true);
+    setFailure(null);
+    setLayout(layout, onLayoutChange)
+      .catch((e) => setFailure(`The office could not be switched: ${message(e)}`))
+      .finally(() => setSwitching(false));
+  };
+
+  const openFolder = () => {
+    setFailure(null);
+    openLayoutsFolder().then(
+      () => setVersion((v) => v + 1),
+      (e) => setFailure(`The layouts folder could not be opened: ${message(e)}`),
+    );
+  };
+
   // A local folder list takes a moment; showing nothing avoids a flash of the wrong screen.
   if (names === null) return null;
+
+  const folderButton = (
+    <Button variant="outline" size="sm" type="button" onClick={openFolder}>
+      Open layouts folder
+    </Button>
+  );
 
   const dialogs = (
     <>
@@ -82,7 +125,7 @@ export function StartScreen({ files, liveLayout }: { files: OfficeFiles; liveLay
         onSubmit={(office) => (editing ? files.updateSaved(editing.name, office).then(() => setVersion((v) => v + 1)) : Promise.resolve())}
       />
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && !removing && setDeleting(null)}>
-        <AlertDialogContent className="sandbox-cursors">
+        <AlertDialogContent>
           <div className="grid gap-1">
             <AlertDialogTitle>Delete “{deleting}”?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -101,76 +144,80 @@ export function StartScreen({ files, liveLayout }: { files: OfficeFiles; liveLay
     </>
   );
 
-  if (names.length === 0) {
-    return (
-      <>
-        <FirstOffice files={files} error={error} />
-        {dialogs}
-      </>
-    );
-  }
-
   return (
     <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-5">
-      <PageHeader
-        title="My Office"
-        description={`${names.length} ${names.length === 1 ? "office" : "offices"} saved on this computer. Open one to keep building, right-click one to edit or delete it, or start a new one.`}
-      />
+      <PageHeader title="My Office" description="Pick the office your agents work in, or build your own. Right-click a saved office to edit or delete it.">
+        {layouts !== null && layouts.length === 0 && folderButton}
+      </PageHeader>
+      {layoutError && (
+        <Alert className="mb-4 border-attention bg-attention-panel wrap-anywhere text-attention">
+          {layoutError}. The Default office is shown.
+        </Alert>
+      )}
       {failure && (
         <Alert variant="destructive" className="mb-4 text-sm wrap-anywhere whitespace-pre-line">
           {failure}
         </Alert>
       )}
-      <div role="group" aria-label="Saved offices" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-        <NewOfficeTile onClick={files.newOffice} disabled={files.busy} />
-        {names.map((name) => (
-          <OfficeTile
-            // The version in the key re-reads a card's picture after its office was edited.
-            key={`${name}#${version}`}
-            name={name}
-            live={liveLayout === OFFICE_LAYOUT_PREFIX + name}
-            onOpen={() => files.open(name)}
-            onEdit={() => edit(name)}
-            onDelete={() => {
-              setFailure(null);
-              setDeleting(name);
-            }}
-            disabled={files.busy}
-          />
-        ))}
-      </div>
-      {dialogs}
-    </div>
-  );
-}
 
-/** No office saved yet: an empty state in a dashed box, the page's own icon, one line on how, and New office. */
-function FirstOffice({ files, error }: { files: OfficeFiles; error: string | null }) {
-  return (
-    <div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain p-6">
-      {/* Fills the page: the dashed box is the space the first office will take. */}
-      <Empty className="w-full border border-foreground/20">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <MyOfficeIcon aria-hidden />
-          </EmptyMedia>
-          <EmptyTitle>Create your first office</EmptyTitle>
-          <EmptyDescription>
-            Start from an office type and size, then paint floors and walls, place furniture and mark the rooms. Your agents can work in it once its five rooms are marked.
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button type="button" onClick={files.newOffice} disabled={files.busy}>
-            <PlusIcon aria-hidden />
-            New office
-          </Button>
-          {error && (
-            <Alert variant="destructive" className="text-left text-sm wrap-anywhere">
-              The saved offices could not be read: {error}
+      <section>
+        <h3 className="mb-3 text-sm font-semibold text-foreground">Built-in offices</h3>
+        <div role="group" aria-label="Built-in offices" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+          <BuiltinTile name="Default office" map={DEFAULT_MAP} live={liveLayout === "default"} disabled={switching} onUse={() => switchTo("default")} />
+          <BuiltinTile name="Built-in office" map={BUILTIN_MAP} live={liveLayout === "@builtin"} disabled={switching} onUse={() => switchTo("@builtin")} />
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h3 className="mb-3 text-sm font-semibold text-foreground">My offices</h3>
+        {error && (
+          <Alert variant="destructive" className="mb-4 text-sm wrap-anywhere">
+            The saved offices could not be read: {error}
+          </Alert>
+        )}
+        <div role="group" aria-label="My offices" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+          <NewOfficeTile onClick={files.newOffice} disabled={files.busy} />
+          {names.map((name) => (
+            <OfficeTile
+              // The version in the key re-reads a card's picture after its office was edited.
+              key={`${name}#${version}`}
+              name={name}
+              live={liveLayout === OFFICE_LAYOUT_PREFIX + name}
+              onOpen={() => files.open(name)}
+              onEdit={() => edit(name)}
+              onDelete={() => {
+                setFailure(null);
+                setDeleting(name);
+              }}
+              disabled={files.busy}
+            />
+          ))}
+        </div>
+        {names.length === 0 && !error && <p className="mt-3 text-sm text-muted-foreground">No offices saved yet. Build one and it shows up here.</p>}
+      </section>
+
+      {layouts !== null && (layouts.length > 0 || layoutsError !== null) && (
+        <section className="mt-8">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h3 className="mb-3 text-sm font-semibold text-foreground">From the layouts folder</h3>
+            {layoutsError === null && <div className="mb-3">{folderButton}</div>}
+          </div>
+          {layoutsError && (
+            <Alert variant="destructive" className="mb-4 text-sm wrap-anywhere">
+              The layouts could not be read: {layoutsError}
             </Alert>
           )}
-        </EmptyContent>
-      </Empty>
+          {layouts.length > 0 && (
+            <div role="group" aria-label="Layouts folder offices" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+              {layouts.map((name) => (
+                <LayoutTile key={`${name}#${version}`} name={name} live={liveLayout === name} disabled={switching} onUse={() => switchTo(name)} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {dialogs}
     </div>
   );
 }

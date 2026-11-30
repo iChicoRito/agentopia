@@ -1,4 +1,4 @@
-import type { HookInfo, HookState, Integration } from "../ipc/backend";
+import type { HookInfo, HookState, InstallInfo, Integration } from "../ipc/backend";
 import type { AgentEvent, AgentView, Harness } from "../types/agent";
 import { formatAgo } from "./labels";
 import { HARNESS_LABELS } from "./palette";
@@ -7,8 +7,10 @@ export interface IntegrationRow {
   harness: Harness;
   name: string;
   installed: boolean;
-  /** Tried on a real install; false for an adapter built from the app's documentation only. */
-  verified: boolean;
+  /** The CLI's program path when it was found; null when it is not installed. */
+  program: string | null;
+  /** How to install it; null when installed or for "generic". */
+  install: InstallInfo | null;
   found: string[];
   monitoring: string;
   running: number;
@@ -27,7 +29,7 @@ export function integrationRows(list: Integration[], agents: AgentView[], events
   return list.map((i) => {
     // other tools: built in, "found" lists the user's program names
     const generic = i.harness === "generic";
-    const installed = generic || i.found.length > 0;
+    const installed = generic || i.program !== null || i.found.length > 0;
     // the status refreshes every 10 s; the feed shows newer events as they arrive
     const seen = events.filter((e) => e.harness === i.harness).map((e) => e.tsMs);
     if (i.lastEventMs !== null) seen.push(i.lastEventMs);
@@ -35,14 +37,11 @@ export function integrationRows(list: Integration[], agents: AgentView[], events
       harness: i.harness,
       name: HARNESS_LABELS[i.harness] ?? i.harness,
       installed,
-      verified: i.verified,
+      program: i.program,
+      install: i.install,
       found: i.found,
       monitoring: generic
         ? `Updates sent through Agentopia's helper program. ${i.found.length ? `Seen running (estimated): ${i.found.join(", ")}` : "No programs watched."}`
-        : !i.verified
-        ? installed
-          ? "Reads its files (untested: built from the app's documentation, not tried on this computer)"
-          : "Untested (not installed on this computer)"
         : !installed
           ? "Not installed"
           : i.monitoring === "passive"

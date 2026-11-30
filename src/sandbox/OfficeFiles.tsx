@@ -157,7 +157,7 @@ async function readSaved(name: string): Promise<SandboxOffice> {
 }
 
 /** Points Settings at a layout, then redraws the live office from it. */
-async function setLayout(layout: string, reload: () => void): Promise<void> {
+export async function setLayout(layout: string, reload: () => void): Promise<void> {
   const settings = await loadSettings();
   await saveSettings({ ...settings, layout });
   reload();
@@ -412,7 +412,7 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
     <>
       {!anyDialog && errorLine && <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 mx-auto w-fit max-w-[min(36rem,calc(100%-2rem))] [&>*]:pointer-events-auto">{errorLine}</div>}
       <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) { setConfirm(null); confirm?.onCancel?.(); } }}>
-        <AlertDialogContent className="sandbox-cursors">
+        <AlertDialogContent>
           <div className="grid gap-1">
             <AlertDialogTitle>{confirm?.title}</AlertDialogTitle>
             <AlertDialogDescription className="wrap-anywhere">{confirm?.body}</AlertDialogDescription>
@@ -434,7 +434,7 @@ export function useOfficeFiles({ liveLayout, onLayoutChange }: { liveLayout: str
       </AlertDialog>
 
       <Dialog open={saveAsOpen} onOpenChange={(open) => { setSaveAsOpen(open); if (!open) setError(null); }}>
-        <DialogContent aria-label="Save a copy" className="sandbox-cursors">
+        <DialogContent aria-label="Save a copy">
           <form
             className="grid gap-4"
             onSubmit={(e) => {

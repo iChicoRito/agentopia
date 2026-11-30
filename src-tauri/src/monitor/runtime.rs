@@ -348,26 +348,34 @@ fn update_status(
     let processes = scanner.harness_processes();
     let monitored = pipeline.harnesses();
     let claude_dirs = pipeline.config_dirs_of(Harness::ClaudeCode);
-    let mut found = integrations::detect(&hook_paths.home, std::env::var_os("PATH").as_deref(), &claude_dirs);
+    let path_var = std::env::var_os("PATH");
+    let path_var = path_var.as_deref();
+    let dirs = integrations::install_dirs(&hook_paths.home, |k| std::env::var_os(k));
+    let npm = integrations::find_npm(path_var).is_some();
+    let mut found = integrations::detect(&hook_paths.home, path_var, &dirs, &claude_dirs);
     // other tools: "found" lists the user's program names
-    found.push((Harness::Generic, signatures.iter().map(PathBuf::from).collect()));
+    found.push(integrations::Detected { harness: Harness::Generic, program: None, dirs: signatures.iter().map(PathBuf::from).collect() });
     let integrations = found
         .into_iter()
-        .map(|(harness, found)| Integration {
-            harness,
-            // hooks are offered only for a harness that is installed here
-            hooks: installer::target_for(harness, hook_paths)
-                .filter(|_| !found.is_empty())
-                .map(|t| installer::hook_info(&t, &hook_paths.relay_dst, last_hook.get(&harness).copied())),
-            found: found.iter().map(|p| p.display().to_string()).collect(),
-            monitoring: if monitored.contains(&harness.as_str()) { Monitoring::Passive } else { Monitoring::NotSupported },
-            running: processes.iter().filter(|p| p.harness == harness).count(),
-            verified: harness != Harness::GeminiCli,
-            enabled: pipeline.is_enabled(harness),
-            last_event_ms: db.last_event_ms(harness).unwrap_or_else(|e| {
-                tracing::warn!(error = %e, "cannot read the last event time");
-                None
-            }),
+        .map(|d| {
+            let found: Vec<String> = d.program.iter().chain(d.dirs.iter()).map(|p| p.display().to_string()).collect();
+            Integration {
+                harness: d.harness,
+                // hooks are offered only for a harness that is installed here
+                hooks: installer::target_for(d.harness, hook_paths)
+                    .filter(|_| !found.is_empty())
+                    .map(|t| installer::hook_info(&t, &hook_paths.relay_dst, last_hook.get(&d.harness).copied())),
+                program: d.program.as_ref().map(|p| p.display().to_string()),
+                install: integrations::install::option(d.harness, d.program.is_some(), npm),
+                found,
+                monitoring: if monitored.contains(&d.harness.as_str()) { Monitoring::Passive } else { Monitoring::NotSupported },
+                running: processes.iter().filter(|p| p.harness == d.harness).count(),
+                enabled: pipeline.is_enabled(d.harness),
+                last_event_ms: db.last_event_ms(d.harness).unwrap_or_else(|e| {
+                    tracing::warn!(error = %e, "cannot read the last event time");
+                    None
+                }),
+            }
         })
         .collect();
     let mut s = status.lock().unwrap_or_else(|e| e.into_inner());
@@ -416,7 +424,7 @@ mod tests {
 
     #[test]
     fn applied_hook_change_shows_at_once_and_keeps_the_last_hook_time() {
-        let row = |harness, hooks| Integration { harness, found: vec!["x".into()], monitoring: Monitoring::Passive, running: 0, last_event_ms: None, hooks, verified: true, enabled: true };
+        let row = |harness, hooks| Integration { harness, found: vec!["x".into()], program: None, monitoring: Monitoring::Passive, running: 0, last_event_ms: None, hooks, install: None, enabled: true };
         let status = Mutex::new(MonitorStatus {
             integrations: vec![row(Harness::ClaudeCode, None), row(Harness::Codex, Some(hooks(HookState::NotInstalled, Some(7))))],
             ..Default::default()
@@ -429,7 +437,7 @@ mod tests {
 
     #[test]
     fn a_follow_change_shows_at_once() {
-        let row = |harness| Integration { harness, found: vec![], monitoring: Monitoring::Passive, running: 0, last_event_ms: None, hooks: None, verified: true, enabled: true };
+        let row = |harness| Integration { harness, found: vec![], program: None, monitoring: Monitoring::Passive, running: 0, last_event_ms: None, hooks: None, install: None, enabled: true };
         let status = Mutex::new(MonitorStatus { integrations: vec![row(Harness::Codex), row(Harness::OpenCode)], ..Default::default() });
         replace_enabled(&status, Harness::OpenCode, false);
         let s = status.lock().unwrap();

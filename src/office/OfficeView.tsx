@@ -2,6 +2,7 @@ import "pixi.js/unsafe-eval"; // Pixi builds shader code with new Function other
 import { AnimatedSprite, Application, Container, Sprite, Text, Texture, TextureStyle } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 import ramps from "../assets/agent-ramps.json";
+import pointerCursor from "../assets/cursors/pointer.png";
 import tilesUrl from "../assets/office/tiles.png";
 import tsjRaw from "../assets/office/tiles.tsj?raw";
 import type { AgentView } from "../types/agent";
@@ -259,7 +260,7 @@ class Scene {
     icon.anchor.set(0.5, 1);
     screen.visible = false;
     body.eventMode = "static";
-    body.cursor = "pointer";
+    body.cursor = `url(${pointerCursor}) 7 0, pointer`;
     body.on("pointertap", () => this.onSelect(view.key));
     root.addChild(ring, body);
     this.objects.addChild(root, screen);

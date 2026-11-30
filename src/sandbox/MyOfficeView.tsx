@@ -62,9 +62,9 @@ function useBuilderKeys(files: OfficeFiles, openTour: () => void, on: boolean) {
 
 /**
  * My Office: the user's own office, edited on a tile grid. The store keeps the work while the view is closed.
- * liveLayout and onLayoutChange come from App's layout hook, so an office can become the one agents work in.
+ * liveLayout, layoutError and onLayoutChange come from App's layout hook, so an office can become the one agents work in.
  */
-export function MyOfficeView({ liveLayout, onLayoutChange }: { liveLayout: string; onLayoutChange(): void }) {
+export function MyOfficeView({ liveLayout, layoutError, onLayoutChange }: { liveLayout: string; layoutError: string | null; onLayoutChange(): void }) {
   const office = useSandbox((s) => s.office);
   const files = useOfficeFiles({ liveLayout, onLayoutChange });
   const root = useRef<HTMLElement>(null);
@@ -79,7 +79,7 @@ export function MyOfficeView({ liveLayout, onLayoutChange }: { liveLayout: strin
 
   return (
     // The toolbar shows only with an office open; without it the start page takes the whole view.
-    <main ref={root} aria-label="My Office" className={cn("sandbox-cursors relative grid min-h-0 min-w-0 overflow-hidden", open ? "grid-rows-[auto_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]")}>
+    <main ref={root} aria-label="My Office" className={cn("relative grid min-h-0 min-w-0 overflow-hidden", open ? "grid-rows-[auto_minmax(0,1fr)]" : "grid-rows-[minmax(0,1fr)]")}>
       <Toolbar files={files} onTour={() => setTour(true)} />
       {open ? (
         <div className="flex min-h-0 min-w-0">
@@ -91,7 +91,7 @@ export function MyOfficeView({ liveLayout, onLayoutChange }: { liveLayout: strin
           <AssetPanel onUseLive={files.useAsLive} live={files.live} />
         </div>
       ) : (
-        <StartScreen files={files} liveLayout={liveLayout} />
+        <StartScreen files={files} liveLayout={liveLayout} layoutError={layoutError} onLayoutChange={onLayoutChange} />
       )}
       <NewOfficeDialog open={files.newOpen} onOpenChange={files.setNewOpen} onSubmit={files.create} />
       {files.dialogs}

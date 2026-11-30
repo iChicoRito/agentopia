@@ -69,6 +69,22 @@ pub async fn apply_hooks(rt: State<'_, RuntimeHandle>, harness: Harness, action:
     Ok(())
 }
 
+/// Opens the harness's own official installer in a visible PowerShell window. The user starts and
+/// watches it; Agentopia only launches the command shown on the Integrations screen.
+#[tauri::command]
+pub async fn install_harness(rt: State<'_, RuntimeHandle>, harness: Harness) -> Result<(), String> {
+    let path_var = std::env::var_os("PATH");
+    let path_var = path_var.as_deref();
+    let dirs = crate::integrations::install_dirs(&rt.hook_paths.home, |k| std::env::var_os(k));
+    let program_found = crate::integrations::program_name(harness)
+        .and_then(|name| crate::integrations::find_program(name, path_var, &dirs))
+        .is_some();
+    let npm = crate::integrations::find_npm(path_var);
+    let command = crate::integrations::install::command_for(harness, program_found, npm.is_some())?;
+    // npm.cmd may be outside the app's PATH (frozen at start); the window gets its folder first.
+    crate::integrations::install::spawn(command, crate::integrations::install::npm_dir(harness, npm.as_deref()))
+}
+
 /// Saves the user's program names for presence-only agents (comma or line separated) and applies
 /// them at once. Returns the names kept after checking.
 #[tauri::command]

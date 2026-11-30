@@ -16,10 +16,20 @@ export interface Integration {
   lastEventMs: number | null;
   /** Our hook entries; only for a harness that gets hooks (Codex) and is installed. */
   hooks: HookInfo | null;
-  /** False for an adapter built only from the harness's docs (Gemini CLI: not installed here). */
-  verified: boolean;
+  /** The CLI's program path when it was found; null when it is not installed. */
+  program: string | null;
+  /** How to install it; only when the CLI is not found, and never for "generic". */
+  install: InstallInfo | null;
   /** False when the user turned this harness off. */
   enabled: boolean;
+}
+
+/** How to install a harness that is not on this computer. */
+export interface InstallInfo {
+  /** The official install command, shown to the user before it runs. */
+  command: string;
+  /** What must be installed first (e.g. "npm"), or null when the command runs as it is. */
+  needs: string | null;
 }
 
 export type HookState = "not_installed" | "installed" | "partial" | "unreadable";
@@ -70,6 +80,9 @@ export const setGenericSignatures = (text: string) => invoke<string[]>("set_gene
 
 /** Turns following one harness on or off (saved; off ends its live agents). */
 export const setIntegrationEnabled = (harness: Harness, enabled: boolean) => invoke<void>("set_integration_enabled", { harness, enabled });
+
+/** Opens a visible terminal window running the harness's official install command. */
+export const installHarness = (harness: Harness) => invoke<void>("install_harness", { harness });
 
 /** Mirror of src-tauri/src/commands.rs SessionSummary: one session for the History screen. */
 export interface SessionSummary {
