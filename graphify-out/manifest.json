@@ -84,15 +84,15 @@
     "semantic_hash": ""
   },
   "docs/api/README.md": {
-    "mtime": 1795849963.795909,
-    "seen": 1795850064.598059,
-    "ast_hash": "8bf1943a4687c2f639c8a8081577006e",
+    "mtime": 1796030413.0434167,
+    "seen": 1796031364.2609072,
+    "ast_hash": "0b22a881c2c26cfe22d6e78bba2fa2fe",
     "semantic_hash": ""
   },
   "docs/architecture/data-flow.md": {
-    "mtime": 1795689409.3160772,
-    "seen": 1795689462.7367167,
-    "ast_hash": "ddbe9412a5a6ea3b9107b1649561e1fb",
+    "mtime": 1796030376.9170585,
+    "seen": 1796031364.2609072,
+    "ast_hash": "1dc13a0c88396361a780a543ed2fa4e0",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0000-template.md": {
@@ -102,15 +102,15 @@
     "semantic_hash": ""
   },
   "docs/architecture/decisions/README.md": {
-    "mtime": 1795849963.795909,
-    "seen": 1795850064.5990658,
-    "ast_hash": "119f8493b99b154a395c15677b8a9e82",
+    "mtime": 1796030664.2809637,
+    "seen": 1796031364.2609072,
+    "ast_hash": "baf387cc507d28fedf0cf48248acce26",
     "semantic_hash": ""
   },
   "docs/architecture/overview.md": {
-    "mtime": 1795875642.5683029,
-    "seen": 1795883697.8272357,
-    "ast_hash": "f16e86ab43f3f7fe5d3a9de9c88905a2",
+    "mtime": 1796030376.082787,
+    "seen": 1796031364.2609072,
+    "ast_hash": "0d0cb36cec7462a86e5c4c55f5bc82a6",
     "semantic_hash": ""
   },
   "docs/database/schema.md": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "docs/glossary.md": {
-    "mtime": 1795853111.6731017,
-    "seen": 1795853125.011971,
-    "ast_hash": "2f7c0a20caf008091ce7f7908a6d812e",
+    "mtime": 1796030989.0326383,
+    "seen": 1796031364.2609072,
+    "ast_hash": "ee28524d2d5ffca747977ea4e74f283f",
     "semantic_hash": ""
   },
   "docs/guides/deploy.md": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "docs/guides/setup.md": {
-    "mtime": 1795801758.130418,
-    "seen": 1795801864.0997114,
-    "ast_hash": "b9d987e8e105e955daa50593b2810106",
+    "mtime": 1796030657.9153202,
+    "seen": 1796031364.2609072,
+    "ast_hash": "0e3267ff3462d846551b36df91819926",
     "semantic_hash": ""
   },
   "docs/guides/skills.md": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/commands.rs": {
-    "mtime": 1795847967.1981418,
-    "seen": 1795850064.597553,
-    "ast_hash": "d8438631ed0d50d87f2170bfe36d51d4",
+    "mtime": 1796030983.7138212,
+    "seen": 1796031364.259899,
+    "ast_hash": "a6dde0c9e7adc23414592dbdeaa9b5f4",
     "semantic_hash": ""
   },
   "src-tauri/src/events/classify.rs": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1795847967.8141968,
-    "seen": 1795850064.597553,
-    "ast_hash": "9cf989d3de09b3cbe2fdba87d153381f",
+    "mtime": 1796030405.998857,
+    "seen": 1796031364.259899,
+    "ast_hash": "ebad1a90003706887ceebacfedb52f56",
     "semantic_hash": ""
   },
   "src-tauri/src/logging.rs": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/runtime.rs": {
-    "mtime": 1795743825.6098664,
-    "seen": 1795743890.6065228,
-    "ast_hash": "9db8271c0ffc0b669125d443de9c6c88",
+    "mtime": 1796030599.4413197,
+    "seen": 1796031364.259899,
+    "ast_hash": "1a547ac59ab9ebe833a8d5dcdea3cdbe",
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/tailer.rs": {
@@ -366,21 +366,21 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1795875606.8709571,
-    "seen": 1795883697.8267007,
-    "ast_hash": "4e39377fe068c459eb0377fa34c930b1",
+    "mtime": 1796030747.7354982,
+    "seen": 1796031364.259899,
+    "ast_hash": "2fa3b828b9e358ae135296d87493d0bf",
     "semantic_hash": ""
   },
   "src/ipc/backend.ts": {
-    "mtime": 1795847968.5447464,
-    "seen": 1795850064.598059,
-    "ast_hash": "803837d8fb8ec4a0b25d79abd3850693",
+    "mtime": 1796030272.7811322,
+    "seen": 1796031364.2609072,
+    "ast_hash": "0714da9a29f2ab6211fea4338f7b33e2",
     "semantic_hash": ""
   },
   "src/main.tsx": {
-    "mtime": 1795847872.2196143,
-    "seen": 1795850064.598059,
-    "ast_hash": "cb6a83b046546d0a0e519b058a572c80",
+    "mtime": 1796030359.2329154,
+    "seen": 1796031364.2609072,
+    "ast_hash": "844a9eefbf0c3622b53ffeaded4383a7",
     "semantic_hash": ""
   },
   "src/store/agents.test.ts": {
@@ -600,27 +600,27 @@
     "semantic_hash": ""
   },
   "src-tauri/src/integrations.rs": {
-    "mtime": 1795540619.2612734,
-    "seen": 1795582813.7990017,
-    "ast_hash": "066d414312fe687b94425a5340b431d9",
+    "mtime": 1796030589.7851934,
+    "seen": 1796031364.259899,
+    "ast_hash": "8ee3aaa94954d998de503f295898cfb9",
     "semantic_hash": ""
   },
   "src/ui/Integrations.tsx": {
-    "mtime": 1795845031.9664066,
-    "seen": 1795845052.699223,
-    "ast_hash": "078ce88f180dd5f270ebebd3050511c7",
+    "mtime": 1796030815.7558758,
+    "seen": 1796031364.2609072,
+    "ast_hash": "dbf53be98a17a7a18cfbf5efc7dcf3b8",
     "semantic_hash": ""
   },
   "src/ui/integrationRows.test.ts": {
-    "mtime": 1795743825.6074805,
-    "seen": 1795743890.6075363,
-    "ast_hash": "115b27b762c76edcb0fa9506370c6fdc",
+    "mtime": 1796030554.2114625,
+    "seen": 1796031364.2609072,
+    "ast_hash": "deb8ad69ba0bb0851898d10ea8589311",
     "semantic_hash": ""
   },
   "src/ui/integrationRows.ts": {
-    "mtime": 1795743825.6074805,
-    "seen": 1795743890.6075363,
-    "ast_hash": "f2ab0b44257a1f1ea527a7c66f34e633",
+    "mtime": 1796030278.2884908,
+    "seen": 1796031364.2609072,
+    "ast_hash": "b89781d06855cb99127dc947de5e53a0",
     "semantic_hash": ""
   },
   ".claude/plan/agentic-office-plan.md": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   ".claude/plan/agentic-office-progress.md": {
-    "mtime": 1795864521.2239363,
-    "seen": 1795883697.8272357,
-    "ast_hash": "144993eeb8e6184c8261d69011ac94d7",
+    "mtime": 1796022359.7568896,
+    "seen": 1796031364.2609072,
+    "ast_hash": "02b18eea3f541c2bfcb233a52dcf0e1b",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0004-claude-needs-no-hooks.md": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "docs/art/style-guide.md": {
-    "mtime": 1796017937.3024676,
-    "seen": 1796018254.339759,
-    "ast_hash": "9833c2c1ae2662c477a00eeb7e6b08e1",
+    "mtime": 1796022354.4318593,
+    "seen": 1796031364.2609072,
+    "ast_hash": "f72679f8a76812bb0f978466bc84c8f1",
     "semantic_hash": ""
   },
   "docs/art/style-sample.png": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "src/office/OfficeView.tsx": {
-    "mtime": 1795852987.436188,
-    "seen": 1795853125.0109713,
-    "ast_hash": "f77552716d631b7d0f8825a2f8648d9a",
+    "mtime": 1796030362.4030702,
+    "seen": 1796031364.2609072,
+    "ast_hash": "6a5bc4099677a5cd327b12c96034abe3",
     "semantic_hash": ""
   },
   "src/office/activityMap.ts": {
@@ -1080,15 +1080,15 @@
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/gemini/mod.rs": {
-    "mtime": 1795542302.925992,
-    "seen": 1795582813.7990017,
-    "ast_hash": "26840d3fb1fff6ddaa398dc565fbefa2",
+    "mtime": 1796030602.707836,
+    "seen": 1796031364.259899,
+    "ast_hash": "24bc23ae74ff737ea37d27f6f6bfcc96",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/gemini/tests.rs": {
-    "mtime": 1795542337.0349097,
-    "seen": 1795582813.7990017,
-    "ast_hash": "cff2c20d4b5fcb47025560e92f18de3e",
+    "mtime": 1796030603.2205174,
+    "seen": 1796031364.259899,
+    "ast_hash": "7222249c0127deda9511436fbc810976",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/generic/mod.rs": {
@@ -1152,9 +1152,9 @@
     "semantic_hash": ""
   },
   "src/ui/SettingsView.tsx": {
-    "mtime": 1795845031.9664066,
-    "seen": 1795845052.699223,
-    "ast_hash": "8de1ea98d0b376facd56aecfbd2c17fc",
+    "mtime": 1796030445.0942903,
+    "seen": 1796031364.2609072,
+    "ast_hash": "60e1607a366221747b066cc9d2a0cc84",
     "semantic_hash": ""
   },
   "src-tauri/src/notify.rs": {
@@ -2076,21 +2076,21 @@
     "semantic_hash": ""
   },
   "src/sandbox/MyOfficeView.tsx": {
-    "mtime": 1795883612.1272736,
-    "seen": 1795883697.8267007,
-    "ast_hash": "8d8d31d1959356e259ab763c008cbcec",
+    "mtime": 1796030620.614977,
+    "seen": 1796031364.2609072,
+    "ast_hash": "df404d87a660cf2afb4964b9f687ef02",
     "semantic_hash": ""
   },
   "src/sandbox/NewOfficeDialog.tsx": {
-    "mtime": 1795883612.1295383,
-    "seen": 1795883697.8267007,
-    "ast_hash": "6735fbaf18fed1bb95809a8834c9cb8c",
+    "mtime": 1796030360.2206302,
+    "seen": 1796031364.2609072,
+    "ast_hash": "399978b95730f54a36bc01aa464d94c4",
     "semantic_hash": ""
   },
   "src/sandbox/OfficeFiles.tsx": {
-    "mtime": 1795883612.1335537,
-    "seen": 1795883697.8267007,
-    "ast_hash": "1f94230f42c300a29b2c41ecdbdc0801",
+    "mtime": 1796030454.1682496,
+    "seen": 1796031364.2609072,
+    "ast_hash": "513f1c4d358814701584b0f5e2a20387",
     "semantic_hash": ""
   },
   "src/sandbox/PlacementBar.tsx": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "src/sandbox/OfficePicker.tsx": {
-    "mtime": 1795883612.131553,
-    "seen": 1795883697.8267007,
-    "ast_hash": "29389d91afbee32b116962bacbff41b5",
+    "mtime": 1796030779.0602834,
+    "seen": 1796031364.2609072,
+    "ast_hash": "b7628cd31c1d7b540dae8015b1152644",
     "semantic_hash": ""
   },
   "src/sandbox/OfficeThumb.tsx": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "src/sandbox/Tour.tsx": {
-    "mtime": 1795883612.1358116,
-    "seen": 1795883697.8267007,
-    "ast_hash": "a6eab41e6fb0ebfc73681f1699fe8b23",
+    "mtime": 1796030635.3353682,
+    "seen": 1796031364.2609072,
+    "ast_hash": "3a12f5984c464f2bb5f50926db94bfc7",
     "semantic_hash": ""
   },
   "src/sandbox/keys.test.ts": {
@@ -2298,9 +2298,9 @@
     "semantic_hash": ""
   },
   "src/sandbox/StartScreen.tsx": {
-    "mtime": 1795883612.1348572,
-    "seen": 1795883697.8267007,
-    "ast_hash": "998173569cd9de3709640db16821af31",
+    "mtime": 1796030464.3372948,
+    "seen": 1796031364.2609072,
+    "ast_hash": "1f0a506eeaf5c2448a86d66e1944b4fa",
     "semantic_hash": ""
   },
   "tools/pixel-art/collection-models.ts": {
@@ -2328,9 +2328,9 @@
     "semantic_hash": ""
   },
   "src/sandbox/OfficeFiles.test.ts": {
-    "mtime": 1795849785.81299,
-    "seen": 1795850064.598059,
-    "ast_hash": "2f6e5f17a8ee36ee83e73e07b023721b",
+    "mtime": 1796030669.3200588,
+    "seen": 1796031364.2609072,
+    "ast_hash": "5b8e7f486fe7d618fd34e8a554672c0b",
     "semantic_hash": ""
   },
   "tools/pixel-art/effects.test.ts": {
@@ -2346,9 +2346,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0018-my-office-autosave-edit-delete-backgrounds.md": {
-    "mtime": 1795858513.7381406,
-    "seen": 1795858558.1300852,
-    "ast_hash": "706c6f12831a67ed1ab269860e23cba1",
+    "mtime": 1796022354.430859,
+    "seen": 1796031364.2609072,
+    "ast_hash": "aafde3e772423ba2c2419f4d19ae3ea7",
     "semantic_hash": ""
   },
   "prompts/prompt-10.md": {
@@ -2418,15 +2418,15 @@
     "semantic_hash": ""
   },
   "src/office/backgrounds.test.ts": {
-    "mtime": 1795850757.0061758,
-    "seen": 1795851028.462237,
-    "ast_hash": "25099a4a71371bf11cdf66e7013c8a15",
+    "mtime": 1796021800.1982498,
+    "seen": 1796031364.2609072,
+    "ast_hash": "0f27ab68305b992ec4e2f690a18d1c7f",
     "semantic_hash": ""
   },
   "src/office/backgrounds.ts": {
-    "mtime": 1795850693.0775416,
-    "seen": 1795851028.462237,
-    "ast_hash": "44c4c370f82baa9103da13985c33851a",
+    "mtime": 1796022253.3334038,
+    "seen": 1796031364.2609072,
+    "ast_hash": "a2930638fc1df84c2d77fddbf546856d",
     "semantic_hash": ""
   },
   "src/components/ui/empty.tsx": {
@@ -2447,1600 +2447,10 @@
     "ast_hash": "4f114043cb15ad1a86823c84c762feaf",
     "semantic_hash": ""
   },
-  "chk.ts": {
-    "mtime": 1795876479.577686,
-    "seen": 1795883697.8256934,
-    "ast_hash": "b04b5dcc2156ec9677fb19ba1d97caf5",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/auto-all.ts": {
-    "mtime": 1795870671.7069912,
-    "seen": 1795883697.8256934,
-    "ast_hash": "7aa5906bdbf236dc60cae914a29f370b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/auto.ts": {
-    "mtime": 1795875068.7874744,
-    "seen": 1795883697.8256934,
-    "ast_hash": "6202643e5d2b5eff02ac6965f090b991",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/build-all.ts": {
-    "mtime": 1795870189.6188319,
-    "seen": 1795883697.8256934,
-    "ast_hash": "1bcfb15be54fb43ecc63054883e479ee",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/build.ts": {
-    "mtime": 1795871741.2162106,
-    "seen": 1795883697.8256934,
-    "ast_hash": "c3c1125bf30987652685ce6ffd493841",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/check-plans.ts": {
-    "mtime": 1795870169.926126,
-    "seen": 1795883697.8256934,
-    "ast_hash": "f7d3de5a7b41da7608f6e11cc60407ff",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/debug.ts": {
-    "mtime": 1795871711.5613692,
-    "seen": 1795883697.8256934,
-    "ast_hash": "8d381163d79d1ecc91a6ab34aed532d5",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/furnish.ts": {
-    "mtime": 1795873736.1739514,
-    "seen": 1795883697.8256934,
-    "ast_hash": "63efbcc56da2e808fcc41c8b39813021",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/index.ts": {
-    "mtime": 1795875257.9536366,
-    "seen": 1795883697.8256934,
-    "ast_hash": "3b8b61f0b1a219564bae955a56024b1d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/plans.ts": {
-    "mtime": 1795872488.0664122,
-    "seen": 1795883697.8256934,
-    "ast_hash": "4ea33b37302976306c80796bacb304d1",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/pockets.ts": {
-    "mtime": 1795872123.4982314,
-    "seen": 1795883697.8256934,
-    "ast_hash": "86e7a5fb5399232e9efac5b9b6ef9b19",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/verify.ts": {
-    "mtime": 1795878636.4368937,
-    "seen": 1795883697.8256934,
-    "ast_hash": "6f45c7e17cab67c87482036c9dfb2ce1",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/01-atrium-quarter.json": {
-    "mtime": 1795879479.550389,
-    "seen": 1795883697.8256934,
-    "ast_hash": "cd749c94d54a008dc3afa8c6a8518767",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/01-atrium-quarter.plan.json": {
-    "mtime": 1795875377.7627614,
-    "seen": 1795883697.8256934,
-    "ast_hash": "a5c30c7bd626a3213451f7682d0f0da5",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/02-atrium-north.json": {
-    "mtime": 1795881340.8881218,
-    "seen": 1795883697.8256934,
-    "ast_hash": "eea1ad336abf7841344b4f53ac83a714",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/02-atrium-north.plan.json": {
-    "mtime": 1795872222.674374,
-    "seen": 1795883697.8256934,
-    "ast_hash": "14015f19483d2e186e85dac91e71d646",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/03-atrium-east.json": {
-    "mtime": 1795878769.4516182,
-    "seen": 1795883697.8256934,
-    "ast_hash": "832a72e664627480abe78848920a8b33",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/03-atrium-east.plan.json": {
-    "mtime": 1795872222.674374,
-    "seen": 1795883697.8256934,
-    "ast_hash": "a2f2c0585fdd51abdb892cc2b7adbbb7",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/04-atrium-square.json": {
-    "mtime": 1795880807.3274846,
-    "seen": 1795883697.8256934,
-    "ast_hash": "6f497ebcd7ebdeffbe574bf5628f77c5",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/04-atrium-square.plan.json": {
-    "mtime": 1795872222.674374,
-    "seen": 1795883697.8256934,
-    "ast_hash": "e6bfefe4f14a1285dfab9b1cf48e9396",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/05-atrium-wide.json": {
-    "mtime": 1795880490.2675757,
-    "seen": 1795883697.8256934,
-    "ast_hash": "e71d8011fa2b98ec61c8f0247513ea7f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/05-atrium-wide.plan.json": {
-    "mtime": 1795872222.674374,
-    "seen": 1795883697.8256934,
-    "ast_hash": "d817aad95e2bcd89dde637daed852f86",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/16-quiet-court.json": {
-    "mtime": 1795880429.7799888,
-    "seen": 1795883697.8256934,
-    "ast_hash": "a6779d963619e761000b26efba577790",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/16-quiet-court.plan.json": {
-    "mtime": 1795872492.8372188,
-    "seen": 1795883697.8256934,
-    "ast_hash": "52c967173c33b064db85c8140fdeb0be",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/17-cross-court.json": {
-    "mtime": 1795880918.291469,
-    "seen": 1795883697.8256934,
-    "ast_hash": "453affdb3caf8d578f35265b9f4e83f6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/17-cross-court.plan.json": {
-    "mtime": 1795872492.8372188,
-    "seen": 1795883697.8256934,
-    "ast_hash": "5cb265c5da48c1d112c40b8b4e5c7c35",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/18-reading-court.json": {
-    "mtime": 1795881205.8623385,
-    "seen": 1795883697.8256934,
-    "ast_hash": "629dd51a249c1f46a46f4802141d6187",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/18-reading-court.plan.json": {
-    "mtime": 1795872492.8372188,
-    "seen": 1795883697.8256934,
-    "ast_hash": "ccd0228bbc9edf887d82fabb29743b01",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/19-big-court.json": {
-    "mtime": 1795884438.3329048,
-    "seen": 1795884752.3075557,
-    "ast_hash": "7fb9b3baa559151ca2e0aca34a78b652",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/19-big-court.plan.json": {
-    "mtime": 1795872492.838265,
-    "seen": 1795883697.8256934,
-    "ast_hash": "3f72142e8a7dc60f3ebe96fa344b535f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/20-front-court.json": {
-    "mtime": 1795883363.0732214,
-    "seen": 1795883697.8256934,
-    "ast_hash": "a7dea07648f7769253f7eea42cb23b5b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/20-front-court.plan.json": {
-    "mtime": 1795872492.83928,
-    "seen": 1795883697.8256934,
-    "ast_hash": "e3816fbd1d778f97b5542f4a42536068",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/31-step-court.json": {
-    "mtime": 1795879457.1437755,
-    "seen": 1795883697.8256934,
-    "ast_hash": "4c396c3c3325975364841abef1f61d58",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/31-step-court.plan.json": {
-    "mtime": 1795872492.8433495,
-    "seen": 1795883697.8256934,
-    "ast_hash": "3df31789a93f7d7ccf5c9fd2214d4c1a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/32-half-step.json": {
-    "mtime": 1795879458.8220358,
-    "seen": 1795883697.8256934,
-    "ast_hash": "eca5a35cf8452de69dc8e887f6f88483",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/32-half-step.plan.json": {
-    "mtime": 1795872492.8433495,
-    "seen": 1795883697.8256934,
-    "ast_hash": "392ccef644354bb51e2879a720480ab8",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/33-deep-step.json": {
-    "mtime": 1795879461.5460646,
-    "seen": 1795883697.8256934,
-    "ast_hash": "b25f7a3aaaccfd5e97d08544bd11c722",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/33-deep-step.plan.json": {
-    "mtime": 1795872492.8433495,
-    "seen": 1795883697.8256934,
-    "ast_hash": "59bf1f6dbb0d0b105d67e948562289d0",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/34-front-step.json": {
-    "mtime": 1795879475.7323363,
-    "seen": 1795883697.8256934,
-    "ast_hash": "f06a0bc16ba3d37dda37d1745b866191",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/34-front-step.plan.json": {
-    "mtime": 1795872492.8433495,
-    "seen": 1795883697.8256934,
-    "ast_hash": "53784fd327476d5e2a43f30af8c73f30",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/35-corner-step.json": {
-    "mtime": 1795879466.7771356,
-    "seen": 1795883697.8256934,
-    "ast_hash": "d8103732c949641b7b0ab06951d99946",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/35-corner-step.plan.json": {
-    "mtime": 1795872492.844497,
-    "seen": 1795883697.8256934,
-    "ast_hash": "c54a867f3ee54286c4a0d73a9844f31a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/06-main-street.json": {
-    "mtime": 1795881749.7623622,
-    "seen": 1795883697.8256934,
-    "ast_hash": "f26d88de001da40a4332175ea88f87f9",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/06-main-street.plan.json": {
-    "mtime": 1795872492.8330684,
-    "seen": 1795883697.8256934,
-    "ast_hash": "b4d9fc52bb0454a93d56a5a77a4bfc27",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/07-long-aisle.json": {
-    "mtime": 1795879328.204932,
-    "seen": 1795883697.8256934,
-    "ast_hash": "1430b35c68620708ccad44a825bc41ed",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/07-long-aisle.plan.json": {
-    "mtime": 1795872492.834067,
-    "seen": 1795883697.8256934,
-    "ast_hash": "f0d1516849370c6cbfda7b5704e79e5c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/08-front-door.json": {
-    "mtime": 1795880361.725981,
-    "seen": 1795883697.8256934,
-    "ast_hash": "e02e843650e025e8d2f006e5d25e8918",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/08-front-door.plan.json": {
-    "mtime": 1795872492.834067,
-    "seen": 1795883697.8256934,
-    "ast_hash": "10efe86585929d47033b5467ec015deb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/09-twin-bank.json": {
-    "mtime": 1795881688.7992003,
-    "seen": 1795883697.8256934,
-    "ast_hash": "5d6366ab7c08b343d6a097b4a4483572",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/09-twin-bank.plan.json": {
-    "mtime": 1795872492.834067,
-    "seen": 1795883697.8256934,
-    "ast_hash": "5d3b2f9f02f5861b91c0b2b61964803a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/10-deep-corridor.json": {
-    "mtime": 1795881690.3874693,
-    "seen": 1795883697.8256934,
-    "ast_hash": "2f32a74385f0f44ea387441a79cd8b94",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/10-deep-corridor.plan.json": {
-    "mtime": 1795872492.8350706,
-    "seen": 1795883697.8256934,
-    "ast_hash": "c88bc4e095333ebb4b41b96b4d052172",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/46-reception-split.json": {
-    "mtime": 1795880426.418484,
-    "seen": 1795883697.8256934,
-    "ast_hash": "504a01dcdcd094fea4a48a480e32c98f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/46-reception-split.plan.json": {
-    "mtime": 1795872492.846493,
-    "seen": 1795883697.8256934,
-    "ast_hash": "31e6ff76d08116c8f58a107bfd8025dc",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/47-long-front.json": {
-    "mtime": 1795878264.3782842,
-    "seen": 1795883697.8256934,
-    "ast_hash": "7935b27e7ad5b936b15dc4d50c8c1440",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/47-long-front.plan.json": {
-    "mtime": 1795872492.846493,
-    "seen": 1795883697.8256934,
-    "ast_hash": "20db084e774a1d113b7b094350a6f7ba",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/48-deep-back.json": {
-    "mtime": 1795880185.4162416,
-    "seen": 1795883697.8256934,
-    "ast_hash": "58d229d765ca41e074ed6a5ccdee2774",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/48-deep-back.plan.json": {
-    "mtime": 1795872492.846493,
-    "seen": 1795883697.8256934,
-    "ast_hash": "5b7f0f080f3e3ca89cf160ec6a58d53b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/49-corner-door.json": {
-    "mtime": 1795879669.925954,
-    "seen": 1795883697.8256934,
-    "ast_hash": "c005caa1c3e71cba148950d93e03c488",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/49-corner-door.plan.json": {
-    "mtime": 1795872492.8479953,
-    "seen": 1795883697.8256934,
-    "ast_hash": "4ef047a5745d5865913621d670be2b42",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/50-wide-reception.json": {
-    "mtime": 1795879256.6036203,
-    "seen": 1795883697.8256934,
-    "ast_hash": "e2f50a9397b1b1080095e99de0fe4729",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/50-wide-reception.plan.json": {
-    "mtime": 1795872492.8479953,
-    "seen": 1795883697.8256934,
-    "ast_hash": "50194ccfd86143768bc78b7e67fd55bc",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/41-central-block.json": {
-    "mtime": 1795879542.137703,
-    "seen": 1795883697.8256934,
-    "ast_hash": "e322fe814c1d5ccfc7f8e0885658dbd4",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/41-central-block.plan.json": {
-    "mtime": 1795872492.845492,
-    "seen": 1795883697.8256934,
-    "ast_hash": "9176522bcc10d582f36be4dc878e0876",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/42-narrow-loop.json": {
-    "mtime": 1795879312.6034636,
-    "seen": 1795883697.8256934,
-    "ast_hash": "9c40765a72c52822f86decdddcc2fd10",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/42-narrow-loop.plan.json": {
-    "mtime": 1795872492.845492,
-    "seen": 1795883697.8256934,
-    "ast_hash": "6a7b5198b28d10015a8b84b222d73fe6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/43-wide-block.json": {
-    "mtime": 1795880153.6950994,
-    "seen": 1795883697.8256934,
-    "ast_hash": "5a3a7ad5d6a3aaa612f604ada780fef5",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/43-wide-block.plan.json": {
-    "mtime": 1795872492.846493,
-    "seen": 1795883697.8256934,
-    "ast_hash": "552047c8b5f3775d80bcd36e68340c72",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/44-back-block.json": {
-    "mtime": 1795884935.4039865,
-    "seen": 1795885746.7972772,
-    "ast_hash": "125ab09aafb59258454887d309abbd3a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/44-back-block.plan.json": {
-    "mtime": 1795872492.846493,
-    "seen": 1795883697.8256934,
-    "ast_hash": "33693d724a428d97805fe40cb46d5ce7",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/45-lounge-block.json": {
-    "mtime": 1795879123.1388125,
-    "seen": 1795883697.8256934,
-    "ast_hash": "0331e9f70d54cc09560fd0ca16a7fe16",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/45-lounge-block.plan.json": {
-    "mtime": 1795872492.846493,
-    "seen": 1795883697.8256934,
-    "ast_hash": "1c4679e152cf282f1eeee0dd1b25c397",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/21-west-elbow.json": {
-    "mtime": 1795878278.6844356,
-    "seen": 1795883697.8256934,
-    "ast_hash": "142f2627518f3a1c086c488a1880e7dc",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/21-west-elbow.plan.json": {
-    "mtime": 1795872492.83982,
-    "seen": 1795883697.8256934,
-    "ast_hash": "37f40a0d27cda1f8e34c32be5049e33a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/22-deep-elbow.json": {
-    "mtime": 1795879300.055696,
-    "seen": 1795883697.8256934,
-    "ast_hash": "6de77efd906ad608249ce0995ed19ca6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/22-deep-elbow.plan.json": {
-    "mtime": 1795872492.83982,
-    "seen": 1795883697.8256934,
-    "ast_hash": "0e816cb8ac0654dce684178e4adfed6b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/23-short-elbow.json": {
-    "mtime": 1795880378.2015562,
-    "seen": 1795883697.8256934,
-    "ast_hash": "068f6542f9601a3131f4eebbdfea0a49",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/23-short-elbow.plan.json": {
-    "mtime": 1795872492.8408406,
-    "seen": 1795883697.8256934,
-    "ast_hash": "060d79c68709869e7f1099925b2e0cf0",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/24-corner-lounge.json": {
-    "mtime": 1795880743.8484187,
-    "seen": 1795883697.8256934,
-    "ast_hash": "e33b698e12150411333d7b7c81910f3b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/24-corner-lounge.plan.json": {
-    "mtime": 1795872492.8408406,
-    "seen": 1795883697.8256934,
-    "ast_hash": "291ea27b6a6270b8375c263d5fbb9ca0",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/25-open-elbow.json": {
-    "mtime": 1795880314.5873592,
-    "seen": 1795883697.8256934,
-    "ast_hash": "137e6b3450f0c20955d399730e726983",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/25-open-elbow.plan.json": {
-    "mtime": 1795872492.8408406,
-    "seen": 1795883697.8256934,
-    "ast_hash": "cdae52c87371fc78449d3effe8e2810b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/36-four-pods.json": {
-    "mtime": 1795877280.4326982,
-    "seen": 1795883697.8256934,
-    "ast_hash": "67894ae7f8b005f1d3c39d3bb2d3607c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/36-four-pods.plan.json": {
-    "mtime": 1795872492.844497,
-    "seen": 1795883697.8256934,
-    "ast_hash": "c0aaaa091801bf8265cdf9922cc83f13",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/37-wide-crossing.json": {
-    "mtime": 1795877456.987192,
-    "seen": 1795883697.8256934,
-    "ast_hash": "460248f88e697c08e15a2c3125bf3412",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/37-wide-crossing.plan.json": {
-    "mtime": 1795872492.844497,
-    "seen": 1795883697.8256934,
-    "ast_hash": "355ece6c8726368de8cabd022bf687a8",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/38-tight-pods.json": {
-    "mtime": 1795877608.9043882,
-    "seen": 1795883697.8256934,
-    "ast_hash": "88f9156d0b7e25533d04dddbb1be905a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/38-tight-pods.plan.json": {
-    "mtime": 1795872492.845492,
-    "seen": 1795883697.8256934,
-    "ast_hash": "b624fb8a30ae34a1b6566f453962ff0c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/39-pod-lounge.json": {
-    "mtime": 1795877728.3373024,
-    "seen": 1795883697.8256934,
-    "ast_hash": "c879cfab5cf324eed521b9ced2bd80ad",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/39-pod-lounge.plan.json": {
-    "mtime": 1795872492.845492,
-    "seen": 1795883697.8256934,
-    "ast_hash": "aa6203c09ced5ad372b3daaf74ef88b7",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/40-open-pods.json": {
-    "mtime": 1795878331.7157104,
-    "seen": 1795883697.8256934,
-    "ast_hash": "5030ae4b80f1df5b7f34135bf0ca0102",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/40-open-pods.plan.json": {
-    "mtime": 1795872492.845492,
-    "seen": 1795883697.8256934,
-    "ast_hash": "21f28b790c2ed544c11e31a21592d8d8",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/11-spine-east.json": {
-    "mtime": 1795877098.5650196,
-    "seen": 1795883697.8256934,
-    "ast_hash": "51794051a4b7cb969f4d33b3ef26d04b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/11-spine-east.plan.json": {
-    "mtime": 1795872492.8350706,
-    "seen": 1795883697.8256934,
-    "ast_hash": "3666ddf1d46b3e05b39e6f4059341b2c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/12-spine-west.json": {
-    "mtime": 1795877425.3337812,
-    "seen": 1795883697.8256934,
-    "ast_hash": "99fb923aaa3257c128cdf2b0aac6e9e2",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/12-spine-west.plan.json": {
-    "mtime": 1795872492.8360746,
-    "seen": 1795883697.8256934,
-    "ast_hash": "33f68f83d92427a5d0bf25f6a747b365",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/13-twin-spine.json": {
-    "mtime": 1795877473.7459538,
-    "seen": 1795883697.8256934,
-    "ast_hash": "94f223414d5479d75ced590fa0a1239c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/13-twin-spine.plan.json": {
-    "mtime": 1795872492.8360746,
-    "seen": 1795883697.8256934,
-    "ast_hash": "0896d898852808b4b51beea446b14839",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/14-back-lounge.json": {
-    "mtime": 1795877383.3874793,
-    "seen": 1795883697.8267007,
-    "ast_hash": "597c40dc89ace2bff40b2e92a07ee13f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/14-back-lounge.plan.json": {
-    "mtime": 1795872492.8360746,
-    "seen": 1795883697.8267007,
-    "ast_hash": "6c48483d800c0798bdff5352cbab352c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/15-wide-spine.json": {
-    "mtime": 1795876956.6673672,
-    "seen": 1795883697.8267007,
-    "ast_hash": "4581f31991f5edffbaf98a672f22dcfb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/15-wide-spine.plan.json": {
-    "mtime": 1795872492.8360746,
-    "seen": 1795883697.8267007,
-    "ast_hash": "e8eebc2f87707c6316484a4b5f584eb3",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/26-three-bands.json": {
-    "mtime": 1795876284.0533438,
-    "seen": 1795883697.8267007,
-    "ast_hash": "68b61b6d6c940c3e7c33af7840558d49",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/26-three-bands.plan.json": {
-    "mtime": 1795872492.8418381,
-    "seen": 1795883697.8267007,
-    "ast_hash": "565a6ea9fce717280c96ec4ec652abfe",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/27-quiet-front.json": {
-    "mtime": 1795878176.0112865,
-    "seen": 1795883697.8267007,
-    "ast_hash": "b0ecfaa7e9ca209e06bcf470e62e21ea",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/27-quiet-front.plan.json": {
-    "mtime": 1795872492.8418381,
-    "seen": 1795883697.8267007,
-    "ast_hash": "0665293996d52a67a7278c25fabf9ca3",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/28-service-band.json": {
-    "mtime": 1795877917.99859,
-    "seen": 1795883697.8267007,
-    "ast_hash": "0f80d327224983408d8720e725635bd6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/28-service-band.plan.json": {
-    "mtime": 1795872492.8418381,
-    "seen": 1795883697.8267007,
-    "ast_hash": "2ad268661578d5c55b9f5cddf494d8bc",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/29-study-band.json": {
-    "mtime": 1795877580.20582,
-    "seen": 1795883697.8267007,
-    "ast_hash": "294c8c12697c3a55e48841408ab7929d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/29-study-band.plan.json": {
-    "mtime": 1795872492.8418381,
-    "seen": 1795883697.8267007,
-    "ast_hash": "c3288c97da37d3588790ade16955435f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/30-team-band.json": {
-    "mtime": 1795878133.8684673,
-    "seen": 1795883697.8267007,
-    "ast_hash": "c5f30c5ea8af7e277aa9c82bde2f2e7f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/30-team-band.plan.json": {
-    "mtime": 1795872492.8418381,
-    "seen": 1795883697.8267007,
-    "ast_hash": "0b8fd47b74956e7ea0fe4f020c8cadee",
-    "semantic_hash": ""
-  },
   "tools/pixel-art/cursors.ts": {
     "mtime": 1795885946.0435777,
     "seen": 1795885966.3257434,
     "ast_hash": "2d1c440a604ef6d7a65d48dbd354e310",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/index.html": {
-    "mtime": 1795868280.1005974,
-    "seen": 1795883697.8272357,
-    "ast_hash": "95e4bd1ffeafaa20903cbf4eeb0ac014",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/POLISH.md": {
-    "mtime": 1795875288.8474822,
-    "seen": 1795883697.8272357,
-    "ast_hash": "e9b3bfb8616dbf4a053fa75b66d4e3fb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/README.md": {
-    "mtime": 1795875956.4585965,
-    "seen": 1795883697.8272357,
-    "ast_hash": "7a26117944fd526e6acc967da013b8c3",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/index.html": {
-    "mtime": 1795885141.188447,
-    "seen": 1795885746.7982872,
-    "ast_hash": "6c8b4b1953d24ad21e0684418c4acbf6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/01-switchback.png": {
-    "mtime": 1795867680.1741192,
-    "seen": 1795883697.8272357,
-    "ast_hash": "a4a949208aee7a5761062e234216e94b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/02-reading-court.png": {
-    "mtime": 1795867680.2393804,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d83af17e4f5cf1472970ecd7a275ae1b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/03-gallery-office.png": {
-    "mtime": 1795867680.3097367,
-    "seen": 1795883697.8272357,
-    "ast_hash": "28b9b30ba1b35df0b669d3327c5584d8",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/04-forum.png": {
-    "mtime": 1795867680.3844175,
-    "seen": 1795883697.8272357,
-    "ast_hash": "932fa9078da3038433d01c822628b68c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/05-split-level.png": {
-    "mtime": 1795867680.4591346,
-    "seen": 1795883697.8272357,
-    "ast_hash": "f5b58f532799c08dc849077b637d4c27",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/06-front-library.png": {
-    "mtime": 1795867680.5297601,
-    "seen": 1795883697.8272357,
-    "ast_hash": "21752e93ea3ec4b5221ac0aef04eb491",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/07-cross-desk.png": {
-    "mtime": 1795867680.6121278,
-    "seen": 1795883697.8272357,
-    "ast_hash": "2a023c3c94cd8809409f0e9acf39e38c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/08-seminar-studio.png": {
-    "mtime": 1795867680.6931024,
-    "seen": 1795883697.8272357,
-    "ast_hash": "0a99facb75c55213e50bbaf65801bb11",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/09-quiet-corner.png": {
-    "mtime": 1795867680.783455,
-    "seen": 1795883697.8272357,
-    "ast_hash": "5b4efc68d2499c0b718326d3dbe360de",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/10-long-table.png": {
-    "mtime": 1795867680.8612995,
-    "seen": 1795883697.8272357,
-    "ast_hash": "fccba2619bb356f2be3e10c67740261f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/11-chalk-house.png": {
-    "mtime": 1795867766.5783038,
-    "seen": 1795883697.8272357,
-    "ast_hash": "2935b79bbff15ae42010510c3286c403",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/12-ink-gallery.png": {
-    "mtime": 1795867766.6488173,
-    "seen": 1795883697.8272357,
-    "ast_hash": "79ab4e5bdb3ae00edab0423275d56071",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/13-sand-court.png": {
-    "mtime": 1795867766.7335722,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d609e6deac30e6f0fd13e7e9fabbb217",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/14-copper-studio.png": {
-    "mtime": 1795867766.8021998,
-    "seen": 1795883697.8272357,
-    "ast_hash": "27dce9d5c0cd37ffe30521a26e5f32b5",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/15-north-light.png": {
-    "mtime": 1795867766.865027,
-    "seen": 1795883697.8272357,
-    "ast_hash": "a6eda453bd48c753c4b36d15fb3752ef",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/16-paper-fold.png": {
-    "mtime": 1795867766.9420931,
-    "seen": 1795883697.8272357,
-    "ast_hash": "8b73c9e9e50a16846e37e78034e43aac",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/17-midnight-hall.png": {
-    "mtime": 1795867767.016762,
-    "seen": 1795883697.8272357,
-    "ast_hash": "74f05c03c8e9ab6c0c2991153d9e23ae",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/18-clay-corner.png": {
-    "mtime": 1795867767.0810826,
-    "seen": 1795883697.8272357,
-    "ast_hash": "6b95956c488e797e4368005099938b3b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/19-stone-library.png": {
-    "mtime": 1795867767.1507797,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d6b984bb53259d41a0fb70dfe170caaf",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/20-carbon-studio.png": {
-    "mtime": 1795867767.218459,
-    "seen": 1795883697.8272357,
-    "ast_hash": "8831820f2159099f8503db7d2a8ee74e",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/21-sunday-study.png": {
-    "mtime": 1795867835.2915735,
-    "seen": 1795883697.8272357,
-    "ast_hash": "26f485e67cd46debfa25962b9cb55389",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/22-amber-alcove.png": {
-    "mtime": 1795867835.3796318,
-    "seen": 1795883697.8272357,
-    "ast_hash": "52d1e8dcca460dcf5a2f349a8b747c3e",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/23-fireside-club.png": {
-    "mtime": 1795867835.4681025,
-    "seen": 1795883697.8272357,
-    "ast_hash": "c82772564c96aebf89030e8f98e9b8bf",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/24-attic-library.png": {
-    "mtime": 1795867835.5445433,
-    "seen": 1795883697.8272357,
-    "ast_hash": "8b686e264a51dd6afa4f6b0e3aea4133",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/25-mulberry-house.png": {
-    "mtime": 1795867835.6207728,
-    "seen": 1795883697.8272357,
-    "ast_hash": "28ea59c9b85a5dde1b7093b34fbdc7fb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/26-honeycomb.png": {
-    "mtime": 1795867835.7102702,
-    "seen": 1795883697.8272357,
-    "ast_hash": "2a507d46e17bd259e1d05bb034302b68",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/27-dusk-retreat.png": {
-    "mtime": 1795867835.8003259,
-    "seen": 1795883697.8272357,
-    "ast_hash": "14b0244cba629e085c2d137101d760df",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/28-cocoa-corner.png": {
-    "mtime": 1795867835.8918767,
-    "seen": 1795883697.8272357,
-    "ast_hash": "c1c0f95365c2580105ccb82a4d2016b0",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/29-rosewood-study.png": {
-    "mtime": 1795867835.9892726,
-    "seen": 1795883697.8272357,
-    "ast_hash": "9a4713fb9b43d27b0532644abc6706e4",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/30-cabin-atelier.png": {
-    "mtime": 1795867836.081141,
-    "seen": 1795883697.8272357,
-    "ast_hash": "ede218ab50c1bbe75cab9741b122c2d8",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/comparison-11-20.jpg": {
-    "mtime": 1795867767.4619594,
-    "seen": 1795883697.8272357,
-    "ast_hash": "0e5a01588676eea2739d9900157af3c7",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/comparison-21-30.jpg": {
-    "mtime": 1795867836.3574016,
-    "seen": 1795883697.8272357,
-    "ast_hash": "13df2c1f07223842e177ebbc44685d50",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Modern Office 12x12/comparison.jpg": {
-    "mtime": 1795867681.147353,
-    "seen": 1795883697.8272357,
-    "ast_hash": "5267cf46166f3452e94a712a8fad9eef",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 12x12/06-client-studio.png": {
-    "mtime": 1795866216.3618948,
-    "seen": 1795883697.8272357,
-    "ast_hash": "65e6e4087dfcaafb60bdc97a8f58f805",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 12x12/07-prototype-workshop.png": {
-    "mtime": 1795866216.440059,
-    "seen": 1795883697.8272357,
-    "ast_hash": "83b9da0294ed314892bafb3ebc7005a1",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 12x12/08-night-shift-dispatch.png": {
-    "mtime": 1795866216.5131001,
-    "seen": 1795883697.8272357,
-    "ast_hash": "f27a0924f41be101bc57dca28f1d6b0c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 12x12/09-archive-reading-room.png": {
-    "mtime": 1795866216.569835,
-    "seen": 1795883697.8272357,
-    "ast_hash": "1572ab695c20a3e704263653f3866080",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 12x12/10-playtest-studio.png": {
-    "mtime": 1795866216.6270063,
-    "seen": 1795883697.8272357,
-    "ast_hash": "79e524270f75c5d50458a6cec5804d5b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 16x16/engineering-wing.png": {
-    "mtime": 1795867086.242351,
-    "seen": 1795883697.8272357,
-    "ast_hash": "e7a5d4ec7ea67f16d84bb8b5e924e777",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 16x16/front-desk-studio.png": {
-    "mtime": 1795867086.326955,
-    "seen": 1795883697.8272357,
-    "ast_hash": "98c49623676fd9da855090de135ff3cb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 16x16/library-court.png": {
-    "mtime": 1795867086.4052372,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d11462aa3ef22a6c76a8ae2477353716",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 16x16/review-suite.png": {
-    "mtime": 1795867086.5062208,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d8d96b73d85d9db9960d469bc47f119a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 16x16/studio-commons.png": {
-    "mtime": 1795867086.5958688,
-    "seen": 1795883697.8272357,
-    "ast_hash": "7907b2d68ffb6c4e377a994a236702e4",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 20x20/corner-studio.png": {
-    "mtime": 1795867350.9421089,
-    "seen": 1795883697.8272357,
-    "ast_hash": "26f3699e71d4d04eb27d761c1dd22230",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 20x20/engineering-hall.png": {
-    "mtime": 1795867351.0294938,
-    "seen": 1795883697.8272357,
-    "ast_hash": "4bc2e7b2cd10f02493cc565ada494e57",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 20x20/front-desk-studio.png": {
-    "mtime": 1795867351.291717,
-    "seen": 1795883697.8272357,
-    "ast_hash": "b7a3956c23533639b44fca92ec992373",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 20x20/library-wing.png": {
-    "mtime": 1795867351.1229014,
-    "seen": 1795883697.8272357,
-    "ast_hash": "9ed434a2c8bed0f90782fe3e0487c7aa",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/Office 20x20/team-commons.png": {
-    "mtime": 1795867351.2025554,
-    "seen": 1795883697.8272357,
-    "ast_hash": "4a320b94c71bd3f8b07d5e7cb4ef26ce",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/01-client-practice.png": {
-    "mtime": 1795868273.5248692,
-    "seen": 1795883697.8272357,
-    "ast_hash": "704b68f3f3d718821e77890e15eccf7e",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/02-product-engineering.png": {
-    "mtime": 1795868273.6559322,
-    "seen": 1795883697.8272357,
-    "ast_hash": "e8ef61e05b77401c962cd8413885d996",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/03-research-institute.png": {
-    "mtime": 1795868273.7991145,
-    "seen": 1795883697.8272357,
-    "ast_hash": "04c58bea946a56b31b72ae50dc2ebec3",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/04-design-atelier.png": {
-    "mtime": 1795868273.9276896,
-    "seen": 1795883697.8272357,
-    "ast_hash": "de55659e95285dc3a8217b75933681eb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/05-quality-lab.png": {
-    "mtime": 1795868274.0624833,
-    "seen": 1795883697.8272357,
-    "ast_hash": "b9013f32510003d6db0d518731cffbd0",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/06-editorial-office.png": {
-    "mtime": 1795868274.202887,
-    "seen": 1795883697.8272357,
-    "ast_hash": "cd954f098dd069103c95ecc2c90fba21",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/07-project-office.png": {
-    "mtime": 1795868274.331344,
-    "seen": 1795883697.8272357,
-    "ast_hash": "cba827031e6f25dc2cc1f4a0b3a57b18",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/08-workshop-studio.png": {
-    "mtime": 1795868274.4759188,
-    "seen": 1795883697.8272357,
-    "ast_hash": "c03a704e1cde644ce85a1bd5af389e32",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/09-mentoring-studio.png": {
-    "mtime": 1795868274.5942607,
-    "seen": 1795883697.8272357,
-    "ast_hash": "24e16cf0869ce2b021518e49ef6c4efc",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/01-main-street/10-quiet-practice.png": {
-    "mtime": 1795868274.725765,
-    "seen": 1795883697.8272357,
-    "ast_hash": "302435f279d13a543ac866bab6540930",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/11-client-practice.png": {
-    "mtime": 1795868274.8454342,
-    "seen": 1795883697.8272357,
-    "ast_hash": "3e5de7078f6115aae15ef9ee67251994",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/12-product-engineering.png": {
-    "mtime": 1795868274.9742703,
-    "seen": 1795883697.8272357,
-    "ast_hash": "9853be63bf67f296f7abe1a9127cefee",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/13-research-institute.png": {
-    "mtime": 1795868275.0993128,
-    "seen": 1795883697.8272357,
-    "ast_hash": "27b8deb9a6b5991caf43d031f1e51c10",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/14-design-atelier.png": {
-    "mtime": 1795868275.2517831,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d6b2b0c6482beca247b51590182f4d88",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/15-quality-lab.png": {
-    "mtime": 1795868275.385316,
-    "seen": 1795883697.8272357,
-    "ast_hash": "b135ce634aaff01b51a976386492e90b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/16-editorial-office.png": {
-    "mtime": 1795868275.5115783,
-    "seen": 1795883697.8272357,
-    "ast_hash": "3ecce58bc7cae524c4579a09f65b9b7a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/17-project-office.png": {
-    "mtime": 1795868275.6589978,
-    "seen": 1795883697.8272357,
-    "ast_hash": "abc2909e36f112250116c0f9218a7856",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/18-workshop-studio.png": {
-    "mtime": 1795868275.7839475,
-    "seen": 1795883697.8272357,
-    "ast_hash": "4c3e8b8a0532dfbd056787b1f2535381",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/19-mentoring-studio.png": {
-    "mtime": 1795868275.8978179,
-    "seen": 1795883697.8272357,
-    "ast_hash": "37ada7f3c1dea84cbd5d084ad45759f4",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/02-cross-hall/20-quiet-practice.png": {
-    "mtime": 1795868276.0430422,
-    "seen": 1795883697.8272357,
-    "ast_hash": "0855a2e9fc2ff700231082940cf95806",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/21-client-practice.png": {
-    "mtime": 1795868276.1785164,
-    "seen": 1795883697.8272357,
-    "ast_hash": "b6a9f8f98beccf213c1e9c615a54f697",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/22-product-engineering.png": {
-    "mtime": 1795868276.3066354,
-    "seen": 1795883697.8272357,
-    "ast_hash": "b97b5424eb382fadc5586e729898ce4c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/23-research-institute.png": {
-    "mtime": 1795868276.4484053,
-    "seen": 1795883697.8272357,
-    "ast_hash": "ae909bc5e0146d0253906cdc7bd928ec",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/24-design-atelier.png": {
-    "mtime": 1795868276.5750864,
-    "seen": 1795883697.8272357,
-    "ast_hash": "43f57958f03571d80072b3c544d43c3a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/25-quality-lab.png": {
-    "mtime": 1795868276.7072055,
-    "seen": 1795883697.8272357,
-    "ast_hash": "36220e01700988db66fc5de500ca0f7f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/26-editorial-office.png": {
-    "mtime": 1795868276.8407083,
-    "seen": 1795883697.8272357,
-    "ast_hash": "5c23fd76d45b4f1b97803a44ce068266",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/27-project-office.png": {
-    "mtime": 1795868276.9836133,
-    "seen": 1795883697.8272357,
-    "ast_hash": "c5c3567b6fe282ba7609cf75af7dc7bc",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/28-workshop-studio.png": {
-    "mtime": 1795868277.1067176,
-    "seen": 1795883697.8272357,
-    "ast_hash": "83eb0471f698acd287a44227d441e418",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/29-mentoring-studio.png": {
-    "mtime": 1795868277.247668,
-    "seen": 1795883697.8272357,
-    "ast_hash": "59c6ee69ed952bd36660c8ecb8e22c46",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/03-studio-mews/30-quiet-practice.png": {
-    "mtime": 1795868277.390252,
-    "seen": 1795883697.8272357,
-    "ast_hash": "15bd5ce3db4992c276555613726f0288",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/31-client-practice.png": {
-    "mtime": 1795868277.5340216,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d1a8b342cf71eb0adae2f51c55fe8655",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/32-product-engineering.png": {
-    "mtime": 1795868277.6736283,
-    "seen": 1795883697.8272357,
-    "ast_hash": "cd35b0cd75a9d54b56c2e7a58118ca82",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/33-research-institute.png": {
-    "mtime": 1795868277.8011253,
-    "seen": 1795883697.8272357,
-    "ast_hash": "143f4056d947cc398dac9ddcfb2da9ab",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/34-design-atelier.png": {
-    "mtime": 1795868277.9321382,
-    "seen": 1795883697.8272357,
-    "ast_hash": "ecfefe0d0e4c8058d09d7c47830c7ea6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/35-quality-lab.png": {
-    "mtime": 1795868278.0648444,
-    "seen": 1795883697.8272357,
-    "ast_hash": "b584287d0c6228a7563754500ce7d9f6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/36-editorial-office.png": {
-    "mtime": 1795868278.1898108,
-    "seen": 1795883697.8272357,
-    "ast_hash": "5c3b11c8165b6459cddcceef638cdba6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/37-project-office.png": {
-    "mtime": 1795868278.3134568,
-    "seen": 1795883697.8272357,
-    "ast_hash": "6a2c8eb25ec4332e2054bf79288ed677",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/38-workshop-studio.png": {
-    "mtime": 1795868278.4573195,
-    "seen": 1795883697.8272357,
-    "ast_hash": "290669e87edb5271f9e51ec5ba65511d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/39-mentoring-studio.png": {
-    "mtime": 1795868278.5981307,
-    "seen": 1795883697.8272357,
-    "ast_hash": "1f8e2ed74d74949cafe7cae24638a989",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/04-four-courts/40-quiet-practice.png": {
-    "mtime": 1795868278.7286634,
-    "seen": 1795883697.8272357,
-    "ast_hash": "1ed8166821b86e8383034ec62b9e976d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/41-client-practice.png": {
-    "mtime": 1795868278.8649168,
-    "seen": 1795883697.8272357,
-    "ast_hash": "044b06e99ed15091f904e715be5620dd",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/42-product-engineering.png": {
-    "mtime": 1795868278.9838367,
-    "seen": 1795883697.8272357,
-    "ast_hash": "6a72da263f7d359c006cc0968a070022",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/43-research-institute.png": {
-    "mtime": 1795868279.1151004,
-    "seen": 1795883697.8272357,
-    "ast_hash": "7f609986e4ea6daf09343789806ce210",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/44-design-atelier.png": {
-    "mtime": 1795868279.2449062,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d343e305285f7ebc696206d298b11fb9",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/45-quality-lab.png": {
-    "mtime": 1795868279.3668454,
-    "seen": 1795883697.8272357,
-    "ast_hash": "442b56642e002ba03111cc0a7f170d6f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/46-editorial-office.png": {
-    "mtime": 1795868279.4976456,
-    "seen": 1795883697.8272357,
-    "ast_hash": "f1fbce15d2f3f5a27f38c8115710b76e",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/47-project-office.png": {
-    "mtime": 1795868279.6212313,
-    "seen": 1795883697.8272357,
-    "ast_hash": "a608095070fdcaa324c7ca5c26d08b4c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/48-workshop-studio.png": {
-    "mtime": 1795868279.7569416,
-    "seen": 1795883697.8272357,
-    "ast_hash": "61d9e657ae843f88a47533df204540f3",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/49-mentoring-studio.png": {
-    "mtime": 1795868279.9244635,
-    "seen": 1795883697.8272357,
-    "ast_hash": "e52dccedcc727a009cd11d3d838d283f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/05-library-walk/50-quiet-practice.png": {
-    "mtime": 1795868280.0880315,
-    "seen": 1795883697.8272357,
-    "ast_hash": "97a5005e99b52b1a9e9115bb164eb619",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/complete-24x24/collection-preview.jpg": {
-    "mtime": 1795868280.2666261,
-    "seen": 1795883697.8272357,
-    "ast_hash": "d894a3786becb758674c97e9a2f5ce37",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/01-atrium-quarter.png": {
-    "mtime": 1795885179.3172379,
-    "seen": 1795885746.7992857,
-    "ast_hash": "4e15a3648d7ed4ebe6bad4d193a63efb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/02-atrium-north.png": {
-    "mtime": 1795885182.8319266,
-    "seen": 1795885746.7992857,
-    "ast_hash": "a1622f039c39a0abff5ad52a655b5f22",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/03-atrium-east.png": {
-    "mtime": 1795885186.9719293,
-    "seen": 1795885746.7992857,
-    "ast_hash": "36301a3e2255e72c69583aff875461ed",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/04-atrium-square.png": {
-    "mtime": 1795885191.0338068,
-    "seen": 1795885746.7992857,
-    "ast_hash": "7fc26b6334f8d99ee1a68029b9b40f67",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/atrium-plans/05-atrium-wide.png": {
-    "mtime": 1795885195.0851066,
-    "seen": 1795885746.7992857,
-    "ast_hash": "5b0ff8f50051fb13444e75d23ee3a01a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/16-quiet-court.png": {
-    "mtime": 1795885199.125139,
-    "seen": 1795885746.7992857,
-    "ast_hash": "30b5b9fd507be0e5bd10066760b404b2",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/17-cross-court.png": {
-    "mtime": 1795885203.1575892,
-    "seen": 1795885746.7992857,
-    "ast_hash": "ecc572dacf0f571945b0731fe6a0f2fe",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/18-reading-court.png": {
-    "mtime": 1795885207.247184,
-    "seen": 1795885746.7992857,
-    "ast_hash": "8a9934ed8e5799463a0a609ec1017ed5",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/19-big-court.png": {
-    "mtime": 1795885211.2636154,
-    "seen": 1795885746.7992857,
-    "ast_hash": "ce403eb7230717e9ce84b81bcbddce4d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/courtyard/20-front-court.png": {
-    "mtime": 1795885215.191835,
-    "seen": 1795885746.7992857,
-    "ast_hash": "7ba60dc814feff7926222f24167be192",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/31-step-court.png": {
-    "mtime": 1795885219.2271478,
-    "seen": 1795885746.7992857,
-    "ast_hash": "ecddd7c07b85cbf17300049d0d78b1ec",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/32-half-step.png": {
-    "mtime": 1795885223.3244114,
-    "seen": 1795885746.7992857,
-    "ast_hash": "f5b1d74f64e0402ed71b97e7da31621e",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/33-deep-step.png": {
-    "mtime": 1795885227.452564,
-    "seen": 1795885746.7992857,
-    "ast_hash": "fd64683b4eba144c1962001aad7cfe3f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/34-front-step.png": {
-    "mtime": 1795885231.5539653,
-    "seen": 1795885746.7992857,
-    "ast_hash": "5b83109a6a95494928e37575fc8857bb",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/diagonal-court/35-corner-step.png": {
-    "mtime": 1795885235.623083,
-    "seen": 1795885746.7992857,
-    "ast_hash": "e8424ec1d3ca7ce659e24c8b27884b93",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/06-main-street.png": {
-    "mtime": 1795885239.6888883,
-    "seen": 1795885746.7992857,
-    "ast_hash": "7e95c290c6e8a143add729781ff5db8f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/07-long-aisle.png": {
-    "mtime": 1795885243.7053082,
-    "seen": 1795885746.7992857,
-    "ast_hash": "39909e048e4243be7d3d5aa799f68b1f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/08-front-door.png": {
-    "mtime": 1795885247.7124271,
-    "seen": 1795885746.7992857,
-    "ast_hash": "5b69bf5f362bd9f3a9d9dce98a51a404",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/09-twin-bank.png": {
-    "mtime": 1795885251.7526941,
-    "seen": 1795885746.7992857,
-    "ast_hash": "7cb380fef5d014c27a8dc6e69c8c40b7",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/double-loaded/10-deep-corridor.png": {
-    "mtime": 1795885255.8140986,
-    "seen": 1795885746.7992857,
-    "ast_hash": "e91cd2f352f1eb6ec1c7455505afde1c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/46-reception-split.png": {
-    "mtime": 1795885259.8727527,
-    "seen": 1795885746.7992857,
-    "ast_hash": "4d9232bd54855adc4e188bfec4aaf8e8",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/47-long-front.png": {
-    "mtime": 1795885263.9183354,
-    "seen": 1795885746.7992857,
-    "ast_hash": "2938ac6d31799ca6c880a644e0cf6256",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/48-deep-back.png": {
-    "mtime": 1795885268.017451,
-    "seen": 1795885746.7992857,
-    "ast_hash": "5ddc535eda17bc8720b61368cf4915c6",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/49-corner-door.png": {
-    "mtime": 1795885272.0152676,
-    "seen": 1795885746.7992857,
-    "ast_hash": "44f19526e4f54af029d93b6daba932bc",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/front-zoned/50-wide-reception.png": {
-    "mtime": 1795885276.0044057,
-    "seen": 1795885746.7992857,
-    "ast_hash": "b9ae591d9fda90834cb1ad68d226b964",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/41-central-block.png": {
-    "mtime": 1795885280.063696,
-    "seen": 1795885746.7992857,
-    "ast_hash": "aa308b473a27c7953f5ab409a94ef41d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/42-narrow-loop.png": {
-    "mtime": 1795885284.1887817,
-    "seen": 1795885746.7992857,
-    "ast_hash": "c57db41b53212cc45c20782f5df5b65d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/43-wide-block.png": {
-    "mtime": 1795885288.3042374,
-    "seen": 1795885746.7992857,
-    "ast_hash": "e93655dea35703b8b3382095544e8035",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/44-back-block.png": {
-    "mtime": 1795885292.338526,
-    "seen": 1795885746.7992857,
-    "ast_hash": "629d1eadbb79fc2bd962bcfada37421d",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/gallery-loop/45-lounge-block.png": {
-    "mtime": 1795885296.4575295,
-    "seen": 1795885746.7992857,
-    "ast_hash": "28a00402ea0fec1b765ce7df1b80664c",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/21-west-elbow.png": {
-    "mtime": 1795885300.534253,
-    "seen": 1795885746.7992857,
-    "ast_hash": "d542cb32723b772f4244d6f34f5823c7",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/22-deep-elbow.png": {
-    "mtime": 1795885304.6081553,
-    "seen": 1795885746.7992857,
-    "ast_hash": "d380c93b9574d2882d1b11005d7edccd",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/23-short-elbow.png": {
-    "mtime": 1795885308.6723018,
-    "seen": 1795885746.7992857,
-    "ast_hash": "f6ef535761d169df3b7f76260d5f6a40",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/24-corner-lounge.png": {
-    "mtime": 1795885312.725618,
-    "seen": 1795885746.7992857,
-    "ast_hash": "54341965f0531d62f34a2f366c39194e",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/l-plan/25-open-elbow.png": {
-    "mtime": 1795885316.8111892,
-    "seen": 1795885746.7992857,
-    "ast_hash": "85e56eea5404add1c7323156bd97c5a3",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/36-four-pods.png": {
-    "mtime": 1795885320.918245,
-    "seen": 1795885746.7992857,
-    "ast_hash": "2cd8648fdd6cca65ee831412a036272a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/37-wide-crossing.png": {
-    "mtime": 1795885324.9361641,
-    "seen": 1795885746.7992857,
-    "ast_hash": "3bca6b8a7d3f83e793b1804dcf2e444f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/38-tight-pods.png": {
-    "mtime": 1795885329.064539,
-    "seen": 1795885746.7992857,
-    "ast_hash": "e8c87137b11683bb698a0f962ddd328e",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/39-pod-lounge.png": {
-    "mtime": 1795885333.0851407,
-    "seen": 1795885746.7992857,
-    "ast_hash": "a60296cf2d2b4557472f113bfccbde2a",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/pod-plan/40-open-pods.png": {
-    "mtime": 1795885336.9867241,
-    "seen": 1795885746.7992857,
-    "ast_hash": "890d51dea90dd2d0e740bb0f0a57b24f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/11-spine-east.png": {
-    "mtime": 1795885340.9561398,
-    "seen": 1795885746.7992857,
-    "ast_hash": "7e31841f40db68a1c1821bae3400e1ed",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/12-spine-west.png": {
-    "mtime": 1795885344.8754673,
-    "seen": 1795885746.7992857,
-    "ast_hash": "9654c4dbc699f4909e3ae30d14c4d8d8",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/13-twin-spine.png": {
-    "mtime": 1795885348.9456286,
-    "seen": 1795885746.7992857,
-    "ast_hash": "7aef603e2b4a7aca85fc89b5f2c44151",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/14-back-lounge.png": {
-    "mtime": 1795885352.8667138,
-    "seen": 1795885746.7992857,
-    "ast_hash": "18a53c94824989a9b17710733cc98834",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/vertical-spine/15-wide-spine.png": {
-    "mtime": 1795885356.7109578,
-    "seen": 1795885746.7992857,
-    "ast_hash": "510c3cc3c6a7d66dd6070d010dee6c2b",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/26-three-bands.png": {
-    "mtime": 1795885360.6775427,
-    "seen": 1795885746.7992857,
-    "ast_hash": "7891e283ecf24fcf59b85da9868ddcd2",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/27-quiet-front.png": {
-    "mtime": 1795885364.7094984,
-    "seen": 1795885746.7992857,
-    "ast_hash": "d8f1a8443335cc49249c9613e422ed6f",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/28-service-band.png": {
-    "mtime": 1795885368.7792647,
-    "seen": 1795885746.7992857,
-    "ast_hash": "79838f57d0fcbdaa943d1c100dfadeb4",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/29-study-band.png": {
-    "mtime": 1795885372.8415678,
-    "seen": 1795885746.7992857,
-    "ast_hash": "2bde3a912086c37a9c2e84f2a3d2c650",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/fifty-20x20/zoned-bands/30-team-band.png": {
-    "mtime": 1795885376.8610938,
-    "seen": 1795885746.7992857,
-    "ast_hash": "e3a7b1da59207556c806d80bc20c06fb",
     "semantic_hash": ""
   },
   "src/assets/cursors/arrow.png": {
@@ -4083,12 +2493,6 @@
     "mtime": 1796015797.7388704,
     "seen": 1796015881.0472245,
     "ast_hash": "6d3081fe301a5250b59685908ad86ffd",
-    "semantic_hash": ""
-  },
-  "drafts/office-layouts/_kit/accept.ts": {
-    "mtime": 1795884878.906755,
-    "seen": 1795885746.7972772,
-    "ast_hash": "f6e9246160124528cf2b89228d889a6c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/index.json": {
@@ -5039,12 +3443,6 @@
     "ast_hash": "e110145ff06cec2d51de40c1c9f832f9",
     "semantic_hash": ""
   },
-  ".playwright-mcp/page-2026-11-29T16-30-29-178Z.png": {
-    "mtime": 1795969829.1813188,
-    "seen": 1796015142.2649393,
-    "ast_hash": "96ea6e4e085157590cc7a1e23ef08812",
-    "semantic_hash": ""
-  },
   "src/assets/office/sheets/walls/corners/acoustic_foam.png": {
     "mtime": 1796015796.3059297,
     "seen": 1796015881.1543083,
@@ -5343,12 +3741,6 @@
     "mtime": 1796015795.7527375,
     "seen": 1796015881.1543083,
     "ast_hash": "59e643cdb8c596237fc37c94c8868106",
-    "semantic_hash": ""
-  },
-  ".playwright-mcp/page-2026-11-30T05-05-33-981Z.png": {
-    "mtime": 1796015133.9867482,
-    "seen": 1796015881.0467122,
-    "ast_hash": "80619968add88de79b5c9e90d87724cb",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/acoustic_foam.png": {
@@ -5801,10 +4193,40 @@
     "ast_hash": "714891dca49b703f3f8c454986f9b1d6",
     "semantic_hash": ""
   },
-  ".playwright-mcp/page-2026-11-30T05-19-53-360Z.png": {
-    "mtime": 1796015993.3660717,
-    "seen": 1796018254.339759,
-    "ast_hash": "1b965bf801a6320a5ec205365d96224f",
+  "src-tauri/src/integrations/install.rs": {
+    "mtime": 1796031082.9474163,
+    "seen": 1796031364.259899,
+    "ast_hash": "02d718bc112cc77e782c2832c802f71e",
+    "semantic_hash": ""
+  },
+  "src/components/ui/tabs.tsx": {
+    "mtime": 1796030393.271977,
+    "seen": 1796031364.2609072,
+    "ast_hash": "5e521864b38d00c34e4076ddedd7a5c3",
+    "semantic_hash": ""
+  },
+  "src/sandbox/OfficePicker.test.ts": {
+    "mtime": 1796030668.5337121,
+    "seen": 1796031364.2609072,
+    "ast_hash": "b88ed76b4f698c79a9697dd4322aaf51",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0019-install-missing-harnesses.md": {
+    "mtime": 1796030410.8603382,
+    "seen": 1796031364.2609072,
+    "ast_hash": "fb49399dae59c4bf2d33171dd78299d7",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0020-built-in-offices-on-my-office-page.md": {
+    "mtime": 1796030663.6523812,
+    "seen": 1796031364.2609072,
+    "ast_hash": "d42c1d1f40bf0b2b350d11500dfd7fce",
+    "semantic_hash": ""
+  },
+  "prompts/prompt-12.md": {
+    "mtime": 1796029302.1491754,
+    "seen": 1796031364.2609072,
+    "ast_hash": "9a2838ad6f1b24cde27bdbfc1b3fe527",
     "semantic_hash": ""
   },
   "package-lock.json": {
