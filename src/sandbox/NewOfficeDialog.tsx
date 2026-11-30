@@ -135,7 +135,7 @@ export function NewOfficeDialog({ open, onOpenChange, onSubmit, edit }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-label={edit ? "Edit office" : "New office"} className="max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] gap-0 overflow-y-auto overscroll-contain p-0">
+      <DialogContent aria-label={edit ? "Edit office" : "New office"} className="sandbox-cursors max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] gap-0 overflow-y-auto overscroll-contain p-0">
         <form
           className="grid"
           onSubmit={(e) => {

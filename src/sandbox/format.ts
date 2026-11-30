@@ -49,6 +49,9 @@ export function toTmj(doc: OfficeDoc): string {
   let oid = 1;
   const furniture = array(doc.furniture).map((f) => {
     const o = f as DocObject;
+    const properties = [];
+    if (o.uid !== null) properties.push({ name: "uid", type: "int", value: o.uid });
+    if (o.coveredWall !== undefined) properties.push({ name: "coveredWall", type: "int", value: o.coveredWall });
     return {
       id: oid++,
       gid: o.gid,
@@ -60,7 +63,7 @@ export function toTmj(doc: OfficeDoc): string {
       visible: true,
       name: "",
       type: "",
-      ...(o.uid === null ? {} : { properties: [{ name: "uid", type: "int", value: o.uid }] }),
+      ...(properties.length ? { properties } : {}),
     };
   });
   // As the art tool writes them (tools/pixel-art/tiled.ts): rectangles and points in tileheight units.
@@ -218,8 +221,12 @@ export function fromTmj(text: string): { doc: OfficeDoc } | { errors: string[] }
       // A uid is a stable handle the store reuses (both sofa halves share one), so it must be a positive
       // int32: `docToOffice` sets nextUid = max(uid) + 1, and a value near 2^53 would make two placements
       // share one uid.
-      const uid = propsOf(obj).uid;
-      furniture.push({ gid: gid as number, tx, ty, w: fw, h: fh, uid: typeof uid === "number" && Number.isInteger(uid) && uid >= 1 && uid <= UID_MAX ? uid : null });
+      const { uid, coveredWall } = propsOf(obj);
+      furniture.push({
+        gid: gid as number, tx, ty, w: fw, h: fh,
+        uid: typeof uid === "number" && Number.isInteger(uid) && uid >= 1 && uid <= UID_MAX ? uid : null,
+        ...(typeof coveredWall === "number" && FOOTPRINT.has(coveredWall) ? { coveredWall } : {}),
+      });
     }
     const props = propsOf(map);
     const officeType = props.officeType;

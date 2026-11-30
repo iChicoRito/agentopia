@@ -10,6 +10,8 @@
  *   The same goes for the corner cell (0,0), whose corner piece has no window. Reading such a file back
  *   gives `window: false`. This is expected, not a bug.
  * - A half wall or the low front wall that continues a run of the same asset and facing gets its `_join` twin.
+ *   So does a half wall that continues an arm of its theme's corner piece.
+ * - A sw or se half wall whose end meets a crossing half wall of the same asset gets an `_end_<code>` piece (see endCode).
  * - Doors are always written shut; `_open` is never emitted.
  * - Reading: any error refuses the whole file (`{ errors }`), so the load dialog never shows half an office.
  *   Never throws. An unknown `officeType` is not an error: it maps to "blank", as the contract says.
@@ -22,6 +24,7 @@ import {
   floorGids,
   gidOfView,
   isFrontGid,
+  endGid,
   joinGid,
   tileRect,
   tileSize,
@@ -37,6 +40,7 @@ import {
   type OfficeTypeId,
   type PlacedAsset,
   type SandboxOffice,
+  type WallFitting,
   type WallPaint,
 } from "./types";
 import { OFFICE_TYPES } from "./presets";
@@ -48,6 +52,8 @@ const FACINGS: readonly Facing[] = ["sw", "se", "ne", "nw"];
 const TYPE_IDS: readonly string[] = OFFICE_TYPES.map((t) => t.id);
 /** The row-0 run faces sw and ne; the column-0 run faces se and nw. */
 const alongRow = (facing: Facing) => facing === "sw" || facing === "ne";
+/** A half wall corner's arms that run on toward +x or +y, as the facing of the straight piece that continues each (tools/pixel-art/tiles.ts halfCorners). */
+const CORNER_RUNS: Record<Facing, Facing[]> = { sw: ["sw", "se"], se: ["ne"], ne: [], nw: ["nw"] };
 
 /** The floor tile for one cell: base, or the edge tile the cell's position calls for. */
 function floorGidAt(material: string | undefined, tx: number, ty: number, width: number, height: number): number {
@@ -84,8 +90,34 @@ function wallGids(office: SandboxOffice): number[] {
   return out;
 }
 
-/** The placed assets as drawn tiles, in office.assets order. Every part of one asset shares its uid. */
-function furnitureObjects(office: SandboxOffice): DocObject[] {
+/**
+ * The end piece a sw or se half wall needs where a crossing half wall of the same asset (the other of sw/se) meets one
+ * of its ends from the next cell, as tools/pixel-art/tiles.ts halfWallEnds names it; null when no crossing piece does.
+ * Low end: j when the run continues behind it, else c for a crossing piece one cell back across the wall.
+ * High end: v for a crossing piece one cell on and one back (the outer corner), s for one a cell on.
+ */
+function endCode(placed: readonly PlacedAsset[], a: PlacedAsset, continues: boolean): string | null {
+  if (a.facing !== "sw" && a.facing !== "se") return null;
+  const cross: Facing = a.facing === "sw" ? "se" : "sw";
+  // Offsets along the wall (da) and across it (db): x and y for a sw piece, y and x for a se one.
+  const has = (da: number, db: number) => {
+    const [tx, ty] = a.facing === "sw" ? [a.tx + da, a.ty + db] : [a.tx + db, a.ty + da];
+    return placed.some((q) => q.asset === a.asset && q.facing === cross && q.tx === tx && q.ty === ty);
+  };
+  const lo = continues ? "j" : has(0, -1) ? "c" : "n";
+  const hi = has(1, -1) ? "v" : has(1, 0) ? "s" : "n";
+  return lo === "c" || hi !== "n" ? lo + hi : null;
+}
+
+/** Only a fitting in the back wall's own plane can cover its paint. */
+function coversBackWall(fitting: WallFitting | undefined, facing: Facing, tx: number, ty: number): boolean {
+  if (fitting?.low) return false;
+  if (fitting?.kind === "corner") return tx === 0 && ty === 0 && facing === "sw";
+  return fitting?.kind === "door" && (ty === 0 && tx > 0 && facing === "sw" || tx === 0 && ty > 0 && facing === "se");
+}
+
+/** Draw matching fittings in place of their painted walls, retaining the paint on the saved object. */
+function furnitureObjects(office: SandboxOffice, walls: number[]): DocObject[] {
   const out: DocObject[] = [];
   const placed = office.assets ?? [];
   for (const a of placed) {
@@ -96,8 +128,17 @@ function furnitureObjects(office: SandboxOffice): DocObject[] {
     for (const part of view.parts) {
       // The tile just behind this one along the same run: (tx - 1, ty) on row 0, (tx, ty - 1) on column 0.
       const behind = alongRow(a.facing) ? { tx: a.tx - 1, ty: a.ty } : { tx: a.tx, ty: a.ty - 1 };
-      const continues = joins && placed.some((q) => q.asset === a.asset && q.facing === a.facing && q.tx === behind.tx && q.ty === behind.ty);
-      out.push({ gid: continues ? (joinGid(a.asset, a.facing) ?? part.gid) : part.gid, tx: a.tx + part.dx, ty: a.ty + part.dy, w: part.w, h: part.h, uid: a.uid });
+      const corner = a.asset.replace(/^half_wall_/, "half_wall_corner_");
+      const continues = joins && placed.some((q) => q.tx === behind.tx && q.ty === behind.ty &&
+        ((q.asset === a.asset && q.facing === a.facing) || (q.asset === corner && CORNER_RUNS[q.facing].includes(a.facing))));
+      const code = asset.family === "half_wall" ? endCode(placed, a, continues) : null;
+      const gid = (code ? endGid(a.asset, a.facing, code) : undefined) ?? (continues ? (joinGid(a.asset, a.facing) ?? part.gid) : part.gid);
+      const tx = a.tx + part.dx;
+      const ty = a.ty + part.dy;
+      const index = ty * office.width + tx;
+      const coveredWall = coversBackWall(asset.fitting, a.facing, tx, ty) ? walls[index] : 0;
+      if (coveredWall) walls[index] = 0;
+      out.push({ gid, tx, ty, w: part.w, h: part.h, uid: a.uid, ...(coveredWall ? { coveredWall } : {}) });
     }
   }
   return out;
@@ -110,7 +151,8 @@ export function officeToDoc(office: SandboxOffice): OfficeDoc {
   for (let ty = 0; ty < height; ty++)
     for (let tx = 0; tx < width; tx++) floor.push(floorGidAt(office.floor?.[ty * width + tx], tx, ty, width, height));
   const areas = (office.rooms ?? []).map((r) => ({ ...r }));
-  const doc: OfficeDoc = { width, height, officeType: office.type, floor, walls: wallGids(office), furniture: furnitureObjects(office), areas };
+  const walls = wallGids(office);
+  const doc: OfficeDoc = { width, height, officeType: office.type, floor, walls, furniture: furnitureObjects(office, walls), areas };
   if (office.background) doc.background = office.background;
   return doc;
 }
@@ -270,6 +312,14 @@ export function docToOffice(doc: OfficeDoc, name: string): { office: SandboxOffi
       const size = tileSize(shut);
       if (!size) return void errors.push(`tile ${String(gid)} at ${at} is not in the tileset`);
       if (tx < 0 || ty < 0 || tx + size.w > w || ty + size.h > h) return void errors.push(`tile ${String(gid)} at ${at} is outside the office`);
+      if (o.coveredWall !== undefined) {
+        const piece = wallPiece(o.coveredWall);
+        const face = faceOfGid(shut);
+        const index = ty * w + tx;
+        if (piece && face && walls[index] === null && coversBackWall(assetById(face.asset)?.fitting, face.facing, tx, ty)) {
+          walls[index] = { theme: piece.theme, window: piece.window };
+        }
+      }
       objects.push({ gid: shut, tx, ty, w: size.w, h: size.h, uid: uidOf(o.uid) });
     });
 

@@ -1,0 +1,31 @@
+/* Keep system cursors available with Windows contrast themes. */
+@media (forced-colors: none) {
+  .sandbox-cursors,
+  .sandbox-cursors .cursor-default {
+    cursor: url("../assets/cursors/arrow.png") 0 0, default;
+  }
+
+  .sandbox-cursors :is(button:enabled, select:enabled, a[href], [role="checkbox"], [role="menuitem"], .cursor-pointer) {
+    cursor: url("../assets/cursors/pointer.png") 7 0, pointer;
+  }
+
+  .sandbox-cursors .cursor-grab {
+    cursor: url("../assets/cursors/grab.png") 12 12, grab;
+  }
+
+  .sandbox-cursors .cursor-grabbing {
+    cursor: url("../assets/cursors/grabbing.png") 12 12, grabbing;
+  }
+
+  .sandbox-cursors .cursor-crosshair {
+    cursor: url("../assets/cursors/crosshair.png") 12 12, crosshair;
+  }
+
+  .sandbox-cursors :is(input:not([type]), input[type="text"], input[type="number"], textarea) {
+    cursor: url("../assets/cursors/text.png") 12 12, text;
+  }
+
+  .sandbox-cursors :is(:disabled, [aria-disabled="true"], .cursor-not-allowed) {
+    cursor: url("../assets/cursors/blocked.png") 12 12, not-allowed;
+  }
+}

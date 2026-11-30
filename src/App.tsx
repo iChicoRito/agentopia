@@ -16,7 +16,6 @@ import { ShownStore } from "./store/shown";
 const REPLAY = import.meta.env.VITE_OFFICE_REPLAY as ReplayKind | undefined;
 import { ActivityFeed } from "./ui/ActivityFeed";
 import { AgentDetails } from "./ui/AgentDetails";
-import { AgentList } from "./ui/AgentList";
 import { CompactIcon, ExpandIcon } from "./ui/icons";
 import { Integrations } from "./ui/Integrations";
 import { NavRail, type View } from "./ui/NavRail";
@@ -219,13 +218,12 @@ function App() {
   return (
     <ShownStore.Provider value={replay ? useReplayAgents : useAgents}>
       <TooltipProvider delay={300}>
-        <div className={`grid h-screen ${compact ? "grid-cols-1" : "grid-cols-[clamp(9.5rem,17vw,11rem)_minmax(0,1fr)]"} bg-background text-foreground`}>
-          {!compact && <NavRail connectError={connectError} status={status} view={view} onView={setView} />}
+        <div className={`grid h-screen ${compact ? "grid-cols-1" : "grid-cols-[auto_minmax(0,1fr)]"} bg-background text-foreground`}>
+          {!compact && <NavRail connectError={connectError} status={status} view={view} onView={setView} agentsOpen={agentsOpen} onToggleAgents={toggleAgents} />}
           <div className={`grid min-h-0 min-w-0 ${compact ? "" : "grid-rows-[1fr_auto]"}`}>
             <div className="grid min-h-0 min-w-0">
               {/* The office stays mounted behind Integrations and in compact mode: switching back must not reload textures or replay every entrance. */}
               <div className={officeShown ? "flex min-h-0 min-w-0" : "hidden"}>
-                {!compact && <AgentList open={agentsOpen} onToggle={toggleAgents} />}
                 <main className="relative min-h-0 min-w-0 flex-1" aria-label="Office">
                   <div className="h-full" inert={replay !== null} aria-hidden={replay ? true : undefined}>
                     <Office key={layout.key} map={layout.map} active={officeShown && visible && !replay} store={useAgents} />

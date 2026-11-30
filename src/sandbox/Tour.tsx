@@ -212,7 +212,7 @@ export function Tour({ root, onClose }: { root: RefObject<HTMLElement | null>; o
         <DialogPrimitive.Popup
           ref={card}
           initialFocus={next}
-          className="fixed z-50 grid w-[21rem] max-w-[calc(100vw-1.5rem)] gap-3 rounded-xl bg-surface-raised p-4 text-foreground shadow-2xl ring-1 shadow-black/40 ring-foreground/10 transition-[left,top] duration-300 ease-out outline-none"
+          className="sandbox-cursors fixed z-50 grid w-[21rem] max-w-[calc(100vw-1.5rem)] gap-3 rounded-xl bg-surface-raised p-4 text-foreground shadow-2xl ring-1 shadow-black/40 ring-foreground/10 transition-[left,top] duration-300 ease-out outline-none"
           style={{ left: at.left, top: at.top }}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") go(i + 1);

@@ -1,7 +1,7 @@
 import { Grid } from "./grid.ts";
 import { isoBox, isoLine, showsBack, showsFace, TILE, toScreen, toWorld, type Box, type Origin } from "./iso.ts";
 import type { Ramp } from "./mascot.ts";
-import { C } from "./palette.ts";
+import { C, TRANSPARENT } from "./palette.ts";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -773,8 +773,12 @@ function stroke(g: Grid, P: FacePt, a0: number, z0: number, a1: number, z1: numb
 const along = (g: Grid, P: FacePt, z: number, c: number) => stroke(g, P, 0.5, z, TILE - 0.5, z, c);
 
 type Paint = (g: Grid, P: FacePt, shaded: boolean) => void;
+export type PartitionTheme = WallTheme | keyof typeof expansionWalls;
+type PartitionFinish = { ramp: Ramp; skirt?: Ramp; paint?: Paint };
+const PARTITION_H = 14;
+
 /** Each department's half-wall face. Patterns repeat within 16 units and keep off the tile ends, so a run lines up. */
-const HALF_FACE: Record<WallTheme, { ramp: Ramp; skirt?: Ramp; paint?: Paint }> = {
+const HALF_FACE: Record<WallTheme, PartitionFinish> = {
   // Library: dark wood panels, a groove every 8 units, a lit top rail.
   research: {
     ramp: C.floorWood,
@@ -824,21 +828,77 @@ const HALF_FACE: Record<WallTheme, { ramp: Ramp; skirt?: Ramp; paint?: Paint }> 
   hall: { ramp: C.cream },
 };
 
+function partitionFinish(theme: PartitionTheme): PartitionFinish {
+  const existing = HALF_FACE[theme as WallTheme];
+  if (existing) return existing;
+  const finish: WallFinish = expansionWalls[theme as keyof typeof expansionWalls];
+  return {
+    ramp: finish.upper, skirt: finish.wainscot,
+    paint: (g, P, shaded) => {
+      const skirt = finish.wainscot;
+      const top = skirt ? 5 : 1;
+      finish.paint?.(g, (a, z) => P(a, top + z * (PARTITION_H - 1 - top) / 48), shaded);
+      if (skirt) {
+        const ink = inkOf(skirt, shaded);
+        fill(g, P, 0, 0, TILE, 4, ink.face);
+        if (finish.grooves) for (const a of [4, 12]) stroke(g, P, a, 1, a, 4, ink.dark);
+        along(g, P, 4, inkOf(C.cream, shaded).light);
+      }
+    },
+  };
+}
+
 /**
  * A department's half wall on a tile's back ("x") or left ("y") edge: the shape of `halfWall` (14 px body, 2 units thick)
  * with the room's own face and the cream cap every department shares.
  */
-export function themedHalfWall(g: Grid, o: Origin, side: "x" | "y", theme: WallTheme): void {
-  const th = HALF_FACE[theme];
+export function themedHalfWall(
+  g: Grid, o: Origin, side: "x" | "y", theme: PartitionTheme, ext: { lo?: boolean; hi?: boolean } = {}, floor?: Pattern,
+): void {
+  const th = partitionFinish(theme);
   const T = 2;
-  const H = 14;
+  const H = PARTITION_H;
+  if (floor) fillTop(g, o, 0, 0, side === "x" ? TILE : 2, side === "x" ? 2 : TILE, floor);
+  // `ext`: the cap runs one unit past the low or high end, where a crossing half wall meets this one, so the two caps meet square.
+  const a0 = ext.lo ? -1 : 0;
+  const len = TILE - a0 + (ext.hi ? 1 : 0);
   isoBox(g, o, side === "x" ? { x: 0, y: -T, z: 0, w: TILE, d: T, h: H } : { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, th.ramp);
-  isoBox(g, o, side === "x" ? { x: 0, y: -T - 1, z: H, w: TILE, d: T + 2, h: 2 } : { x: -T - 1, y: 0, z: H, w: T + 2, d: TILE, h: 2 }, C.cream, { top: C.cream.light, left: C.cream.base, right: C.cream.shadow });
+  isoBox(g, o, side === "x" ? { x: a0, y: -T - 1, z: H, w: len, d: T + 2, h: 2 } : { x: -T - 1, y: a0, z: H, w: T + 2, d: len, h: 2 }, C.cream, { top: C.cream.light, left: C.cream.base, right: C.cream.shadow });
   const f = wallFace(o, side, T);
   if (!f) return;
   const P = facePt(o, side, f.at);
   th.paint?.(g, P, f.shaded);
   along(g, P, 1, inkOf(th.skirt ?? th.ramp, f.shaded).dark); // skirting
+}
+
+/**
+ * Where two half walls meet at a right angle, drawn as one L so no outline runs through the corner: an arm on the tile's
+ * back edge (it also fills the corner square) and one on its left edge, the farther arm first, then one cream cap over both.
+ */
+export function themedHalfCorner(g: Grid, o: Origin, theme: PartitionTheme, floor?: Pattern): void {
+  const th = partitionFinish(theme);
+  const T = 2;
+  const H = PARTITION_H;
+  if (floor) {
+    fillTop(g, o, 0, 0, TILE, 2, floor);
+    fillTop(g, o, 0, 0, 2, TILE, floor);
+  }
+  const arms = [
+    { side: "x" as const, body: { x: -T, y: -T, z: 0, w: TILE + T, d: T, h: H }, cap: { x: -T - 1, y: -T - 1, z: H, w: TILE + T + 1, d: T + 2, h: 2 }, mid: [7, -1] },
+    { side: "y" as const, body: { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, cap: { x: -T - 1, y: 1, z: H, w: T + 2, d: TILE - 1, h: 2 }, mid: [-1, 8] },
+  ].sort((a, b) => toScreen(o, a.mid[0], a.mid[1])[1] - toScreen(o, b.mid[0], b.mid[1])[1]);
+  for (const arm of arms) {
+    isoBox(g, o, arm.body, th.ramp);
+    const f = wallFace(o, arm.side, T);
+    if (!f) continue;
+    const P = facePt(o, arm.side, f.at);
+    th.paint?.(g, P, f.shaded);
+    along(g, P, 1, inkOf(th.skirt ?? th.ramp, f.shaded).dark); // skirting
+  }
+  const cap = { top: C.cream.light, left: C.cream.base, right: C.cream.shadow };
+  for (const arm of arms) isoBox(g, o, arm.cap, C.cream, cap);
+  // Repaint the caps' tops last so neither cap's side face shows as a line across the other's top.
+  for (const arm of arms) isoBox(g, o, { ...arm.cap, z: H + 2, h: 0 }, C.cream, { top: cap.top, left: cap.top, right: cap.top });
 }
 
 /** Each back wall: the upper wall, a 16 px wainscot (none in the hall) and an optional pattern on the upper wall. */
@@ -876,9 +936,193 @@ export const collectionWalls = {
     for(let z=3;z<47;z+=4) for(let a=1;a<16;a+=4) stroke(g,P,a,z,a+0.5,z,inkOf(C.metal,s).dark);
   }},
 };
-type FullWall = BackTheme | keyof typeof collectionWalls;
-const BACK_FACE: Record<FullWall, { upper: Ramp; wainscot?: Ramp; grooves?: boolean; paint?: Paint }> = {
+type WallFinish = { upper: Ramp; wainscot?: Ramp; grooves?: boolean; paint?: Paint };
+
+const horizontalJoints = (ramp: Ramp, spacing: number, start = 4): Paint => (g, P, shaded) => {
+  const ink = inkOf(ramp, shaded);
+  for (let z = start; z < 47; z += spacing) {
+    along(g, P, z, ink.dark);
+    along(g, P, z + 1, ink.light);
+  }
+};
+
+const framedPanels = (rim: Ramp, field: Ramp, spacing: number): Paint => (g, P, shaded) => {
+  const edge = inkOf(rim, shaded);
+  const inside = inkOf(field, shaded);
+  for (let z = 3; z + spacing - 2 < 47; z += spacing) {
+    fill(g, P, 2, z, 14, z + spacing - 2, edge.dark);
+    fill(g, P, 3, z + 1, 13, z + spacing - 3, inside.face);
+    stroke(g, P, 3, z + spacing - 3, 12.5, z + spacing - 3, edge.light);
+  }
+};
+
+export const expansionWalls = {
+  glazed_brick: { upper: C.fabric, paint: (g, P, s) => {
+    courses(C.fabric, 6, 8)(g, P, s);
+    for (let z = 7; z < 47; z += 12) stroke(g, P, 2, z, 7, z, inkOf(C.fabric, s).light);
+  } },
+  bullnose_ceramic: { upper: C.cream, wainscot: C.blueWall, paint: (g, P, s) => {
+    const glaze = inkOf(C.blueWall, s);
+    fill(g, P, 0, 16, TILE, 26, glaze.face);
+    along(g, P, 25, glaze.light);
+    along(g, P, 23, glaze.dark);
+    for (const a of [4, 12]) stroke(g, P, a, 17, a, 22, glaze.dark);
+  } },
+  square_porcelain: { upper: C.paper, paint: (g, P, s) => {
+    const grout = inkOf(C.metal, s);
+    for (let z = 2; z < 47; z += 8) along(g, P, z, grout.face);
+    stroke(g, P, 8, 2, 8, 46, grout.face);
+    stroke(g, P, 9, 2, 9, 46, inkOf(C.paper, s).light);
+  } },
+  frosted_glass_block: { upper: C.blueWall, paint: (g, P, s) => {
+    const frost = inkOf(C.screen, s);
+    const grout = inkOf(C.blueWall, s);
+    for (let z = 3; z < 44; z += 10) {
+      along(g, P, z, grout.dark);
+      for (const a of [1, 9]) {
+        fill(g, P, a, z + 2, a + 6, z + 8, frost.face);
+        stroke(g, P, a + 1, z + 6, a + 4, z + 7, frost.light);
+      }
+    }
+    stroke(g, P, 8, 3, 8, 46, grout.dark);
+  } },
+  scalloped_tile: { upper: C.fabric, paint: (g, P, s) => {
+    const glaze = inkOf(C.fabric, s);
+    for (let z = 3, row = 0; z < 43; z += 8, row++) {
+      const starts = row % 2 ? [0.5, 4, 12] : [0.5, 8];
+      for (const a of starts) {
+        const length = Math.min(8, 15.5 - a, row % 2 && a < 4 ? 3.5 : 8);
+        const mid = a + length / 2;
+        stroke(g, P, a, z + 2, mid, z, glaze.dark);
+        stroke(g, P, mid, z, a + length, z + 2, glaze.dark);
+        stroke(g, P, mid, z + 1, a + length - 1, z + 2, glaze.light);
+      }
+    }
+  } },
+  sandstone_ashlar: { upper: C.cream, paint: (g, P, s) => {
+    courses(C.cream, 11, 8)(g, P, s);
+    for (const z of [5, 17, 27, 38]) stroke(g, P, 2, z, 6, z, inkOf(C.cream, s).light);
+  } },
+  rusticated_limestone: { upper: C.paper, paint: (g, P, s) => {
+    horizontalJoints(C.paper, 13)(g, P, s);
+    for (const [a, z] of [[10, 4], [5, 17], [9, 30]]) {
+      stroke(g, P, a, z + 1, a, z + 13, inkOf(C.paper, s).dark);
+      stroke(g, P, a + 1, z + 2, a + 1, z + 12, inkOf(C.paper, s).light);
+    }
+  } },
+  tadelakt_plaster: { upper: C.pot, wainscot: C.cream, paint: (g, P, s) => {
+    const plaster = inkOf(C.pot, s);
+    for (const [a, z] of [[2, 19], [7, 27], [3, 35], [9, 42]]) {
+      stroke(g, P, a, z, a + 3, z + 1, plaster.light);
+      stroke(g, P, a + 3, z + 1, a + 5, z + 1, plaster.face);
+    }
+  } },
+  raked_render: { upper: C.metal, paint: (g, P, s) => {
+    const render = inkOf(C.blueTile, s);
+    for (let z = 4; z < 40; z += 7) {
+      stroke(g, P, 0.5, z, 15.5, z + 7, render.face);
+      stroke(g, P, 0.5, z + 1, 15.5, z + 8, inkOf(C.metal, s).light);
+    }
+  } },
+  exposed_aggregate: { upper: C.blueTile, paint: (g, P, s) => {
+    const gravel = inkOf(C.metal, s);
+    for (let z = 4; z < 47; z += 4) {
+      const a = (z * 7 + z / 4) % 12 + 2;
+      stroke(g, P, a, z, a + 1, z, gravel.light);
+      stroke(g, P, 15 - a, z + 1, 16 - a, z + 1, gravel.dark);
+    }
+  } },
+  beadboard: { upper: C.paper, wainscot: C.fabric, grooves: true, paint: (g, P, s) => {
+    const enamel = inkOf(C.paper, s);
+    for (const a of [2, 6, 10, 14]) {
+      stroke(g, P, a, 17, a, 46, enamel.light);
+      stroke(g, P, a + 1, 17, a + 1, 46, enamel.dark);
+    }
+  } },
+  shiplap: { upper: C.deskWood, paint: horizontalJoints(C.deskWood, 7) },
+  coffered_oak: { upper: C.floorWood, paint: framedPanels(C.floorWood, C.deskWood, 15) },
+  plywood_seams: { upper: C.deskWood, paint: (g, P, s) => {
+    const grain = inkOf(C.deskWood, s);
+    courses(C.deskWood, 12, 16)(g, P, s);
+    for (const [a, z] of [[3, 7], [6, 18], [2, 30], [5, 42]]) stroke(g, P, a, z, a + 6, z + 1, grain.light);
+  } },
+  pegboard: { upper: C.deskWood, paint: (g, P, s) => {
+    const holes = inkOf(C.floorWood, s);
+    for (let z = 3; z < 47; z += 5)
+      for (const a of [2, 6, 10, 14]) stroke(g, P, a, z, a + 0.5, z, holes.dark);
+    along(g, P, 30, holes.light);
+  } },
+  felt_strips: { upper: C.carpet, paint: (g, P, s) => {
+    const felt = inkOf(C.carpet, s);
+    for (const a of [1, 9]) fill(g, P, a, 2, a + 4, 47, felt.dark);
+    for (const a of [5, 13]) stroke(g, P, a, 2, a, 47, felt.light);
+  } },
+  woven_cane: { upper: C.cream, paint: (g, P, s) => {
+    const weave = inkOf(C.deskWood, s);
+    for (let z = 4, row = 0; z < 46; z += 3, row++)
+      for (let a = row % 2 ? 1 : 5; a + 3 < TILE; a += 8) stroke(g, P, a, z, a + 3, z, weave.face);
+    for (const a of [0.5, 8]) stroke(g, P, a, 2, a, 46, weave.light);
+  } },
+  framed_linen: { upper: C.blueTile, paint: framedPanels(C.blueTile, C.cream, 14) },
+  pinstripe_wallpaper: { upper: C.blueWall, wainscot: C.chair, paint: (g, P, s) => {
+    const ink = inkOf(C.blueWall, s);
+    for (const a of [1, 5, 9, 13]) stroke(g, P, a, 17, a, 46, ink.light);
+    for (const a of [3, 11]) stroke(g, P, a, 17, a, 46, ink.dark);
+  } },
+  botanical_wallpaper: { upper: C.carpet, wainscot: C.cream, paint: (g, P, s) => {
+    const leaf = inkOf(C.leaf, s);
+    for (const [a, z] of [[4, 25], [10, 38]]) {
+      stroke(g, P, a, z - 5, a, z + 6, leaf.dark);
+      g.poly([P(a, z - 2), P(a - 3, z + 1), P(a - 2, z + 3), P(a, z + 1)], leaf.face);
+      g.poly([P(a, z + 1), P(a + 3, z + 3), P(a + 2, z + 5), P(a, z + 4)], leaf.light);
+    }
+  } },
+  riveted_steel: { upper: C.device, paint: (g, P, s) => {
+    const steel = inkOf(C.metal, s);
+    for (const z of [5, 19, 34]) {
+      fill(g, P, 0, z, TILE, z + 3, steel.dark);
+      along(g, P, z + 3, steel.face);
+      for (const a of [2, 13]) stroke(g, P, a, z + 1, a + 1, z + 1, steel.light);
+    }
+  } },
+  translucent_ribs: { upper: C.blueWall, paint: (g, P, s) => {
+    const frosted = inkOf(C.screen, s);
+    for (const a of [1, 5, 9, 13]) {
+      fill(g, P, a, 2, a + 2, 47, frosted.face);
+      stroke(g, P, a, 20, a, 44, frosted.light);
+    }
+  } },
+  enamel_panels: { upper: C.paper, paint: (g, P, s) => {
+    const seam = inkOf(C.metal, s);
+    framedPanels(C.metal, C.paper, 15)(g, P, s);
+    for (const z of [11, 26, 41]) {
+      stroke(g, P, 4, z, 7, z, seam.dark);
+      stroke(g, P, 10, z, 11, z, inkOf(C.pot, s).face);
+    }
+  } },
+  wire_mesh_panels: { upper: C.device, paint: (g, P, s) => {
+    const wire = inkOf(C.metal, s);
+    for (let z = 3; z < 41; z += 8) {
+      stroke(g, P, 0.5, z, 15.5, z + 7, wire.dark);
+      stroke(g, P, 0.5, z + 7, 15.5, z, wire.face);
+    }
+    along(g, P, 45, wire.face);
+  } },
+  acoustic_foam: { upper: C.chair, paint: (g, P, s) => {
+    const foam = inkOf(C.chair, s);
+    for (let z = 4, row = 0; z < 44; z += 8, row++)
+      for (let a = 0.5; a + 6 < TILE; a += 8) {
+        const tip = row % 2 ? a + 2 : a + 5;
+        g.poly([P(a, z), P(a + 6, z), P(tip, z + 6)], foam.dark);
+        stroke(g, P, a + 1, z + 1, tip, z + 6, foam.light);
+      }
+  } },
+} satisfies Record<string, WallFinish>;
+
+type FullWall = BackTheme | keyof typeof collectionWalls | keyof typeof expansionWalls;
+const BACK_FACE: Record<FullWall, WallFinish> = {
   ...collectionWalls,
+  ...expansionWalls,
   // Library: wood panelling to the rail, sage above.
   research: { upper: C.carpet, wainscot: C.floorWood, grooves: true },
   conference: { upper: C.blueWall, wainscot: C.chair },
@@ -932,6 +1176,61 @@ export function themedWall(g: Grid, o: Origin, side: "x" | "y", theme: FullWall,
 /** The corner of a themed back wall: both segments, the nearer one drawn last. */
 export function themedCorner(g: Grid, o: Origin, theme: FullWall): void {
   for (const side of turnOf(o) === 1 ? (["x", "y"] as const) : (["y", "x"] as const)) themedWall(g, o, side, theme);
+}
+
+export type DoorStyle = "panel" | "window" | "glass";
+
+/** Full-height casing keeps the wall finish. The leaf swings inward over the floor threshold. */
+export function matchingDoor(
+  g: Grid, o: Origin, theme: FullWall, floor: Pattern, style: DoorStyle, open: boolean,
+): void {
+  const finish = BACK_FACE[theme];
+  const leafRamp = finish.wainscot ?? finish.upper;
+  const openingHeight = 36;
+  themedWall(g, o, "x", theme);
+  isoBox(g, o, { x: 2, y: -WALL_T, z: 0, w: 12, d: WALL_T, h: openingHeight }, finish.upper,
+    { top: TRANSPARENT, left: TRANSPARENT, right: TRANSPARENT });
+  fillTop(g, o, 2, 0, 12, 3, floor);
+
+  const jamb = (x: number) => isoBox(g, o, { x, y: -WALL_T, z: 0, w: 1, d: WALL_T, h: openingHeight }, C.cream);
+  const nearHigh = highXNear(o);
+  jamb(nearHigh ? 1.5 : 13.5);
+  const leaf = open
+    ? { x: 2.25, y: -1.75, z: 0, w: 1, d: 11, h: 34 }
+    : { x: 2.5, y: -2, z: 0, w: 11, d: 1, h: 34 };
+  isoBox(g, o, leaf, leafRamp);
+  const side = open ? "y" : "x";
+  const face = wallFace(o, side, 1);
+  if (face) {
+    const plane = (open ? leaf.x : leaf.y) + 1 + face.at;
+    const alongLeaf = open ? leaf.y : leaf.x;
+    const P: FacePt = (a, z) => open ? toScreen(o, plane, alongLeaf + a, z) : toScreen(o, alongLeaf + a, plane, z);
+    const panel = inkOf(leafRamp, face.shaded);
+    const glass = inkOf(C.screen, face.shaded);
+    if (style !== "glass") {
+      fill(g, P, 1.5, 4, 9.5, 13, panel.dark);
+      fill(g, P, 2.5, 5, 8.5, 12, panel.face);
+    }
+    if (style === "panel") {
+      fill(g, P, 1.5, 18, 9.5, 31, panel.dark);
+      fill(g, P, 2.5, 19, 8.5, 30, panel.face);
+      stroke(g, P, 2.5, 30, 8.5, 30, panel.light);
+    } else {
+      fill(g, P, 1.5, style === "glass" ? 3 : 19, 9.5, 31, glass.dark);
+      fill(g, P, 2, style === "glass" ? 4 : 20, 9, 30, glass.face);
+      stroke(g, P, 3, 23, 7, 26, glass.light);
+    }
+    stroke(g, P, 8, 16, 10, 16, inkOf(C.metal, face.shaded).light);
+  }
+  jamb(nearHigh ? 13.5 : 1.5);
+  isoBox(g, o, { x: 1.5, y: -WALL_T, z: openingHeight - 1, w: 13, d: WALL_T, h: 2 }, C.cream);
+}
+
+/** A placeable L turns the same wall pattern as the brush and carries its paired floor along the feet. */
+export function matchingCorner(g: Grid, o: Origin, theme: FullWall, floor: Pattern): void {
+  themedCorner(g, o, theme);
+  fillTop(g, o, 0, 0, TILE, 2, floor);
+  fillTop(g, o, 0, 0, 2, TILE, floor);
 }
 
 /** Walkway: one hall tile per floor tile, a shadow joint along its two back edges and a lit bevel inside it. */
@@ -1315,8 +1614,28 @@ const DOOR_FACE: Record<WallTheme, { ramp: Ramp; paint: Paint }> = {
  * the wall. Open, it has swung 90 degrees about its hinge on the back or left jamb into the doorway tile, so it lies
  * along the tile's side and the way through stays clear.
  */
-export function roomDoor(g: Grid, o: Origin, side: "x" | "y", theme: WallTheme, open: boolean): void {
-  const th = DOOR_FACE[theme];
+export function roomDoor(
+  g: Grid, o: Origin, side: "x" | "y", theme: PartitionTheme, open: boolean, match?: { floor: Pattern; style: DoorStyle },
+): void {
+  const partition = partitionFinish(theme);
+  const ramp = partition.skirt ?? partition.ramp;
+  const th = DOOR_FACE[theme as WallTheme] ?? { ramp, paint: (g: Grid, P: FacePt, shaded: boolean) => {
+    const leaf = inkOf(ramp, shaded);
+    if (!match || match.style === "panel") {
+      fill(g, P, 2, 2, 10, 11, leaf.dark);
+      fill(g, P, 3, 3, 9, 10, leaf.face);
+      stroke(g, P, 3, 10, 9, 10, leaf.light);
+    } else {
+      const glass = inkOf(C.screen, shaded);
+      const bottom = match.style === "glass" ? 2 : 6;
+      fill(g, P, 2, bottom, 10, 11, glass.dark);
+      fill(g, P, 3, bottom + 1, 9, 10, glass.face);
+      stroke(g, P, 4, 8, 7, 9, glass.light);
+    }
+    stroke(g, P, 10.5, 5.5, 12, 5.5, inkOf(C.metal, shaded).light);
+  }};
+  if (match) fillTop(g, o, side === "x" ? 1.5 : 0, side === "x" ? 0 : 1.5,
+    side === "x" ? 13 : 2, side === "x" ? 2 : 13, match.floor);
   const jamb = (a: number) => isoBox(g, o, side === "x" ? { x: a, y: -2.5, z: 0, w: 1.5, d: 3, h: 16 } : { x: -2.5, y: a, z: 0, w: 3, d: 1.5, h: 16 }, C.cream);
   const nearHigh = side === "x" ? highXNear(o) : !showsBack(o, "y");
   jamb(nearHigh ? 0 : 14.5); // the jamb further from the camera first

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isSwatchActive, isVariantActive, slotTool, variantTool } from "./AssetPanel";
+import { isSwatchActive, isVariantActive, slotTool, variantTool, wallSectionOf } from "./AssetPanel";
+import { ASSETS, assetById } from "./catalog";
 import type { Tool } from "./types";
 
 const place: Tool = { kind: "place", asset: "workstation_oak", facing: "se" };
@@ -59,5 +60,23 @@ describe("the asset panel's slots (prompt-09)", () => {
     expect(slotTool(place, "workstation_dark", next)).toBe(next);
     expect(slotTool(paint, "workstation_oak", next)).toBe(next);
     expect(slotTool({ kind: "select" }, "workstation_oak", next)).toBe(next);
+  });
+});
+
+describe("the asset panel's Walls sections", () => {
+  it("files_each_wall_piece_under_its_kind", () => {
+    // The original department pieces carry a family but no fitting.
+    expect(wallSectionOf(assetById("half_wall_research")!)).toBe("partition");
+    expect(wallSectionOf(assetById("half_wall_corner_research")!)).toBe("corner");
+    expect(wallSectionOf(assetById("room_door_research")!)).toBe("door");
+    // The collection's full-height pieces carry only their fitting.
+    expect(wallSectionOf(assetById("wall_corner_glazed_brick")!)).toBe("corner");
+    expect(wallSectionOf(assetById("wall_door_glazed_brick")!)).toBe("door");
+    // Front walls, the entrance and the old glass doors.
+    expect(wallSectionOf(assetById("front_wall_cream")!)).toBe("front");
+    expect(wallSectionOf(assetById("entrance_door")!)).toBe("door");
+    expect(wallSectionOf(assetById("door_x_cream")!)).toBe("door");
+    // No placeable wall piece is left without a section.
+    for (const a of ASSETS.filter((x) => x.category === "walls")) expect(["partition", "corner", "door", "front"], a.id).toContain(wallSectionOf(a));
   });
 });

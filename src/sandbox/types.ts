@@ -87,6 +87,14 @@ export interface AssetView {
   parts: AssetPart[];
 }
 
+/** The wall finish and floor material paired with a placeable wall piece. */
+export interface WallFitting {
+  kind: "partition" | "door" | "corner";
+  theme: string;
+  floor: string;
+  low?: true;
+}
+
 /** A placeable asset in the panel. */
 export interface CatalogAsset {
   /** The tileset's `asset` value (for example "workstation_oak"), or a composite id that no tileset asset uses. */
@@ -100,6 +108,7 @@ export interface CatalogAsset {
   family: string | null;
   /** Shown only while "Show legacy" is on. */
   legacy: boolean;
+  fitting?: WallFitting;
 }
 
 /** A floor material for the floor brush. id: its base tile's name ("floor_wood"). resolve.ts picks the _l, _r and _lr edge tiles from the cell. */
@@ -160,6 +169,8 @@ export interface DocObject {
   w: number;
   h: number;
   uid: number | null;
+  /** Back-wall tile to restore if the placed door or corner is moved or removed. */
+  coveredWall?: number;
 }
 
 /** An office as drawn tiles: what a saved .tmj holds and what the sandbox scene draws. Gid 0 is an empty cell. */

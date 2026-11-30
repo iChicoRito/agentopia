@@ -143,7 +143,7 @@ export function OfficeTile({ name, live, onOpen, onEdit, onDelete, disabled }: {
       >
         <CardFace name={name} saved={saved} live={live} />
       </ContextMenuTrigger>
-      <ContextMenuContent aria-label={`${name} actions`}>
+      <ContextMenuContent aria-label={`${name} actions`} className="sandbox-cursors">
         {/* A file that cannot be read has nothing to edit; it can still be deleted. */}
         <ContextMenuItem onClick={onEdit} disabled={disabled || (saved !== null && "errors" in saved)}>
           <SquarePen aria-hidden />
@@ -230,7 +230,7 @@ export function OfficePicker({ open, onOpenChange, onOpen, onNew, liveLayout, bu
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-label="Open a saved office" className="max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] grid-rows-[auto_minmax(0,1fr)_auto]">
+      <DialogContent aria-label="Open a saved office" className="sandbox-cursors max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] grid-rows-[auto_minmax(0,1fr)_auto]">
         <div className="grid gap-1">
           <DialogTitle>Open office</DialogTitle>
           <DialogDescription>

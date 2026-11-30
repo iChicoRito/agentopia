@@ -1,16 +1,18 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
 import { cn } from "cn";
-import type { ComponentType } from "react";
+import { useRef, type ComponentType } from "react";
 import type { MonitorStatus } from "../ipc/backend";
 import { useAgents } from "../store/agents";
 import appIcon from "../../src-tauri/icons/32x32.png";
+import { AgentList } from "./AgentList";
 import { HistoryIcon, MyOfficeIcon, OfficeIcon, PlugIcon, SettingsIcon } from "./icons";
 import { StatusDot } from "./Page";
+import { ResizeHandle, usePanelSize } from "./ResizeHandle";
 
 export type View = "office" | "myoffice" | "history" | "integrations" | "settings";
 
 const VIEWS: { id: View; label: string; Icon: ComponentType<{ className?: string }> }[] = [
-  { id: "office", label: "Agentopia", Icon: OfficeIcon },
+  { id: "office", label: "Home", Icon: OfficeIcon },
   { id: "myoffice", label: "My Office", Icon: MyOfficeIcon },
   { id: "history", label: "History", Icon: HistoryIcon },
   { id: "integrations", label: "Integrations", Icon: PlugIcon },
@@ -22,10 +24,14 @@ interface Props {
   status: MonitorStatus | null;
   view: View;
   onView(view: View): void;
+  agentsOpen: boolean;
+  onToggleAgents(): void;
 }
 
-/** Sidebar for the five views and monitor health. */
-export function NavRail({ connectError, status, view, onView }: Props) {
+/** Sidebar for the five views, the active agents and monitor health. Open agents make it wider and resizable. */
+export function NavRail({ connectError, status, view, onView, agentsOpen, onToggleAgents }: Props) {
+  const nav = useRef<HTMLElement>(null);
+  const [width, setWidth] = usePanelSize("panel.agents.width");
   const live = useAgents((s) => Object.values(s.agents).filter((a) => a.state !== "disconnected").length);
   const problems = [...(connectError ? ["Not watching right now: " + connectError] : []), ...(status?.errors ?? [])];
   const watching = status ? `Watching ${status.watchedRoots.length} folders:\n${status.watchedRoots.join("\n")}` : "Starting to watch";
@@ -34,7 +40,18 @@ export function NavRail({ connectError, status, view, onView }: Props) {
   const healthMeta = problems.length ? "Point here for details" : status ? `${status.watchedRoots.length} ${status.watchedRoots.length === 1 ? "folder" : "folders"}` : "One moment";
 
   return (
-    <nav aria-label="Views" className="relative z-10 flex min-h-0 flex-col gap-0.5 border-r bg-card px-2.5 py-3">
+    <nav
+      ref={nav}
+      aria-label="Views"
+      style={agentsOpen && width ? { width } : undefined}
+      className={cn(
+        "relative z-10 flex min-h-0 shrink-0 flex-col gap-0.5 border-r bg-card px-2.5 py-3",
+        agentsOpen ? "w-[clamp(15.5rem,27vw,19rem)]" : "w-[clamp(9.5rem,17vw,11rem)]",
+      )}
+    >
+      {agentsOpen && (
+        <ResizeHandle panel={nav} edge="right" min={200} max={() => Math.max(240, window.innerWidth * 0.4)} label="Resize the agents panel" onResize={setWidth} />
+      )}
       <div className="mb-4 flex min-h-9 shrink-0 items-center gap-2.5 px-2">
         <img src={appIcon} alt="" className="size-8 shrink-0" />
         <span className="text-sm font-semibold whitespace-nowrap text-foreground">Agentopia</span>
@@ -48,7 +65,7 @@ export function NavRail({ connectError, status, view, onView }: Props) {
             aria-current={active ? "page" : undefined}
             onClick={() => onView(id)}
             className={cn(
-              "group flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "group flex h-9 w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
               active ? "bg-brand/12 font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
@@ -63,7 +80,8 @@ export function NavRail({ connectError, status, view, onView }: Props) {
           </button>
         );
       })}
-      <div className="mt-auto pt-3">
+      <AgentList open={agentsOpen} onToggle={onToggleAgents} onPick={() => onView("office")} />
+      <div className="mt-auto shrink-0 pt-3">
         <Tooltip>
           <TooltipTrigger
             render={<div role="status" tabIndex={0} />}

@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { Switch } from "../components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
 import { DEFAULT_BACKGROUND, MOTIONS, PATTERNS, tileRgba, tintById, TINTS, type Background, type Pattern, type Tint } from "../office/backgrounds";
-import { ASSETS, FLOORS, WALL_THEMES, assetById, wallPieces } from "./catalog";
+import { ASSETS, FLOORS, WALL_THEMES, assetById, floorById, wallPieces } from "./catalog";
 import { TAB_KEYS, TOOL_KEYS } from "./keys";
 import { RoomsPanel } from "./RoomsPanel";
 import { useSandbox } from "./store";
@@ -26,6 +26,7 @@ const TABS: readonly { id: CategoryId; label: string; Icon: LucideIcon }[] = [
 const FAMILY_WORDS: Readonly<Record<string, string>> = {
   desk: "desk",
   half_wall: "partition",
+  half_wall_corner: "partition corner",
   door: "door",
   front_wall: "low wall",
   board: "board",
@@ -42,6 +43,32 @@ function firstView(asset: CatalogAsset) {
     if (view) return { facing, view };
   }
   return null;
+}
+
+/** The Walls tab's labelled sections, in panel order. Wall styles come first, then the pieces that stand in a room. */
+const WALL_SECTIONS = [
+  { id: "partition", label: "Partitions" },
+  { id: "corner", label: "Corners" },
+  { id: "door", label: "Doors" },
+  { id: "front", label: "Front walls" },
+] as const;
+type WallSectionId = (typeof WALL_SECTIONS)[number]["id"];
+
+/**
+ * The section a placeable wall piece goes in. The tileset's family names it; a full-height piece carries only its
+ * fitting, and the entrance and the glass doors carry neither (all of those are doors).
+ */
+export function wallSectionOf(a: CatalogAsset): WallSectionId {
+  if (a.family === "half_wall" || a.fitting?.kind === "partition") return "partition";
+  if (a.family === "half_wall_corner" || a.fitting?.kind === "corner") return "corner";
+  if (a.family === "front_wall") return "front";
+  return "door";
+}
+
+/** The floor a wall style is paired with, read from the pieces the art tool made for it. */
+function themeFloorLabel(theme: string): string | undefined {
+  const fitting = ASSETS.find((a) => a.fitting?.theme === theme)?.fitting;
+  return fitting ? floorById(fitting.floor)?.label : undefined;
 }
 
 /**
@@ -88,11 +115,18 @@ type SlotProps = {
   footprint: string;
   active: boolean;
   legacy: boolean;
+  floorLabel?: string;
   onClick(): void;
 };
 
+/** One card in the panel's grids, with the id it arms. */
+type Slot = SlotProps & { id: string };
+
+/** A labelled run of cards. Only the Walls tab has more than one. */
+type SlotGroup = { label: string | null; slots: Slot[] };
+
 /** One asset: a square tile with the sprite centred and its footprint, and the name under it in two lines at most. */
-function AssetSlot({ gid, label, footprint, active, legacy, onClick }: SlotProps) {
+function AssetSlot({ gid, label, footprint, active, legacy, floorLabel, onClick }: SlotProps) {
   return (
     <Tooltip>
       <TooltipTrigger
@@ -113,6 +147,7 @@ function AssetSlot({ gid, label, footprint, active, legacy, onClick }: SlotProps
       <TooltipContent>
         {label} · {footprint}
         {legacy ? " · Legacy" : ""}
+        {floorLabel && <div>Pairs with {floorLabel} flooring</div>}
       </TooltipContent>
     </Tooltip>
   );
@@ -136,29 +171,52 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
   const shown = (legacy: boolean) => showLegacy || !legacy;
   const arm = (id: string, next: Tool) => setTool(slotTool(tool, id, next));
 
-  const assetSlots = ASSETS.filter((a) => a.category === tab && shown(a.legacy)).flatMap((a) => {
+  /** One card: the asset's first view, named, with the floor its wall piece is paired with. */
+  const slotOf = (a: CatalogAsset): Slot | null => {
     const first = firstView(a);
-    if (!first) return [];
-    return [{ id: a.id, gid: gidOf(a), label: a.label, footprint: `${first.view.w}×${first.view.h}`, active: isSwatchActive(tool, a.id), legacy: a.legacy, onClick: () => arm(a.id, { kind: "place", asset: a.id, facing: first.facing }) }];
-  });
-  const slots: (SlotProps & { id: string })[] =
-    tab === "floors"
-      ? FLOORS.map((f) => ({ id: f.id, gid: f.gid, label: f.label, footprint: "1×1", active: isSwatchActive(tool, f.id), legacy: f.legacy, onClick: () => arm(f.id, { kind: "floor", material: f.id }) }))
-      : tab === "walls"
-        ? // The wall brushes first, then the placeable wall pieces (half walls, doors, front walls).
-          [
-            ...WALL_THEMES.filter((w) => shown(w.legacy)).map((w) => ({
+    if (!first) return null;
+    return {
+      id: a.id, gid: gidOf(a), label: a.label, footprint: `${first.view.w}×${first.view.h}`,
+      active: isSwatchActive(tool, a.id), legacy: a.legacy,
+      floorLabel: a.fitting ? floorById(a.fitting.floor)?.label : undefined,
+      onClick: () => arm(a.id, { kind: "place", asset: a.id, facing: first.facing }),
+    };
+  };
+  const assetSlots = ASSETS.filter((a) => a.category === tab && shown(a.legacy)).flatMap((a) => slotOf(a) ?? []);
+
+  // The Walls tab groups its cards by kind, so walls, partitions, corners, doors and front walls never run together.
+  const wallGroups: SlotGroup[] =
+    tab === "walls"
+      ? [
+          {
+            label: "Wall styles",
+            slots: WALL_THEMES.filter((w) => shown(w.legacy)).map((w) => ({
               id: w.id,
               gid: wallPieces(w.id)?.plain.sw ?? 0,
               label: `${w.label} wall`,
               footprint: "1×1",
               active: isSwatchActive(tool, w.id),
               legacy: w.legacy,
+              floorLabel: themeFloorLabel(w.id),
               onClick: () => arm(w.id, { kind: "wall", theme: w.id, window: windowed }),
             })),
-            ...assetSlots,
-          ]
+          },
+          ...WALL_SECTIONS.map((section) => ({
+            label: section.label,
+            // Current pieces first and legacy last, in the catalog's order inside each run.
+            slots: ASSETS.filter((a) => a.category === "walls" && shown(a.legacy) && wallSectionOf(a) === section.id)
+              .sort((a, b) => Number(a.legacy) - Number(b.legacy))
+              .flatMap((a) => slotOf(a) ?? []),
+          })),
+        ].filter((g) => g.slots.length > 0)
+      : [];
+  const slots: Slot[] =
+    tab === "floors"
+      ? FLOORS.map((f) => ({ id: f.id, gid: f.gid, label: f.label, footprint: "1×1", active: isSwatchActive(tool, f.id), legacy: f.legacy, onClick: () => arm(f.id, { kind: "floor", material: f.id }) }))
+      : tab === "walls"
+        ? wallGroups.flatMap((g) => g.slots)
         : assetSlots;
+  const groups: readonly SlotGroup[] = tab === "walls" ? wallGroups : [{ label: null, slots }];
   // The Legacy switch shows only where it changes the list.
   const hasLegacy =
     (tab === "walls" && WALL_THEMES.some((w) => w.legacy)) || (tab !== "floors" && tab !== "background" && ASSETS.some((a) => a.category === tab && a.legacy));
@@ -304,9 +362,21 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
             {tab === "background" ? (
               <BackgroundPicker />
             ) : slots.length > 0 ? (
-              <div className="grid grid-cols-3 gap-1.5">
-                {slots.map(({ id, ...s }) => (
-                  <AssetSlot key={id} {...s} />
+              <div className="grid gap-4">
+                {groups.map((group) => (
+                  <div key={group.label ?? "all"} className="grid gap-1.5">
+                    {group.label && (
+                      <h4 className="flex items-baseline gap-1.5 px-0.5 text-xs font-medium text-muted-foreground">
+                        {group.label}
+                        <span className="tabular-nums">{group.slots.length}</span>
+                      </h4>
+                    )}
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {group.slots.map(({ id, ...s }) => (
+                        <AssetSlot key={id} {...s} />
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : (

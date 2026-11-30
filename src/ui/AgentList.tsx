@@ -1,11 +1,10 @@
 import { IconButton } from "./IconButton";
 import { Button } from "../components/ui/button";
 import { cn } from "cn";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useShown } from "../store/shown";
-import { ChevronDownIcon, EmptyIcon, FolderIcon, FolderTreeIcon, PanelLeftIcon } from "./icons";
+import { ChevronDownIcon, EmptyIcon, FolderIcon, FolderTreeIcon } from "./icons";
 import { AgentAvatar } from "./Page";
-import { ResizeHandle, usePanelSize } from "./ResizeHandle";
 import { HARNESS_LABELS, agentColor } from "./palette";
 import { StateBadge } from "./StateBadge";
 import { buildTree, moveSelection, visibleKeys, type TreeNode } from "./tree";
@@ -24,8 +23,8 @@ const findNode = (nodes: TreeNode[], key: string): TreeNode | undefined => {
 /** Agents in a list of tree nodes, helpers included. */
 const countNodes = (nodes: TreeNode[]): number => nodes.reduce((n, node) => n + 1 + countNodes(node.children), 0);
 
-/** Active agents as a tree (subagents under their parent). Arrow keys, Home and End move the selection. */
-export function AgentList({ open, onToggle }: { open: boolean; onToggle(): void }) {
+/** Active agents as a tree (subagents under their parent), shown in the sidebar. Arrow keys, Home and End move the selection. */
+export function AgentList({ open, onToggle, onPick }: { open: boolean; onToggle(): void; onPick(): void }) {
   const agents = useShown((s) => s.agents);
   const selected = useShown((s) => s.selected);
   const select = useShown((s) => s.select);
@@ -51,10 +50,16 @@ export function AgentList({ open, onToggle }: { open: boolean; onToggle(): void 
   }, [selected, parents, collapsed]);
   const live = Object.values(agents).filter((a) => a.state !== "disconnected").length;
   const list = useRef<HTMLUListElement>(null);
-  const panel = useRef<HTMLElement>(null);
-  const [width, setWidth] = usePanelSize("panel.agents.width");
+  // Clicking an agent row (not a fold chevron) shows the office, where its details are.
+  const pickRow = (e: MouseEvent) => {
+    if (e.target instanceof Element && e.target.closest("[data-key]")) onPick();
+  };
   // Roving tab stop: Tab enters the tree at the selected agent (or the first), arrows move inside it.
-  const keys = useMemo(() => visibleKeys(tree, collapsed), [tree, collapsed]);
+  // A folded project folder hides its agents from arrow-key moves too.
+  const keys = useMemo(
+    () => visibleKeys(groups ? groups.filter((g) => !collapsed.has(`folder:${g.key}`)).flatMap((g) => g.nodes) : tree, collapsed),
+    [groups, tree, collapsed],
+  );
   const focusKey = selected && keys.includes(selected) ? selected : (keys[0] ?? "");
   const groupByFolder = () => {
     localStorage.setItem("panel.byWorkspace", String(!byWorkspace));
@@ -81,22 +86,9 @@ export function AgentList({ open, onToggle }: { open: boolean; onToggle(): void 
     list.current?.querySelector<HTMLButtonElement>(`[data-key="${CSS.escape(next)}"]`)?.focus();
   };
 
-  if (!open)
-    return (
-      <aside aria-label="Active agents" className="flex w-12 shrink-0 flex-col items-center gap-1.5 border-r border-border bg-card py-2.5">
-        <IconButton type="button" variant="ghost" onClick={onToggle} tooltip="Show agents" side="right" aria-label="Show agents" aria-expanded={false} className="z-10">
-          <PanelLeftIcon className="size-4" />
-        </IconButton>
-        <span className="rounded-full bg-muted px-1.5 text-[11px] leading-5 font-medium text-foreground tabular-nums" aria-label={`${live} live agents`}>
-          {live}
-        </span>
-      </aside>
-    );
-
   return (
-    <aside ref={panel} style={width ? { width } : undefined} className="@container relative flex w-[clamp(15.5rem,27vw,19rem)] min-h-0 shrink-0 flex-col border-r border-border bg-card" aria-label="Active agents">
-      <ResizeHandle panel={panel} edge="right" min={200} max={() => Math.max(240, window.innerWidth * 0.4)} label="Resize the agents panel" onResize={setWidth} />
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-border pr-2 pl-4 @max-[15rem]:pl-3">
+    <section className={cn("@container mt-3 flex shrink-0 flex-col border-t border-border pt-2", open && "min-h-0 flex-1")} aria-label="Active agents">
+      <div className="flex h-9 shrink-0 items-center gap-1 pl-2.5">
         <h2 className="mr-auto flex items-center gap-2 text-sm font-semibold text-foreground">
           Agents
           <span className="rounded-full bg-muted px-1.5 text-[11px] leading-5 font-medium text-muted-foreground tabular-nums">
@@ -104,6 +96,7 @@ export function AgentList({ open, onToggle }: { open: boolean; onToggle(): void 
             <span className="sr-only"> live</span>
           </span>
         </h2>
+        {open && (
         <IconButton
           type="button"
           variant={byWorkspace ? "secondary" : "ghost"}
@@ -116,11 +109,21 @@ export function AgentList({ open, onToggle }: { open: boolean; onToggle(): void 
         >
           <FolderTreeIcon className="size-4" />
         </IconButton>
-        <IconButton type="button" variant="ghost" onClick={onToggle} tooltip="Hide agents" side="bottom" aria-label="Hide agents" aria-expanded className="z-10 text-muted-foreground">
-          <PanelLeftIcon className="size-4" />
+        )}
+        <IconButton
+          type="button"
+          variant="ghost"
+          onClick={onToggle}
+          tooltip={open ? "Hide agents" : "Show agents"}
+          side="right"
+          aria-label={open ? "Hide agents" : "Show agents"}
+          aria-expanded={open}
+          className="z-10 text-muted-foreground"
+        >
+          <ChevronDownIcon className={cn("size-4 transition-transform", !open && "-rotate-90")} />
         </IconButton>
       </div>
-      {tree.length === 0 ? (
+      {!open ? null : tree.length === 0 ? (
         <div role="status" className="flex flex-col items-center gap-2 px-6 py-10 text-center">
           <span className="grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
             <EmptyIcon aria-hidden className="size-5" />
@@ -129,16 +132,24 @@ export function AgentList({ open, onToggle }: { open: boolean; onToggle(): void 
           <p className="text-xs text-muted-foreground">Agents appear here as soon as a followed app starts one.</p>
         </div>
       ) : (
-        <ul ref={list} role="tree" aria-label="Agents" onKeyDown={onKeyDown} className="min-h-0 flex-1 overflow-y-auto p-2 @max-[15rem]:p-1">
+        <ul ref={list} role="tree" aria-label="Agents" onKeyDown={onKeyDown} onClick={pickRow} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
           {groups
             ? groups.map((g) => (
                 <li key={g.key} role="none" className="mb-2 last:mb-0">
-                  <div className="flex items-center gap-1.5 px-2 pt-1 pb-1 text-xs font-medium text-muted-foreground" title={g.title}>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-expanded={!collapsed.has(`folder:${g.key}`)}
+                    onClick={() => toggle(`folder:${g.key}`)}
+                    className="flex w-full items-center gap-1.5 rounded-md px-2 pt-1 pb-1 text-left text-xs font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                    title={collapsed.has(`folder:${g.key}`) ? `Show agents in ${g.title}` : `Hide agents in ${g.title}`}
+                  >
+                    <ChevronDownIcon aria-hidden className={cn("size-3.5 shrink-0 transition-transform", collapsed.has(`folder:${g.key}`) && "-rotate-90")} />
                     <FolderIcon aria-hidden className="size-3.5 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{g.label}</span>
                     <span className="tabular-nums">{countNodes(g.nodes)}</span>
-                  </div>
-                  <ul role="group" aria-label={g.title}>
+                  </button>
+                  <ul role="group" aria-label={g.title} hidden={collapsed.has(`folder:${g.key}`)}>
                     {g.nodes.map((node) => (
                       <AgentRow key={node.agent.key} node={node} depth={0} focusKey={focusKey} collapsed={collapsed} onToggle={toggle} />
                     ))}
@@ -148,7 +159,7 @@ export function AgentList({ open, onToggle }: { open: boolean; onToggle(): void 
             : tree.map((node) => <AgentRow key={node.agent.key} node={node} depth={0} focusKey={focusKey} collapsed={collapsed} onToggle={toggle} />)}
         </ul>
       )}
-    </aside>
+    </section>
   );
 }
 
