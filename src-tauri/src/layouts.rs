@@ -1,5 +1,5 @@
 //! Custom office layouts: Tiled maps the user keeps in our data folder's `layouts\`. They are only
-//! read here; the window checks them before drawing. Starter copies of the two bundled maps are
+//! read here; the window checks them before drawing. A starter copy of the bundled map is
 //! written when the user asks for the folder. My Office keeps its own saved offices in `offices\`.
 
 use std::path::{Path, PathBuf};
@@ -14,10 +14,9 @@ const MAX_LAYOUTS: usize = 50;
 /// list and become impossible to load.
 const MAX_OFFICES: usize = 500;
 
-/// The Default and Built-in maps and their tileset: the starter copies for making a layout in Tiled.
-const STARTER: [(&str, &[u8]); 4] = [
+/// The Default map and its tileset: the starter copies for making a layout in Tiled.
+const STARTER: [(&str, &[u8]); 3] = [
     ("default-office.tmj", include_bytes!("../../src/assets/office/default.tmj")),
-    ("built-in-office.tmj", include_bytes!("../../src/assets/office/office.tmj")),
     ("tiles.tsj", include_bytes!("../../src/assets/office/tiles.tsj")),
     ("tiles.png", include_bytes!("../../src/assets/office/tiles.png")),
 ];
@@ -37,13 +36,13 @@ pub fn list(dir: &Path) -> Vec<String> {
 }
 
 /// The user's saved offices: the `*.tmj` names in `dir`, sorted. Unlike `list` it keeps
-/// `default-office` and `built-in-office`, since a saved office may use those names, and it lists up to
+/// `default-office`, since a saved office may use that name, and it lists up to
 /// `MAX_OFFICES`: a hidden office could never be loaded.
 pub fn list_offices(dir: &Path) -> Vec<String> {
     names_in(dir, false, MAX_OFFICES)
 }
 
-/// The `*.tmj` names in `dir`, sorted, at most `max`. `skip_starter` hides the two bundled offices' names.
+/// The `*.tmj` names in `dir`, sorted, at most `max`. `skip_starter` hides the bundled office's name.
 fn names_in(dir: &Path, skip_starter: bool, max: usize) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
     let mut names: Vec<String> = entries
@@ -55,7 +54,7 @@ fn names_in(dir: &Path, skip_starter: bool, max: usize) -> Vec<String> {
             tmj.then(|| path.file_stem()?.to_str().map(str::to_owned)).flatten()
         })
         .filter(|n| valid_name(n))
-        // The starter copies are the two bundled offices, already listed as "Default" and "Built-in office".
+        // The starter copy is the bundled office, already listed as "Default".
         .filter(|n| !skip_starter || !STARTER.iter().any(|(file, _)| file.strip_suffix(".tmj").is_some_and(|s| s.eq_ignore_ascii_case(n))))
         .collect();
     names.sort();
@@ -130,9 +129,8 @@ pub fn rename(dir: &Path, from: &str, to: &str) -> anyhow::Result<()> {
     std::fs::rename(&source, &target).with_context(|| format!("cannot rename {} to {}", source.display(), target.display()))
 }
 
-/// Creates the folder and copies the Default map (as `default-office.tmj`), the Built-in map (as
-/// `built-in-office.tmj`) and their tileset into it.
-/// Files already there are never overwritten.
+/// Creates the folder and copies the Default map (as `default-office.tmj`) and its tileset
+/// (`tiles.tsj`, `tiles.png`) into it. Files already there are never overwritten.
 pub fn write_starter(dir: &Path) -> anyhow::Result<()> {
     std::fs::create_dir_all(dir)?;
     for (file, bytes) in STARTER {
@@ -151,7 +149,7 @@ mod tests {
     #[test]
     fn lists_only_valid_tmj_names() {
         let dir = tempfile::tempdir().unwrap();
-        for f in ["b office.tmj", "A.tmj", "notes.txt", ".hidden.tmj", "x.TMJ", "bad$name.tmj", "default-office.tmj", "Built-in-office.tmj"] {
+        for f in ["b office.tmj", "A.tmj", "notes.txt", ".hidden.tmj", "x.TMJ", "bad$name.tmj", "default-office.tmj"] {
             std::fs::write(dir.path().join(f), "{}").unwrap();
         }
         std::fs::create_dir(dir.path().join("folder.tmj")).unwrap();
@@ -196,7 +194,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layouts = dir.path().join("layouts");
         write_starter(&layouts).unwrap();
-        for f in ["default-office.tmj", "built-in-office.tmj", "tiles.tsj", "tiles.png"] {
+        for f in ["default-office.tmj", "tiles.tsj", "tiles.png"] {
             assert!(layouts.join(f).is_file(), "{f} written");
         }
         std::fs::write(layouts.join("default-office.tmj"), "mine").unwrap();
@@ -311,15 +309,15 @@ mod tests {
     }
 
     #[test]
-    fn list_offices_keeps_the_starter_like_names() {
+    fn list_hides_only_the_default_office_starter_copy() {
         let dir = tempfile::tempdir().unwrap();
         let offices = dir.path().join("offices");
         std::fs::create_dir(&offices).unwrap();
         std::fs::write(offices.join("default-office.tmj"), "{}").unwrap();
-        std::fs::write(offices.join("Built-in-office.tmj"), "{}").unwrap();
-        assert!(list(&offices).is_empty(), "the layouts list hides them");
+        std::fs::write(offices.join("Other-office.tmj"), "{}").unwrap();
+        assert_eq!(list(&offices), ["Other-office"], "the layouts list hides only the bundled copy");
         let saved: Vec<String> = list_offices(&offices).iter().map(|n| n.to_lowercase()).collect();
-        assert_eq!(saved, ["built-in-office", "default-office"]);
+        assert_eq!(saved, ["other-office", "default-office"]);
         assert!(list(&dir.path().join("missing")).is_empty());
         assert!(list_offices(&dir.path().join("missing")).is_empty());
     }

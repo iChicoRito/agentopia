@@ -529,9 +529,9 @@ describe("docToOffice accepts hand-made furniture arrangements", () => {
     if ("errors" in parsed) throw new Error(`unexpected errors: ${parsed.errors.join("; ")}`);
     const made = docToOffice(parsed.doc, "default");
     if ("errors" in made) throw new Error(`unexpected errors: ${made.errors.join("; ")}`);
-    // Four halves in the map = two sofas, each written as one asset.
+    // Two halves in the 12x12 default map = one sofa, written as one asset.
     const sofas = made.office.assets.filter((a) => a.asset === "sofa_pair");
-    expect(sofas.map((a) => [a.facing, a.tx, a.ty])).toEqual([["sw", 2, 5], ["se", 1, 6]]);
+    expect(sofas.map((a) => [a.facing, a.tx, a.ty])).toEqual([["se", 0, 8]]);
     expect(new Set(made.office.assets.map((a) => a.uid)).size).toBe(made.office.assets.length);
   });
 

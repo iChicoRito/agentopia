@@ -1,15 +1,12 @@
 import defaultTmjRaw from "../assets/office/default.tmj?raw";
-import builtinTmjRaw from "../assets/office/office.tmj?raw";
 import tsjRaw from "../assets/office/tiles.tsj?raw";
 import { reachableFrom } from "./astar";
 import { loadOffice, MAX_SIDE, REQUIRED_AREAS, type OfficeMap } from "./tiled";
 
 /** Custom layouts always use the built-in tileset (the starter copy in the layouts folder). */
 export const DEFAULT_TSJ: unknown = JSON.parse(tsjRaw);
-/** The Default office (20x20, prompt-07): the office shown unless Settings picks another. */
+/** The Default office (12x12, from My Office, prompt-14): the office shown unless Settings picks another. */
 export const DEFAULT_MAP: OfficeMap = loadOffice(JSON.parse(defaultTmjRaw), DEFAULT_TSJ);
-/** The Built-in office (40x26, the Central Operations Hub). */
-export const BUILTIN_MAP: OfficeMap = loadOffice(JSON.parse(builtinTmjRaw), DEFAULT_TSJ);
 /** Error lines shown for one broken layout. */
 const MAX_ERRORS = 20;
 

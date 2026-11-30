@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import defaultRaw from "../assets/office/default.tmj?raw";
-import tmjRaw from "../assets/office/office.tmj?raw";
 import tsjRaw from "../assets/office/tiles.tsj?raw";
 import m5Raw from "./fixtures/m5-office.tmj?raw";
 import { parseLayout, validateLayout } from "./layout";
@@ -8,7 +7,7 @@ import { loadOffice } from "./tiled";
 
 type Json = Record<string, unknown> & { layers: { name: string; data?: number[]; objects?: Record<string, unknown>[] }[] };
 const tsj = JSON.parse(tsjRaw);
-const base = (): Json => JSON.parse(tmjRaw);
+const base = (): Json => JSON.parse(defaultRaw);
 const layer = (m: Json, name: string) => m.layers.find((l) => l.name === name)!;
 const errorsOf = (tmj: unknown) => {
   const r = parseLayout(JSON.stringify(tmj), tsj);
@@ -16,12 +15,8 @@ const errorsOf = (tmj: unknown) => {
 };
 
 describe("custom layouts", () => {
-  test("the built-in office passes validation", () => {
-    expect(validateLayout(loadOffice(base(), tsj))).toEqual([]);
-    expect("map" in parseLayout(tmjRaw, tsj)).toBe(true);
-  });
-
   test("the Default office passes validation", () => {
+    expect(validateLayout(loadOffice(base(), tsj))).toEqual([]);
     expect("map" in parseLayout(defaultRaw, tsj)).toBe(true);
   });
 

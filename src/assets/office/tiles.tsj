@@ -5,7 +5,7 @@
  "name": "office",
  "tilewidth": 58,
  "tileheight": 69,
- "tilecount": 3142,
+ "tilecount": 3144,
  "columns": 0,
  "objectalignment": "bottom",
  "tiles": [
@@ -1773,6 +1773,11 @@
      "value": true
     },
     {
+     "name": "front",
+     "type": "string",
+     "value": "chair_ne_front"
+    },
+    {
      "name": "asset",
      "type": "string",
      "value": "chair"
@@ -1823,6 +1828,11 @@
      "name": "seat",
      "type": "bool",
      "value": true
+    },
+    {
+     "name": "front",
+     "type": "string",
+     "value": "chair_nw_front"
     },
     {
      "name": "asset",
@@ -177383,6 +177393,110 @@
     },
     {
      "name": "edges",
+     "type": "string",
+     "value": "nw"
+    }
+   ]
+  },
+  {
+   "id": 3142,
+   "image": "tiles.png",
+   "imagewidth": 2048,
+   "imageheight": 1969,
+   "x": 537,
+   "y": 1940,
+   "width": 21,
+   "height": 22,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "chair_ne_front"
+    },
+    {
+     "name": "footprint",
+     "type": "string",
+     "value": "1x1"
+    },
+    {
+     "name": "blocks",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "ax",
+     "type": "string",
+     "value": "10"
+    },
+    {
+     "name": "ay",
+     "type": "string",
+     "value": "25"
+    },
+    {
+     "name": "layer",
+     "type": "string",
+     "value": "front"
+    },
+    {
+     "name": "seatOwner",
+     "type": "string",
+     "value": "chair"
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "ne"
+    }
+   ]
+  },
+  {
+   "id": 3143,
+   "image": "tiles.png",
+   "imagewidth": 2048,
+   "imageheight": 1969,
+   "x": 558,
+   "y": 1940,
+   "width": 21,
+   "height": 22,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "chair_nw_front"
+    },
+    {
+     "name": "footprint",
+     "type": "string",
+     "value": "1x1"
+    },
+    {
+     "name": "blocks",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "ax",
+     "type": "string",
+     "value": "10"
+    },
+    {
+     "name": "ay",
+     "type": "string",
+     "value": "25"
+    },
+    {
+     "name": "layer",
+     "type": "string",
+     "value": "front"
+    },
+    {
+     "name": "seatOwner",
+     "type": "string",
+     "value": "chair"
+    },
+    {
+     "name": "facing",
      "type": "string",
      "value": "nw"
     }

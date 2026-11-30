@@ -21,7 +21,7 @@ import { officeSheetLayout, renderOfficeSheets } from "./office-sheets.ts";
 import { AGENT_RAMPS, C, outlineOf, PALETTE } from "./palette.ts";
 import { encodePng } from "./png.ts";
 import { referenceRobotSheets } from "./reference-robots.ts";
-import { officeMap, tileset, type TileSpec } from "./tiled.ts";
+import { tileset, type TileSpec } from "./tiled.ts";
 import { screenFrames } from "./screens.ts";
 import { stage, type StageAgent } from "./stage.ts";
 import { DESK_TILES, officeTiles, PROMPT05_PROPS } from "./tiles.ts";
@@ -95,7 +95,6 @@ function preview(tiles: TileSpec[], spec: ReturnType<typeof officeSpec>): Grid {
 /** The Default office (prompt-07): its map, and a staged preview with someone in every department. */
 function defaultOffice(tiles: TileSpec[] = officeTiles()): void {
   const spec = defaultSpec(tiles);
-  write("src/assets/office/default.tmj", json(officeMap(spec)));
   const agents: StageAgent[] = [
     { who: "claude", x: 11.5, y: 3.5, facing: "ne", pose: { armL: 1 }, screen: "code" },
     { who: ROBOT, x: 15.5, y: 5.5, facing: "ne", ramp: 2, screen: "terminal" },
@@ -356,7 +355,6 @@ function assets(): void {
   write("src/assets/office/tiles.png", ts.png);
   write("src/assets/office/tiles.tsj", json(ts.tsj));
   const spec = officeSpec(tiles);
-  write("src/assets/office/office.tmj", json(officeMap(spec)));
   defaultOffice(tiles);
 
   const m = mascotFrames(AGENT_RAMPS[0]);

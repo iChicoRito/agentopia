@@ -3,7 +3,7 @@ import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "../components/ui/dialog";
 import { listLayouts, listOffices, OFFICE_LAYOUT_PREFIX, openLayoutsFolder } from "../ipc/backend";
-import { BUILTIN_MAP, DEFAULT_MAP } from "../office/layout";
+import { DEFAULT_MAP } from "../office/layout";
 import { playSandbox } from "../sound/sandbox";
 import { PageHeader } from "../ui/Page";
 import { NewOfficeDialog, type EditTarget } from "./NewOfficeDialog";
@@ -13,7 +13,7 @@ import { BuiltinTile, forgetSavedOffices, LayoutTile, NewOfficeTile, OfficeTile 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /**
- * My Office with no office open: the start page. Built-in offices, then the offices saved on this computer, then the
+ * My Office with no office open: the start page. The Built-in office, then the offices saved on this computer, then the
  * ones in the layouts folder, each as a card with its picture. One click opens a saved office or makes a built-in or
  * layout office the one agents work in; a saved office's right-click offers Edit and Delete.
  */
@@ -180,10 +180,9 @@ export function StartScreen({ files, liveLayout, layoutError, onLayoutChange }: 
       )}
 
       <section>
-        <h3 className="mb-3 text-sm font-semibold text-foreground">Built-in offices</h3>
-        <div role="group" aria-label="Built-in offices" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+        <h3 className="mb-3 text-sm font-semibold text-foreground">Built-in office</h3>
+        <div role="group" aria-label="Built-in office" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
           <BuiltinTile name="Default office" map={DEFAULT_MAP} live={liveLayout === "default"} disabled={switching} onUse={() => switchTo("default")} />
-          <BuiltinTile name="Built-in office" map={BUILTIN_MAP} live={liveLayout === "@builtin"} disabled={switching} onUse={() => switchTo("@builtin")} />
         </div>
       </section>
 
