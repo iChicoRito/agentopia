@@ -1,0 +1,49 @@
+NEXUS UI — UI SOUNDS LICENSE NOTICE
+
+Copyright (c) 2026 Nexus UI. All rights reserved.
+
+Source:
+  https://www.nexus-ui.com/sounds
+  Free sound source (registry): https://www.nexus-ui.com/r/ui-sounds.json
+  License terms: https://www.nexus-ui.com/terms (section 5, reproduced below)
+
+Files covered by this notice (22 free Nexus UI sounds, rendered from the
+official ui-sounds source recipes with the Web Audio API):
+  tap.wav            pop.wav            knock.wav          landed.wav
+  bump.wav           paid-nexus.wav     step.wav           glide.wav
+  chime.wav          ping.wav           beacon.wav         tick.wav
+  latch-on.wav       latch-off.wav      lift-nexus.wav     drop.wav
+  charge.wav         complete.wav       loading.wav        boot.wav
+  hush.wav           alert.wav
+
+License (exact text of Nexus UI Terms of Service, section 5, last updated
+November 10, 2026):
+
+5. License to use components and templates
+
+When you install or download a free item, or a premium item you have paid for,
+we grant you a worldwide, non-exclusive, non-transferable license to use, copy,
+and modify it to build websites and applications ("End Products") for yourself
+or for your clients, in unlimited personal and commercial projects. You may not:
+
+- Resell, sublicense, share, or redistribute the source code on its own or with
+  only minor changes, whether free or paid.
+- Include it in a UI kit, component library, template, theme, website builder,
+  or design or code marketplace that competes with Nexus UI, or in any product
+  whose main value is the component or template itself.
+- Publish premium source code in a public repository, or share your account or
+  registry token so others can access premium content.
+- Remove copyright notices or claim the original work as your own.
+
+After an annual plan ends, you may keep using premium items in End Products you
+built or started during your term. You won't be able to download or install
+premium items, or receive updates, until you renew.
+
+Templates and previews may include placeholder images, fonts, 3D models, or
+other assets from third parties, and our code depends on open-source libraries
+such as Next.js, Tailwind CSS, and Framer Motion. Those are covered by their own
+licenses, not this one, and you are responsible for licensing or replacing any
+third-party assets you ship.
+
+Attribution: not required by the license, but this notice is included and the
+copyright line above must not be removed. No paid/Pro sounds are included.

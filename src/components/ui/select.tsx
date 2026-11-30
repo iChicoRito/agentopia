@@ -1,6 +1,7 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { CheckIcon, ChevronDownIcon } from "lucide-react"
+import { useUiSound } from "../../sound/scope"
 
 const Select = SelectPrimitive.Root
 
@@ -18,8 +19,10 @@ function SelectTrigger({
   className,
   size = "default",
   children,
+  onClick,
   ...props
 }: SelectPrimitive.Trigger.Props & { size?: "sm" | "default" }) {
+  const sound = useUiSound()
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -28,6 +31,10 @@ function SelectTrigger({
         "flex w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground data-popup-open:bg-muted/50 data-[size=default]:h-8 data-[size=sm]:h-7 dark:bg-input/30 dark:hover:bg-input/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
+      onClick={(event) => {
+        sound("click")
+        onClick?.(event)
+      }}
       {...props}
     >
       {children}
@@ -72,7 +79,8 @@ function SelectContent({
   )
 }
 
-function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+function SelectItem({ className, children, onClick, ...props }: SelectPrimitive.Item.Props) {
+  const sound = useUiSound()
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -80,6 +88,10 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
         "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         className
       )}
+      onClick={(event) => {
+        sound("click")
+        onClick?.(event)
+      }}
       {...props}
     >
       <SelectPrimitive.ItemText className="min-w-0 flex-1 truncate">{children}</SelectPrimitive.ItemText>

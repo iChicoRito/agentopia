@@ -5,6 +5,8 @@ import { Button } from "../components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
 import { listOffices } from "../ipc/backend";
+import { SoundScope } from "../sound/scope";
+import { playUi } from "../sound/ui";
 import { floorGids } from "./catalog";
 import { asLayout } from "./format";
 import { OfficeThumb } from "./OfficeThumb";
@@ -127,13 +129,20 @@ export function NewOfficeDialog({ open, onOpenChange, onSubmit, edit }: Props) {
     setFailure(null);
     onSubmit(office)
       .then(
-        () => onOpenChange(false),
-        (e) => setFailure(message(e)),
+        () => {
+          playUi("success");
+          onOpenChange(false);
+        },
+        (e) => {
+          playUi("error");
+          setFailure(message(e));
+        },
       )
       .finally(() => setBusy(false));
   };
 
   return (
+    <SoundScope.Provider value="ui">
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-label={edit ? "Edit office" : "New office"} className="max-h-[calc(100vh-3rem)] w-[min(56rem,calc(100vw-2rem))] gap-0 overflow-y-auto overscroll-contain p-0">
         <form
@@ -301,7 +310,7 @@ export function NewOfficeDialog({ open, onOpenChange, onSubmit, edit }: Props) {
             </p>
             <div className="flex gap-2">
               <DialogClose render={<Button type="button" variant="outline">Cancel</Button>} />
-              <Button type="submit" disabled={busy || nameError !== null || !sizesOk || unchanged}>
+              <Button type="submit" sound={false} disabled={busy || nameError !== null || !sizesOk || unchanged}>
                 {edit ? "Save changes" : "Create office"}
               </Button>
             </div>
@@ -309,6 +318,7 @@ export function NewOfficeDialog({ open, onOpenChange, onSubmit, edit }: Props) {
         </form>
       </DialogContent>
     </Dialog>
+    </SoundScope.Provider>
   );
 }
 
@@ -332,7 +342,17 @@ function SelectCard({ group, value, checked, onSelect, className, children }: {
         className,
       )}
     >
-      <input type="radio" name={group} value={value} checked={checked} onChange={onSelect} className="sr-only" />
+      <input
+        type="radio"
+        name={group}
+        value={value}
+        checked={checked}
+        onChange={() => {
+          playUi("click");
+          onSelect();
+        }}
+        className="sr-only"
+      />
       {children}
     </label>
   );

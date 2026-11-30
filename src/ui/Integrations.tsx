@@ -12,6 +12,7 @@ import {
   type HookAction,
   type MonitorStatus,
 } from "../ipc/backend";
+import { playUi } from "../sound/ui";
 import { useAgents } from "../store/agents";
 import type { Harness } from "../types/agent";
 import { HookSetup } from "./HookSetup";
@@ -261,14 +262,19 @@ function InstallBlock({ row, onChanged }: { row: IntegrationRow; onChanged: () =
   if (!install) return null;
   const needsFirst = install.needs;
   const run = () => {
+    playUi("busy");
     setBusy(true);
     setError(null);
     installHarness(row.harness)
       .then(() => {
         setLaunched(true);
         onChanged();
+        playUi("success");
       })
-      .catch((e) => setError(String(e)))
+      .catch((e) => {
+        setError(String(e));
+        playUi("error");
+      })
       .finally(() => setBusy(false));
   };
   return (
@@ -341,8 +347,12 @@ function SignatureEditor({
       .then((kept) => {
         setText(kept.join(", "));
         onSaved();
+        playUi("success");
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        setError(String(e));
+        playUi("error");
+      });
   };
   return (
     <form

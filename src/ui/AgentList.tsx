@@ -2,6 +2,7 @@ import { IconButton } from "./IconButton";
 import { Button } from "../components/ui/button";
 import { cn } from "cn";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useUiSound } from "../sound/scope";
 import { useShown } from "../store/shown";
 import { ChevronDownIcon, EmptyIcon, FolderIcon, FolderTreeIcon } from "./icons";
 import { AgentAvatar } from "./Page";
@@ -32,6 +33,7 @@ export function AgentList({ open, onToggle, onPick }: { open: boolean; onToggle(
   const [byWorkspace, setByWorkspace] = useState(() => localStorage.getItem("panel.byWorkspace") === "true");
   // Parents whose sub-agents are folded away; an agent starts expanded, so a new helper is never hidden.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
+  const sound = useUiSound();
   const toggle = (key: string) =>
     setCollapsed((old) => {
       const next = new Set(old);
@@ -140,7 +142,10 @@ export function AgentList({ open, onToggle, onPick }: { open: boolean; onToggle(
                     type="button"
                     tabIndex={-1}
                     aria-expanded={!collapsed.has(`folder:${g.key}`)}
-                    onClick={() => toggle(`folder:${g.key}`)}
+                    onClick={() => {
+                      sound("toggle");
+                      toggle(`folder:${g.key}`);
+                    }}
                     className="flex w-full items-center gap-1.5 rounded-md px-2 pt-1 pb-1 text-left text-xs font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                     title={collapsed.has(`folder:${g.key}`) ? `Show agents in ${g.title}` : `Hide agents in ${g.title}`}
                   >
@@ -169,6 +174,7 @@ function AgentRow({ node, depth, focusKey, collapsed, onToggle }: RowProps) {
   const a = node.agent;
   const selected = useShown((s) => s.selected === a.key);
   const select = useShown((s) => s.select);
+  const sound = useUiSound();
   const gone = a.state === "disconnected";
   const hasChildren = node.children.length > 0;
   const open = hasChildren && !collapsed.has(a.key);
@@ -196,7 +202,10 @@ function AgentRow({ node, depth, focusKey, collapsed, onToggle }: RowProps) {
           type="button"
           data-key={a.key}
           tabIndex={a.key === focusKey ? 0 : -1}
-          onClick={() => select(a.key)}
+          onClick={() => {
+            sound("click");
+            select(a.key);
+          }}
           title={`${a.name} · ${HARNESS_LABELS[a.harness] ?? a.harness}`}
           className={cn(
             "flex min-w-0 flex-1 items-start gap-2.5 rounded-lg py-2 pr-2 pl-1 text-left text-sm focus-visible:-outline-offset-2 @max-[15rem]:gap-2 @max-[15rem]:py-1.5",
