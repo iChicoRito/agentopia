@@ -942,3 +942,14 @@ pm run build clean. Art deterministic after the final map edit. The office was a
 - Docs: ADR-0024 added, with the Built-in office parts of ADR-0015 and ADR-0020 marked as superseded; the API, setup, overview and glossary pages updated.
 - Checks: `cargo test --manifest-path src-tauri/Cargo.toml` 352 passed, 10 ignored (5 suites); `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` clean; docs updated.
 - Not checked: the real app, and Worker A's UI/art changes (map swap, office.tmj deletion, background None).
+
+## Milestone 18 (prompt-17: title screen, 2026-12-01)
+
+- Plan: one Orca run with four workers: W1 the screen and the START button canvas, W2 the logo engine options, W3 the preferences store and the Settings section, W4 the App wiring, ADR-0027 and docs.
+- Ruling (user): the title screen shows once per launch when the window starts visible and not compact; not on a `--hidden` start, not on a tray restore. Settings → Title Screen has Preview title screen. START plays the click sound and opens Home.
+- Ruling: the options are one JSON value in localStorage `appearance.titleScreen` (bounce, shine, hidden effects, amount, speed, wind, burst size, layer, click bursts); no Rust, IPC or schema change. The screen uses the current logo theme, not a second picker.
+- Ruling: reduced motion keeps the gradient and stops bounce, shine, particles and click bursts; Settings cannot override the system setting.
+- Ruling (user): the title screen fills at most 45% x 42% of the window (`FILL_W` and `FILL_H` in `src/ui/TitleScreen.tsx`).
+- Ruling (user): START has no focus outline; keyboard focus shows as the button's own hover look.
+- Not ported: the reference START button's emblem/badge.
+- Docs: ADR-0027 and its index row; overview, data-flow, glossary, setup, testing, the plan and this ledger.

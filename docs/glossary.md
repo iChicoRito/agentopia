@@ -68,6 +68,7 @@
 | Logo theme | The look of the animated Agentopia wordmark in the sidebar: one of 50 colour themes (Golden, Summer beach, Winter, ...), each with its own pixel particles (embers, snow, petals, aurora, rain, fireworks and more) and a click sparkle burst. Picked in Settings → Appearance, with a live preview; kept in localStorage as `appearance.logoTheme`. |
 | App icon | The icon of the running app, changed together from Settings → Appearance (ADR-0022): the window's icon (title bar, taskbar button, Alt+Tab) and the tray icon. Apply icon takes the picked logo theme's single "A" as a 256×256 PNG and keeps it in the app data folder as `app-icon.png`, applied again at the next start; Use default (Golden) puts the bundled golden "A" back (ADR-0023). The .exe file icon and Windows shortcuts do not change while the app is closed. |
 | Music | The five background tracks in `src/assets/music/` (Ogg Opus, 96 kbps VBR stereo, 8.9 MB together, from 13.4 MB of MP3s) and the one app-wide player in `src/music/player.ts`. It keeps playing across views; the volume is the chosen volume on Home and in My Office (the builder) and half of it on History, Integrations and Settings. |
+| Title screen | The full-window screen shown once at a visible launch (ADR-0027): the Agentopia logo over the current logo theme's gradient and particles, with a START button that opens Home. Its options are in Settings → Title Screen and kept in localStorage `appearance.titleScreen`. Not the My Office start page, which lists saved offices. |
 
 ## Words on screen
 

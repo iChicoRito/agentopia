@@ -29,3 +29,4 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0022](0022-runtime-app-icon.md) | The running app's window and tray icon can be set from a PNG saved in the app data folder; the .exe and shortcuts keep theirs | accepted |
 | [0023](0023-default-app-icon-golden-a.md) | The bundled app icon is the golden "A" of the default logo theme | accepted |
 | [0024](0024-my-office-is-the-default-office.md) | The user's My office (12×12) is the only bundled office: the read-only Default office, with no background; the Built-in office and @builtin are removed | accepted |
+| [0027](0027-title-screen.md) | A title screen shows once at each visible launch; its options live in localStorage `appearance.titleScreen`, follow the logo theme and respect reduced motion | accepted |

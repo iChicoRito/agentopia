@@ -13,6 +13,7 @@ import { replayFrame, type ReplayKind } from "./replay";
 import { playUi } from "./sound/ui";
 import { useAgents, useReplayAgents, type AgentsStore } from "./store/agents";
 import { ShownStore } from "./store/shown";
+import { useTitleScreen } from "./store/titleScreen";
 
 /** Dev-only synthetic replay (see replay.ts); unset in every normal build. */
 const REPLAY = import.meta.env.VITE_OFFICE_REPLAY as ReplayKind | undefined;
@@ -22,6 +23,7 @@ import { CompactIcon, ExpandIcon } from "./ui/icons";
 import { Integrations } from "./ui/Integrations";
 import { NavRail, type View } from "./ui/NavRail";
 import { SettingsView, type Theme } from "./ui/SettingsView";
+import { TitleScreen } from "./ui/TitleScreen";
 import { MyOfficeView } from "./sandbox/MyOfficeView";
 
 /** The backend refreshes its status every 10 s. */
@@ -144,6 +146,8 @@ function App() {
   // hidden to the tray: the office stops drawing (monitoring goes on in the backend)
   // false until known: a window started hidden (autostart's --hidden) must not draw the office unseen
   const [visible, setVisible] = useState(false);
+  // false until the first visibility answer, so a hidden start is told apart from "not known yet"
+  const [visibilityKnown, setVisibilityKnown] = useState(false);
   const [compact, setCompactState] = useState(false);
   useEffect(() => {
     let heard = false;
@@ -152,20 +156,38 @@ function App() {
       if (disposed) return;
       heard = true;
       setVisible(v);
+      setVisibilityKnown(true);
     });
     void off.then(async () => {
       if (disposed || heard) return;
       const window = getCurrentWindow();
       const [shown, minimized] = await Promise.all([window.isVisible(), window.isMinimized()]).catch(() => [true, false]);
-      if (!disposed && !heard) setVisible(shown && !minimized);
+      if (!disposed && !heard) {
+        setVisible(shown && !minimized);
+        setVisibilityKnown(true);
+      }
     }, () => {
-      if (!disposed) setVisible(true);
+      if (!disposed) {
+        setVisible(true);
+        setVisibilityKnown(true);
+      }
     });
     return () => {
       disposed = true;
       void off.then((f) => f(), () => {});
     };
   }, []);
+  const titleOpen = useTitleScreen((s) => s.open);
+  const setTitleOpen = useTitleScreen((s) => s.setOpen);
+  // The title screen opens once, when the launch is first known to be visible. A --hidden start is known
+  // as hidden first (so it never opens), and a later tray restore must not open it either.
+  const launchChecked = useRef(false);
+  // Layout effect: the screen is in place before the first paint, so Home never flashes behind it.
+  useLayoutEffect(() => {
+    if (launchChecked.current || !visibilityKnown) return;
+    launchChecked.current = true;
+    if (visible && !compact) setTitleOpen(true);
+  }, [visibilityKnown, visible, compact, setTitleOpen]);
   // History replay: a second office fed by its own store; the live office stays mounted and paused under it
   const [replay, setReplay] = useState<{ session: SessionSummary; data: ReplayData; id: number } | null>(null);
   const [replayLoading, setReplayLoading] = useState<string | null>(null);
@@ -235,10 +257,16 @@ function App() {
 
   // Compact (set by the backend, also from the tray menu): only the office, in a small always-on-top window.
   const officeShown = compact || view === "office";
+  // The title screen is a launch screen, not a compact one: compact turns it off.
+  const titleShown = titleOpen && !compact;
   return (
     <ShownStore.Provider value={replay ? useReplayAgents : useAgents}>
       <TooltipProvider delay={300}>
-        <div className={`grid h-screen ${compact ? "grid-cols-1" : "grid-cols-[auto_minmax(0,1fr)]"} bg-background text-foreground`}>
+        <div
+          className={`grid h-screen ${compact ? "grid-cols-1" : "grid-cols-[auto_minmax(0,1fr)]"} bg-background text-foreground`}
+          inert={titleShown}
+          aria-hidden={titleShown ? true : undefined}
+        >
           {!compact && <NavRail connectError={connectError} status={status} view={view} onView={setView} agentsOpen={agentsOpen} onToggleAgents={toggleAgents} />}
           <div className={`grid min-h-0 min-w-0 ${compact ? "" : "grid-rows-[1fr_auto]"}`}>
             <div className="grid min-h-0 min-w-0">
@@ -275,6 +303,14 @@ function App() {
             {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
           </div>
         </div>
+        {titleShown && (
+          <TitleScreen
+            onStart={() => {
+              setTitleOpen(false);
+              setView("office");
+            }}
+          />
+        )}
       </TooltipProvider>
     </ShownStore.Provider>
   );
