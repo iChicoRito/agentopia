@@ -1315,6 +1315,19 @@ The user's brief (`prompts/prompt-06.md`): give the text-heavy GUI a clear visua
 - [x] Task 4: Tests, build, design detector, browser check in both themes at 1440×900 and 900×600.
 - [x] Task 5: Setup guide, glossary, this plan and the ledger; `graphify update .`.
 
+## Milestone 18 — prompt-17: title screen (2026-12-01)
+
+The user's brief (`prompts/prompt-17.md`): a full-window title screen at launch with the animated Agentopia logo, a START button, the theme's background and particles, and a Settings section to change them.
+
+- [x] W1: the screen and the START button canvas (`src/ui/TitleScreen.tsx`, `src/ui/logo/buttonCore.ts`).
+- [x] W2: engine options for particle speed, wind, layer, burst size, click bursts, hidden effects and vertical offset (`src/ui/logo/logoCore.ts`).
+- [x] W3: the preferences store and the Settings section (`src/store/titleScreen.ts`, `src/ui/SettingsView.tsx`).
+- [x] W4: App wiring, ADR-0027 and docs.
+- Ruling (user): the title screen shows once per launch when the window starts visible and not compact; not on a `--hidden` start, not on a tray restore. Settings → Title Screen has Preview title screen.
+- Ruling: the options are one JSON value in localStorage `appearance.titleScreen`; no Rust, IPC or database change. The screen uses the current logo theme, not a second picker.
+- Ruling: under reduced motion the gradient stays and bounce, shine, particles and click bursts are off; Settings cannot override the system setting.
+- Checks: `npx tsc --noEmit -p .`, `npm test`, `npm run build`.
+
 ## Review Focus
 
 1. Orca (or a harness) rewrites `hooks.json` and drops our hook entries. Expected: status shows Partial or Not installed, and Repair re-adds only ours at the end of their lists, with Orca's and rtk's entries byte-identical and at their positions (so Codex keeps them trusted). Pinned by M4a `status_detects_removed_entries`, `orca_entries_untouched_byte_for_byte` and `install_is_idempotent`.
