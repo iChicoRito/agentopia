@@ -28,16 +28,26 @@ export function HistoryView({ onReplay, busyKey, replayError }: { onReplay(s: Se
   const [sessions, setSessions] = useState<SessionSummary[] | null>(null);
   const [all, setAll] = useState<SessionSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // "All folders" is the same call as the empty filter, so one list fills both the table and the folder choices.
   useEffect(() => {
-    listSessions(null).then(setAll, () => {});
-  }, []);
-  useEffect(() => {
+    let alive = true;
     setSessions(null);
     setPage(0);
-    listSessions(workspace || null).then(setSessions, (e) => {
-      setError(String(e));
-      playUi("error");
-    });
+    listSessions(workspace || null).then(
+      (list) => {
+        if (!alive) return;
+        setSessions(list);
+        if (!workspace) setAll(list);
+      },
+      (e) => {
+        if (!alive) return;
+        setError(String(e));
+        playUi("error");
+      },
+    );
+    return () => {
+      alive = false;
+    };
   }, [workspace]);
   const rows = useMemo(() => historyRows(sessions ?? [], Date.now()), [sessions]);
   const byKey = useMemo(() => new Map((sessions ?? []).map((s) => [s.key, s])), [sessions]);

@@ -368,8 +368,8 @@ export function taskChair(g: Grid, o: Origin, facing: Facing, part: "base" | "fr
 /**
  * Armchair facing `facing` (the side its sitter looks at). Drawn in sofa coordinates: u runs sideways, v from the
  * backrest to the front. The two "toward the viewer" facings (sw, se) look like a single sofa piece; the two "away"
- * facings (ne, nw) show their back to the camera, so the backrest is drawn last and hides the seat's near edge.
- * `part` "front" draws only the part on the viewer's side, over the sitter (a near arm, or the backrest seen from behind).
+ * facings (ne, nw) show their back to the camera, so the base leaves the viewer-side near arm and backrest to the
+ * front part, which draws them over the sitter (a near arm; for the away facings also the backrest seen from behind).
  */
 export function armchair(g: Grid, o: Origin, facing: Facing, part: "base" | "front", r = C.fabric): void {
   const away = facing === "ne" || facing === "nw";
@@ -377,8 +377,8 @@ export function armchair(g: Grid, o: Origin, facing: Facing, part: "base" | "fro
   const box = (u0: number, v0: number, z: number, lu: number, lv: number, h: number) =>
     isoBox(g, o, along === "x" ? { x: u0, y: v0, z, w: lu, d: lv, h } : { x: v0, y: u0, z, w: lv, d: lu, h }, r);
   if (part === "front") {
-    if (!away) box(12, 3, 0, 3, 12, 10); // the near arm
-    else box(1, 11, 0, 14, 4, 16); // the backrest, seen from behind
+    box(12, 3, 0, 3, 12, 10); // the near arm
+    if (away) box(1, 11, 0, 14, 4, 16); // the backrest, seen from behind
     return;
   }
   if (!away) {
@@ -386,10 +386,8 @@ export function armchair(g: Grid, o: Origin, facing: Facing, part: "base" | "fro
     box(1, 5, 0, 14, 10, 7); // seat, top at z 7
     box(1, 3, 0, 3, 12, 10); // far arm
   } else {
-    box(1, 5, 0, 14, 10, 7); // seat first: the backrest stands in front of it from the camera
+    box(1, 5, 0, 14, 10, 7); // seat
     box(1, 3, 0, 3, 12, 10); // far arm
-    box(12, 3, 0, 3, 12, 10); // near arm
-    box(1, 11, 0, 14, 4, 16); // backrest, nearest the camera
   }
 }
 
@@ -450,13 +448,13 @@ export function halfWall(g: Grid, o: Origin, side: "x" | "y", ramp: Ramp): void 
   const H = 14;
   const T = 2;
   if (side === "x") {
-    isoBox(g, o, { x: 0, y: -T, z: 0, w: TILE, d: T, h: H }, ramp);
-    isoBox(g, o, { x: 0, y: -T - 1, z: H, w: TILE, d: T + 2, h: 2 }, ramp, { top: ramp.light, left: ramp.base, right: ramp.shadow });
+    isoBox(g, o, { x: 0, y: -T, z: 0, w: TILE, d: T, h: H }, ramp, undefined, true);
+    isoBox(g, o, { x: 0, y: -T - 1, z: H, w: TILE, d: T + 2, h: 2 }, ramp, { top: ramp.light, left: ramp.base, right: ramp.shadow }, true, true);
     const y = showsFace(o, "y") ? 0 : -T;
     isoLine(g, o, [0, y, 1], [TILE, y, 1], ramp.shadow);
   } else {
-    isoBox(g, o, { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, ramp);
-    isoBox(g, o, { x: -T - 1, y: 0, z: H, w: T + 2, d: TILE, h: 2 }, ramp, { top: ramp.light, left: ramp.base, right: ramp.shadow });
+    isoBox(g, o, { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, ramp, undefined, true);
+    isoBox(g, o, { x: -T - 1, y: 0, z: H, w: T + 2, d: TILE, h: 2 }, ramp, { top: ramp.light, left: ramp.base, right: ramp.shadow }, true, true);
     const x = showsFace(o, "x") ? 0 : -T;
     isoLine(g, o, [x, 0, 1], [x, TILE, 1], ramp.outline);
   }
@@ -464,8 +462,8 @@ export function halfWall(g: Grid, o: Origin, side: "x" | "y", ramp: Ramp): void 
 
 /** Low wall on a tile's front edge ("x": +y side, "y": +x side), cut down like the references' front walls. */
 export function lowWall(g: Grid, o: Origin, side: "x" | "y", ramp: Ramp): void {
-  if (side === "x") isoBox(g, o, { x: 0, y: TILE - 3, z: 0, w: TILE, d: 3, h: 6 }, ramp);
-  else isoBox(g, o, { x: TILE - 3, y: 0, z: 0, w: 3, d: TILE, h: 6 }, ramp);
+  if (side === "x") isoBox(g, o, { x: 0, y: TILE - 3, z: 0, w: TILE, d: 3, h: 6 }, ramp, undefined, true);
+  else isoBox(g, o, { x: TILE - 3, y: 0, z: 0, w: 3, d: TILE, h: 6 }, ramp, undefined, true);
 }
 
 /** Door frame in a front wall on the tile's +x edge: two posts and a lintel around an open doorway. */
@@ -862,43 +860,121 @@ export function themedHalfWall(
   // `ext`: the cap runs one unit past the low or high end, where a crossing half wall meets this one, so the two caps meet square.
   const a0 = ext.lo ? -1 : 0;
   const len = TILE - a0 + (ext.hi ? 1 : 0);
-  isoBox(g, o, side === "x" ? { x: 0, y: -T, z: 0, w: TILE, d: T, h: H } : { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, th.ramp);
-  isoBox(g, o, side === "x" ? { x: a0, y: -T - 1, z: H, w: len, d: T + 2, h: 2 } : { x: -T - 1, y: a0, z: H, w: T + 2, d: len, h: 2 }, C.cream, { top: C.cream.light, left: C.cream.base, right: C.cream.shadow });
+  isoBox(g, o, side === "x" ? { x: 0, y: -T, z: 0, w: TILE, d: T, h: H } : { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, th.ramp, undefined, true);
+  isoBox(g, o, side === "x" ? { x: a0, y: -T - 1, z: H, w: len, d: T + 2, h: 2 } : { x: -T - 1, y: a0, z: H, w: T + 2, d: len, h: 2 }, C.cream, { top: C.cream.light, left: C.cream.base, right: C.cream.shadow }, true, true);
   const f = wallFace(o, side, T);
   if (!f) return;
-  const P = facePt(o, side, f.at);
+  const base = facePt(o, side, f.at);
+  // The brick pattern must run the same way in the world whichever facing draws it, or a run of two facings shows a
+  // phase break (a 1px line) at the joint. Sample it in the face's world direction, not the tile's local one.
+  const P = faceMirrored(o, side) ? (a: number, z: number) => base(TILE - a, z) : base;
   th.paint?.(g, P, f.shaded);
   along(g, P, 1, inkOf(th.skirt ?? th.ramp, f.shaded).dark); // skirting
+}
+
+/** Whether drawing a face locally at increasing `a` runs the pattern toward the negative world axis (a turned tile). */
+export function faceMirrored(o: Origin, side: "x" | "y"): boolean {
+  const turn = o.rotation?.turn ?? 0;
+  return turn === 2 || (side === "x" ? turn === 1 : turn === 3);
+}
+
+/**
+ * Repaint a joined half wall's cap over the tile's baked outline, after the outline pass: the end it shares with its
+ * run borders a wall, not empty space, so its end outline and shading must not show whichever piece is drawn on top.
+ * The cap is drawn one unit further at each joined end than the tile draws it, and a short top-only strip there hides
+ * the outline the pass ringed just beyond it. A free end is untouched.
+ */
+export function repaintHalfWallCap(g: Grid, o: Origin, side: "x" | "y", ext: { lo?: boolean; hi?: boolean }): void {
+  const T = 2;
+  const H = PARTITION_H;
+  const top = { top: C.cream.light, left: C.cream.light, right: C.cream.light };
+  const a0 = ext.lo ? -2 : 0;
+  const len = TILE - a0 + (ext.hi ? 2 : 0);
+  const box = side === "x"
+    ? { x: a0, y: -T - 1, z: H, w: len, d: T + 2, h: 2 }
+    : { x: -T - 1, y: a0, z: H, w: T + 2, d: len, h: 2 };
+  isoBox(g, o, box, C.cream, { top: C.cream.light, left: C.cream.base, right: C.cream.shadow }, true, true);
+  isoBox(g, o, { ...box, z: H + 2, h: 0 }, C.cream, top);
+  const z = H + 2;
+  // The top-only strip covers the outline ring beside each joined end; four units is enough to hide it under the run.
+  if (ext.lo) {
+    if (side === "x") isoBox(g, o, { x: a0, y: -T - 2, z, w: 4, d: T + 4, h: 0 }, C.cream, top);
+    else isoBox(g, o, { x: -T - 2, y: a0, z, w: T + 4, d: 4, h: 0 }, C.cream, top);
+  }
+  if (ext.hi) {
+    const end = a0 + len;
+    if (side === "x") isoBox(g, o, { x: end - 4, y: -T - 2, z, w: 4, d: T + 4, h: 0 }, C.cream, top);
+    else isoBox(g, o, { x: -T - 2, y: end - 4, z, w: T + 4, d: 4, h: 0 }, C.cream, top);
+  }
 }
 
 /**
  * Where two half walls meet at a right angle, drawn as one L so no outline runs through the corner: an arm on the tile's
  * back edge (it also fills the corner square) and one on its left edge, the farther arm first, then one cream cap over both.
  */
-export function themedHalfCorner(g: Grid, o: Origin, theme: PartitionTheme, floor?: Pattern): void {
+export function themedHalfCorner(g: Grid, o: Origin, theme: PartitionTheme, floor?: Pattern, ext: CornerExt = {}): void {
   const th = partitionFinish(theme);
   const T = 2;
-  const H = PARTITION_H;
   if (floor) {
     fillTop(g, o, 0, 0, TILE, 2, floor);
     fillTop(g, o, 0, 0, 2, TILE, floor);
   }
-  const arms = [
-    { side: "x" as const, body: { x: -T, y: -T, z: 0, w: TILE + T, d: T, h: H }, cap: { x: -T - 1, y: -T - 1, z: H, w: TILE + T + 1, d: T + 2, h: 2 }, mid: [7, -1] },
-    { side: "y" as const, body: { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, cap: { x: -T - 1, y: 1, z: H, w: T + 2, d: TILE - 1, h: 2 }, mid: [-1, 8] },
-  ].sort((a, b) => toScreen(o, a.mid[0], a.mid[1])[1] - toScreen(o, b.mid[0], b.mid[1])[1]);
+  const arms = cornerArms(o, ext);
   for (const arm of arms) {
-    isoBox(g, o, arm.body, th.ramp);
+    isoBox(g, o, arm.body, th.ramp, undefined, true);
     const f = wallFace(o, arm.side, T);
     if (!f) continue;
-    const P = facePt(o, arm.side, f.at);
+    const base = facePt(o, arm.side, f.at);
+    // Same world-aligned pattern as a straight piece, so the arm's bricks match the run it meets.
+    const P = faceMirrored(o, arm.side) ? (a: number, z: number) => base(TILE - a, z) : base;
     th.paint?.(g, P, f.shaded);
     along(g, P, 1, inkOf(th.skirt ?? th.ramp, f.shaded).dark); // skirting
   }
+  paintCornerCaps(g, o, arms);
+}
+
+/** Which arm ends of a corner run on into a wall ahead: x = the back-edge arm, y = the left-edge arm. */
+export type CornerExt = { x?: boolean; y?: boolean };
+
+/** The two arms of a half-wall corner, farther from the camera first. A joining arm's cap runs one unit further. */
+function cornerArms(o: Origin, ext: CornerExt) {
+  const T = 2;
+  const H = PARTITION_H;
+  return [
+    { side: "x" as const, body: { x: -T, y: -T, z: 0, w: TILE + T, d: T, h: H }, cap: { x: -T - 1, y: -T - 1, z: H, w: TILE + T + 1 + (ext.x ? 1 : 0), d: T + 2, h: 2 }, mid: [7, -1] },
+    { side: "y" as const, body: { x: -T, y: 0, z: 0, w: T, d: TILE, h: H }, cap: { x: -T - 1, y: 1, z: H, w: T + 2, d: TILE - 1 + (ext.y ? 1 : 0), h: 2 }, mid: [-1, 8] },
+  ].sort((a, b) => toScreen(o, a.mid[0], a.mid[1])[1] - toScreen(o, b.mid[0], b.mid[1])[1]);
+}
+
+/** One cream cap over both arms, the tops painted last so neither arm's side face shows across the other's top. */
+function paintCornerCaps(g: Grid, o: Origin, arms: ReturnType<typeof cornerArms>): void {
   const cap = { top: C.cream.light, left: C.cream.base, right: C.cream.shadow };
-  for (const arm of arms) isoBox(g, o, arm.cap, C.cream, cap);
-  // Repaint the caps' tops last so neither cap's side face shows as a line across the other's top.
-  for (const arm of arms) isoBox(g, o, { ...arm.cap, z: H + 2, h: 0 }, C.cream, { top: cap.top, left: cap.top, right: cap.top });
+  for (const arm of arms) isoBox(g, o, arm.cap, C.cream, cap, true, true);
+  for (const arm of arms) isoBox(g, o, { ...arm.cap, z: PARTITION_H + 2, h: 0 }, C.cream, { top: cap.top, left: cap.top, right: cap.top });
+}
+
+/**
+ * Repaint a joined corner's caps over the tile's baked outline. The joining end of a cap borders the wall it meets,
+ * not empty space, so neither its outline nor its end face may show: drawing the caps again after outlining hides
+ * the end they share with the run, while the caps' true outside edges keep the outline drawn around them.
+ */
+export function repaintHalfCornerCaps(g: Grid, o: Origin, ext: CornerExt): void {
+  // One unit further again at each joined end: the extra cream covers the end outline the outline pass baked just
+  // beyond the cap, and its own edge has no outline, because it lies on the wall the cap meets.
+  const arms = cornerArms(o, ext).map((arm) => {
+    if (arm.side === "x" && ext.x) return { ...arm, cap: { ...arm.cap, w: arm.cap.w + 1 } };
+    if (arm.side === "y" && ext.y) return { ...arm, cap: { ...arm.cap, d: arm.cap.d + 1 } };
+    return arm;
+  });
+  paintCornerCaps(g, o, arms);
+  // The outline pass also ringed the cap's outer top edge beside the joined end, where it borders the wall it meets
+  // rather than empty space. A short top-only cream strip there hides that ring without touching the free edge.
+  const all = { top: C.cream.light, left: C.cream.light, right: C.cream.light };
+  const z = PARTITION_H + 2;
+  for (const arm of arms) {
+    if (arm.side === "x" && ext.x) isoBox(g, o, { x: arm.cap.x + arm.cap.w - 8, y: arm.cap.y - 1, z, w: 9, d: arm.cap.d + 2, h: 0 }, C.cream, all);
+    if (arm.side === "y" && ext.y) isoBox(g, o, { x: arm.cap.x - 1, y: arm.cap.y + arm.cap.d - 8, z, w: arm.cap.w + 2, d: 9, h: 0 }, C.cream, all);
+  }
 }
 
 /** Each back wall: the upper wall, a 16 px wainscot (none in the hall) and an optional pattern on the upper wall. */

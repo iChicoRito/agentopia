@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Armchair, BrickWall, Check, Flower2, Grid2x2, LampDesk, Monitor, Music, Wallpaper, type LucideIcon } from "lucide-react";
+import { Armchair, BrickWall, Check, ChevronDown, Flower2, Grid2x2, LampDesk, Monitor, Music, Wallpaper, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 import { Switch } from "../components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
@@ -51,24 +51,34 @@ function firstView(asset: CatalogAsset) {
   return null;
 }
 
-/** The Walls tab's labelled sections, in panel order. Wall styles come first, then the pieces that stand in a room. */
-const WALL_SECTIONS = [
-  { id: "partition", label: "Partitions" },
-  { id: "corner", label: "Corners" },
-  { id: "door", label: "Doors" },
-  { id: "front", label: "Front walls" },
+/** The Walls tab's accordion groups, in panel order. Wallpapers hold themes; every other group holds pieces. */
+const WALL_GROUPS = [
+  { id: "wallpapers", label: "Wallpapers" },
+  { id: "walls", label: "Walls" },
+  { id: "doors", label: "Doors" },
+  { id: "corners", label: "Corners" },
+  { id: "others", label: "Others" },
 ] as const;
-type WallSectionId = (typeof WALL_SECTIONS)[number]["id"];
+type WallGroupId = (typeof WALL_GROUPS)[number]["id"];
+type WallAssetGroupId = Exclude<WallGroupId, "wallpapers">;
 
 /**
- * The section a placeable wall piece goes in. The tileset's family names it; a full-height piece carries only its
- * fitting, and the entrance and the glass doors carry neither (all of those are doors).
+ * The accordion group a placeable wall piece goes in. The tileset's family names it; a full-height piece carries only
+ * its fitting, and the entrance and the old glass doors carry neither, so their ids say it. Anything else is Others.
+ * Wallpapers are themes, never assets, so this never returns "wallpapers".
  */
-export function wallSectionOf(a: CatalogAsset): WallSectionId {
-  if (a.family === "half_wall" || a.fitting?.kind === "partition") return "partition";
-  if (a.family === "half_wall_corner" || a.fitting?.kind === "corner") return "corner";
-  if (a.family === "front_wall") return "front";
-  return "door";
+export function wallGroupOf(a: CatalogAsset): WallAssetGroupId {
+  if (a.family === "half_wall_corner" || a.fitting?.kind === "corner") return "corners";
+  if (a.family === "door" || a.fitting?.kind === "door" || a.id === "entrance_door" || a.id.startsWith("door_")) return "doors";
+  if (a.family === "half_wall" || a.fitting?.kind === "partition") return "walls";
+  return "others";
+}
+
+/** The wall pieces under each asset group, in the order they were given. */
+export function wallGroupsOf(assets: readonly CatalogAsset[]): Record<WallAssetGroupId, CatalogAsset[]> {
+  const out: Record<WallAssetGroupId, CatalogAsset[]> = { walls: [], doors: [], corners: [], others: [] };
+  for (const a of assets) out[wallGroupOf(a)].push(a);
+  return out;
 }
 
 /** The floor a wall style is paired with, read from the pieces the art tool made for it. */
@@ -159,6 +169,54 @@ function AssetSlot({ gid, label, footprint, active, legacy, floorLabel, onClick 
   );
 }
 
+/** One Walls accordion group: a heading that opens and closes its run of cards. */
+type WallAccordionGroup = { id: WallGroupId; label: string; slots: Slot[] };
+
+/** The Walls tab's collapsible groups. Every group starts open, so the tab looks as it did before the accordion. */
+function WallAccordion({ groups }: { groups: readonly WallAccordionGroup[] }) {
+  const [collapsed, setCollapsed] = useState<ReadonlySet<WallGroupId>>(() => new Set());
+  const toggle = (id: WallGroupId) => {
+    const open = collapsed.has(id);
+    playSandbox(open ? "toggle-on" : "toggle-off");
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (open) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+  return (
+    <div className="grid gap-3">
+      {groups.map((group) => {
+        const open = !collapsed.has(group.id);
+        const contentId = `wall-group-${group.id}`;
+        return (
+          <section key={group.id} className="grid gap-1.5">
+            <h4>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={contentId}
+                onClick={() => toggle(group.id)}
+                className="flex w-full items-center gap-1.5 rounded-md px-0.5 py-1 text-left text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <ChevronDown aria-hidden className={cn("size-3.5 shrink-0 transition-transform", !open && "-rotate-90")} />
+                <span className="flex-1">{group.label}</span>
+                <span className="tabular-nums">{group.slots.length}</span>
+              </button>
+            </h4>
+            <div id={contentId} className={cn("grid grid-cols-3 gap-1.5", !open && "hidden")}>
+              {group.slots.map(({ id, ...s }) => (
+                <AssetSlot key={id} {...s} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 /** The right-hand column: floors, walls and every placeable asset in uniform cards, the background, or the Rooms view. */
 export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boolean }) {
   const tool = useSandbox((s) => s.tool);
@@ -193,31 +251,31 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
   };
   const assetSlots = ASSETS.filter((a) => a.category === tab && shown(a.legacy)).flatMap((a) => slotOf(a) ?? []);
 
-  // The Walls tab groups its cards by kind, so walls, partitions, corners, doors and front walls never run together.
-  const wallGroups: SlotGroup[] =
+  // The Walls tab groups its cards into the accordion, so wallpapers, walls, doors, corners and the rest never mix.
+  const wallGroups: WallAccordionGroup[] =
     tab === "walls"
-      ? [
-          {
-            label: "Wall styles",
-            slots: WALL_THEMES.filter((w) => shown(w.legacy)).map((w) => ({
-              id: w.id,
-              gid: wallPieces(w.id)?.plain.sw ?? 0,
-              label: `${w.label} wall`,
-              footprint: "1×1",
-              active: isSwatchActive(tool, w.id),
-              legacy: w.legacy,
-              floorLabel: themeFloorLabel(w.id),
-              onClick: () => arm(w.id, { kind: "wall", theme: w.id, window: windowed }),
-            })),
-          },
-          ...WALL_SECTIONS.map((section) => ({
-            label: section.label,
-            // Current pieces first and legacy last, in the catalog's order inside each run.
-            slots: ASSETS.filter((a) => a.category === "walls" && shown(a.legacy) && wallSectionOf(a) === section.id)
-              .sort((a, b) => Number(a.legacy) - Number(b.legacy))
-              .flatMap((a) => slotOf(a) ?? []),
-          })),
-        ].filter((g) => g.slots.length > 0)
+      ? (() => {
+          const byGroup = wallGroupsOf(ASSETS.filter((a) => a.category === "walls" && shown(a.legacy)));
+          return WALL_GROUPS.flatMap(({ id, label }) => {
+            const slots =
+              id === "wallpapers"
+                ? WALL_THEMES.filter((w) => shown(w.legacy)).map((w) => ({
+                    id: w.id,
+                    gid: wallPieces(w.id)?.plain.sw ?? 0,
+                    label: `${w.label} wall`,
+                    footprint: "1×1",
+                    active: isSwatchActive(tool, w.id),
+                    legacy: w.legacy,
+                    floorLabel: themeFloorLabel(w.id),
+                    onClick: () => arm(w.id, { kind: "wall", theme: w.id, window: windowed }),
+                  }))
+                : byGroup[id]
+                    // Current pieces first and legacy last, in the catalog's order inside each run.
+                    .sort((a, b) => Number(a.legacy) - Number(b.legacy))
+                    .flatMap((a) => slotOf(a) ?? []);
+            return slots.length > 0 ? [{ id, label, slots }] : [];
+          });
+        })()
       : [];
   const slots: Slot[] =
     tab === "floors"
@@ -225,7 +283,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
       : tab === "walls"
         ? wallGroups.flatMap((g) => g.slots)
         : assetSlots;
-  const groups: readonly SlotGroup[] = tab === "walls" ? wallGroups : [{ label: null, slots }];
+  const groups: readonly SlotGroup[] = [{ label: null, slots }];
   // The Legacy switch shows only where it changes the list.
   const hasLegacy =
     (tab === "walls" && WALL_THEMES.some((w) => w.legacy)) ||
@@ -395,23 +453,27 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
             ) : tab === "background" ? (
               <BackgroundPicker />
             ) : slots.length > 0 ? (
-              <div className="grid gap-4">
-                {groups.map((group) => (
-                  <div key={group.label ?? "all"} className="grid gap-1.5">
-                    {group.label && (
-                      <h4 className="flex items-baseline gap-1.5 px-0.5 text-xs font-medium text-muted-foreground">
-                        {group.label}
-                        <span className="tabular-nums">{group.slots.length}</span>
-                      </h4>
-                    )}
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {group.slots.map(({ id, ...s }) => (
-                        <AssetSlot key={id} {...s} />
-                      ))}
+              tab === "walls" ? (
+                <WallAccordion groups={wallGroups} />
+              ) : (
+                <div className="grid gap-4">
+                  {groups.map((group) => (
+                    <div key={group.label ?? "all"} className="grid gap-1.5">
+                      {group.label && (
+                        <h4 className="flex items-baseline gap-1.5 px-0.5 text-xs font-medium text-muted-foreground">
+                          {group.label}
+                          <span className="tabular-nums">{group.slots.length}</span>
+                        </h4>
+                      )}
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {group.slots.map(({ id, ...s }) => (
+                          <AssetSlot key={id} {...s} />
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )
             ) : (
               <p className="px-1 py-6 text-center text-sm text-muted-foreground">Nothing here without legacy art. Turn on Legacy to see it.</p>
             )}

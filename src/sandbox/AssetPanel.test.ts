@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { isSwatchActive, isVariantActive, slotTool, variantTool, wallSectionOf } from "./AssetPanel";
-import { ASSETS, assetById } from "./catalog";
-import type { Tool } from "./types";
+import { isSwatchActive, isVariantActive, slotTool, variantTool, wallGroupOf, wallGroupsOf } from "./AssetPanel";
+import { ASSETS, WALL_THEMES, assetById } from "./catalog";
+import type { CatalogAsset, Tool } from "./types";
 
 const place: Tool = { kind: "place", asset: "workstation_oak", facing: "se" };
 const paint: Tool = { kind: "paint", asset: "workstation_oak" };
@@ -63,20 +63,56 @@ describe("the asset panel's slots (prompt-09)", () => {
   });
 });
 
-describe("the asset panel's Walls sections", () => {
+describe("the asset panel's Walls accordion groups", () => {
   it("files_each_wall_piece_under_its_kind", () => {
     // The original department pieces carry a family but no fitting.
-    expect(wallSectionOf(assetById("half_wall_research")!)).toBe("partition");
-    expect(wallSectionOf(assetById("half_wall_corner_research")!)).toBe("corner");
-    expect(wallSectionOf(assetById("room_door_research")!)).toBe("door");
+    expect(wallGroupOf(assetById("half_wall_research")!)).toBe("walls");
+    expect(wallGroupOf(assetById("half_wall_corner_research")!)).toBe("corners");
+    expect(wallGroupOf(assetById("room_door_research")!)).toBe("doors");
     // The collection's full-height pieces carry only their fitting.
-    expect(wallSectionOf(assetById("wall_corner_glazed_brick")!)).toBe("corner");
-    expect(wallSectionOf(assetById("wall_door_glazed_brick")!)).toBe("door");
-    // Front walls, the entrance and the old glass doors.
-    expect(wallSectionOf(assetById("front_wall_cream")!)).toBe("front");
-    expect(wallSectionOf(assetById("entrance_door")!)).toBe("door");
-    expect(wallSectionOf(assetById("door_x_cream")!)).toBe("door");
-    // No placeable wall piece is left without a section.
-    for (const a of ASSETS.filter((x) => x.category === "walls")) expect(["partition", "corner", "door", "front"], a.id).toContain(wallSectionOf(a));
+    expect(wallGroupOf(assetById("wall_corner_glazed_brick")!)).toBe("corners");
+    expect(wallGroupOf(assetById("wall_door_glazed_brick")!)).toBe("doors");
+    expect(wallGroupOf(assetById("half_wall_glazed_brick")!)).toBe("walls");
+    // Front walls have no matching group of their own, so they are Others.
+    expect(wallGroupOf(assetById("front_wall_cream")!)).toBe("others");
+    // The entrance and the old glass doors carry only their ids.
+    expect(wallGroupOf(assetById("entrance_door")!)).toBe("doors");
+    expect(wallGroupOf(assetById("door_blue")!)).toBe("doors");
+    expect(wallGroupOf(assetById("door_x_cream")!)).toBe("doors");
+    // Anything the metadata does not name falls back to Others.
+    expect(wallGroupOf({ id: "mystery_wall", family: "unknown", fitting: undefined } as unknown as CatalogAsset)).toBe("others");
+  });
+
+  it("classifies_every_wall_asset_and_keeps_wallpapers_apart", () => {
+    const walls = ASSETS.filter((a) => a.category === "walls");
+    expect(walls).toHaveLength(154);
+    for (const a of walls) {
+      const group = wallGroupOf(a);
+      expect(["walls", "doors", "corners", "others"], a.id).toContain(group);
+      // Every full-height piece says its kind; the department and low pieces say their family.
+      if (a.fitting?.kind === "corner") expect(group, a.id).toBe("corners");
+      if (a.fitting?.kind === "door") expect(group, a.id).toBe("doors");
+      if (a.fitting?.kind === "partition") expect(group, a.id).toBe("walls");
+    }
+    // No asset ever lands in Wallpapers: that group holds the 42 themes instead.
+    for (const a of ASSETS) expect(wallGroupOf(a), a.id).not.toBe("wallpapers");
+    expect(WALL_THEMES).toHaveLength(42);
+  });
+
+  it("groups_every_wall_asset_exactly_once", () => {
+    const walls = ASSETS.filter((a) => a.category === "walls");
+    const grouped = wallGroupsOf(walls);
+    const all = [...grouped.walls, ...grouped.doors, ...grouped.corners, ...grouped.others];
+    expect(all).toHaveLength(walls.length);
+    expect(new Set(all.map((a) => a.id)).size).toBe(walls.length);
+    // 25 collection themes: 25 low partitions, 50 doors and corners (low and full-height);
+    // the department pieces; the legacy pieces. Only the two front walls are left over.
+    expect(grouped.walls).toHaveLength(34);
+    expect(grouped.doors).toHaveLength(61);
+    expect(grouped.corners).toHaveLength(57);
+    expect(grouped.others.map((a) => a.id)).toEqual(["front_wall_cream", "front_wall_blue"]);
+    for (const id of ["walls", "doors", "corners", "others"] as const) {
+      for (const a of grouped[id]) expect(wallGroupOf(a), a.id).toBe(id);
+    }
   });
 });

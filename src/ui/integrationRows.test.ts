@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { HookInfo, Integration } from "../ipc/backend";
 import { event, view } from "../test/fixtures";
-import { diffLines, hookRow, integrationRows } from "./integrationRows";
+import { diffLines, hookRow, hookSummary, integrationRows } from "./integrationRows";
 
 const claude: Integration = { harness: "claude_code", found: ["C:\\Users\\u\\.claude"], monitoring: "passive", running: 2, lastEventMs: 1_000, hooks: null, program: "C:\\Users\\u\\.claude\\local\\claude.exe", install: null, enabled: true };
 const codex: Integration = { harness: "codex", found: ["C:\\Users\\u\\.codex"], monitoring: "not_supported", running: 0, lastEventMs: null, hooks: null, program: null, install: null, enabled: true };
@@ -118,5 +118,41 @@ describe("hook rows", () => {
       { kind: "remove", text: "-b" },
       { kind: "add", text: "+c" },
     ]);
+  });
+});
+
+describe("hook summary", () => {
+  test("no live updates means no summary", () => {
+    expect(hookSummary(null, "codex")).toBeNull();
+    expect(hookSummary(null, "open_code")).toBeNull();
+  });
+
+  test("Codex's live updates line for each state", () => {
+    expect(hookSummary(info({ state: "not_installed" }), "codex")).toEqual({ text: "Live updates not set up", tone: "muted" });
+    expect(hookSummary(info({ lastHookMs: NOW }), "codex")).toEqual({ text: "Live updates: receiving", tone: "positive" });
+    expect(hookSummary(info({}), "codex")).toEqual({ text: "Live updates: no events yet", tone: "info" });
+    expect(hookSummary(info({ state: "partial", relayPresent: false }), "codex")).toEqual({ text: "Helper program missing", tone: "attention" });
+    expect(hookSummary(info({ state: "partial" }), "codex")).toEqual({ text: "Live updates need repair", tone: "attention" });
+    expect(hookSummary(info({ state: "unreadable" }), "codex")).toEqual({ text: "Live updates unreadable", tone: "negative" });
+  });
+
+  test("OpenCode's plugin line for each state", () => {
+    expect(hookSummary(info({ state: "not_installed" }), "open_code")).toEqual({ text: "Plugin not set up", tone: "muted" });
+    expect(hookSummary(info({ lastHookMs: NOW }), "open_code")).toEqual({ text: "Plugin: receiving", tone: "positive" });
+    expect(hookSummary(info({}), "open_code")).toEqual({ text: "Plugin: no events yet", tone: "info" });
+    expect(hookSummary(info({ state: "partial", relayPresent: false }), "open_code")).toEqual({ text: "Helper program missing", tone: "attention" });
+    expect(hookSummary(info({ state: "partial" }), "open_code")).toEqual({ text: "Plugin needs repair", tone: "attention" });
+    expect(hookSummary(info({ state: "unreadable" }), "open_code")).toEqual({ text: "Plugin unreadable", tone: "negative" });
+  });
+
+  test("the summary covers every tone", () => {
+    const tones = [
+      hookSummary(info({ state: "not_installed" }), "codex")?.tone,
+      hookSummary(info({}), "codex")?.tone,
+      hookSummary(info({ lastHookMs: NOW }), "codex")?.tone,
+      hookSummary(info({ state: "partial" }), "codex")?.tone,
+      hookSummary(info({ state: "unreadable" }), "codex")?.tone,
+    ];
+    expect(tones).toEqual(["muted", "info", "positive", "attention", "negative"]);
   });
 });

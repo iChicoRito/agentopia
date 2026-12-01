@@ -69,6 +69,8 @@ export function SettingsView({ theme, onThemeChange }: {
   const sound = useUiSound();
   const logoTheme = useLogoTheme((s) => s.theme);
   const setLogoTheme = useLogoTheme((s) => s.setTheme);
+  const logoThemeApp = useLogoTheme((s) => s.applyToApp);
+  const setLogoThemeApp = useLogoTheme((s) => s.setApplyToApp);
   // The picker starts on the applied theme, or on the default icon's theme (the bundled golden "A").
   const [iconTheme, setIconTheme] = useState(() => storedAppIcon() ?? "golden");
   const [defaultInUse, setDefaultInUse] = useState(() => storedAppIcon() === null);
@@ -174,7 +176,7 @@ export function SettingsView({ theme, onThemeChange }: {
             <div className="border-t border-border px-4 py-4 md:grid md:grid-cols-2 md:items-start md:gap-6">
               <div className="min-w-0">
                 <label htmlFor="logo-theme" className="text-sm font-medium text-foreground">Logo theme</label>
-                <p className="mt-0.5 text-sm text-muted-foreground">The Agentopia logo in the sidebar, shown live below.</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">The Agentopia logo, shown live below. It can also color the whole app.</p>
                 <div className="relative mt-3 grid h-52 place-items-center overflow-hidden rounded-xl border border-border" aria-hidden>
                   <ThemeBackdrop theme={logoTheme} />
                   <AgentopiaLogo theme={logoTheme} size="preview" className="relative z-10" />
@@ -196,6 +198,13 @@ export function SettingsView({ theme, onThemeChange }: {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+                <div className="mt-4 flex items-start justify-between gap-6">
+                  <div className="min-w-0">
+                    <label htmlFor="logo-theme-app" className="text-sm font-medium text-foreground">Use logo theme for app colors</label>
+                    <p id="logo-theme-app-help" className="mt-0.5 text-sm text-muted-foreground">Colors the whole app to match the logo theme. Off keeps the default Light and Dark colors.</p>
+                  </div>
+                  <Switch id="logo-theme-app" checked={logoThemeApp} onCheckedChange={setLogoThemeApp} aria-describedby="logo-theme-app-help" />
                 </div>
               </div>
               <div className="mt-6 min-w-0 md:mt-0">

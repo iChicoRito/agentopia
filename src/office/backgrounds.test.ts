@@ -3,6 +3,7 @@ import {
   ACTIVE_LOGO_THEME,
   AGENTOPIA_PATTERN,
   DEFAULT_BACKGROUND,
+  fieldAction,
   MOTIONS,
   PARTICLES_DEFAULT,
   PARTICLES_MAX,
@@ -108,6 +109,13 @@ describe("backgrounds", () => {
     expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal")?.theme, "a file without the property follows the active theme").toBe(ACTIVE_LOGO_THEME);
     // Only the Agentopia background carries a theme.
     expect(readBackground("stars", "ember", "normal", "winter")).toEqual({ pattern: "stars", tint: "ember", motion: "normal" });
+  });
+
+  it("decides what a size change does to the Agentopia particle field", () => {
+    expect(fieldAction(null, 100, 60), "the first field is built at once").toBe("build");
+    expect(fieldAction({ width: 100, height: 60 }, 100, 60), "an unchanged size keeps it").toBe("keep");
+    expect(fieldAction({ width: 100, height: 60 }, 101, 60), "a resize waits for the drag to settle").toBe("defer");
+    expect(fieldAction({ width: 100, height: 60 }, 100, 59)).toBe("defer");
   });
 
   it("reads the Agentopia particle amount, clamped to 0..2 and rounded to a tenth", () => {

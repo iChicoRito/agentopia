@@ -25,6 +25,9 @@ import {
   gidOfView,
   isFrontGid,
   endGid,
+  forwardJoinGid,
+  bothJoinGid,
+  cornerJoinGid,
   joinGid,
   tileRect,
   tileSize,
@@ -52,8 +55,170 @@ const FACINGS: readonly Facing[] = ["sw", "se", "ne", "nw"];
 const TYPE_IDS: readonly string[] = OFFICE_TYPES.map((t) => t.id);
 /** The row-0 run faces sw and ne; the column-0 run faces se and nw. */
 const alongRow = (facing: Facing) => facing === "sw" || facing === "ne";
-/** A half wall corner's arms that run on toward +x or +y, as the facing of the straight piece that continues each (tools/pixel-art/tiles.ts halfCorners). */
-const CORNER_RUNS: Record<Facing, Facing[]> = { sw: ["sw", "se"], se: ["ne"], ne: [], nw: ["nw"] };
+
+/**
+ * A wall stands on a tile edge, and an edge is shared by the two cells on either side. A run can therefore continue
+ * on the next cell of the same row/column or on the DIAGONAL cell across the line; both draw the same live segment.
+ * These helpers name that segment, so a joint is found by geometry rather than by one guessed neighbour cell.
+ */
+type EdgeAxis = "x" | "y";
+/** A unit wall segment: axis "x" runs along x at y = line, axis "y" runs along y at x = line; `from` is the low end. */
+type WallSegment = { axis: EdgeAxis; line: number; from: number };
+const segmentKey = (s: WallSegment): string => `${s.axis}:${s.line}:${s.from}`;
+const sameSegment = (a: WallSegment, b: WallSegment): boolean => a.axis === b.axis && a.line === b.line && a.from === b.from;
+
+/** The three facts a wall joint needs from a piece: what it is, which way it faces, and the cell it stands on. */
+export type JointWall = { asset: string; facing: Facing; tx: number; ty: number };
+
+/** The one segment a straight half wall draws: sw/se on the tile's back edges, ne/nw on its front edges. */
+function straightSegment(a: Pick<PlacedAsset, "facing" | "tx" | "ty">): WallSegment {
+  switch (a.facing) {
+    case "sw":
+      return { axis: "x", line: a.ty, from: a.tx };
+    case "ne":
+      return { axis: "x", line: a.ty + 1, from: a.tx };
+    case "se":
+      return { axis: "y", line: a.tx, from: a.ty };
+    case "nw":
+      return { axis: "y", line: a.tx + 1, from: a.ty };
+  }
+}
+
+/** The segment behind a straight piece along its run: the one a piece continuing the same wall would draw. */
+function behindSegment(a: PlacedAsset): WallSegment {
+  const s = straightSegment(a);
+  return { ...s, from: s.from - 1 };
+}
+
+/** The segment ahead of a straight piece along its run: the one the next piece of the same wall would draw. */
+function aheadSegment(a: PlacedAsset): WallSegment {
+  const s = straightSegment(a);
+  return { ...s, from: s.from + 1 };
+}
+
+/** The two segments a half-wall corner's arms draw, by facing. */
+function cornerArms(facing: Facing, tx: number, ty: number): [WallSegment, WallSegment] {
+  switch (facing) {
+    case "sw":
+      return [{ axis: "x", line: ty, from: tx }, { axis: "y", line: tx, from: ty }];
+    case "se":
+      return [{ axis: "y", line: tx, from: ty }, { axis: "x", line: ty + 1, from: tx }];
+    case "ne":
+      return [{ axis: "x", line: ty + 1, from: tx }, { axis: "y", line: tx + 1, from: ty }];
+    case "nw":
+      return [{ axis: "y", line: tx + 1, from: ty }, { axis: "x", line: ty, from: tx }];
+  }
+}
+
+/**
+ * The corner's two arms with the local side each one is drawn on, in the order the mask names use ("x" then "y").
+ * A side's own segment is the arm; the wall it meets draws the segment one unit before it (behind side, toward
+ * -x/-y) or one unit after it (forward side). See tools/pixel-art/tiles.ts CORNER_BEHIND / CORNER_FORWARD.
+ */
+function cornerArmSides(facing: Facing, tx: number, ty: number): { arm: "x" | "y"; segment: WallSegment }[] {
+  return [
+    { arm: "x", segment: cornerArms(facing, tx, ty)[0] },
+    { arm: "y", segment: cornerArms(facing, tx, ty)[1] },
+  ];
+}
+
+/** Per facing, the local arms that end toward world -x/-y (tools/pixel-art/tiles.ts CORNER_BEHIND, by facing). */
+const CORNER_BEHIND: Record<Facing, ("x" | "y")[]> = { sw: [], se: ["x"], ne: ["x", "y"], nw: ["y"] };
+
+/** The half wall's drawn thickness in art units: the amount a piece shifts across a line to meet its run. */
+const WALL_THICKNESS = 2;
+
+/** The side of its wall line a straight half wall stands on (world axis sign). */
+const STRAIGHT_SIDE: Record<Facing, readonly [number, number]> = { sw: [0, -1], ne: [0, 1], se: [-1, 0], nw: [1, 0] };
+
+/** The side of its line each corner arm stands on; "x"/"y" are the tileset's arm sides (tools/pixel-art/furniture.ts). */
+const CORNER_ARM_SIDE: Record<Facing, { x: readonly [number, number]; y: readonly [number, number] }> = {
+  sw: { x: [0, -1], y: [-1, 0] },
+  se: { x: [-1, 0], y: [0, 1] },
+  ne: { x: [0, 1], y: [1, 0] },
+  nw: { x: [1, 0], y: [0, -1] },
+};
+
+/**
+ * The world-art-unit shift for a half-wall corner drawn across the line from a run its arm continues. A wall line is
+ * shared by the cells on either side; a straight run and a corner arm that meet on that line can stand on opposite
+ * sides of it (the corner is in the cell diagonally across). Shifting the corner by one wall thickness toward the run
+ * makes the arm and the run one band: the shift is along that arm's line normal, so the corner's other arm only slides
+ * along its own line. A same-side join or an isolated corner shifts by nothing. If both arms meet runs across their
+ * lines, both shifts add (each along its own normal).
+ */
+export function cornerJointShift(piece: JointWall, walls: readonly JointWall[]): { x: number; y: number } {
+  if (assetById(piece.asset)?.family !== "half_wall_corner") return { x: 0, y: 0 };
+  const theme = piece.asset.replace(/^half_wall_corner_/, "half_wall_");
+  let x = 0;
+  let y = 0;
+  for (const { arm, segment } of cornerArmSides(piece.facing, piece.tx, piece.ty)) {
+    const armSide = CORNER_ARM_SIDE[piece.facing][arm];
+    for (const dir of [-1, 1]) {
+      const target = { ...segment, from: segment.from + dir };
+      const run = walls.find((w) => w.asset === theme && sameSegment(straightSegment(w), target));
+      if (!run) continue;
+      const side = STRAIGHT_SIDE[run.facing];
+      // Opposite sides of the line: the run is across it, so move the corner toward the run.
+      if (side[0] * armSide[0] + side[1] * armSide[1] < 0) {
+        x += side[0] * WALL_THICKNESS;
+        y += side[1] * WALL_THICKNESS;
+        break;
+      }
+    }
+  }
+  return { x, y };
+}
+
+/** Per drawn object, its corner joint shift in world art units (0,0 for everything that is not a joined corner). */
+export function jointSpriteOffsets(doc: { furniture: readonly { gid: number; tx: number; ty: number }[] }): { x: number; y: number }[] {
+  const walls: JointWall[] = [];
+  for (const f of doc.furniture) {
+    const face = faceOfGid(f.gid);
+    if (face) walls.push({ asset: face.asset, facing: face.facing, tx: f.tx, ty: f.ty });
+  }
+  return doc.furniture.map((f) => {
+    const face = faceOfGid(f.gid);
+    return face ? cornerJointShift({ asset: face.asset, facing: face.facing, tx: f.tx, ty: f.ty }, walls) : { x: 0, y: 0 };
+  });
+}
+
+/** The segment just past each arm's free end, where the straight run that continues that arm would sit. */
+function cornerFreeEnds(facing: Facing, tx: number, ty: number): [WallSegment, WallSegment] {
+  switch (facing) {
+    case "sw":
+      return [{ axis: "x", line: ty, from: tx + 1 }, { axis: "y", line: tx, from: ty + 1 }];
+    case "se":
+      return [{ axis: "y", line: tx, from: ty - 1 }, { axis: "x", line: ty + 1, from: tx + 1 }];
+    case "ne":
+      return [{ axis: "x", line: ty + 1, from: tx - 1 }, { axis: "y", line: tx + 1, from: ty - 1 }];
+    case "nw":
+      return [{ axis: "y", line: tx + 1, from: ty + 1 }, { axis: "x", line: ty, from: tx - 1 }];
+  }
+}
+
+/** Whether a placed piece is a low half-wall corner (the kind whose facing may turn to meet a run). */
+const isHalfCorner = (a: PlacedAsset): boolean => assetById(a.asset)?.family === "half_wall_corner";
+
+/**
+ * The facing a low half-wall corner should be drawn with: the one whose arms meet straight half walls of the same
+ * theme beside it. A wall line lies on a shared edge, so the run may be on the same row/column or on the diagonal
+ * cell across the line; both count. With no wall on either arm, or a tie, the placed facing stays.
+ */
+export function effectiveWallFacing(asset: string, facing: Facing, tx: number, ty: number, placed: readonly PlacedAsset[]): Facing {
+  if (assetById(asset)?.family !== "half_wall_corner") return facing;
+  const straight = asset.replace(/^half_wall_corner_/, "half_wall_");
+  const lines = new Set<string>();
+  for (const q of placed) {
+    if (q.asset !== straight) continue;
+    lines.add(segmentKey(straightSegment(q)));
+  }
+  const scores = FACINGS.map((f) => cornerFreeEnds(f, tx, ty).filter((s) => lines.has(segmentKey(s))).length);
+  const best = Math.max(...scores);
+  if (best === 0) return facing;
+  const stored = scores[FACINGS.indexOf(facing)];
+  return stored === best ? facing : FACINGS[scores.indexOf(best)];
+}
 
 /** The floor tile for one cell: base, or the edge tile the cell's position calls for. */
 function floorGidAt(material: string | undefined, tx: number, ty: number, width: number, height: number): number {
@@ -109,6 +274,21 @@ function endCode(placed: readonly PlacedAsset[], a: PlacedAsset, continues: bool
   return lo === "c" || hi !== "n" ? lo + hi : null;
 }
 
+/**
+ * Which side of its tile a physical wall piece stands on, for the painter's order when furniture shares the tile.
+ * A sw or se piece has its face on the tile's far ("back") edges, behind that furniture; ne and nw are the same art
+ * turned to the near ("front") edges, so they draw over it. A corner spans two edges, and only the sw corner keeps both
+ * at the back. Null for anything that is not a physical wall piece. Front-wall, entrance-door and legacy door tiles are
+ * layer "front" in the tileset: the scene draws those in front of everything on the tile, so it never asks here.
+ */
+export function wallFaceSide(asset: string | undefined, facing: Facing): "back" | "front" | null {
+  const def = asset ? assetById(asset) : undefined;
+  if (!def || def.layer !== "object" || def.category !== "walls") return null;
+  const corner = def.family === "half_wall_corner" || def.fitting?.kind === "corner";
+  const back = corner ? facing === "sw" : facing === "sw" || facing === "se";
+  return back ? "back" : "front";
+}
+
 /** Only a fitting in the back wall's own plane can cover its paint. */
 function coversBackWall(fitting: WallFitting | undefined, facing: Facing, tx: number, ty: number): boolean {
   if (fitting?.low) return false;
@@ -120,23 +300,67 @@ function coversBackWall(fitting: WallFitting | undefined, facing: Facing, tx: nu
 function furnitureObjects(office: SandboxOffice, walls: number[]): DocObject[] {
   const out: DocObject[] = [];
   const placed = office.assets ?? [];
+  // A half-wall corner turns to the facing whose arms meet the runs beside it, and every wall piece is measured by the
+  // segments it draws, so a joint across the wall line (the diagonal cell) is found like one along the row.
+  const cornerFacing = new Map<number, Facing>();
+  for (const a of placed) if (isHalfCorner(a)) cornerFacing.set(a.uid, effectiveWallFacing(a.asset, a.facing, a.tx, a.ty, placed));
+  const facingOf = (a: PlacedAsset): Facing => cornerFacing.get(a.uid) ?? a.facing;
+  const segmentsOf = (a: PlacedAsset): WallSegment[] => {
+    const def = assetById(a.asset);
+    if (def?.layer !== "object" || def.category !== "walls") return [];
+    if (def.family === "half_wall_corner") return cornerArms(facingOf(a), a.tx, a.ty);
+    if (def.family === "half_wall") return [straightSegment(a)];
+    return [];
+  };
+  const segments = new Map<number, WallSegment[]>(placed.map((a) => [a.uid, segmentsOf(a)]));
+  /** The straight and corner asset ids of one half-wall theme; `asset` itself may be either. */
+  const pairOf = (id: string): { straight: string; corner: string } =>
+    id.startsWith("half_wall_corner_")
+      ? { straight: id.replace(/^half_wall_corner_/, "half_wall_"), corner: id }
+      : { straight: id, corner: id.replace(/^half_wall_/, "half_wall_corner_") };
+  /** Whether another wall piece of the same theme draws `segment`; `onlyCorner` restricts it to corner pieces. */
+  const covered = (self: PlacedAsset, segment: WallSegment, onlyCorner: boolean): boolean => {
+    const { straight, corner } = pairOf(self.asset);
+    return placed.some((q) => q.uid !== self.uid && (onlyCorner ? q.asset === corner : q.asset === straight || q.asset === corner) &&
+      (segments.get(q.uid) ?? []).some((s) => sameSegment(s, segment)));
+  };
   for (const a of placed) {
     const asset = assetById(a.asset);
-    const view = asset?.views[a.facing];
+    const facing = facingOf(a);
+    const view = asset?.views[facing];
     if (!asset || !view) continue;
     const joins = asset.family === "half_wall" || asset.family === "front_wall";
+    // A half wall continues across the wall line from either cell that shares it; a front wall keeps its own cell rule.
+    const behindCell = alongRow(a.facing) ? { tx: a.tx - 1, ty: a.ty } : { tx: a.tx, ty: a.ty - 1 };
+    const continues = joins && (asset.family === "half_wall"
+      ? covered(a, behindSegment(a), false)
+      : placed.some((q) => q.tx === behindCell.tx && q.ty === behindCell.ty && q.asset === a.asset && q.facing === a.facing));
     for (const part of view.parts) {
-      // The tile just behind this one along the same run: (tx - 1, ty) on row 0, (tx, ty - 1) on column 0.
-      const behind = alongRow(a.facing) ? { tx: a.tx - 1, ty: a.ty } : { tx: a.tx, ty: a.ty - 1 };
-      const corner = a.asset.replace(/^half_wall_/, "half_wall_corner_");
-      const continues = joins && placed.some((q) => q.tx === behind.tx && q.ty === behind.ty &&
-        ((q.asset === a.asset && q.facing === a.facing) || (q.asset === corner && CORNER_RUNS[q.facing].includes(a.facing))));
       const code = asset.family === "half_wall" ? endCode(placed, a, continues) : null;
-      const gid = (code ? endGid(a.asset, a.facing, code) : undefined) ?? (continues ? (joinGid(a.asset, a.facing) ?? part.gid) : part.gid);
+      let gid = part.gid;
+      if (code) gid = endGid(a.asset, facing, code) ?? gid;
+      else if (asset.family === "half_wall") {
+        // The piece behind and the piece ahead are each either a straight (which covers the joint) or a corner (which
+        // does not): pick the twin whose end(s) join the walls beside this one.
+        const behind = continues;
+        const aheadCorner = covered(a, aheadSegment(a), true);
+        gid = (behind && aheadCorner ? bothJoinGid(a.asset, facing) : behind ? joinGid(a.asset, facing) : aheadCorner ? forwardJoinGid(a.asset, facing) : undefined) ?? gid;
+      } else if (asset.family === "half_wall_corner") {
+        // A corner ghosts the walls its arms run into (ahead or behind), so each joined arm end meets the run with one
+        // cap band. The mask names the joined arms in a fixed order, matching the join variants of the tileset.
+        const behind = CORNER_BEHIND[facing];
+        const joined = new Set(
+          cornerArmSides(facing, a.tx, a.ty)
+            .filter(({ arm, segment }) => covered(a, { ...segment, from: segment.from + (behind.includes(arm) ? -1 : 1) }, false))
+            .map(({ arm }) => arm),
+        );
+        const arms = (["x", "y"] as const).filter((arm) => joined.has(arm)).join("");
+        if (arms) gid = cornerJoinGid(a.asset, arms, facing) ?? gid;
+      } else if (joins && continues) gid = joinGid(a.asset, facing) ?? gid;
       const tx = a.tx + part.dx;
       const ty = a.ty + part.dy;
       const index = ty * office.width + tx;
-      const coveredWall = coversBackWall(asset.fitting, a.facing, tx, ty) ? walls[index] : 0;
+      const coveredWall = coversBackWall(asset.fitting, facing, tx, ty) ? walls[index] : 0;
       if (coveredWall) walls[index] = 0;
       out.push({ gid, tx, ty, w: part.w, h: part.h, uid: a.uid, ...(coveredWall ? { coveredWall } : {}) });
     }

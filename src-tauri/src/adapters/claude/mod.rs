@@ -145,6 +145,8 @@ pub struct ClaudeAdapter {
     transcripts: HashMap<PathBuf, TranscriptCtx>,
     subagents: HashMap<(String, String), Sub>,
     launches: HashMap<(String, String), Launch>,
+    /// When every project transcript was last walked (the rescan fallback for missed watcher events).
+    last_full_scan_ms: i64,
 }
 
 impl ClaudeAdapter {
@@ -164,6 +166,7 @@ impl ClaudeAdapter {
             transcripts: HashMap::new(),
             subagents: HashMap::new(),
             launches: HashMap::new(),
+            last_full_scan_ms: 0,
         }
     }
 
@@ -192,7 +195,7 @@ impl ClaudeAdapter {
             .filter(|r| std::fs::canonicalize(r).is_ok_and(|c| !known.contains(&c)))
             .collect();
         for root in &added {
-            tracing::info!(root = %root.display(), "watching new Claude folder");
+            tracing::info!(root = %crate::monitor::log_path::log_path(root), "watching new Claude folder");
         }
         self.roots.extend(added.iter().cloned());
         self.new_roots.extend(added.iter().cloned());
@@ -321,12 +324,12 @@ impl ClaudeAdapter {
     fn new_lines(&self, path: &Path, live: bool, ctx: &mut SourceCtx) -> Vec<String> {
         if !self.started && !live {
             if let Err(e) = ctx.tailer.skip_to_end(path) {
-                tracing::debug!(path = %path.display(), error = %e, "cannot open transcript");
+                tracing::debug!(path = %crate::monitor::log_path::log_path(path), error = %e, "cannot open transcript");
             }
             return Vec::new();
         }
         ctx.tailer.read_new_lines(path).unwrap_or_else(|e| {
-            tracing::debug!(path = %path.display(), error = %e, "cannot read transcript");
+            tracing::debug!(path = %crate::monitor::log_path::log_path(path), error = %e, "cannot read transcript");
             Vec::new()
         })
     }
@@ -469,8 +472,12 @@ impl ClaudeAdapter {
     }
 
     fn meta_file(&mut self, path: &Path, sid: &str, aid: &str, ctx: &mut SourceCtx, out: &mut Vec<AgentEvent>) {
-        let Some(meta) = std::fs::read_to_string(path).ok().and_then(|t| parse_subagent_meta(&t)) else { return };
         let key = (sid.to_string(), aid.to_string());
+        // A finished subagent's meta file never changes back: do not read it on every rescan.
+        if self.subagents.get(&key).is_some_and(|s| s.finished && !s.quiet) {
+            return;
+        }
+        let Some(meta) = std::fs::read_to_string(path).ok().and_then(|t| parse_subagent_meta(&t)) else { return };
         if !meta.finished {
             // written at start: names a running subagent whose name was not known yet
             if self.subagents.get(&key).is_some_and(|s| s.started && !s.named && !s.finished) {
@@ -591,15 +598,26 @@ impl HarnessAdapter for ClaudeAdapter {
         for (sid, evidence, source) in ended {
             self.end_session(&sid, source, evidence, ctx, out);
         }
-        // 3. every transcript: lines the watcher missed, and new sessions
-        for projects in self.roots_named("projects") {
-            for slug in std::fs::read_dir(&projects).into_iter().flatten().flatten() {
-                let entries: Vec<PathBuf> = std::fs::read_dir(slug.path()).into_iter().flatten().flatten().map(|e| e.path()).collect();
-                for path in entries {
-                    if path.is_dir() {
-                        self.scan_subagents(&path.join("subagents"), ctx, out);
-                    } else {
-                        self.dispatch(&path, ctx, out);
+        // 3. every transcript: lines the watcher missed, and new sessions. The walk costs a directory
+        // listing and a file check per transcript ever recorded, so with a working watcher it runs
+        // on the first pass and then every FULL_SCAN_MS instead of every rescan.
+        let full = !self.started
+            || !ctx.watcher_active
+            // a clock moved backwards must not postpone the walk for hours
+            || ctx.now_ms < self.last_full_scan_ms
+            || ctx.now_ms - self.last_full_scan_ms >= super::FULL_SCAN_MS;
+        if full {
+            self.last_full_scan_ms = ctx.now_ms;
+            for projects in self.roots_named("projects") {
+                for slug in std::fs::read_dir(&projects).into_iter().flatten().flatten() {
+                    let entries: Vec<PathBuf> =
+                        std::fs::read_dir(slug.path()).into_iter().flatten().flatten().map(|e| e.path()).collect();
+                    for path in entries {
+                        if path.is_dir() {
+                            self.scan_subagents(&path.join("subagents"), ctx, out);
+                        } else {
+                            self.dispatch(&path, ctx, out);
+                        }
                     }
                 }
             }

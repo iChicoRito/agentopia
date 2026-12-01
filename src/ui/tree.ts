@@ -5,6 +5,14 @@ export interface TreeNode {
   children: TreeNode[];
 }
 
+/**
+ * The fields the tree's shape depends on. A delta that changes only an agent's state, name, colour or activity
+ * leaves the tree as it is, so a view can memoize the tree on this key and take the live agent from the store.
+ */
+export function treeStructureKey(byWorkspace: boolean, agents: readonly AgentView[]): string {
+  return `${byWorkspace ? "w" : "t"}${agents.map((a) => `\0${a.key}\0${a.parentKey ?? ""}\0${a.startedAtMs}\0${a.workspace ?? ""}`).join("")}`;
+}
+
 /** Agents nested by parent; agents whose parent is unknown sit at the root. */
 export function buildTree(agents: AgentView[]): TreeNode[] {
   const sorted = [...agents].sort((a, b) => a.startedAtMs - b.startedAtMs || a.key.localeCompare(b.key));

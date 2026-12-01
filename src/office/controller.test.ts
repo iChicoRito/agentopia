@@ -394,6 +394,55 @@ describe("the Library reading flow (prompt-03)", () => {
   });
 });
 
+describe("seat facing", () => {
+  /** A research room with a read-point chair facing ne (tileset facing nw) and a sofa seat with no point (tileset facing se). */
+  const seatMap = () => {
+    const tsj = structuredClone(testTilesetJson);
+    const setFacing = (name: string, value: string) => {
+      const tile = tsj.tiles.find((t) => t.properties.some((p) => p.name === "name" && p.value === name)) as { properties: { name: string; value: unknown }[] };
+      tile.properties.push({ name: "facing", value });
+    };
+    setFacing("chair", "nw");
+    setFacing("sofa", "se");
+    return loadOffice(
+      officeMap({
+        width: 4,
+        height: 2,
+        tileset: "tiles.tsj",
+        floor: new Array(8).fill(1),
+        walls: new Array(8).fill(0),
+        furniture: [
+          { gid: 4, tx: 1, ty: 0, w: 1, h: 1 }, // chair, the read point
+          { gid: 7, tx: 3, ty: 0, w: 1, h: 1 }, // sofa, a seat with no point
+        ],
+        areas: [
+          { name: "research", tx: 0, ty: 0, w: 4, h: 2 },
+          { name: "entrance", tx: 0, ty: 1, w: 1, h: 1 },
+        ],
+        interactions: [
+          { area: "entrance", tx: 0, ty: 1, facing: "nw", anim: "spawn" },
+          { area: "research", tx: 1, ty: 0, facing: "ne", anim: "reading", role: "read" },
+        ],
+      }),
+      tsj,
+    );
+  };
+
+  it("a reader overflowing onto a seat faces the seat's tileset facing", () => {
+    const res = new Reservations(seatMap());
+    expect(res.claim("a", "research", "read")).toMatchObject({ tx: 1, ty: 0, overflow: false });
+    expect(res.claim("b", "research", "read")).toMatchObject({ tx: 3, ty: 0, overflow: true, facing: "se" });
+  });
+
+  it("an agent arriving at a seat faces the seat's tileset facing", () => {
+    const map = seatMap();
+    const c = new CharacterController("c", map, new Reservations(map));
+    c.setView(view("researching"), 0);
+    run(c, 0, 5000);
+    expect([c.x, c.y, c.seated, c.dir]).toEqual([1.5, 0.5, true, "nw"]);
+  });
+});
+
 describe("rest rooms", () => {
   /** A map with both rest rooms, so the idle/completed split can be seen: Lounge x3-5, Break room x6-8. */
   const restMap = () =>

@@ -41,7 +41,15 @@ export const toScreen = (o: Origin, wx: number, wy: number, wz = 0): [number, nu
 export type Box = { x: number; y: number; z: number; w: number; d: number; h: number };
 
 /** Box with the three visible faces: top = light, left-front (+y) = base, right-front (+x) = shadow. */
-export function isoBox(g: Grid, o: Origin, b: Box, ramp: Ramp, faces = { top: ramp.light, left: ramp.base, right: ramp.shadow }): void {
+export function isoBox(
+  g: Grid,
+  o: Origin,
+  b: Box,
+  ramp: Ramp,
+  faces = { top: ramp.light, left: ramp.base, right: ramp.shadow },
+  flatEnd = false,
+  endTop = false,
+): void {
   if (o.rotation) {
     const a = rotate(o, b.x, b.y);
     const c = rotate(o, b.x + b.w, b.y + b.d);
@@ -51,8 +59,16 @@ export function isoBox(g: Grid, o: Origin, b: Box, ramp: Ramp, faces = { top: ra
   const p = (x: number, y: number, z: number) => toScreen(o, x, y, z);
   const { x, y, z, w, d, h } = b;
   // With swapped axes the +y face is projected on the right and the +x face on the left: the light rule follows.
-  const left = o.swap ? faces.right : faces.left;
-  const right = o.swap ? faces.left : faces.right;
+  let left = o.swap ? faces.right : faces.left;
+  let right = o.swap ? faces.left : faces.right;
+  // `flatEnd`: a wall's two drawn sides are its long face and its short end face. Give the short one the long one's
+  // (or, for a cap, the top's) colour, so a piece that ends against another wall leaves no shadow band or cap step
+  // at the joint (prompt-16 follow-up 2).
+  if (flatEnd) {
+    const end = endTop ? faces.top : w >= d ? left : right;
+    if (w >= d) right = end;
+    else left = end;
+  }
   g.poly([p(x, y + d, z), p(x + w, y + d, z), p(x + w, y + d, z + h), p(x, y + d, z + h)], left);
   g.poly([p(x + w, y, z), p(x + w, y + d, z), p(x + w, y + d, z + h), p(x + w, y, z + h)], right);
   g.poly([p(x, y, z + h), p(x + w, y, z + h), p(x + w, y + d, z + h), p(x, y + d, z + h)], faces.top);

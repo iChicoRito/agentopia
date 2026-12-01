@@ -59,9 +59,10 @@ export function SandboxCanvas() {
     // is not enough: a tray hide does not always report it, so the backend also says when it is visible.
     // Two independent facts, one rule — the live office gates on `document.hidden || !active` the same way.
     // A single flag would be last-event-wins: minimized then `visible=true` would start the ticker unseen.
+    // The scene decides the rest: it pauses itself when nothing moves, and the next edit or pointer move wakes it.
     let docVisible = !document.hidden;
     let winVisible = true;
-    const apply = () => (docVisible && winVisible ? s.start() : s.stop());
+    const apply = () => s.setActive(docVisible && winVisible);
     // Every camera change re-renders while something is pinned to the office in CSS px.
     s.onZoom = (z) => {
       setZoom(z);
@@ -80,7 +81,11 @@ export function SandboxCanvas() {
         s.setBackground(now.office?.background);
         apply();
       })
-      .catch((err) => console.error("sandbox canvas failed to start", err));
+      .catch((err) => {
+        console.error("sandbox canvas failed to start", err);
+        // A start that never finished still holds a WebGL context and its canvas: free them.
+        s.destroy();
+      });
     const visibility = () => {
       docVisible = !document.hidden;
       apply();

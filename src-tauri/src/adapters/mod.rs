@@ -16,6 +16,11 @@ use crate::monitor::pipe_server::HookMessage;
 use crate::monitor::process::{ProcessDiff, ProcessQuery};
 use crate::monitor::tailer::Tailer;
 
+/// A full pass over every file the adapter can see, at most this often while the file watcher is
+/// active: the watcher delivers changes in real time, and the pass is only the fallback for the
+/// events it misses. Without a watcher every rescan keeps walking everything (the old behavior).
+pub const FULL_SCAN_MS: i64 = 60_000;
+
 /// What the runtime lends an adapter for one call.
 pub struct SourceCtx<'a> {
     pub tailer: &'a mut Tailer,
@@ -23,6 +28,8 @@ pub struct SourceCtx<'a> {
     pub now_ms: i64,
     /// Active agent keys saved by the last app run, available until startup recovery finishes.
     pub restored_agents: &'a HashSet<String>,
+    /// The file watcher is delivering changes: a rescan need not walk every file each time.
+    pub watcher_active: bool,
 }
 
 pub trait HarnessAdapter: Send {

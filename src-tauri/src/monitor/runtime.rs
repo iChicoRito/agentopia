@@ -172,6 +172,8 @@ async fn run(
     let mut watcher = watcher::spawn(&pipeline.watch_roots(), tx)
         .map_err(|e| record_error(&status, format!("cannot watch files for changes, checking them every few seconds instead: {e}")))
         .ok();
+    // with the watcher running, a rescan is only the fallback and need not walk every file each time
+    pipeline.set_watcher_active(watcher.is_some());
     let (hook_tx, mut hooks) = mpsc::channel::<HookMessage>(HOOK_QUEUE);
     let capture = std::env::var(CAPTURE_ENV).is_ok_and(|v| v == "1");
     match pipe_server::spawn(PIPE_NAME, READ_TIMEOUT, capture, hook_tx) {
@@ -185,7 +187,7 @@ async fn run(
     if [Harness::Codex, Harness::OpenCode].into_iter().filter_map(|h| installer::target_for(h, &hook_paths)).any(|t| installed(&t))
         && let Err(e) = installer::refresh_relay(&hook_paths)
     {
-        tracing::warn!(error = %format!("{e:#}"), "cannot update the hook relay copy");
+        tracing::warn!(error = %crate::monitor::log_path::redact_home(&format!("{e:#}")), "cannot update the hook relay copy");
     }
     // newest hook message per harness since the app started
     let mut last_hook: HashMap<Harness, i64> = HashMap::new();
@@ -198,7 +200,8 @@ async fn run(
         pipeline.rescan(&scanner, now_ms());
     });
     guard(&status, "status", || update_status(&status, &pipeline, &scanner, &hook_paths, &last_hook, &db, &signatures));
-    tracing::info!(harnesses = ?pipeline.harnesses(), roots = ?pipeline.watch_roots(), "monitoring started");
+    let roots: Vec<String> = pipeline.watch_roots().iter().map(|p| crate::monitor::log_path::log_path(p)).collect();
+    tracing::info!(harnesses = ?pipeline.harnesses(), roots = ?roots, "monitoring started");
 
     let saved = settings::load(&db);
     let mut retention_days = saved.retention_days;
@@ -328,7 +331,8 @@ fn guard(status: &Mutex<MonitorStatus>, what: &str, f: impl FnOnce()) {
 }
 
 fn record_error(status: &Mutex<MonitorStatus>, message: String) {
-    tracing::error!("{message}");
+    // the log copy hides the user's home folder; the message shown in the window stays as it is
+    tracing::error!("{}", crate::monitor::log_path::redact_home(&message));
     let mut s = status.lock().unwrap_or_else(|e| e.into_inner());
     s.errors.push(message);
     let extra = s.errors.len().saturating_sub(MAX_ERRORS);

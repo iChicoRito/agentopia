@@ -611,6 +611,57 @@ describe("close (Back to My Office)", () => {
   });
 });
 
+describe("placing furniture against physical walls (prompt-16)", () => {
+  const FACINGS = ["sw", "se", "ne", "nw"] as const;
+  const wallAt = (asset: string, facing: (typeof FACINGS)[number], tx: number, ty: number): PlacedAsset => ({ uid: 1, asset, facing, tx, ty });
+
+  it("places a chair on the wall's own tile through the store", () => {
+    open([wallAt("half_wall_research", "sw", 3, 3)]);
+    state().setTool({ kind: "place", asset: "chair", facing: "nw" });
+    state().press(3, 3);
+    expect(state().ghost?.check.ok).toBe(true);
+    state().confirm();
+    expect(state().office?.assets).toHaveLength(2);
+    expect(state().office?.assets[1]).toMatchObject({ asset: "chair", tx: 3, ty: 3 });
+    // The fresh ghost sits on the cell just filled, so it says why it is red (as after any placement).
+    expect(state().status).toBe("Overlaps " + (assetById("chair")?.label ?? "chair"));
+  });
+
+  it("places a 2x1 desk against a wall from every facing", () => {
+    for (const facing of FACINGS) {
+      open([wallAt("half_wall_research", "sw", 3, 2)]);
+      state().setTool({ kind: "place", asset: desk.id, facing });
+      state().press(3, 2);
+      expect(state().ghost?.check.ok, facing).toBe(true);
+      state().confirm();
+      expect(state().office?.assets, facing).toHaveLength(2);
+      expect(state().office?.assets[1]).toMatchObject({ asset: desk.id, facing, tx: 3, ty: 2 });
+    }
+  });
+
+  it("still refuses a second wall piece on the wall's tile", () => {
+    open([wallAt("half_wall_research", "sw", 3, 3)]);
+    state().setTool({ kind: "place", asset: "room_door_research", facing: "se" });
+    state().press(3, 3);
+    expect(state().ghost?.check.ok).toBe(false);
+    expect(state().ghost?.check.reason).toBe("Overlaps " + (assetById("half_wall_research")?.label ?? "half_wall_research"));
+    state().confirm();
+    expect(state().office?.assets).toHaveLength(1);
+  });
+
+  it("moves furniture off a wall's tile without touching the wall", () => {
+    open([wallAt("half_wall_research", "sw", 3, 3), { uid: 2, asset: "chair", facing: "sw", tx: 3, ty: 3 }]);
+    // The furniture in front of the wall is the one a click picks up.
+    state().edit(3, 3);
+    expect(state().ghost).toMatchObject({ asset: "chair", editing: 2 });
+    state().nudge(1, 1);
+    state().confirm();
+    const assets = state().office?.assets ?? [];
+    expect(assets.find((a) => a.uid === 1)).toMatchObject({ asset: "half_wall_research", tx: 3, ty: 3 });
+    expect(assets.find((a) => a.uid === 2)).toMatchObject({ asset: "chair", tx: 4, ty: 4 });
+  });
+});
+
 describe("the removal signal (pop)", () => {
   it("reports each removed footprint once, from Delete and from the eraser, and nothing for an open", () => {
     open([placed(desk, 1, 1)]);

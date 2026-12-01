@@ -57,11 +57,20 @@ pub struct GeminiAdapter {
     agents: HashMap<(String, String), Session>,
     /// Gemini CLI processes running now.
     procs: usize,
+    /// When every chat file was last walked (the rescan fallback for missed watcher events).
+    last_full_scan_ms: i64,
 }
 
 impl GeminiAdapter {
     pub fn new(home: &Path) -> Self {
-        GeminiAdapter { root: home.join(".gemini").join("tmp"), started: false, files: HashMap::new(), agents: HashMap::new(), procs: 0 }
+        GeminiAdapter {
+            root: home.join(".gemini").join("tmp"),
+            started: false,
+            files: HashMap::new(),
+            agents: HashMap::new(),
+            procs: 0,
+            last_full_scan_ms: 0,
+        }
     }
 
     fn chat_files(&self) -> Vec<PathBuf> {
@@ -273,8 +282,17 @@ impl HarnessAdapter for GeminiAdapter {
     }
 
     fn rescan(&mut self, ctx: &mut SourceCtx, out: &mut Vec<AgentEvent>) {
-        for path in self.chat_files() {
-            self.chat_file(&path, ctx, out);
+        // The walk lists every chat file ever recorded; with a working watcher it is only the
+        // fallback for missed changes, so it runs on the first pass and then every FULL_SCAN_MS.
+        let full = !self.started
+            || !ctx.watcher_active
+            || ctx.now_ms < self.last_full_scan_ms
+            || ctx.now_ms - self.last_full_scan_ms >= super::FULL_SCAN_MS;
+        if full {
+            self.last_full_scan_ms = ctx.now_ms;
+            for path in self.chat_files() {
+                self.chat_file(&path, ctx, out);
+            }
         }
         let (now, running) = (ctx.now_ms, self.procs > 0);
         self.end(|s| now - s.last_activity_ms > QUIET_END_MS && !running, EventSource::Transcript, false, now, out);

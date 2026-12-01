@@ -56,11 +56,12 @@ impl Tailer {
     /// A half-written last line is left for the next call. A file that shrank is read from the start.
     /// One call returns about the budget (plus at most one line); then the file is pending.
     pub fn read_new_lines(&mut self, path: &Path) -> io::Result<Vec<String>> {
-        let mut file = File::open(path)?;
-        let size = file.metadata()?.len();
+        // A rescan asks about every historical file, most of them unchanged: the size alone
+        // answers those without opening a handle per file (and the antivirus scan one brings).
+        let size = std::fs::metadata(path)?.len();
         let mut cursor = self.cursors.get(path).copied().unwrap_or_default();
         if size < cursor.offset {
-            tracing::debug!(path = %path.display(), "file shrank, reading from the start");
+            tracing::debug!(path = %crate::monitor::log_path::log_path(path), "file shrank, reading from the start");
             cursor = Cursor::default();
             self.skipping.remove(path);
         }
@@ -68,6 +69,7 @@ impl Tailer {
             self.pending.remove(path);
             return Ok(Vec::new());
         }
+        let mut file = File::open(path)?;
         file.seek(SeekFrom::Start(cursor.offset))?;
         // read only up to the size seen above, so a concurrent append is picked up next time
         let mut reader = BufReader::new(file.take(size - cursor.offset));
@@ -102,7 +104,7 @@ impl Tailer {
             if !ended {
                 // still being written: drop it up to its newline in a later read
                 if self.skipping.insert(path.to_path_buf()) {
-                    tracing::warn!(path = %path.display(), "skipping oversized line still being written");
+                    tracing::warn!(path = %crate::monitor::log_path::log_path(path), "skipping oversized line still being written");
                 }
                 break;
             }
@@ -110,7 +112,7 @@ impl Tailer {
                 continue; // tail of a line already reported as oversized
             }
             if !ends {
-                tracing::warn!(path = %path.display(), bytes = committed - line_start, "skipping oversized line");
+                tracing::warn!(path = %crate::monitor::log_path::log_path(path), bytes = committed - line_start, "skipping oversized line");
                 continue;
             }
             raw.pop();
@@ -150,8 +152,11 @@ impl Tailer {
 
     /// Marks everything currently in the file as read, without reading it (history we don't replay).
     pub fn skip_to_end(&mut self, path: &Path) -> io::Result<()> {
+        let size = std::fs::metadata(path)?.len();
+        if self.cursors.get(path).is_some_and(|c| c.offset == size) {
+            return Ok(());
+        }
         let mut file = File::open(path)?;
-        let size = file.metadata()?.len();
         if size > 0 {
             file.seek(SeekFrom::Start(size - 1))?;
             let mut last = [0u8; 1];

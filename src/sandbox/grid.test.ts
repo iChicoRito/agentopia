@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASSETS, assetById } from "./catalog";
 import { assetAt, cellsOnLine, check, ghostLayers, hopLift, hopsAt, HOP_MS, HOP_PX, insideOffice, isWallCell, landingSpots } from "./grid";
-import type { CatalogAsset, PlacedAsset, SandboxOffice, WallPaint } from "./types";
+import type { CatalogAsset, Facing, PlacedAsset, SandboxOffice, WallPaint } from "./types";
 
 const office = (assets: PlacedAsset[], width = 6, height = 5): SandboxOffice => ({
   name: "test",
@@ -327,5 +327,89 @@ describe("check unknown assets", () => {
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("Unknown asset");
     expect(res.cells).toEqual([]);
+  });
+});
+
+/** One physical wall of each kind the Walls tab offers: partition, corner, low door, full-height door, low front wall. */
+const WALL_PIECES = ["half_wall_research", "half_wall_corner_research", "room_door_research", "wall_door_glazed_brick", "front_wall_cream"]
+  .map((id) => assetById(id))
+  .filter((a): a is CatalogAsset => a !== undefined);
+const FACINGS = ["sw", "se", "ne", "nw"] as const;
+/** One of each kind of thing the panel places: a seat, a 2×1 desk, a plant, a shelf and a 2×2 table. */
+const OBJECTS = ["chair", "workstation_oak", "plant", "bookshelf", "meeting_table"].map((id) => assetById(id)!);
+
+/** An office 10×10, large enough that a 2×2 asset on any neighbour cell stays inside. */
+const bigOffice = (assets: PlacedAsset[]) => office(assets, 10, 10);
+const fitsAt = (asset: CatalogAsset, facing: Facing, tx: number, ty: number): boolean => {
+  const view = asset.views[facing]!;
+  return tx >= 0 && ty >= 0 && tx + view.w <= 10 && ty + view.h <= 10;
+};
+
+describe("check physical walls share their tile with furniture", () => {
+  // A physical wall stands on a tile edge, not across the tile: furniture in front of it may share its cell
+  // (user decision, prompt-16 task 5). The wall still collides with other wall pieces.
+  it("lets every kind of asset stand on a wall's own tile and on each neighbour, for every wall facing", () => {
+    const failures: string[] = [];
+    for (const wall of WALL_PIECES) {
+      for (const wf of FACINGS) {
+        if (!wall.views[wf]) continue;
+        for (const [wx, wy] of [[4, 4], [0, 4], [4, 0], [0, 0]] as const) {
+          const o = bigOffice([{ uid: 1, asset: wall.id, facing: wf, tx: wx, ty: wy }]);
+          for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+            for (const obj of OBJECTS) {
+              for (const of2 of FACINGS) {
+                if (!obj.views[of2]) continue;
+                const tx = wx + ox;
+                const ty = wy + oy;
+                if (!fitsAt(obj, of2, tx, ty)) continue;
+                const res = check(o, obj.id, of2, tx, ty);
+                if (!res.ok) failures.push(`${wall.id}@${wf} at ${wx},${wy}: ${obj.id}@${of2} at ${tx},${ty}: ${res.reason}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("still refuses a second wall piece on a wall's tile", () => {
+    const o = bigOffice([{ uid: 1, asset: "half_wall_research", facing: "sw", tx: 4, ty: 4 }]);
+    for (const id of ["half_wall_conference", "half_wall_corner_research", "room_door_research", "wall_door_glazed_brick", "front_wall_cream"]) {
+      const res = check(o, id, "se", 4, 4);
+      expect(res.ok, id).toBe(false);
+      expect(res.reason).toBe("Overlaps " + labelOf(assetById("half_wall_research")!));
+    }
+  });
+
+  it("lets a wall and furniture share one tile whichever goes down first", () => {
+    const withWall = bigOffice([{ uid: 1, asset: "half_wall_research", facing: "se", tx: 3, ty: 3 }]);
+    expect(check(withWall, "chair", "nw", 3, 3).ok).toBe(true);
+    const withChair = bigOffice([{ uid: 1, asset: "chair", facing: "nw", tx: 3, ty: 3 }]);
+    expect(check(withChair, "half_wall_research", "se", 3, 3).ok).toBe(true);
+  });
+
+  it("keeps two solid objects apart, even on a wall's tile", () => {
+    const o = bigOffice([
+      { uid: 1, asset: "half_wall_research", facing: "sw", tx: 3, ty: 3 },
+      { uid: 2, asset: "chair", facing: "sw", tx: 3, ty: 3 },
+    ]);
+    const res = check(o, "plant", "sw", 3, 3);
+    expect(res.ok).toBe(false);
+    expect(res.reason).toBe("Overlaps " + labelOf(assetById("chair")!));
+  });
+
+  it("leaves the painted back wall out of the collision: neither blocking nor holding a cell", () => {
+    const o = bigOffice([]);
+    o.walls[0] = { theme: "research", window: false };
+    expect(check(o, "chair", "sw", 0, 0).ok).toBe(true);
+    expect(check(o, "half_wall_research", "sw", 0, 0).ok).toBe(true);
+  });
+
+  it("reports the whole footprint as the preview for a wall sharing a tile", () => {
+    const o = bigOffice([{ uid: 1, asset: "half_wall_research", facing: "sw", tx: 3, ty: 3 }]);
+    const res = check(o, "workstation_oak", "sw", 3, 3);
+    expect(res.ok).toBe(true);
+    expect(res.cells).toEqual([[3, 3], [4, 3]]);
   });
 });

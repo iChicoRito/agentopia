@@ -134,6 +134,19 @@ mod tests {
     }
 
     #[test]
+    fn notices_never_carry_titles_or_targets() {
+        // the harness's title and the redacted command stay out of Windows' notification list
+        let mut n = Notifier::default();
+        let v = AgentView {
+            title: Some("Fix sk-proj-1234567890".into()),
+            target: Some("export TOKEN=abc123".into()),
+            ..view("a", AgentState::PermissionRequired, NOW)
+        };
+        let body = n.on_batch(&[v], &fresh(&["a"]), &[], ALL, NOW)[0].body.clone();
+        assert!(!body.contains("sk-proj") && !body.contains("abc123") && !body.contains("Fix"), "{body}");
+    }
+
+    #[test]
     fn history_and_restored_states_do_not_notify() {
         let mut n = Notifier::default();
         // a catch-up event from 31 s ago, and an agent restored from the last run in error: the batch

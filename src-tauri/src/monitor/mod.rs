@@ -1,3 +1,4 @@
+pub mod log_path;
 pub mod pipe_server;
 pub mod pipeline;
 pub mod process;

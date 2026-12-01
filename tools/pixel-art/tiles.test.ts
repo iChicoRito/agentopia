@@ -1,10 +1,80 @@
 import { describe, expect, it } from "vitest";
+import { characterGrid, characterMeta, CFRAME, type Facing } from "./characters.ts";
+import { CODEX } from "./character-codex.ts";
 import { HALF_THEMES } from "./furniture.ts";
-import { C, PALETTE } from "./palette.ts";
+import { Grid } from "./grid.ts";
+import { TILE, toScreen, type Origin } from "./iso.ts";
+import { FRAME, mascotGrid } from "./mascot.ts";
+import { AGENT_RAMPS, C, PALETTE } from "./palette.ts";
+import { LEG_ROWS, referenceRobotFrame } from "./reference-robots.ts";
+import { SEAT_Z, stage } from "./stage.ts";
 import { DESK_TILES, officeTiles, PROMPT05_PROPS } from "./tiles.ts";
 
 describe("office tiles", () => {
   const tiles = officeTiles();
+
+  const SEATED_AGENTS = ["claude", "codex", "orange"] as const;
+  type SeatedAgent = (typeof SEATED_AGENTS)[number];
+  type SeatResult = { top1: number; top2: number; head4: number; bodyCovered: number; covered: number };
+
+  const mirrorGrid = (g: Grid) => {
+    const m = new Grid(g.width, g.height);
+    m.blit(g, 0, 0, true);
+    return m;
+  };
+
+  // The sprite stage() seats on a chair, with stage()'s pivot and leg rows.
+  const seatedSprite = (who: SeatedAgent, facing: Facing) => {
+    if (who === "claude") {
+      const back = facing === "nw" || facing === "ne";
+      const g = mascotGrid(AGENT_RAMPS[0], back ? { eyes: "none", prop: undefined } : {});
+      const east = facing === "se" || facing === "ne";
+      return { sprite: east ? mirrorGrid(g) : g, pivot: { x: east ? FRAME.w - 1 - FRAME.ax : FRAME.ax, y: FRAME.ay }, legRows: 2 };
+    }
+    if (who === "codex") return { sprite: characterGrid(CODEX, facing), pivot: { x: CFRAME.ax, y: CFRAME.ay }, legRows: characterMeta(CODEX).legRows };
+    return { sprite: referenceRobotFrame("orange", facing), pivot: { x: CFRAME.ax, y: CFRAME.ay }, legRows: LEG_ROWS };
+  };
+
+  // How much of a seated agent a seat's front tile covers, at stage()'s 1x1 placement (ox = H*16+8 = 24, oy = 64).
+  const seatCoverage = (seat: (typeof tiles)[number], who: SeatedAgent): SeatResult => {
+    const facing = String(seat.props!.facing) as Facing;
+    const front = typeof seat.props!.front === "string" ? tiles.find((t) => t.name === seat.props!.front) : undefined;
+    const fx = 24 - Number(seat.props!.ax);
+    const fy = 64 + 16 - Number(seat.props!.ay);
+    const { sprite, pivot, legRows } = seatedSprite(who, facing);
+    const sx = 24 - pivot.x;
+    const sy = 64 + 8 - pivot.y - (SEAT_Z - legRows);
+    const rows = new Map<number, { total: number; covered: number }>();
+    for (let y = 0; y < sprite.height; y++)
+      for (let x = 0; x < sprite.width; x++) {
+        if (sprite.get(x, y) === -1) continue;
+        const r = rows.get(y) ?? { total: 0, covered: 0 };
+        r.total++;
+        if (front && front.grid.get(sx + x - fx, sy + y - fy) !== -1) r.covered++;
+        rows.set(y, r);
+      }
+    const ys = [...rows.keys()].sort((a, b) => a - b);
+    const head = new Set(ys.slice(0, 4));
+    let bodyCovered = 0;
+    for (const [y, r] of rows) if (!head.has(y)) bodyCovered += r.covered;
+    const visible = (rs: number[]) => {
+      let total = 0;
+      let covered = 0;
+      for (const y of rs) {
+        const r = rows.get(y)!;
+        total += r.total;
+        covered += r.covered;
+      }
+      return total ? (total - covered) / total : 1;
+    };
+    return {
+      top1: visible(ys.slice(0, 1)),
+      top2: visible(ys.slice(0, 2)),
+      head4: visible(ys.slice(0, 4)),
+      bodyCovered,
+      covered: ys.reduce((n, y) => n + rows.get(y)!.covered, 0),
+    };
+  };
 
   it("every tile is on palette and has a footprint", () => {
     for (const t of tiles) {
@@ -33,8 +103,13 @@ describe("office tiles", () => {
       facings.add(String(facing));
       assets.set(String(asset), facings);
     }
-    // Half wall end pieces exist only on the sw and se edges, where resolve.ts uses them.
-    for (const [asset, facings] of assets) expect([...facings].sort(), asset).toEqual(/_end_[ncj][nvs]$/.test(asset) ? ["se", "sw"] : ["ne", "nw", "se", "sw"]);
+    // Half wall end pieces exist only on the sw and se edges, where resolve.ts uses them. Every corner joint mask
+    // (joinx, joiny, joinxy) exists for every facing, because a corner can join any arm in any direction.
+    const only = (asset: string): string[] | null => {
+      if (/_end_[ncj][nvs]$/.test(asset)) return ["se", "sw"];
+      return null;
+    };
+    for (const [asset, facings] of assets) expect([...facings].sort(), asset).toEqual(only(asset) ?? ["ne", "nw", "se", "sw"]);
   });
 
   it("rotates footprints and shows the back of a TV in NE and NW", () => {
@@ -126,9 +201,112 @@ describe("office tiles", () => {
       expect(opaque, f).toBeGreaterThan(0);
     }
     for (const f of ["sw", "se"] as const) expect(byName.get(`chair_${f}`)?.props?.front, f).toBeUndefined();
-    // Appended last: every earlier gid keeps its position for saved offices.
-    expect(tiles.slice(-2).map((t) => t.name)).toEqual(["chair_ne_front", "chair_nw_front"]);
+    // Appended after the chair fronts: every earlier gid keeps its position for saved offices. The wall joint variants
+    // of prompt-16 follow-up 2 are the newest tiles, so they sit at the end.
+    for (const t of tiles.slice(-4)) expect(t.name).toMatch(/^half_wall_corner_.*_join[xy]+_(sw|se|ne|nw)$/);
+    expect(tiles.map((t) => t.name)).toEqual(expect.arrayContaining(["chair_ne_front", "chair_nw_front", "mesh_office_chair_sw_front", "mesh_office_chair_se_front"]));
   });
+
+  it("copy-style seat fronts are exact pixel subsets of their base, anchor-aligned", () => {
+    const fronts = tiles.filter((t) => t.props?.layer === "front" && typeof t.props?.seatOwner === "string");
+    expect(fronts.length).toBeGreaterThan(0);
+    for (const front of fronts) {
+      const base = tiles.find((t) => t.props?.front === front.name);
+      expect(base, front.name).toBeDefined();
+      const [fax, fay] = [Number(front.props!.ax), Number(front.props!.ay)];
+      const [bax, bay] = [Number(base!.props!.ax), Number(base!.props!.ay)];
+      let opaque = 0;
+      for (let j = 0; j < front.grid.height; j++)
+        for (let i = 0; i < front.grid.width; i++) {
+          const c = front.grid.get(i, j);
+          if (c === -1) continue;
+          opaque++;
+          expect(base!.grid.get(i - fax + bax, j - fay + bay), `${front.name} pixel ${i},${j}`).toBe(c);
+        }
+      expect(opaque, front.name).toBeGreaterThan(0);
+    }
+  });
+
+  it("the high-back chair's ne/nw fronts cover the whole backrest", () => {
+    const SCRATCH = 192;
+    for (const facing of ["ne", "nw"] as const) {
+      const base = tiles.find((t) => t.name === `chair_${facing}`)!;
+      const front = tiles.find((t) => t.name === `chair_${facing}_front`)!;
+      const ax = Number(base.props!.ax);
+      const ay = Number(base.props!.ay);
+      // The same scratch origin, crop offset and backrest box chairFrontTile uses.
+      const o: Origin = { ox: SCRATCH / 2, oy: SCRATCH * 0.75 - TILE };
+      const x0 = SCRATCH / 2 - ax;
+      const y0 = SCRATCH * 0.75 - ay;
+      const b = facing === "ne" ? { x: 4, y: 11, w: 8, d: 2 } : { x: 11, y: 4, w: 2, d: 8 };
+      const z = [7, 16] as const;
+      const at = (x: number, y: number, h: number): [number, number] => {
+        const [sx, sy] = toScreen(o, x, y, h);
+        return [sx - x0, sy - y0];
+      };
+      const mask = new Grid(base.grid.width, base.grid.height);
+      mask.poly([at(b.x, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x, b.y + b.d, z[1])], 1);
+      mask.poly([at(b.x + b.w, b.y, z[0]), at(b.x + b.w, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x + b.w, b.y, z[1])], 1);
+      mask.poly([at(b.x, b.y, z[1]), at(b.x + b.w, b.y, z[1]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x, b.y + b.d, z[1])], 1);
+      let marked = 0;
+      for (let j = 0; j < mask.height; j++)
+        for (let i = 0; i < mask.width; i++) {
+          if (mask.get(i, j) === -1) continue;
+          marked++;
+          expect(base.grid.get(i, j), `${facing} base pixel ${i},${j}`).not.toBe(-1);
+          expect(front.grid.get(i, j), `${facing} front pixel ${i},${j}`).toBe(base.grid.get(i, j));
+        }
+      expect(marked, facing).toBeGreaterThan(0);
+    }
+  });
+
+  it("split seat fronts add geometry the base omits (or differ from it)", () => {
+    const split = tiles.filter((t) => t.props?.layer === "front" && t.props.seatOwner === undefined && /^(task_chair_|sofa_|armchair_)/.test(t.name));
+    expect(split.length).toBeGreaterThan(0);
+    for (const front of split) {
+      const base = tiles.find((t) => t.props?.front === front.name)!;
+      expect(base, front.name).toBeDefined();
+      const [fax, fay] = [Number(front.props!.ax), Number(front.props!.ay)];
+      const [bax, bay] = [Number(base.props!.ax), Number(base.props!.ay)];
+      let opaque = 0;
+      let differs = 0;
+      let outside = 0;
+      for (let j = 0; j < front.grid.height; j++)
+        for (let i = 0; i < front.grid.width; i++) {
+          const c = front.grid.get(i, j);
+          if (c === -1) continue;
+          opaque++;
+          const bc = base.grid.get(i - fax + bax, j - fay + bay);
+          if (bc !== c) differs++;
+          if (bc === -1) outside++;
+        }
+      expect(opaque, front.name).toBeGreaterThan(0);
+      // Not an exact subset: the front shows geometry (or an edge) the base does not.
+      expect(differs, front.name).toBeGreaterThan(0);
+      if (front.name === "armchair_ne_front" || front.name === "armchair_nw_front") expect(outside, front.name).toBeGreaterThan(0);
+      if (front.name === "armchair_sw_front" || front.name === "armchair_se_front") expect(differs, front.name).toBeGreaterThan(0);
+    }
+  });
+
+  it("every seated agent keeps its head above the seat front, at stage()'s placement", () => {
+    const floorGid = tiles.findIndex((t) => t.name === "floor_wood") + 1;
+    const capped = /^(wingback_chair|swivel_pod_chair|banquette_seat)_(ne|nw)$/;
+    for (const seat of tiles.filter((t) => t.props?.seat === true)) {
+      const facing = String(seat.props!.facing) as Facing;
+      const map = { width: 1, height: 1, floor: [floorGid], walls: [0], furniture: [{ gid: tiles.indexOf(seat) + 1, tx: 0, ty: 0, w: 1, h: 1 }] };
+      const results = SEATED_AGENTS.map((who) => {
+        stage(tiles, map, [{ who: who === "codex" ? CODEX : who, x: 0.5, y: 0.5, facing }]);
+        return seatCoverage(seat, who);
+      });
+      // The topmost opaque row always shows at least one visible pixel.
+      for (const r of results) expect(r.top1, `${seat.name} top row visible`).toBeGreaterThan(0);
+      // Each ne/nw seat front covers some of the sitter's body for at least one agent.
+      if (typeof seat.props!.front === "string" && (facing === "ne" || facing === "nw"))
+        expect(Math.max(...results.map((r) => r.bodyCovered)), `${seat.name} front over body`).toBeGreaterThan(0);
+      // The three capped designs leave at least half of the whole top row visible in NE and NW.
+      if (capped.test(seat.name)) for (const r of results) expect(r.top1, `${seat.name} top row half visible`).toBeGreaterThanOrEqual(0.5);
+    }
+  }, 30_000);
 
   it("appends the prompt-05 tiles after every earlier gid (gid 249 onwards)", () => {
     // Saved layouts store tiles by position: the 248 tiles before this group keep their gids.

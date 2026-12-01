@@ -7,8 +7,9 @@ import { REFERENCE_ROBOT_ART } from "./reference-robot-art.ts";
 
 const FACINGS = ["s", "se", "e", "ne", "n", "nw", "w", "sw"] as const;
 type Facing = typeof FACINGS[number];
-const LEG_ROWS = 2;
+export const LEG_ROWS = 2;
 type View = { grid: Grid; feet: [number, number] };
+export type RobotName = keyof typeof REFERENCE_ROBOT_ART;
 
 function poseRobot({ grid: base, feet }: View, facing: Facing, pose: Pose): Grid {
   const g = new Grid(CFRAME.w, CFRAME.h);
@@ -33,23 +34,34 @@ function poseRobot({ grid: base, feet }: View, facing: Facing, pose: Pose): Grid
   return g;
 }
 
+function viewsOf(name: RobotName): View[] {
+  const art = REFERENCE_ROBOT_ART[name];
+  if (art.views.length !== FACINGS.length) throw new Error(`Expected eight views for ${name}`);
+  const colors = art.colors.map((color) => PALETTE.indexOf(color));
+  return art.views.map((rows): View => {
+    const grid = new Grid(CFRAME.w, CFRAME.h);
+    const feet: [number, number] = [-1, -1];
+    rows.forEach((row, y) => Array.from(row).forEach((pixel, x) => {
+      if (pixel === ".") return;
+      const color = colors[parseInt(pixel, 16)];
+      const rowY = CFRAME.ay - rows.length + y;
+      grid.set(x, rowY, color);
+      feet[x <= CFRAME.ax ? 0 : 1] = rowY;
+    }));
+    return { grid, feet };
+  });
+}
+
+/** One static frame in one of the four app facings, for previews that draw a single pose (tools/pixel-art/stage.ts). */
+export function referenceRobotFrame(name: RobotName, facing: "sw" | "se" | "ne" | "nw", pose: Pose = {}): Grid {
+  const views = viewsOf(name);
+  return poseRobot(views[FACINGS.indexOf(facing)], facing, pose);
+}
+
 /** Export the reference designs with the same metadata and animation timings as the other mascots. */
 export function referenceRobotSheets() {
   return Object.entries(REFERENCE_ROBOT_ART).map(([name, art]) => {
-    if (art.views.length !== FACINGS.length) throw new Error(`Expected eight views for ${name}`);
-    const colors = art.colors.map((color) => PALETTE.indexOf(color));
-    const views = art.views.map((rows): View => {
-      const grid = new Grid(CFRAME.w, CFRAME.h);
-      const feet: [number, number] = [-1, -1];
-      rows.forEach((row, y) => Array.from(row).forEach((pixel, x) => {
-        if (pixel === ".") return;
-        const color = colors[parseInt(pixel, 16)];
-        const rowY = CFRAME.ay - rows.length + y;
-        grid.set(x, rowY, color);
-        feet[x <= CFRAME.ax ? 0 : 1] = rowY;
-      }));
-      return { grid, feet };
-    });
+    const views = viewsOf(name as RobotName);
     const frames: { name: string; grid: Grid; ms: number }[] = [];
     const tags: Tag[] = [];
     for (const anim of ANIMS) {

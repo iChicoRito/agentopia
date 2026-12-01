@@ -24,5 +24,6 @@ Events older than the retention period (Settings: 7, 30 or 90 days, default 30; 
 ## Rules
 
 - Never edit a migration that already ran. Add a new entry to `MIGRATIONS`.
-- Store metadata only: tool names, file paths, commands shortened and redacted by `events/redact.rs`. Prompt text, file contents and tool output are never stored.
+- Store metadata only: tool names, file paths, commands shortened and redacted by `events/redact.rs`. Redaction masks Authorization headers (Bearer, Basic, Digest), bare Bearer tokens, JWTs, OpenAI/Anthropic, Stripe, GitHub, GitLab, Slack, Google and AWS key prefixes, PEM private keys, passwords in URLs, and password, token, secret or `api_key` values (also in JSON), then cuts the text to 160 characters. Prompt text, file contents and tool output are never stored.
+- Harness titles are masked for secrets where they enter the state machine (`redact::secrets`, on create, rename and restore), so a secret in a chat title is not stored; an ordinary title stays exactly as it was.
 - Rows that no longer parse are skipped with a warning, so one bad row cannot break startup.

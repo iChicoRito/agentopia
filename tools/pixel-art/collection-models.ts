@@ -44,8 +44,8 @@ export const seats = {
   mesh_office_chair: [
     ...post(8),
     cushion("chair"),
-    box(2, 2, 8, 1, 2, 13, "device", true),
-    box(13, 2, 8, 1, 2, 13, "device", true),
+    arm("left", box(2, 2, 8, 1, 2, 13, "device", true)),
+    arm("right", box(13, 2, 8, 1, 2, 13, "device", true)),
     ...[11, 14, 17, 20].map((z) => box(3, 2, z, 10, 2, 1, "chair", true)),
   ],
   kneeling_chair: [
@@ -117,6 +117,9 @@ for (const id of Object.keys(seats) as (keyof typeof seats)[]) {
   const height = (z: number) => (z <= top ? (z * 7) / top : z - top + 7);
   seats[id] = seats[id].map((part) => ({ ...part, z: height(part.z), h: height(part.z + part.h) - height(part.z) }));
 }
+// Keep the tall wingback's backrest out of a seated sitter's face (see tools/pixel-art/tiles.test.ts).
+const capBacks = (parts: Part[], cap: number) => parts.map((p) => (p.back ? { ...p, h: Math.max(0, Math.min(p.z + p.h, cap) - p.z) } : p));
+seats.wingback_chair = capBacks(seats.wingback_chair, 18);
 
 export const furniture = {
   standing_desk: [

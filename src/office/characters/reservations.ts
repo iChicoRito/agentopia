@@ -55,8 +55,25 @@ export class Reservations {
     }
     const free = points.find((p) => !this.taken(p.tx, p.ty));
     if (free) return { tx: free.tx, ty: free.ty, anim: free.anim, facing: free.facing, overflow: false, role: free.role };
-    // A crowded area still works: the nearest free tile, else sharing the first point.
-    return this.overflow(area, points[0], role) ?? { tx: points[0].tx, ty: points[0].ty, anim: points[0].anim, facing: points[0].facing, overflow: true, role: points[0].role };
+    // A crowded area still works: the nearest free tile of the area, else the nearest free standing tile anywhere.
+    return this.overflow(area, points[0], role) ?? this.stand(area, points[0], role);
+  }
+
+  /** The free non-seat tile of the whole map nearest to the area's centre; null when there is none. */
+  private stand(area: AreaId, first: { anim: string }, role: SpotRole | undefined): Spot | null {
+    const r = this.map.areas.get(area);
+    if (!r) return null;
+    const cx = r.tx + r.w / 2;
+    const cy = r.ty + r.h / 2;
+    let best: Spot | null = null;
+    let bestD = Infinity;
+    for (let y = 0; y < this.map.height; y++)
+      for (let x = 0; x < this.map.width; x++) {
+        if (this.map.isBlocked(x, y) || this.taken(x, y) || this.map.isSeat(x, y)) continue;
+        const d = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2;
+        if (d < bestD) [best, bestD] = [{ tx: x, ty: y, anim: first.anim, facing: "sw", overflow: true, role }, d];
+      }
+    return best;
   }
 
   /** The free tile of the area nearest to its centre; seats only for a reading role (a seat must be sat on, never stood next to). */
@@ -72,8 +89,10 @@ export class Reservations {
       for (let x = r.tx; x < r.tx + r.w; x++) {
         if (this.map.isBlocked(x, y) || this.taken(x, y) || isPoint(x, y)) continue;
         if (role === "read" ? !this.map.isSeat(x, y) : this.map.isSeat(x, y)) continue;
+        const seat = role === "read" ? this.map.seatAt(x, y) : undefined;
+        const seatFacing = seat ? this.map.tiles.get(seat.gid)?.facing : null;
         const d = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2;
-        if (d < bestD) [best, bestD] = [{ tx: x, ty: y, anim: first.anim, facing: "sw", overflow: true, role }, d];
+        if (d < bestD) [best, bestD] = [{ tx: x, ty: y, anim: first.anim, facing: role === "read" ? (seatFacing ?? "sw") : "sw", overflow: true, role }, d];
       }
     return best ?? null;
   }

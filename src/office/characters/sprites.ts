@@ -91,8 +91,23 @@ function sheet(source: HTMLCanvasElement | HTMLImageElement, json: SheetJson, me
   return { anims: cut(source, json), pivot: json.meta.pivot!, frame: { w: any.w, h: any.h }, legRows: meta.legRows ?? 0, hover: meta.hover ?? 0, top: meta.top ?? any.h };
 }
 
+/**
+ * One set of sheets for the whole app run. The live office and a replay's office are mounted together and draw the
+ * same characters, so the images are decoded and Claude's sheet recoloured 16 times once, and both renderers share the
+ * textures. A scene destroys its sprites, not their textures (Pixi's default), so the shared set stays valid.
+ */
+let spriteSet: Promise<SpriteSet> | null = null;
+
 /** Loads every character sheet (Claude once per agent colour, for the rings), the indicators and bubbles, and the desk screens. */
-export async function loadSprites(): Promise<SpriteSet> {
+export function loadSprites(): Promise<SpriteSet> {
+  spriteSet ??= loadAllSprites().catch((e) => {
+    spriteSet = null; // a failed load may be retried by the next office
+    throw e;
+  });
+  return spriteSet;
+}
+
+async function loadAllSprites(): Promise<SpriteSet> {
   const [mascotImg, codexImg, deepseekImg, geminiImg, robotImg, indicatorImg, screensImg] = await Promise.all(
     [mascotUrl, codexUrl, deepseekUrl, geminiUrl, robotUrl, indicatorUrl, screensUrl].map(loadImage),
   );

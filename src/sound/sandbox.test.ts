@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import hushSound from "../assets/sounds/ui/hush.wav";
 import { play } from "./play";
 import { oneOf, playSandbox, sandboxSound, SANDBOX_ACTIONS, SANDBOX_SOUNDS, type SoundFile } from "./sandbox";
+import { UI_VOLUME } from "./ui";
 
 vi.mock("./play");
 
@@ -9,8 +11,14 @@ const files = import.meta.glob<string>("../assets/sounds/sandbox/*", {
   import: "default",
   query: "?url",
 });
+const uiFiles = import.meta.glob<string>("../assets/sounds/ui/*", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
 
 const urls = new Set(Object.values(files));
+const uiUrls = new Set(Object.values(uiFiles));
 const variants = (src: SoundFile | undefined): readonly string[] => (src === undefined ? [] : typeof src === "string" ? [src] : src);
 
 describe("SANDBOX_SOUNDS", () => {
@@ -24,13 +32,16 @@ describe("SANDBOX_SOUNDS", () => {
     }
   });
 
-  it("maps every builder action variant to a SoundCN file under src/assets/sounds/sandbox", () => {
+  it("maps every builder action variant to a file under the sandbox folder, except the Nexus cancel sound", () => {
     for (const [event, src] of Object.entries(SANDBOX_ACTIONS)) {
+      if (event === "cancel") continue;
       for (const file of variants(src)) expect(urls.has(file), `${event} -> ${file}`).toBe(true);
     }
+    expect(SANDBOX_ACTIONS.cancel).toBe(hushSound);
+    expect(uiUrls.has(hushSound)).toBe(true);
   });
 
-  it("uses every file in the folder, so no Nexus UI file can hide among them", () => {
+  it("uses every file in the folder", () => {
     const used = new Set([...Object.values(SANDBOX_SOUNDS), ...Object.values(SANDBOX_ACTIONS)].flatMap(variants));
     for (const url of urls) expect(used.has(url), url).toBe(true);
   });
@@ -57,6 +68,13 @@ describe("playSandbox", () => {
     const [src, volume] = vi.mocked(play).mock.calls[0];
     expect(variants(SANDBOX_ACTIONS.place)).toContain(src);
     expect(volume).toBe(0.4);
+  });
+
+  it("plays the Nexus cancel sound at the general-UI volume", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(2_000_000);
+    playSandbox("cancel");
+    expect(play).toHaveBeenCalledWith(hushSound, UI_VOLUME);
   });
 
   it("a random pick returns one of the listed variants", () => {

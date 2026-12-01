@@ -83,6 +83,8 @@ pub fn read_office(dir: &Path, name: &str) -> anyhow::Result<String> {
 /// the message names their screen.
 fn read_named(dir: &Path, name: &str, article_noun: &str, noun: &str) -> anyhow::Result<String> {
     anyhow::ensure!(valid_name(name), "not {article_noun} name: {name:?}");
+    // Windows opens the device instead of a file for these, so there is no file to read.
+    anyhow::ensure!(!is_device_name(name), "\"{name}\" is a name Windows keeps for devices");
     let path = dir.join(format!("{name}.tmj"));
     let size = std::fs::metadata(&path)?.len();
     anyhow::ensure!(size <= MAX_LAYOUT_BYTES, "{noun} {name} is over 2 MiB");
@@ -112,6 +114,8 @@ pub fn write(dir: &Path, name: &str, text: &str) -> anyhow::Result<()> {
 /// Deletes one saved office (`<name>.tmj`). A valid name never leaves the folder, so only that file can go.
 pub fn delete(dir: &Path, name: &str) -> anyhow::Result<()> {
     anyhow::ensure!(valid_name(name), "not an office name: {name:?}");
+    // Windows would target the device, not a file.
+    anyhow::ensure!(!is_device_name(name), "\"{name}\" is a name Windows keeps for devices");
     let file = dir.join(format!("{name}.tmj"));
     std::fs::remove_file(&file).with_context(|| format!("cannot delete {}", file.display()))
 }
@@ -187,6 +191,26 @@ mod tests {
         assert!(!absent.is_empty(), "a missing office still reports why");
         // The layouts path is unchanged.
         assert!(read(dir.path(), r"..\x").unwrap_err().to_string().contains("not a layout name"));
+    }
+
+    #[test]
+    fn read_and_delete_refuse_windows_device_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let offices = dir.path().join("offices");
+        std::fs::create_dir(&offices).unwrap();
+        for bad in ["con", "Nul", "com1", "LPT9"] {
+            let err = read(&offices, bad).unwrap_err().to_string();
+            assert!(err.contains("Windows keeps for devices"), "{bad:?}: {err}");
+            let err = read_office(&offices, bad).unwrap_err().to_string();
+            assert!(err.contains("Windows keeps for devices"), "{bad:?}: {err}");
+            let err = delete(&offices, bad).unwrap_err().to_string();
+            assert!(err.contains("Windows keeps for devices"), "{bad:?}: {err}");
+        }
+        // a name that merely starts with a device name is ordinary
+        std::fs::write(offices.join("console.tmj"), "{}").unwrap();
+        assert_eq!(read(&offices, "console").unwrap(), "{}");
+        delete(&offices, "console").unwrap();
+        assert!(!offices.join("console.tmj").exists());
     }
 
     #[test]

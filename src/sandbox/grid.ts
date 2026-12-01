@@ -54,19 +54,28 @@ export function cellsOnLine(from: { tx: number; ty: number }, to: { tx: number; 
   }
 }
 
-/** Lower rank wins a shared cell: an object stands in front of a wall sign, which hangs over a mat. */
-const RANK: Record<AssetLayer, number> = { object: 0, wall: 1, ground: 2 };
+/**
+ * The class a placed asset collides in. Physical wall pieces (every asset in the Walls tab) stand on a tile's edge,
+ * so they collide only with other wall pieces: furniture may share their tile and stand flush against them (prompt-16).
+ * Signs keep their own layer, and ground pieces collide with nothing.
+ */
+type CollisionLayer = AssetLayer | "wallPiece";
 
-/** A placed asset's layer; an unknown id counts as an object, so nothing gets placed into a cell it occupies. */
-function layerOf(id: string): AssetLayer {
-  return assetById(id)?.layer ?? "object";
+function collisionOf(id: string): CollisionLayer {
+  const def = assetById(id);
+  if (def?.layer === "object" && def.category === "walls") return "wallPiece";
+  return def?.layer ?? "object";
 }
 
+/** Lower rank wins a shared cell: furniture stands in front of a wall piece, a sign hangs over either, and a mat goes under all. */
+const RANK: Record<CollisionLayer, number> = { object: 0, wall: 1, wallPiece: 2, ground: 3 };
+
 /**
- * One cell per layer, so a mat under a desk and a sign beside a bookshelf are all visible to `check`.
- * `top` keeps only the highest-ranked asset, which is what `assetAt` picks.
+ * One cell per collision class, so a mat under a desk, a sign beside a shelf and furniture in front of a wall piece are
+ * all visible to `check`. `top` keeps only the highest-ranked asset, which is what `assetAt` picks (furniture first, so
+ * the piece in front of a wall stays clickable).
  */
-type Occupancy = { top: Map<string, PlacedAsset>; byLayer: Record<AssetLayer, Map<string, PlacedAsset>> };
+type Occupancy = { top: Map<string, PlacedAsset>; byLayer: Record<CollisionLayer, Map<string, PlacedAsset>> };
 
 /** Cached per assets array: the store hands back a new array on every change instead of mutating one. */
 const cache = new WeakMap<PlacedAsset[], Occupancy>();
@@ -75,19 +84,25 @@ function occupancyOf(office: SandboxOffice): Occupancy {
   const cached = cache.get(office.assets);
   if (cached) return cached;
   const top = new Map<string, PlacedAsset>();
-  const byLayer: Record<AssetLayer, Map<string, PlacedAsset>> = { object: new Map(), wall: new Map(), ground: new Map() };
+  const byLayer: Record<CollisionLayer, Map<string, PlacedAsset>> = {
+    object: new Map(),
+    wall: new Map(),
+    wallPiece: new Map(),
+    ground: new Map(),
+  };
   for (const placed of office.assets) {
     const view = assetById(placed.asset)?.views[placed.facing];
     const w = view?.w ?? 1;
     const h = view?.h ?? 1;
-    const layer = layerOf(placed.asset);
+    const layer = collisionOf(placed.asset);
     for (let ty = placed.ty; ty < placed.ty + h; ty++) {
       for (let tx = placed.tx; tx < placed.tx + w; tx++) {
         const key = `${tx},${ty}`;
-        // One asset per cell per layer: the first one keeps it, as My Office never writes a second.
+        // One asset per cell per collision class: the first one keeps it. A wall piece has its own class, so it never
+        // takes the cell from furniture (or the other way round).
         if (!byLayer[layer].has(key)) byLayer[layer].set(key, placed);
         const there = top.get(key);
-        if (there === undefined || RANK[layerOf(there.asset)] > RANK[layer]) top.set(key, placed);
+        if (there === undefined || RANK[collisionOf(there.asset)] > RANK[layer]) top.set(key, placed);
       }
     }
   }
@@ -96,7 +111,7 @@ function occupancyOf(office: SandboxOffice): Occupancy {
   return occupancy;
 }
 
-/** The asset whose footprint covers a cell, preferring object, then wall, then ground. */
+/** The asset whose footprint covers a cell: furniture first, then a wall piece or sign, then the ground. */
 export function assetAt(office: SandboxOffice, tx: number, ty: number): PlacedAsset | undefined {
   return occupancyOf(office).top.get(`${tx},${ty}`);
 }
@@ -178,8 +193,9 @@ export function check(office: SandboxOffice, asset: string, facing: Facing, tx: 
   }
   if (outside) return { ok: false, reason: "Outside the office", cells: inside };
 
-  // Same layer only: a mat may sit under a desk, and a sign beside a bookshelf.
-  const taken = occupancyOf(office).byLayer[def.layer];
+  // Same collision class only: a mat sits under a desk, a sign beside a bookshelf, and furniture in front of a
+  // physical wall piece (the wall stands on the tile's edge, so its tile is not taken from the furniture).
+  const taken = occupancyOf(office).byLayer[collisionOf(asset)];
   for (const [x, y] of inside) {
     const there = taken.get(`${x},${y}`);
     if (!there || there.uid === ignoreUid) continue;

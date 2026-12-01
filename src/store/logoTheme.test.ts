@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { LOGO_THEMES } from "../ui/logo/AgentopiaLogo";
-import { createLogoThemeStore, LOGO_THEME_KEY } from "./logoTheme";
+import { createLogoThemeStore, LOGO_THEME_APP_KEY, LOGO_THEME_KEY } from "./logoTheme";
 
 const DEFAULT = LOGO_THEMES[0].id;
 let stored: Map<string, string>;
@@ -53,7 +53,36 @@ describe("logo theme store", () => {
     });
     const store = createLogoThemeStore();
     expect(store.getState().theme).toBe(DEFAULT);
+    expect(store.getState().applyToApp).toBe(true);
     store.getState().setTheme(LOGO_THEMES[1].id);
+    store.getState().setApplyToApp(false);
     expect(store.getState().theme).toBe(LOGO_THEMES[1].id);
+    expect(store.getState().applyToApp).toBe(false);
+  });
+});
+
+describe("logo theme app colors store", () => {
+  test("defaults to following the logo theme", () => {
+    expect(createLogoThemeStore().getState().applyToApp).toBe(true);
+  });
+
+  test("setApplyToApp saves the choice", () => {
+    const store = createLogoThemeStore();
+    store.getState().setApplyToApp(false);
+    expect(store.getState().applyToApp).toBe(false);
+    expect(stored.get(LOGO_THEME_APP_KEY)).toBe("false");
+    store.getState().setApplyToApp(true);
+    expect(stored.get(LOGO_THEME_APP_KEY)).toBe("true");
+  });
+
+  test("a saved off choice is restored", () => {
+    stored.set(LOGO_THEME_APP_KEY, "false");
+    expect(createLogoThemeStore().getState().applyToApp).toBe(false);
+  });
+
+  test("missing or unknown values mean on", () => {
+    expect(createLogoThemeStore().getState().applyToApp).toBe(true);
+    stored.set(LOGO_THEME_APP_KEY, "maybe");
+    expect(createLogoThemeStore().getState().applyToApp).toBe(true);
   });
 });

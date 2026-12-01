@@ -395,7 +395,7 @@ export const TILE_VIEWS: readonly { gid: number; asset: string; facing: Facing }
   const asset = TILE_ASSET.get(gid);
   const facing = TILE_FACE.get(gid);
   if (asset === undefined || facing === undefined) return [];
-  if (asset.endsWith("_join") || asset.endsWith("_open")) return [];
+  if (/_(join[a-z]*|open)$/.test(asset)) return [];
   if (asset === "sofa_far" || asset === "sofa_near") return [];
   // A theme piece is a wall tile, not an asset view.
   if (WALL_PIECE.has(gid)) return [];
@@ -411,11 +411,26 @@ export const SOFA_HALVES: readonly { gid: number; asset: string; facing: Facing 
   return [{ gid, asset, facing }];
 });
 
-// ---- derived tiles: the `_join` and `_open` twins
+// ---- derived tiles: the `_join` twins, their forward/both variants, the corner variants and the `_open` twin
 
-/** The `_join` twin of a half wall or the low front wall, if the tileset has one. */
+/** The `_join` twin of a half wall or the low front wall, if the tileset has one: its back end joins. */
 export function joinGid(asset: string, facing: Facing): number | undefined {
   return VIEW_GID.get(key(`${asset}_join`, facing));
+}
+
+/** The twin whose front end joins the piece ahead, for a wall that continues forward (prompt-16 follow-up 2). */
+export function forwardJoinGid(asset: string, facing: Facing): number | undefined {
+  return VIEW_GID.get(key(`${asset}_joinf`, facing));
+}
+
+/** The twin whose two ends both join, for a wall between two pieces. */
+export function bothJoinGid(asset: string, facing: Facing): number | undefined {
+  return VIEW_GID.get(key(`${asset}_joinb`, facing));
+}
+
+/** A half-wall corner variant whose given forward arms (mask "x", "y" or "xy") ghost the wall ahead, if the tileset has one. */
+export function cornerJoinGid(asset: string, mask: string, facing: Facing): number | undefined {
+  return VIEW_GID.get(key(`${asset}_join${mask}`, facing));
 }
 
 /** A half wall's end piece for a code like "nv" (tools/pixel-art/tiles.ts halfWallEnds), if the tileset has one. */
@@ -430,13 +445,13 @@ export function openGid(asset: string, facing: Facing): number | undefined {
 
 // ---- gid → asset
 
-/** The base asset a gid belongs to: joins and opens map to their twin-less id, fronts to their seat. */
+/** The base asset a gid belongs to: join twins (and their variants) and opens map to their base id, fronts to their seat. */
 export function assetOfGid(gid: number): string | undefined {
   const front = FRONT_BY_GID.get(gid);
   if (front) return front.asset;
   const asset = TILE_ASSET.get(gid);
   if (!asset) return undefined;
-  if (asset.endsWith("_join") || asset.endsWith("_open")) return asset.replace(/_(join|open)$/, "");
+  if (/_(join[a-z]*|open)$/.test(asset)) return asset.replace(/_(join[a-z]*|open)$/, "");
   // Wall pieces are tileset tiles, not panel assets: use wallPieces() for those.
   return WALL_PIECE.has(gid) ? undefined : asset;
 }
@@ -448,7 +463,7 @@ export function faceOfGid(gid: number): { asset: string; facing: Facing } | unde
   const asset = TILE_ASSET.get(gid);
   const facing = TILE_FACE.get(gid);
   if (asset === undefined || facing === undefined) return undefined;
-  return { asset: asset.replace(/_(join|open|end_[ncj][nvs])$/, ""), facing };
+  return { asset: asset.replace(/_(join[a-z]*|open|end_[ncj][nvs])$/, ""), facing };
 }
 
 /** A wall piece gid → its theme and kind, for reading a saved doc. */

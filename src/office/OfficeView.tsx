@@ -3,8 +3,6 @@ import { AnimatedSprite, Application, Container, Sprite, Text, Texture, TextureS
 import { useEffect, useRef, useState } from "react";
 import ramps from "../assets/agent-ramps.json";
 import pointerCursor from "../assets/cursors/pointer.png";
-import tilesUrl from "../assets/office/tiles.png";
-import tsjRaw from "../assets/office/tiles.tsj?raw";
 import type { AgentView } from "../types/agent";
 import { Backdrop } from "./backdrop";
 import { stateLabel } from "../ui/labels";
@@ -18,7 +16,7 @@ import { depthOf, LAYER } from "./depth";
 import { DOOR_HOLD_MS, doorTiles, someoneAt } from "./doors";
 import { spreadPlates } from "./plates";
 import { tileToScreen } from "./iso";
-import { mapBounds, placeTile, sliceTiles, type Art, type Tsj } from "./tileArt";
+import { loadTileArt, mapBounds, placeTile, type Art } from "./tileArt";
 import type { Facing, OfficeMap } from "./tiled";
 import { ZoomControls } from "./ZoomControls";
 
@@ -29,6 +27,11 @@ const PLATE_CROWD = 10; // above this many mascots, plates show from zoom 4
 const SEAT_Z = 7;
 /** Floating characters (Codex, DeepSeek, Gemini) bob 1 px over this period. */
 const HOVER_MS = 1600;
+/** Walking and user camera moves draw every frame; idle breathing and ambient backdrops are just as smooth at 30. */
+const FAST_FPS = 60;
+const SLOW_FPS = 30;
+/** A camera action keeps the full rate this long after its last event. */
+const FAST_MS = 300;
 const AHEAD: Record<Facing, [number, number]> = { ne: [0, -1], sw: [0, 1], nw: [-1, 0], se: [1, 0] };
 
 type Props = { map: OfficeMap; agents: AgentView[]; selectedKey: string | null; focusSeq?: number; onSelect: (key: string) => void; onFps?: (fps: number) => void; active?: boolean };
@@ -74,6 +77,13 @@ class Scene {
   onFps: ((fps: number) => void) | undefined;
   onZoom: ((zoom: number) => void) | undefined;
   private fpsAt = 0;
+  private scaleQuery: MediaQueryList | null = null;
+  /** The office may draw (its page is shown, the window is visible); the scene still pauses itself when nothing moves. */
+  private allowed = false;
+  /** Until when a user camera action needs the full rate. */
+  private fastUntil = 0;
+  /** The window has focus: the only time a walk (and the camera following it) needs every frame. */
+  private focused = true;
   dpr = window.devicePixelRatio || 1;
 
   /** `map`: the built-in office or a checked custom layout (always drawn with the built-in tileset). */
@@ -97,31 +107,56 @@ class Scene {
     this.app.renderer.on("resize", () => {
       this.backdrop.resize(this.app.screen.width, this.app.screen.height);
       if (!this.userMoved) this.fit();
+      this.wake(); // a resized canvas is blank until it is drawn once
     });
     this.watchScale();
   }
 
-  /** Windows scaling can change while the app runs (other monitor, settings): keep art pixels whole device pixels. */
-  private watchScale(): void {
-    const mq = matchMedia(`(resolution: ${this.dpr}dppx)`);
-    const onChange = () => {
-      if (!this.app.renderer) return; // destroyed
-      this.dpr = window.devicePixelRatio || 1;
-      this.app.renderer.resolution = this.dpr;
-      for (const m of this.mascots.values()) m.plate.resolution = this.dpr;
-      this.fit();
-      this.watchScale();
-    };
-    mq.addEventListener("change", onChange, { once: true });
+  /** Whether the office may draw at all: its page is shown and the window is visible. */
+  setActive(active: boolean): void {
+    this.allowed = active;
+    if (active) this.wake();
+    else this.app.stop();
   }
 
+  /** Draw now, when the office is allowed to: a new agent, a camera move, a resize. */
+  private wake(): void {
+    if (!this.allowed || !this.app.renderer || this.app.ticker.started) return;
+    this.app.start();
+  }
+
+  /** A user camera action: full rate for a moment, so panning and zooming stay smooth. */
+  private interacted(): void {
+    this.fastUntil = performance.now() + FAST_MS;
+    this.wake();
+  }
+
+  /** Whether the window has focus: in the background the office animates at the slow rate and costs half as much. */
+  setFocused(focused: boolean): void {
+    this.focused = focused;
+    this.wake();
+  }
+
+  /** Windows scaling can change while the app runs (other monitor, settings): keep art pixels whole device pixels. */
+  private watchScale(): void {
+    // One live query at a time, and the handler is kept so `destroy` can remove it: a re-mounted office must not
+    // leave a listener (and this whole scene) behind.
+    this.scaleQuery?.removeEventListener("change", this.onScaleChange);
+    this.scaleQuery = matchMedia(`(resolution: ${this.dpr}dppx)`);
+    this.scaleQuery.addEventListener("change", this.onScaleChange, { once: true });
+  }
+
+  private readonly onScaleChange = () => {
+    if (!this.app.renderer) return; // destroyed
+    this.dpr = window.devicePixelRatio || 1;
+    this.app.renderer.resolution = this.dpr;
+    for (const m of this.mascots.values()) m.plate.resolution = this.dpr;
+    this.fit();
+    this.watchScale();
+  };
+
   private async buildMap(): Promise<void> {
-    const img = new Image();
-    img.src = tilesUrl;
-    await img.decode();
-    const base = Texture.from(img);
-    const tsj = JSON.parse(tsjRaw) as Tsj;
-    const tex = sliceTiles(tsj, base);
+    const tex = await loadTileArt();
     const byName = new Map([...this.map.tiles.entries()].map(([gid, t]) => [t.name, gid]));
     const place = placeTile.bind(null, tex);
     const ground = new Container();
@@ -168,6 +203,7 @@ class Scene {
     this.userMoved = false;
     this.follow = null;
     this.applyCamera();
+    this.interacted();
   }
 
   /** Selects an agent and follows it: the camera centres it at 2x or closer, then keeps it centred as it walks. */
@@ -175,6 +211,7 @@ class Scene {
     this.selected = key;
     this.follow = key ? { key } : null;
     this.userMoved = key !== null;
+    this.interacted();
     const m = key ? this.mascots.get(key) : undefined;
     if (!m) return; // its mascot appears on the next sync; the follow starts then
     this.cam = this.frameMascot(m, Math.max(2, this.cam.zoom));
@@ -209,6 +246,7 @@ class Scene {
     this.cam = this.follow ? zoomStep(this.cam, step, this.app.canvas.width, this.app.canvas.height) : zoomAt(this.cam, this.cam.zoom + step, cssX * this.dpr, cssY * this.dpr);
     this.userMoved = true;
     this.applyCamera();
+    this.interacted();
   }
 
   /** A sparkle burst in an Agentopia background at the pointer, in CSS px inside the canvas; nothing otherwise. */
@@ -221,6 +259,7 @@ class Scene {
     this.cam = zoomStep(this.cam, step, this.app.canvas.width, this.app.canvas.height);
     this.userMoved = true;
     this.applyCamera();
+    this.interacted();
   }
 
   /** Dragging takes the camera away from the agent: following stops until it is selected again. */
@@ -229,6 +268,7 @@ class Scene {
     this.cam = { ...this.cam, x: Math.round(this.cam.x + cssDx * this.dpr), y: Math.round(this.cam.y + cssDy * this.dpr) };
     this.userMoved = true;
     this.applyCamera();
+    this.interacted();
   }
 
   sync(agents: AgentView[]): void {
@@ -250,6 +290,8 @@ class Scene {
       m.ctrl.setView(view, now);
     }
     for (const [key, m] of this.mascots) if (!live.has(key)) m.ctrl.leave(now);
+    // New agents (and one that just left, to play its exit) need frames even if the office was idle-stopped.
+    this.wake();
   }
 
   private add(view: AgentView): Mascot {
@@ -318,6 +360,17 @@ class Scene {
     // Neighbours' name tags would overlap (a sofa, a row of desks): nudge them apart.
     const plates = [...this.mascots.values()].map((m) => m.plate).filter((t) => t.visible);
     spreadPlates(plates.map((t) => ({ x: t.x, y: t.y, w: t.width, h: t.height }))).forEach((y, i) => (plates[i].y = y));
+    // Nothing moves: an empty office with a still background stops drawing until something changes (`wake`). A door
+    // someone just went through is still open for a moment, so it keeps drawing until it has shut.
+    if (this.mascots.size === 0 && !this.backdrop.animating() && !this.doors.some((d) => d.shown)) {
+      this.app.stop();
+      return;
+    }
+    // A walk in the focused window, or a recent camera action, needs every frame; seated breathing, a backgrounded
+    // office and ambient backdrops are just as smooth at the slow rate, for half the CPU and GPU.
+    let fast = now < this.fastUntil;
+    if (!fast && this.focused) for (const m of this.mascots.values()) if (m.ctrl.moving) { fast = true; break; }
+    this.app.ticker.maxFPS = fast ? FAST_FPS : SLOW_FPS;
   }
 
   /** Opens every door someone is going through, and shuts it again a moment after they have passed. */
@@ -361,7 +414,9 @@ class Scene {
     const sheet = sheetFor(this.sprites, character, view.color);
     const p = tileToScreen(ctrl.x, ctrl.y);
     m.root.position.set(Math.round(p.x), Math.round(p.y));
-    m.root.zIndex = depthOf({ x: ctrl.x, y: ctrl.y }, LAYER.character);
+    // Seated, sort by the seat's footprint so its front part covers the mascot; otherwise by its own point.
+    const seat = ctrl.seated ? this.map.seatAt(Math.floor(ctrl.x), Math.floor(ctrl.y)) : undefined;
+    m.root.zIndex = depthOf(seat ?? { x: ctrl.x, y: ctrl.y }, LAYER.character);
     // Seated: the body rests on the cushion. Floating characters bob one pixel while they are not seated.
     const lift = ctrl.seated ? SEAT_Z - sheet.legRows : 0;
     const bob = !ctrl.seated && sheet.hover ? Math.round(Math.sin(((now + m.phase) / HOVER_MS) * Math.PI * 2)) : 0;
@@ -429,7 +484,10 @@ class Scene {
   }
 
   destroy(): void {
+    this.scaleQuery?.removeEventListener("change", this.onScaleChange);
+    this.scaleQuery = null;
     this.backdrop.destroy();
+    if (!this.app.renderer) return; // a failed start: there is no renderer to destroy
     // Not `true`: that also releases Pixi's global pools, which the other office's renderer (the live office or My
     // Office, both mounted at once) still draws with; its next frame then fails and its canvas stays blank.
     this.app.destroy({ removeView: true }, { children: true });
@@ -471,12 +529,17 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
         if (latest.current.onFps) s.onFps = (f) => latest.current.onFps?.(f);
         s.sync(latest.current.agents);
         s.select(latest.current.selectedKey);
+        s.setFocused(document.hasFocus());
         // Pixi starts its ticker on init; an office that starts inactive (window hidden, another screen) must not draw
-        if (!latest.current.active || document.hidden) s.app.stop();
+        s.setActive(latest.current.active && !document.hidden);
       })
-      .catch((err) => console.error("office view failed to start", err));
+      .catch((err) => {
+        console.error("office view failed to start", err);
+        // A start that never finished still holds a WebGL context and its canvas: free them.
+        s.destroy();
+      });
     // Pause rendering while the window is hidden.
-    const onVisibility = () => ready && (document.hidden || !latest.current.active ? s.app.stop() : s.app.start());
+    const onVisibility = () => ready && s.setActive(latest.current.active && !document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     // Pixi resizeTo follows window resizes only; panels opening or closing change the host too.
     const resize = new ResizeObserver(() => ready && el.clientWidth > 0 && s.app.resize());
@@ -502,11 +565,20 @@ export function OfficeView({ map, agents, selectedKey, focusSeq = 0, onSelect, o
 
   // Hidden behind another view: stay mounted (no texture reload, no re-entry walk) but stop rendering.
   useEffect(() => {
-    const s = scene.current;
-    if (!s) return;
-    if (active && !document.hidden) s.app.start();
-    else s.app.stop();
+    scene.current?.setActive(active && !document.hidden);
   }, [active]);
+
+  // The window's focus decides whether a walk needs every frame; in the background the office animates at the slow rate.
+  useEffect(() => {
+    const onFocus = () => scene.current?.setFocused(true);
+    const onBlur = () => scene.current?.setFocused(false);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
 
   // Wheel zooms around the cursor (mount effect); drag pans; double-click fits the whole office; + − 0 and the buttons zoom around the centre.
   const drag = useRef<{ x: number; y: number } | null>(null);

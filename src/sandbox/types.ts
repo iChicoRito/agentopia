@@ -4,7 +4,8 @@
  *
  * Modules (all in src/sandbox/ unless noted) and what they export:
  * - catalog.ts: ASSETS, FLOORS, WALL_THEMES, assetById(id), tileRect(gid) (atlas rectangle of a tile, for Thumb).
- * - resolve.ts: officeToDoc(office): OfficeDoc, and docToOffice(doc, name): { office } | { errors } (never throws).
+ * - resolve.ts: officeToDoc(office): OfficeDoc, docToOffice(doc, name): { office } | { errors } (never throws), and
+ *   the wall-joint helpers effectiveWallFacing (a half-wall corner turns to the run beside it) and wallFaceSide (depth).
  * - grid.ts: isWallCell(tx, ty), check(office, asset, facing, tx, ty, ignoreUid): Check, assetAt(office, tx, ty).
  * - store.ts: useSandbox, a zustand store of SandboxState.
  * - format.ts: FORMAT_VERSION, toTmj(doc): string, fromTmj(text): { doc } | { errors } (never throws).
@@ -68,6 +69,11 @@ export interface RoomDraft {
  * - object: on any cell, one object per cell. Back-wall cells count: the furniture stands in front of the wall.
  * - ground: mats, drawn under objects, one per cell.
  * - wall: wall signs, only on a back-wall cell of their side (facing sw on row 0, facing se on column 0), one per cell.
+ *
+ * Physical wall pieces (every Walls-tab asset: partitions, corners, doors and front walls) are layer "object" in the
+ * catalog, but they stand on a tile's edge rather than across it, so grid.ts puts them in their own collision class:
+ * furniture may share their cell and stand flush against them, while two wall pieces still never share one. The
+ * painted back wall (SandboxOffice.walls) is not a placed asset and never affects placement.
  */
 export type AssetLayer = "object" | "ground" | "wall";
 

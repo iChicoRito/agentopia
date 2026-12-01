@@ -1,4 +1,6 @@
 import { Rectangle, Sprite, Texture } from "pixi.js";
+import tilesUrl from "../assets/office/tiles.png";
+import tsjRaw from "../assets/office/tiles.tsj?raw";
 import { tileToScreen } from "./iso";
 
 export type Tsj = { tiles: { id: number; x: number; y: number; width: number; height: number;
@@ -34,4 +36,25 @@ export function placeTile(art: Map<number, Art>, gid: number, tx: number, ty: nu
   const p = tileToScreen(tx + w, ty + h);
   s.position.set(p.x - info.ax, p.y - info.ay);
   return s;
+}
+
+/** The office atlas (2048 × 1984, about 16 MB of texture), decoded and sliced once for every scene that draws it. */
+let atlas: Promise<Map<number, Art>> | null = null;
+
+/**
+ * Every tile's texture, shared by the live office and My Office's canvas: both are mounted at once, so a second copy
+ * would cost the whole atlas in memory again. Scene sprites are destroyed without their textures (Pixi keeps them
+ * unless `texture: true`), so the shared atlas stays valid for the app run.
+ */
+export function loadTileArt(): Promise<Map<number, Art>> {
+  atlas ??= (async () => {
+    const img = new Image();
+    img.src = tilesUrl;
+    await img.decode();
+    return sliceTiles(JSON.parse(tsjRaw) as Tsj, Texture.from(img));
+  })().catch((e) => {
+    atlas = null; // a failed decode may be retried by the next scene
+    throw e;
+  });
+  return atlas;
 }

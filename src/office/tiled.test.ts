@@ -56,6 +56,15 @@ describe("tile properties (prompt-02)", () => {
     expect(tile("floor")).toMatchObject({ seat: false, edges: [], front: null, layer: null, screens: null });
   });
 
+  it("reads a seat's facing from its tileset", () => {
+    const tsj = structuredClone(testTilesetJson);
+    const chair = tsj.tiles.find((t) => t.properties.some((p) => p.name === "name" && p.value === "chair")) as { properties: { name: string; value: unknown }[] };
+    chair.properties.push({ name: "facing", value: "se" });
+    const m = loadOffice(testMapJson(), tsj);
+    expect([...m.tiles.values()].find((t) => t.name === "chair")?.facing).toBe("se");
+    expect([...m.tiles.values()].find((t) => t.name === "sofa")?.facing).toBeNull();
+  });
+
   it("seats are found by tile and stay walkable; edges block one side only", () => {
     expect(map.isSeat(1, 1)).toBe(true);
     expect(map.isSeat(3, 1)).toBe(true);
