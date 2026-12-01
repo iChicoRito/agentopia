@@ -1,15 +1,15 @@
 import { IconButton } from "./IconButton";
 import { Button } from "../components/ui/button";
 import { cn } from "cn";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useUiSound } from "../sound/scope";
 import { useShown } from "../store/shown";
 import { ChevronDownIcon, EmptyIcon, FolderIcon, FolderTreeIcon } from "./icons";
 import { AgentAvatar } from "./Page";
 import { HARNESS_LABELS, agentColor } from "./palette";
 import { StateBadge } from "./StateBadge";
-import { buildTree, moveSelection, visibleKeys, type TreeNode } from "./tree";
-import { groupByWorkspace } from "./workspaces";
+import { buildTree, moveSelection, treeStructureKey, visibleKeys, type TreeNode } from "./tree";
+import { groupByWorkspace, type WorkspaceGroup } from "./workspaces";
 
 /** The tree node for an agent key, or undefined when the row is gone. */
 const findNode = (nodes: TreeNode[], key: string): TreeNode | undefined => {
@@ -34,14 +34,29 @@ export function AgentList({ open, onToggle, onPick }: { open: boolean; onToggle(
   // Parents whose sub-agents are folded away; an agent starts expanded, so a new helper is never hidden.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
   const sound = useUiSound();
-  const toggle = (key: string) =>
+  // Stable, so a memoized row is not re-rendered only because its parent rendered.
+  const toggle = useCallback((key: string) => {
     setCollapsed((old) => {
       const next = new Set(old);
       if (!next.delete(key)) next.add(key);
       return next;
     });
-  const groups = useMemo(() => (byWorkspace ? groupByWorkspace(Object.values(agents)) : null), [agents, byWorkspace]);
-  const tree = useMemo(() => (groups ? groups.flatMap((g) => g.nodes) : buildTree(Object.values(agents))), [agents, groups]);
+  }, []);
+  // The tree's shape ignores each agent's state, name and activity: a delta that only changes those must not rebuild
+  // it (the rows read the live agent from the store themselves). The list is read through a ref so the memo below
+  // runs only when the shape really changed.
+  const ordered = Object.values(agents);
+  const orderedRef = useRef(ordered);
+  orderedRef.current = ordered;
+  const structureKey = treeStructureKey(byWorkspace, ordered);
+  const { groups, tree } = useMemo((): { groups: WorkspaceGroup[] | null; tree: TreeNode[] } => {
+    // `structureKey` carries `byWorkspace`, so both are current here.
+    const list = orderedRef.current;
+    if (!byWorkspace) return { groups: null, tree: buildTree(list) };
+    const groups = groupByWorkspace(list);
+    // The root nodes, also used for the empty state and arrow-key folding.
+    return { groups, tree: groups.flatMap((g) => g.nodes) };
+  }, [structureKey, byWorkspace]);
   // A selected helper is never hidden: expanding its parents happens whenever the selection changes.
   const parents = useMemo(() => new Map(Object.values(agents).map((a) => [a.key, a.parentKey])), [agents]);
   useEffect(() => {
@@ -170,9 +185,14 @@ export function AgentList({ open, onToggle, onPick }: { open: boolean; onToggle(
 
 type RowProps = { node: TreeNode; depth: number; focusKey: string; collapsed: ReadonlySet<string>; onToggle(key: string): void };
 
-function AgentRow({ node, depth, focusKey, collapsed, onToggle }: RowProps) {
-  const a = node.agent;
-  const selected = useShown((s) => s.selected === a.key);
+/**
+ * One row. Memoized: a delta that changes one agent re-renders only its row, because the row reads its own agent
+ * from the store (the tree it came from only holds the shape) and its other props stay the same object or value.
+ */
+const AgentRow = memo(function AgentRowView({ node, depth, focusKey, collapsed, onToggle }: RowProps) {
+  const key = node.agent.key;
+  const a = useShown((s) => s.agents[key]) ?? node.agent;
+  const selected = useShown((s) => s.selected === key);
   const select = useShown((s) => s.select);
   const sound = useUiSound();
   const gone = a.state === "disconnected";
@@ -236,4 +256,4 @@ function AgentRow({ node, depth, focusKey, collapsed, onToggle }: RowProps) {
       )}
     </li>
   );
-}
+});
