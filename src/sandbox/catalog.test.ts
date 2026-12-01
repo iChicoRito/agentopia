@@ -9,9 +9,12 @@ import {
   WALL_THEMES,
   assetById,
   assetOfGid,
+  bothJoinGid,
+  cornerJoinGid,
   faceOfGid,
   floorById,
   floorGids,
+  forwardJoinGid,
   frontGid,
   gidOfView,
   joinGid,
@@ -53,6 +56,15 @@ function ledger(): Map<number, string> {
     for (const facing of FACINGS) {
       const j = joinGid(a.id, facing);
       if (j !== undefined) add(j, "join");
+      const f = forwardJoinGid(a.id, facing);
+      if (f !== undefined) add(f, "join forward");
+      const b = bothJoinGid(a.id, facing);
+      if (b !== undefined) add(b, "join both");
+      if (a.family === "half_wall_corner")
+        for (const mask of ["x", "y", "xy"]) {
+          const c = cornerJoinGid(a.id, mask, facing);
+          if (c !== undefined) add(c, "corner join");
+        }
       const o = openGid(a.id, facing);
       if (o !== undefined) add(o, "open");
     }
@@ -64,7 +76,9 @@ const countOf = (bucket: string) => [...ledger().values()].filter((b) => b === b
 describe("catalog", () => {
   it("accounts_for_every_atlas_tile_exactly_once", () => {
     const all = ledger();
-    const tileCount = 3096 + (FRONT_TILES.length - 32);
+    // 416 joint variants appended for prompt-16 follow-up 2 (128 forward + 128 both twins + 160 corner variants),
+    // plus the 224 corner variants that join behind arms, appended later so no saved id moved.
+    const tileCount = 3096 + (FRONT_TILES.length - 32) + 416 + 224;
     expect(all.size).toBe(tileCount);
     expect([...all.keys()].sort((a, b) => a - b)).toEqual(Array.from({ length: tileCount }, (_, i) => i + 1));
     expect(countOf("asset view")).toBe(1844); // Includes the half-wall end pieces.
@@ -72,6 +86,9 @@ describe("catalog", () => {
     expect(countOf("floor")).toBe(184);
     expect(countOf("wall plain") + countOf("wall win") + countOf("wall corner") + countOf("wall edge")).toBe(664);
     expect(countOf("join")).toBe(132);
+    expect(countOf("join forward")).toBe(128);
+    expect(countOf("join both")).toBe(128);
+    expect(countOf("corner join")).toBe(384);
     expect(countOf("open")).toBe(232);
     expect(countOf("front")).toBeGreaterThan(32);
     expect(ATLAS_SIZE.width).toBeLessThanOrEqual(4096);

@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react";
+import { onWindowVisible } from "../../ipc/backend";
 import { createLogoCanvas, logoSize, resolveLogoTheme, type LogoCore } from "./logoCore";
 import { ThemeBackdrop } from "./ThemeBackdrop";
+
+/** While the window lacks focus the preview animates at 30 fps, like the rail logo and the office behind it. */
+const SLOW_FRAME_MS = 1000 / 30;
 
 /** The icon field in logo pixels: 64 is the 256 px icon at its 4x glyph scale. */
 const FIELD = 64;
@@ -43,14 +47,48 @@ export function AppIconPreview({ theme, size = 160 }: { theme: string; size?: nu
       logo.burst(((e.clientX - r.left) / r.width) * logo.width, ((e.clientY - r.top) / r.height) * logo.height);
     };
     canvas.addEventListener("pointerdown", onPointerDown);
+    // Draw only while the app can be seen (see AgentopiaLogo): the Settings preview keeps painting otherwise while
+    // the window is in the tray. A tray hide does not always report document.hidden, so the backend's visibility
+    // event is the second signal.
     let raf = 0;
+    let disposed = false;
+    let docVisible = !document.hidden;
+    let winVisible = true;
+    let lastDraw = 0;
     const loop = (t: number) => {
-      logo.draw(t);
+      // In the background the preview only needs the slow rate; focused and on screen it draws every frame.
+      const gap = document.hasFocus() ? 0 : SLOW_FRAME_MS;
+      if (t - lastDraw >= gap) {
+        lastDraw = t;
+        logo.draw(t);
+      }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    const apply = () => {
+      if (disposed) return; // the visibility listener may answer after the preview is gone
+      if (docVisible && winVisible) {
+        if (!raf) raf = requestAnimationFrame(loop);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    const onVisibility = () => {
+      docVisible = !document.hidden;
+      apply();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    const offVisible = onWindowVisible((visible) => {
+      winVisible = visible;
+      apply();
+    }).catch(() => () => {});
+    apply();
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
+      raf = 0;
+      document.removeEventListener("visibilitychange", onVisibility);
+      void offVisible.then((off) => off(), () => {});
       canvas.removeEventListener("pointerdown", onPointerDown);
       logoRef.current = null;
     };

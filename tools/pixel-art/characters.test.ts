@@ -5,9 +5,12 @@ import { CODEX } from "./character-codex.ts";
 import { DEEPSEEK } from "./character-deepseek.ts";
 import { GEMINI } from "./character-gemini.ts";
 import { ROBOT } from "./character-robot.ts";
-import { CFRAME, characterFrames, characterGrid, FACINGS, type Design } from "./characters.ts";
+import { CFRAME, characterFrames, characterGrid, characterMeta, FACINGS, type Design } from "./characters.ts";
 import type { Grid } from "./grid.ts";
-import { ANIMS, mascotFrames } from "./mascot.ts";
+import { ANIMS, FRAME, mascotFrames, mascotGrid } from "./mascot.ts";
+import { REFERENCE_ROBOT_ART } from "./reference-robot-art.ts";
+import { LEG_ROWS, referenceRobotFrame, type RobotName } from "./reference-robots.ts";
+import { SEAT_Z } from "./stage.ts";
 import { AGENT_RAMPS, B, C, PALETTE, TRANSPARENT } from "./palette.ts";
 
 const ALL: Record<string, Design> = { codex: CODEX, deepseek: DEEPSEEK, gemini: GEMINI, robot: ROBOT };
@@ -42,6 +45,27 @@ describe("characters", () => {
       expect(box(characterGrid(d, "sw")).y1, name).toBe(CFRAME.ay - 1 - d.hover);
       expect(box(characterGrid(d, "ne")).y1, name).toBe(CFRAME.ay - 1 - d.hover);
     }
+  });
+
+  it("every sheet's lowest seated pixel lands exactly on the -6 seat line in all four facings", () => {
+    const lowest = (g: Grid) => {
+      let row = -1;
+      for (let y = 0; y < g.height; y++) for (let x = 0; x < g.width; x++) if (g.get(x, y) !== TRANSPARENT) row = y;
+      return row;
+    };
+    // Where the app puts a seated sprite: the lowest pixel, lifted by SEAT_Z - legRows above the tile centre.
+    const seatLine = (g: Grid, pivotY: number, legRows: number) => lowest(g) - pivotY - (SEAT_Z - legRows);
+    // The Claude sheet's leg rows (src/office/characters/sprites.ts).
+    expect(seatLine(mascotGrid(AGENT_RAMPS[0]), FRAME.ay, 2), "claude").toBe(-6);
+    for (const [name, d] of Object.entries(ALL)) {
+      const meta = characterMeta(d);
+      for (const facing of FACINGS) expect(seatLine(characterGrid(d, facing), meta.pivot.y, meta.legRows), `${name} ${facing}`).toBe(-6);
+    }
+    const robots = Object.keys(REFERENCE_ROBOT_ART) as RobotName[];
+    expect(robots).toHaveLength(12);
+    for (const name of robots)
+      for (const facing of FACINGS)
+        expect(seatLine(referenceRobotFrame(name, facing), CFRAME.ay, LEG_ROWS), `${name} ${facing}`).toBe(-6);
   });
 
   it("drawn size is close to the Claude mascot's (20x13)", () => {

@@ -2,6 +2,7 @@ import { depthOf, LAYER } from "../../src/office/depth.ts";
 import { doorTiles, someoneAt } from "../../src/office/doors.ts";
 import type { Facing as Side } from "../../src/office/tiled.ts";
 import { CFRAME, characterGrid, characterMeta, type Design, type Facing } from "./characters.ts";
+import { LEG_ROWS, referenceRobotFrame, type RobotName } from "./reference-robots.ts";
 import { Grid } from "./grid.ts";
 import { indicatorFrames, INDICATOR } from "./indicators.ts";
 import { FRAME, mascotGrid, type Pose } from "./mascot.ts";
@@ -13,8 +14,8 @@ import type { TileSpec } from "./tiled.ts";
 export const SEAT_Z = 7;
 
 export type StageAgent = {
-  /** A character design, or "claude" for the mascot. */
-  who: Design | "claude";
+  /** A character design, "claude" for the mascot, or a reference robot's name (sub-agents). */
+  who: Design | "claude" | RobotName;
   /** Tile centre the feet stand on (may be fractional while walking). */
   x: number;
   y: number;
@@ -80,6 +81,11 @@ export function stage(tiles: TileSpec[], map: { width: number; height: number; f
       sprite = a.facing === "se" || a.facing === "ne" ? mirror(g) : g;
       pivot = { x: a.facing === "se" || a.facing === "ne" ? FRAME.w - 1 - FRAME.ax : FRAME.ax, y: FRAME.ay };
       legRows = 2;
+    } else if (typeof a.who === "string") {
+      // A sub-agent: one of the twelve reference robots, in its own colours.
+      sprite = referenceRobotFrame(a.who, a.facing, a.pose ?? {});
+      pivot = { x: CFRAME.ax, y: CFRAME.ay };
+      legRows = LEG_ROWS;
     } else {
       sprite = recolor(characterGrid(a.who, a.facing, a.pose ?? {}, a.accent ?? false), a.ramp);
       pivot = { x: CFRAME.ax, y: CFRAME.ay };

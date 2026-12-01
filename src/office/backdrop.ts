@@ -2,7 +2,7 @@ import { Container, Sprite, Texture, TilingSprite } from "pixi.js";
 import { useLogoTheme } from "../store/logoTheme";
 import { LOGO_THEMES, paintBackground } from "../ui/logo/logoCore";
 import { createParticleField, type ParticleField } from "../ui/logo/particleField";
-import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, patternById, tileCanvas, tintById, type Background, type Pattern } from "./backgrounds";
+import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, fieldAction, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, patternById, tileCanvas, tintById, type Background, type Pattern } from "./backgrounds";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -12,6 +12,9 @@ const particleAmount = (particles: number | undefined): number =>
 
 /** The Agentopia gradient is painted once at this size and stretched to the screen. */
 const GRADIENT_SIZE = 512;
+
+/** How long a resized particle field waits for the office size to stop changing before it is rebuilt. */
+const FIELD_SETTLE_MS = 120;
 
 /** A stored theme id, or `active` for the one picked in Settings (also when the id is not one this app knows). */
 const logoTheme = (theme: string | undefined): string =>
@@ -51,6 +54,9 @@ export class Backdrop {
   private gradientTexture: Texture | null = null;
   private field: ParticleField | null = null;
   private fieldTexture: Texture | null = null;
+  /** A field size waiting for a resize to settle; the stretched field keeps drawing until then. */
+  private fieldPending: { width: number; height: number; art: number } | null = null;
+  private fieldDueAt = 0;
   private unsubscribeTheme: (() => void) | null = null;
 
   constructor() {
@@ -106,6 +112,12 @@ export class Backdrop {
       this.layout();
     }
     if (this.agentopia) {
+      // A resize rebuilds the field once it has settled: a panel drag would otherwise rebuild it every frame.
+      if (this.fieldPending && now >= this.fieldDueAt) {
+        const { width, height, art } = this.fieldPending;
+        this.fieldPending = null;
+        this.rebuildField(width, height, art);
+      }
       // Reduced motion holds the particles and their bursts, as the logo does; the gradient stays.
       const on = !this.reducedMotion.matches;
       this.particles.visible = on;
@@ -125,6 +137,12 @@ export class Backdrop {
     this.tiles.tilePosition.set(Math.round(mod(p.drift[0] * t, p.w) * art) / dpr, Math.round(mod(p.drift[1] * t, p.h) * art) / dpr);
     const tex = this.frames[p.frames > 1 ? Math.floor(t * p.fps) % p.frames : 0];
     if (tex && this.tiles.texture !== tex) this.tiles.texture = tex;
+  }
+
+  /** Whether the background moves on its own: particles, or a pattern that drifts. A still one needs no frames. */
+  animating(): boolean {
+    if (this.agentopia) return !this.reducedMotion.matches;
+    return this.pattern !== null && this.speed > 0;
   }
 
   /** A sparkle burst at the pointer, in CSS px inside the office; nothing for the other backgrounds. */
@@ -193,19 +211,37 @@ export class Backdrop {
     const art = this.artSize();
     const width = Math.max(1, Math.ceil(this.width / art));
     const height = Math.max(1, Math.ceil(this.height / art));
-    if (!this.field || this.field.width !== width || this.field.height !== height) {
-      this.fieldTexture?.destroy(true);
-      this.fieldTexture = null;
-      this.particles.texture = Texture.EMPTY;
-      this.field = createParticleField({ theme: this.theme, width, height });
-      this.fieldTexture = Texture.from(this.field.canvas);
-      this.fieldTexture.source.scaleMode = "nearest";
-      this.particles.texture = this.fieldTexture;
-    }
+    // Stretch or shrink the field on screen at once; the field's own canvas waits for the size to settle.
     this.particles.width = width * art;
     this.particles.height = height * art;
     this.particles.visible = !this.reducedMotion.matches;
-    // Also after a rebuild (first layout, resize or device scale): a new field starts at 100%.
+    const action = fieldAction(this.field, width, height);
+    if (action === "keep") {
+      this.fieldPending = null;
+      this.field!.setAmount(this.amount);
+      return;
+    }
+    if (action === "build") {
+      this.rebuildField(width, height, art);
+      return;
+    }
+    // Deferred: the stretched field keeps showing until `step` rebuilds it (the last resize waits FIELD_SETTLE_MS).
+    this.fieldPending = { width, height, art };
+    this.fieldDueAt = performance.now() + FIELD_SETTLE_MS;
+  }
+
+  /** A particle field for exactly this art size, with the current theme and amount. */
+  private rebuildField(width: number, height: number, art: number): void {
+    this.fieldTexture?.destroy(true);
+    this.fieldTexture = null;
+    this.particles.texture = Texture.EMPTY;
+    this.field = createParticleField({ theme: this.theme, width, height });
+    this.fieldTexture = Texture.from(this.field.canvas);
+    this.fieldTexture.source.scaleMode = "nearest";
+    this.particles.texture = this.fieldTexture;
+    this.particles.width = width * art;
+    this.particles.height = height * art;
+    // A new field starts at 100% of the amount in use.
     this.field.setAmount(this.amount);
   }
 
@@ -229,6 +265,8 @@ export class Backdrop {
     this.fieldTexture?.destroy(true);
     this.fieldTexture = null;
     this.field = null;
+    this.fieldPending = null;
+    this.fieldDueAt = 0;
     this.theme = "";
     this.key = "";
   }

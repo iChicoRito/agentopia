@@ -24,6 +24,7 @@ import { Integrations } from "./ui/Integrations";
 import { NavRail, type View } from "./ui/NavRail";
 import { SettingsView, type Theme } from "./ui/SettingsView";
 import { TitleScreen } from "./ui/TitleScreen";
+import { useAppTheme } from "./ui/theme/useAppTheme";
 import { MyOfficeView } from "./sandbox/MyOfficeView";
 
 /** The backend refreshes its status every 10 s. */
@@ -137,6 +138,8 @@ function App() {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = light ? "light" : "dark";
   }, [light]);
+  // The picked logo theme paints the whole app's colours (one palette per light/dark mode).
+  useAppTheme(light);
   const changeTheme = (next: Theme) => {
     localStorage.setItem("appearance.theme", next);
     setTheme(next);

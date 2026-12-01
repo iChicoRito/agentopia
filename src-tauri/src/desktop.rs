@@ -197,13 +197,22 @@ pub fn autostart_command(exe: &std::path::Path) -> String {
     format!("\"{}\" {HIDDEN_FLAG}", exe.display())
 }
 
+/// The system `reg.exe` by full path: Windows searches the app's working folder before System32,
+/// so a planted `reg.exe` next to it would otherwise run instead.
+#[cfg(windows)]
+fn reg_exe() -> std::ffi::OsString {
+    std::env::var_os("SystemRoot")
+        .map(|root| Path::new(&root).join("System32").join("reg.exe").into_os_string())
+        .unwrap_or_else(|| "reg.exe".into())
+}
+
 /// The autostart plugin writes an unquoted exe path, which breaks if the path contains spaces.
 /// Quote the path under the same value name so the plugin can still find and remove it.
 #[cfg(windows)]
 pub fn quote_autostart_entry(value_name: &str) -> std::io::Result<()> {
     use std::os::windows::process::CommandExt;
     let exe = std::env::current_exe()?;
-    let status = std::process::Command::new("reg")
+    let status = std::process::Command::new(reg_exe())
         .args(["add", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", value_name, "/t", "REG_SZ"])
         .args(["/d", &autostart_command(&exe), "/f"])
         .creation_flags(0x0800_0000) // CREATE_NO_WINDOW: no console flash
@@ -376,6 +385,16 @@ mod tests {
     fn autostart_command_quotes_the_path() {
         let exe = std::path::Path::new(r"C:\Users\u\AppData\Local\Agentic Office\agentic-office.exe");
         assert_eq!(autostart_command(exe), r#""C:\Users\u\AppData\Local\Agentic Office\agentic-office.exe" --hidden"#);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn the_autostart_quote_uses_the_system_reg() {
+        let exe = reg_exe().to_string_lossy().to_lowercase();
+        assert!(exe.ends_with("reg.exe"), "{exe}");
+        if std::env::var_os("SystemRoot").is_some() {
+            assert!(exe.ends_with(r"system32\reg.exe"), "a full System32 path, not a name the working folder could shadow: {exe}");
+        }
     }
 
     #[test]

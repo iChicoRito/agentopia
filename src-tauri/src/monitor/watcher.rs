@@ -45,7 +45,7 @@ pub fn spawn(roots: &[PathBuf], tx: mpsc::Sender<Vec<PathBuf>>) -> notify::Resul
     })?;
     for root in roots {
         if let Err(e) = watcher.watch(root, RecursiveMode::Recursive) {
-            tracing::warn!(root = %root.display(), error = %e, "cannot watch folder");
+            tracing::warn!(root = %crate::monitor::log_path::log_path(root), error = %e, "cannot watch folder");
         }
     }
     std::thread::Builder::new()

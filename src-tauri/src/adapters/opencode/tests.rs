@@ -588,7 +588,13 @@ fn an_idle_child_session_at_startup_is_not_live() {
     // the adapter must not report the finished child as running (startup end of restored agents)
     let mut adapter = OpenCodeAdapter::new(env.home.path());
     let mut tailer = crate::monitor::tailer::Tailer::new(Default::default());
-    let mut ctx = crate::adapters::SourceCtx { tailer: &mut tailer, procs: &NoProcs, now_ms: T, restored_agents: &Default::default() };
+    let mut ctx = crate::adapters::SourceCtx {
+        tailer: &mut tailer,
+        procs: &NoProcs,
+        now_ms: T,
+        restored_agents: &Default::default(),
+        watcher_active: false,
+    };
     let mut out = Vec::new();
     crate::adapters::HarnessAdapter::on_process(&mut adapter, &ProcessDiff { started: vec![opencode(41)], exited: vec![] }, &mut ctx, &mut out);
     crate::adapters::HarnessAdapter::rescan(&mut adapter, &mut ctx, &mut out);

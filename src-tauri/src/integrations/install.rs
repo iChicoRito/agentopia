@@ -71,13 +71,28 @@ pub fn npm_dir(harness: Harness, npm: Option<&Path>) -> Option<&Path> {
     entry(harness).filter(|(_, uses_npm)| *uses_npm).and_then(|_| npm.and_then(Path::parent))
 }
 
+/// The system PowerShell by full path: Windows searches the app's working folder before System32,
+/// so a planted `powershell.exe` next to it would otherwise run instead.
+fn powershell_exe() -> OsString {
+    std::env::var_os("SystemRoot")
+        .map(|root| {
+            Path::new(&root)
+                .join("System32")
+                .join("WindowsPowerShell")
+                .join("v1.0")
+                .join("powershell.exe")
+                .into_os_string()
+        })
+        .unwrap_or_else(|| "powershell.exe".into())
+}
+
 /// Opens one visible PowerShell console running `command`; returns once the window is open.
 /// `npm_dir` (when given) goes in front of the child's PATH: the app's PATH is frozen at start, so
 /// an npm.cmd installed while the app runs is found by the installer window only this way.
 pub fn spawn(command: &str, npm_dir: Option<&Path>) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
-    let mut window = std::process::Command::new("powershell.exe");
+    let mut window = std::process::Command::new(powershell_exe());
     window.args(["-NoLogo", "-NoExit", "-Command", command]).creation_flags(CREATE_NEW_CONSOLE);
     if let Some(dir) = npm_dir {
         window.env("PATH", with_dir_first(dir, std::env::var_os("PATH").as_deref()));
@@ -131,6 +146,18 @@ mod tests {
         assert_eq!(npm_dir(Harness::ClaudeCode, Some(npm)), None, "Claude Code does not run through npm");
         assert_eq!(npm_dir(Harness::Codex, Some(npm)), Some(node));
         assert_eq!(npm_dir(Harness::Codex, None), None);
+    }
+
+    #[test]
+    fn the_installer_window_runs_the_system_powershell() {
+        let exe = powershell_exe().to_string_lossy().to_lowercase();
+        assert!(exe.ends_with("powershell.exe"), "{exe}");
+        if std::env::var_os("SystemRoot").is_some() {
+            assert!(
+                exe.ends_with(r"system32\windowspowershell\v1.0\powershell.exe"),
+                "a full System32 path, not a name the working folder could shadow: {exe}"
+            );
+        }
     }
 
     #[test]

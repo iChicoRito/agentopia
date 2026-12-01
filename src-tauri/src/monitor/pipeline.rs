@@ -41,6 +41,8 @@ pub struct Pipeline {
     disabled: HashSet<Harness>,
     /// Agents ended by turning their harness off, brought back if still running when it is turned on.
     parked: Vec<AgentView>,
+    /// The runtime watches files: a rescan can skip its full walk between the periodic glances.
+    watcher_active: bool,
 }
 
 impl Pipeline {
@@ -62,7 +64,13 @@ impl Pipeline {
             fresh: Vec::new(),
             disabled: HashSet::new(),
             parked: Vec::new(),
+            watcher_active: false,
         })
+    }
+
+    /// Told by the runtime once the file watcher started (or failed to).
+    pub fn set_watcher_active(&mut self, active: bool) {
+        self.watcher_active = active;
     }
 
     pub fn manager(&self) -> Arc<Mutex<AgentManager>> {
@@ -252,7 +260,7 @@ impl Pipeline {
         db.batch(|| {
             for (path, cursor) in dirty {
                 if let Err(e) = self.db.save_cursor(&path, &cursor) {
-                    tracing::warn!(path = %path.display(), error = %e, "cannot save file cursor");
+                    tracing::warn!(path = %crate::monitor::log_path::log_path(&path), error = %e, "cannot save file cursor");
                 }
             }
         });
@@ -266,7 +274,13 @@ impl Pipeline {
     ) {
         let mut events = Vec::new();
         for adapter in &mut self.adapters {
-            let mut ctx = SourceCtx { tailer: &mut self.tailer, procs, now_ms, restored_agents: &self.restored };
+            let mut ctx = SourceCtx {
+                tailer: &mut self.tailer,
+                procs,
+                now_ms,
+                restored_agents: &self.restored,
+                watcher_active: self.watcher_active,
+            };
             let before = events.len();
             f(adapter.as_mut(), &mut ctx, &mut events);
             if self.disabled.contains(&adapter.harness()) {
@@ -906,6 +920,33 @@ mod tests {
         assert!(!kinds.contains(&EventKind::ToolFailed), "45 s old edit failure is history: {kinds:?}");
         assert_eq!(out.seq, 1);
         assert!(p.take_output().is_none(), "nothing new");
+    }
+
+    #[test]
+    fn rescan_walks_every_transcript_only_every_minute_while_the_watcher_runs() {
+        let env = Env::new();
+        env.write_session_file();
+        append(&env.main_path(), &lines(MAIN, 1, 10));
+        let mut p = env.pipeline();
+        p.rescan(&running(), soon());
+        assert_eq!(state(&p, MAIN_KEY), AgentState::Processing, "the turn is still running");
+        p.set_watcher_active(true);
+        // the watcher missed this append (its batch was lost)
+        append(&env.main_path(), &lines(MAIN, 18, 18));
+        p.rescan(&running(), soon() + 10_000);
+        assert_eq!(state(&p, MAIN_KEY), AgentState::Processing, "the fallback walk waits for its minute");
+        p.rescan(&running(), soon() + crate::adapters::FULL_SCAN_MS + 10_000);
+        assert_eq!(state(&p, MAIN_KEY), AgentState::Completed, "the minute's full walk read the missed line");
+
+        // no watcher: every rescan still walks, as before
+        let env2 = Env::new();
+        env2.write_session_file();
+        append(&env2.main_path(), &lines(MAIN, 1, 10));
+        let mut p = env2.pipeline();
+        p.rescan(&running(), soon());
+        append(&env2.main_path(), &lines(MAIN, 18, 18));
+        p.rescan(&running(), soon() + 10_000);
+        assert_eq!(state(&p, MAIN_KEY), AgentState::Completed);
     }
 
     #[test]

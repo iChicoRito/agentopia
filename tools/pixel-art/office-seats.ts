@@ -151,3 +151,8 @@ export const expansionSeats = {
     ...[5, 10].map((x) => box(x, 2.5, 7, 1.5, 2, 10, "chair", true)),
   ],
 } satisfies Record<string, Part[]>;
+
+// Keep these two tall backs out of a seated sitter's face (see tools/pixel-art/tiles.test.ts).
+const capBacks = (parts: Part[], cap: number) => parts.map((p) => (p.back ? { ...p, h: Math.max(0, Math.min(p.z + p.h, cap) - p.z) } : p));
+expansionSeats.swivel_pod_chair = capBacks(expansionSeats.swivel_pod_chair, 10);
+expansionSeats.banquette_seat = capBacks(expansionSeats.banquette_seat, 14);

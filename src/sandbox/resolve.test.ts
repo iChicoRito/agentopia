@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import defaultTmj from "../assets/office/default.tmj?raw";
-import { FLOORS, assetById, endGid, floorGids, gidOfView, wallPieces } from "./catalog";
-import { docToOffice, officeToDoc } from "./resolve";
+import { FLOORS, assetById, bothJoinGid, cornerJoinGid, endGid, floorGids, forwardJoinGid, gidOfView, joinGid, wallPieces } from "./catalog";
+import { cornerJointShift, docToOffice, jointSpriteOffsets, officeToDoc, wallFaceSide, type JointWall } from "./resolve";
 import { fromTmj, toTmj } from "./format";
 import { OFFICE_TYPES } from "./presets";
 import { OFFICE_MAX_SIDE, type OfficeDoc, type PlacedAsset, type SandboxOffice, type WallPaint } from "./types";
@@ -64,7 +64,7 @@ describe("officeToDoc and docToOffice", () => {
     o.nextUid = 5;
     const doc = officeToDoc(o);
     expect(doc.furniture.map(({ gid }) => gid)).toEqual([
-      gid("half_wall_corner_glazed_brick", "sw"), gid("half_wall_glazed_brick_join", "sw"),
+      cornerJoinGid("half_wall_corner_glazed_brick", "xy", "sw"), gid("half_wall_glazed_brick_join", "sw"),
       gid("half_wall_glazed_brick_join", "se"), gid("room_door_glazed_brick", "sw"),
     ]);
     expect(doc.walls[3]).toBe(wallPieces(theme)!.plain.sw);
@@ -270,7 +270,7 @@ describe("officeToDoc and docToOffice", () => {
     ];
     o.nextUid = 6;
     expect(officeToDoc(o).furniture.map((f) => f.gid)).toEqual([
-      gid("half_wall_corner_qa", "sw"),
+      cornerJoinGid("half_wall_corner_qa", "xy", "sw"),
       gid("half_wall_qa_join", "sw"),
       gid("half_wall_qa_join", "se"),
       gid("half_wall_qa", "ne"),
@@ -474,6 +474,23 @@ describe("officeToDoc and docToOffice", () => {
     }
   });
 
+  it("round_trips_furniture_standing_on_a_physical_wall's_tile", () => {
+    // A physical wall stands on a tile edge, so furniture shares its cell (prompt-16); both are separate uids and
+    // the saved file keeps each drawn tile, so reopening must give both assets back.
+    const o = office(12, 8);
+    o.assets = [
+      { uid: 1, asset: "half_wall_research", facing: "sw", tx: 3, ty: 0 },
+      { uid: 2, asset: "workstation_oak", facing: "sw", tx: 3, ty: 0 },
+      { uid: 3, asset: "chair", facing: "nw", tx: 6, ty: 0 },
+    ];
+    o.nextUid = 4;
+    const doc = officeToDoc(o);
+    expect(doc.furniture).toHaveLength(3);
+    const back = read(doc);
+    expect(back.assets).toEqual(o.assets);
+    expect(back.nextUid).toBe(4);
+  });
+
   it("gives_fresh_uids_to_objects_without_one", () => {
     const doc = officeToDoc(office(12, 8));
     doc.furniture = [
@@ -617,5 +634,187 @@ describe("rooms in the doc (ADR-0017)", () => {
     const doc = officeToDoc(office(10, 10));
     const back = docToOffice({ ...doc, areas: undefined as unknown as OfficeDoc["areas"] }, "x");
     expect("errors" in back ? back.errors : back.office.rooms).toEqual([]);
+  });
+});
+
+describe("wall joints in every direction (prompt-16 follow-up)", () => {
+  // A wall line lies on a tile edge, shared by the cells on either side. A run can therefore continue on the
+  // neighbour cell of the SAME row (or column) or on the DIAGONAL cell across the line; the joint must look the
+  // same either way, and a corner must turn to the facing whose arm meets the wall line it stands beside.
+  const theme = "glazed_brick";
+  const half = (facing: "sw" | "se" | "ne" | "nw", tx: number, ty: number, uid: number): PlacedAsset => ({ uid, asset: `half_wall_${theme}`, facing, tx, ty });
+  const corner = (facing: "sw" | "se" | "ne" | "nw", tx: number, ty: number, uid: number): PlacedAsset => ({ uid, asset: `half_wall_corner_${theme}`, facing, tx, ty });
+  const plain = (facing: "sw" | "se" | "ne" | "nw") => gidOfView(`half_wall_${theme}`, facing)!;
+  const join = (facing: "sw" | "se" | "ne" | "nw") => joinGid(`half_wall_${theme}`, facing)!;
+  const cornerGid = (facing: "sw" | "se" | "ne" | "nw") => gidOfView(`half_wall_corner_${theme}`, facing)!;
+  /** The drawn furniture as [tx, ty, gid], in the doc's order. */
+  const drawn = (assets: PlacedAsset[]): [number, number, number][] => {
+    const o = office(12, 8);
+    o.assets = assets;
+    o.nextUid = Math.max(0, ...assets.map((a) => a.uid)) + 1;
+    return officeToDoc(o).furniture.map((f) => [f.tx, f.ty, f.gid]);
+  };
+
+  it("joins a straight that continues a corner from the diagonal cell across the wall line", () => {
+    // The corner's SE arm and the se piece's NW edge are the same line (x = 8); the se piece is one cell on.
+    // The corner's forward arm runs into that se run, so the corner is drawn as the variant that ghosts it.
+    expect(drawn([corner("nw", 7, 5, 1), half("se", 8, 6, 2), half("se", 8, 7, 3)])).toEqual([
+      [7, 5, cornerJoinGid(`half_wall_corner_${theme}`, "x", "nw")!],
+      [8, 6, join("se")],
+      [8, 7, join("se")],
+    ]);
+  });
+
+  it("uses the forward twin for a wall whose piece ahead is a corner", () => {
+    // The sw piece's front segment runs into the ne corner's behind arm; its own back end is free.
+    expect(drawn([half("sw", 2, 3, 1), corner("ne", 3, 2, 2)])).toEqual([
+      [2, 3, forwardJoinGid(`half_wall_${theme}`, "sw")!],
+      [3, 2, cornerJoinGid(`half_wall_corner_${theme}`, "x", "ne")!],
+    ]);
+  });
+
+  it("uses the both twin for a wall between a corner behind and a corner ahead", () => {
+    expect(drawn([corner("se", 1, 2, 1), half("sw", 2, 3, 2), corner("ne", 3, 2, 3)])).toEqual([
+      [1, 2, cornerJoinGid(`half_wall_corner_${theme}`, "y", "se")!],
+      [2, 3, bothJoinGid(`half_wall_${theme}`, "sw")!],
+      [3, 2, cornerJoinGid(`half_wall_corner_${theme}`, "x", "ne")!],
+    ]);
+  });
+
+  it("turns each corner forward arm that meets a wall into its variant, by arm", () => {
+    const cornerAsset = `half_wall_corner_${theme}`;
+    expect(drawn([corner("sw", 4, 4, 1), half("sw", 5, 4, 2)])[0]).toEqual([4, 4, cornerJoinGid(cornerAsset, "x", "sw")!]);
+    expect(drawn([corner("sw", 4, 4, 1), half("se", 4, 5, 2)])[0]).toEqual([4, 4, cornerJoinGid(cornerAsset, "y", "sw")!]);
+    expect(drawn([corner("sw", 4, 4, 1), half("sw", 5, 4, 2), half("se", 4, 5, 3)])[0]).toEqual([4, 4, cornerJoinGid(cornerAsset, "xy", "sw")!]);
+  });
+
+  it("draws the same joint whichever piece was placed first", () => {
+    const pieces = [corner("se", 1, 2, 1), half("sw", 2, 3, 2), corner("ne", 3, 2, 3)];
+    const forward = drawn(pieces);
+    const backward = drawn([...pieces].reverse());
+    expect(backward.sort((a, b) => a[0] - b[0] || a[1] - b[1])).toEqual(forward);
+  });
+
+  it("joins a run that steps diagonally between the two rows of one wall line", () => {
+    // sw at (3,5) draws the line y = 5; ne at (4,4) continues the same line from the cell across it.
+    expect(drawn([half("sw", 3, 5, 1), half("ne", 4, 4, 2)])).toEqual([
+      [3, 5, plain("sw")],
+      [4, 4, join("ne")],
+    ]);
+  });
+
+  it("joins a straight that continues a corner on the same row (the original case)", () => {
+    // Corner sw at (4,4), sw piece at (5,4): the corner's NE arm is behind it.
+    expect(drawn([corner("sw", 4, 4, 1), half("sw", 5, 4, 2)])[1]).toEqual([5, 4, join("sw")]);
+  });
+
+  it("turns a corner to the facing its neighbouring wall line needs", () => {
+    // Saved office cases: a sw-facing corner beside an sw run, and beside an ne run, must both draw as ne, and its
+    // behind arm meets that run, so it joins it too.
+    const joinNe = cornerJoinGid(`half_wall_corner_${theme}`, "x", "ne")!;
+    expect(drawn([half("sw", 2, 5, 1), half("sw", 3, 5, 2), corner("sw", 4, 4, 3)])[2]).toEqual([4, 4, joinNe]);
+    expect(drawn([half("ne", 4, 7, 1), half("ne", 5, 7, 2), corner("sw", 6, 7, 3)])[2]).toEqual([6, 7, joinNe]);
+  });
+
+  it("keeps a corner that already faces its wall line", () => {
+    expect(drawn([corner("nw", 7, 5, 1), half("se", 8, 6, 2)])[0]).toEqual([7, 5, cornerJoinGid(`half_wall_corner_${theme}`, "x", "nw")!]);
+  });
+
+  it("keeps the facing of a corner no wall meets", () => {
+    for (const facing of ["sw", "se", "ne", "nw"] as const) {
+      expect(drawn([corner(facing, 4, 4, 1)])[0], facing).toEqual([4, 4, cornerGid(facing)]);
+    }
+  });
+
+  it("keeps a corner that meets two runs on both arms, and joins both", () => {
+    expect(drawn([corner("sw", 4, 4, 1), half("sw", 5, 4, 2), half("se", 4, 5, 3)])).toEqual([
+      [4, 4, cornerJoinGid(`half_wall_corner_${theme}`, "xy", "sw")!],
+      [5, 4, join("sw")],
+      [4, 5, join("se")],
+    ]);
+  });
+
+  it("joins an inner corner on both behind arms, and gives the walls ahead of them the forward twin", () => {
+    // ne corner at (4,4) whose arms run back toward a ne run at (3,4) and an se run at (5,3); both runs' front
+    // segments meet the corner, so the corner joins both arms and each run is drawn with the twin that joins it.
+    expect(drawn([corner("ne", 4, 4, 1), half("ne", 3, 4, 2), half("se", 5, 3, 3)])).toEqual([
+      [4, 4, cornerJoinGid(`half_wall_corner_${theme}`, "xy", "ne")!],
+      [3, 4, forwardJoinGid(`half_wall_${theme}`, "ne")!],
+      [5, 3, forwardJoinGid(`half_wall_${theme}`, "se")!],
+    ]);
+  });
+
+  it("never joins or turns a piece of another theme", () => {
+    const research = (facing: "sw" | "se" | "ne" | "nw", tx: number, ty: number, uid: number): PlacedAsset => ({ uid, asset: "half_wall_research", facing, tx, ty });
+    // A research run on the corner's wall line: the corner keeps its facing and the run has no join twin here.
+    const doc = drawn([corner("sw", 4, 4, 1), research("sw", 3, 5, 2)]);
+    expect(doc[0]).toEqual([4, 4, cornerGid("sw")]);
+    expect(doc[1]).toEqual([3, 5, gidOfView("half_wall_research", "sw")]);
+  });
+});
+
+describe("wall joint render offset (a corner drawn across the line from its run)", () => {
+  const straight = (facing: JointWall["facing"], tx: number, ty: number): JointWall => ({ asset: "half_wall_qa", facing, tx, ty });
+  const corner = (facing: JointWall["facing"], tx: number, ty: number): JointWall => ({ asset: "half_wall_corner_qa", facing, tx, ty });
+
+  it("shifts an arm whose run stands on the far side of the line", () => {
+    // The sw run on line y=5 stands on the back side; the ne corner at (4,4) draws its arm on the front side.
+    expect(cornerJointShift(corner("ne", 4, 4), [straight("sw", 2, 5), straight("sw", 3, 5)])).toEqual({ x: 0, y: -2 });
+  });
+
+  it("adds a shift for each arm that meets a far-side run", () => {
+    expect(cornerJointShift(corner("ne", 4, 4), [straight("sw", 3, 5), straight("se", 5, 3)])).toEqual({ x: -2, y: -2 });
+  });
+
+  it("leaves a same-side join and an isolated corner where they are", () => {
+    // A sw corner at (4,5) and the sw run at (3,5) stand on the same side of line y=5.
+    expect(cornerJointShift(corner("sw", 4, 5), [straight("sw", 3, 5)])).toEqual({ x: 0, y: 0 });
+    expect(cornerJointShift(corner("ne", 4, 4), [straight("sw", 9, 2)])).toEqual({ x: 0, y: 0 });
+  });
+
+  it("marks the corner objects a saved layout draws", () => {
+    const o = office(12, 8);
+    o.assets = [
+      { uid: 1, asset: "half_wall_qa", facing: "sw", tx: 2, ty: 5 },
+      { uid: 2, asset: "half_wall_qa", facing: "sw", tx: 3, ty: 5 },
+      { uid: 3, asset: "half_wall_corner_qa", facing: "ne", tx: 4, ty: 4 },
+    ];
+    o.nextUid = 4;
+    const doc = officeToDoc(o);
+    const offsets = jointSpriteOffsets(doc);
+    const shifted = doc.furniture.findIndex((_, i) => offsets[i].x !== 0 || offsets[i].y !== 0);
+    expect(shifted).toBeGreaterThanOrEqual(0);
+    expect(offsets[shifted]).toEqual({ x: 0, y: -2 });
+  });
+});
+
+describe("wall face side (painter's order beside furniture, prompt-16)", () => {
+  it("puts sw and se wall pieces on the back edges, behind furniture sharing their tile", () => {
+    for (const id of ["half_wall_research", "room_door_research", "half_wall_blue", "wall_door_glazed_brick"]) {
+      expect([wallFaceSide(id, "sw"), wallFaceSide(id, "se")], id).toEqual(["back", "back"]);
+    }
+  });
+
+  it("puts ne and nw wall pieces on the front edges, over furniture sharing their tile", () => {
+    for (const id of ["half_wall_research", "room_door_research", "half_wall_blue", "wall_door_glazed_brick"]) {
+      expect([wallFaceSide(id, "ne"), wallFaceSide(id, "nw")], id).toEqual(["front", "front"]);
+    }
+  });
+
+  it("keeps only the sw corner at the back, because its two arms are both on back edges", () => {
+    for (const id of ["half_wall_corner_research", "wall_corner_glazed_brick"]) {
+      expect([wallFaceSide(id, "sw"), wallFaceSide(id, "se"), wallFaceSide(id, "ne"), wallFaceSide(id, "nw")], id).toEqual([
+        "back",
+        "front",
+        "front",
+        "front",
+      ]);
+    }
+  });
+
+  it("returns null for furniture, signs, the ground and unknown ids", () => {
+    for (const id of ["workstation_oak", "chair", "plant", "sign_code", "mat", "not_an_asset", undefined]) {
+      expect(wallFaceSide(id, "sw"), String(id)).toBeNull();
+    }
   });
 });

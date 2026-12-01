@@ -6,8 +6,8 @@ Run the project locally. Windows 11 is the only supported platform for now.
 
 1. Install Agentopia. Use the release installer, or `npm run tauri dev` for a development build.
 2. Open Integrations in the app. It lists which of the four coding apps were found on this computer.
-3. For each app that is missing, click Install and let the PowerShell window finish. Come back to the page (it refreshes every 10 s) and the app moves to "On this computer". If there is no Node.js yet, install it from https://nodejs.org first.
-4. Where the app offers live updates (for example the "Set up live updates…" button), review and accept the change. OpenCode gets a plugin instead.
+3. For each app that is missing, open its Details, then click Install and let the PowerShell window finish. Come back to the page (it refreshes every 10 s) and the app moves to "On this computer". If there is no Node.js yet, install it from https://nodejs.org first.
+4. When an app offers live updates, open its Details first, then use the "Set up live updates…" button; review and accept the change. OpenCode gets a plugin instead.
 
 In **Settings → Appearance**, choose **Light**, **Dark** or **System** (follows Windows' app mode). Dark is the default and uses near-black and charcoal surfaces. Agentopia remembers the choice on this device. The same tab has **Logo theme**: pick one of 50 themes for the animated sidebar wordmark, with a live preview that runs the logo's own animations. Agentopia remembers that choice too (localStorage key `appearance.logoTheme`). Under it, **App icon** changes the running app's window icon (title bar, taskbar button, Alt+Tab) and its tray icon to the theme's single "A": pick a theme, then **Apply icon**; **Use default (Golden)** puts the bundled golden "A" back. The choice is saved as `app-icon.png` in the app data folder and applied again at the next start, before the window shows. Shortcuts and the .exe file keep the original icon while Agentopia is closed (ADR-0022). Drag the inner edge of the agents, details or activity panel to resize it; double-click the edge to put the default size back.
 

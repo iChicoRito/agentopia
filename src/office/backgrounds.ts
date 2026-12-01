@@ -795,6 +795,18 @@ export const PATTERNS: readonly Pattern[] = [
 export const patternById = (id: string): Pattern | undefined => PATTERNS.find((p) => p.id === id);
 export const tintById = (id: string): Tint => TINTS.find((t) => t.id === id) ?? TINTS.find((t) => t.id === DEFAULT_BACKGROUND.tint)!;
 
+/** What a new office size does to the Agentopia particle field. */
+export type FieldAction = "keep" | "build" | "defer";
+
+/**
+ * Keep the field when the size is unchanged; build the first one at once (there is nothing to keep on screen);
+ * otherwise defer, so a panel drag that resizes the office every frame rebuilds the field once, after it settles.
+ */
+export function fieldAction(current: { width: number; height: number } | null, width: number, height: number): FieldAction {
+  if (!current) return "build";
+  return current.width === width && current.height === height ? "keep" : "defer";
+}
+
 /** One frame of a pattern as RGBA bytes in a tint, for a canvas. */
 export function tileRgba(pattern: Pattern, tint: Tint, frame: number): Uint8ClampedArray<ArrayBuffer> {
   const colors = tint.colors.map(rgb);

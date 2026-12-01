@@ -84,15 +84,15 @@
     "semantic_hash": ""
   },
   "docs/api/README.md": {
-    "mtime": 1796030413.0434167,
-    "seen": 1796031364.2609072,
-    "ast_hash": "0b22a881c2c26cfe22d6e78bba2fa2fe",
+    "mtime": 1796120582.4462361,
+    "seen": 1796123876.7035835,
+    "ast_hash": "f4610284cdd64fb0ace384226c73d9f3",
     "semantic_hash": ""
   },
   "docs/architecture/data-flow.md": {
-    "mtime": 1796030376.9170585,
-    "seen": 1796031364.2609072,
-    "ast_hash": "1dc13a0c88396361a780a543ed2fa4e0",
+    "mtime": 1796128991.6652465,
+    "seen": 1796130480.5717065,
+    "ast_hash": "5dc2ad2fc1badbf98cc8816780cb3f7a",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0000-template.md": {
@@ -102,39 +102,39 @@
     "semantic_hash": ""
   },
   "docs/architecture/decisions/README.md": {
-    "mtime": 1796030664.2809637,
-    "seen": 1796031364.2609072,
-    "ast_hash": "baf387cc507d28fedf0cf48248acce26",
+    "mtime": 1796128971.757481,
+    "seen": 1796130480.5717065,
+    "ast_hash": "4e5cb160d44753556ffe69eb74c92b55",
     "semantic_hash": ""
   },
   "docs/architecture/overview.md": {
-    "mtime": 1796030376.082787,
-    "seen": 1796031364.2609072,
-    "ast_hash": "0d0cb36cec7462a86e5c4c55f5bc82a6",
+    "mtime": 1796128979.8523228,
+    "seen": 1796130480.5717065,
+    "ast_hash": "a294dbdece8bc07f8a0ec98823a8b135",
     "semantic_hash": ""
   },
   "docs/database/schema.md": {
-    "mtime": 1795743825.6030066,
-    "seen": 1795743890.6075363,
-    "ast_hash": "0917fef06719d0cff9d1312dd0814864",
+    "mtime": 1796120589.9974344,
+    "seen": 1796123876.7035835,
+    "ast_hash": "c3abe6998dbb841e99e5b4df2b8d3844",
     "semantic_hash": ""
   },
   "docs/glossary.md": {
-    "mtime": 1796030989.0326383,
-    "seen": 1796031364.2609072,
-    "ast_hash": "ee28524d2d5ffca747977ea4e74f283f",
+    "mtime": 1796128992.2033095,
+    "seen": 1796130480.5717065,
+    "ast_hash": "fab2f103a22c172e0f710225cf4427bb",
     "semantic_hash": ""
   },
   "docs/guides/deploy.md": {
-    "mtime": 1795743867.350131,
-    "seen": 1795743890.6075363,
-    "ast_hash": "d2c3fe9fbedb0519fa379a07fc85b2c7",
+    "mtime": 1796035641.494323,
+    "seen": 1796035782.8412943,
+    "ast_hash": "9ca1109ae763247cc62b888876aee009",
     "semantic_hash": ""
   },
   "docs/guides/setup.md": {
-    "mtime": 1796030657.9153202,
-    "seen": 1796031364.2609072,
-    "ast_hash": "0e3267ff3462d846551b36df91819926",
+    "mtime": 1796129002.6777258,
+    "seen": 1796130480.5717065,
+    "ast_hash": "9b0aaae27252b6dbfcb74606282078f9",
     "semantic_hash": ""
   },
   "docs/guides/skills.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "docs/guides/testing.md": {
-    "mtime": 1796017948.4162245,
-    "seen": 1796018254.339759,
-    "ast_hash": "ee5a39027e19adf0b71336611581eee3",
+    "mtime": 1796130230.3843868,
+    "seen": 1796130480.5717065,
+    "ast_hash": "0e862a91c77a95f07fe20fb88af5b41d",
     "semantic_hash": ""
   },
   ".vscode/extensions.json": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "src-tauri/Cargo.toml": {
-    "mtime": 1795586257.6342168,
-    "seen": 1795587960.176409,
-    "ast_hash": "e215bd40622cdc51fea5a6ceeda41f71",
+    "mtime": 1796047305.5950258,
+    "seen": 1796047656.03121,
+    "ast_hash": "00c0e7fbbb219cbf0b976a615876220c",
     "semantic_hash": ""
   },
   "src-tauri/build.rs": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "src-tauri/capabilities/default.json": {
-    "mtime": 1795494486.4945483,
-    "seen": 1795499690.4025412,
-    "ast_hash": "6fc84feaaf822907cb1fb38606bc399e",
+    "mtime": 1796119531.467432,
+    "seen": 1796123876.7015748,
+    "ast_hash": "1aabce1f2dd7c08e8c3c5a0218d1131a",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/claude/discovery.rs": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/claude/mod.rs": {
-    "mtime": 1795582713.0135226,
-    "seen": 1795582813.7990017,
-    "ast_hash": "73004ac5374dea4d07c56018a4c3ed60",
+    "mtime": 1796123300.9350069,
+    "seen": 1796123876.7015748,
+    "ast_hash": "875143f3705199e40bcd8ea65f2f0352",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/claude/session_file.rs": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/mod.rs": {
-    "mtime": 1795689409.31106,
-    "seen": 1795689462.7367167,
-    "ast_hash": "8accfa6639f81b75f33a9ab8816b1834",
+    "mtime": 1796120268.4886074,
+    "seen": 1796123876.7015748,
+    "ast_hash": "94ec3e2f6b7475b72b556f8c887055a1",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/signatures.rs": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/agents/manager.rs": {
-    "mtime": 1795649793.937249,
-    "seen": 1795650496.0930288,
-    "ast_hash": "aa6f98e7458ff05a3c39bff49e31bbc5",
+    "mtime": 1796120124.7738073,
+    "seen": 1796123876.7015748,
+    "ast_hash": "475d37179928189e5ec46d46801a0189",
     "semantic_hash": ""
   },
   "src-tauri/src/agents/mod.rs": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/commands.rs": {
-    "mtime": 1796030983.7138212,
-    "seen": 1796031364.259899,
-    "ast_hash": "a6dde0c9e7adc23414592dbdeaa9b5f4",
+    "mtime": 1796119514.6833327,
+    "seen": 1796123876.7015748,
+    "ast_hash": "d2f1f9c6eb9d7449fbfea03532cd53f4",
     "semantic_hash": ""
   },
   "src-tauri/src/events/classify.rs": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/events/redact.rs": {
-    "mtime": 1795494958.9823866,
-    "seen": 1795499690.4025412,
-    "ast_hash": "91d0e5c5ba6a99fe1b33283b1454e2e9",
+    "mtime": 1796120101.3145773,
+    "seen": 1796123876.7015748,
+    "ast_hash": "acfa2e41ee14fc5d507cc802be61c5ec",
     "semantic_hash": ""
   },
   "src-tauri/src/events/time.rs": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1796030405.998857,
-    "seen": 1796031364.259899,
-    "ast_hash": "ebad1a90003706887ceebacfedb52f56",
+    "mtime": 1796047326.0872893,
+    "seen": 1796047656.03121,
+    "ast_hash": "c90a6c07919f1aad0ed33fbcfbcfeeab",
     "semantic_hash": ""
   },
   "src-tauri/src/logging.rs": {
@@ -300,15 +300,15 @@
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/mod.rs": {
-    "mtime": 1795520617.5886297,
-    "seen": 1795521075.005759,
-    "ast_hash": "da12cab5b83dea02370a70f14b53876d",
+    "mtime": 1796123256.695215,
+    "seen": 1796123876.7015748,
+    "ast_hash": "a8148ab2c709ca4b840cd5f65093ff09",
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/pipeline.rs": {
-    "mtime": 1795689409.3130746,
-    "seen": 1795689462.7367167,
-    "ast_hash": "86e6f84685d00de99af27f5dca7926ae",
+    "mtime": 1796123272.0735786,
+    "seen": 1796123876.7015748,
+    "ast_hash": "0f83233c87e5c76832c69efaae1bf173",
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/process.rs": {
@@ -318,21 +318,21 @@
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/runtime.rs": {
-    "mtime": 1796030599.4413197,
-    "seen": 1796031364.259899,
-    "ast_hash": "1a547ac59ab9ebe833a8d5dcdea3cdbe",
+    "mtime": 1796123285.2493024,
+    "seen": 1796123876.7015748,
+    "ast_hash": "17a72ffc48504f26e90a9c1f7ad00279",
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/tailer.rs": {
-    "mtime": 1795583008.6601884,
-    "seen": 1795583257.721464,
-    "ast_hash": "c8be23deb62bc1e8acb67963390e4e55",
+    "mtime": 1796123271.7297108,
+    "seen": 1796123876.7015748,
+    "ast_hash": "8dad0090ed1101722ce96d55f50f0402",
     "semantic_hash": ""
   },
   "src-tauri/src/monitor/watcher.rs": {
-    "mtime": 1795533610.9385087,
-    "seen": 1795534076.0923996,
-    "ast_hash": "b2f70aa87ebe0279733e1bae84bd0279",
+    "mtime": 1796123272.4199886,
+    "seen": 1796123876.7015748,
+    "ast_hash": "1c0c0facfa5ef41d9c2c3d048ff80677",
     "semantic_hash": ""
   },
   "src-tauri/src/storage/mod.rs": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "src-tauri/tauri.conf.json": {
-    "mtime": 1795743807.1411963,
-    "seen": 1795743890.6075363,
-    "ast_hash": "7357c3267fbb835e74d5f744aa2f000e",
+    "mtime": 1796119531.1158905,
+    "seen": 1796123876.7015748,
+    "ast_hash": "933e249a326b0d086edd04e80f12c7a5",
     "semantic_hash": ""
   },
   "src-tauri/tests/fixtures/claude/session-file.json": {
@@ -366,33 +366,33 @@
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1796030747.7354982,
-    "seen": 1796031364.259899,
-    "ast_hash": "2fa3b828b9e358ae135296d87493d0bf",
+    "mtime": 1796130220.8558383,
+    "seen": 1796130480.5717065,
+    "ast_hash": "56a53bd3e4f720b6ac756e366e2d8b72",
     "semantic_hash": ""
   },
   "src/ipc/backend.ts": {
-    "mtime": 1796030272.7811322,
-    "seen": 1796031364.2609072,
-    "ast_hash": "0714da9a29f2ab6211fea4338f7b33e2",
+    "mtime": 1796052122.32299,
+    "seen": 1796052566.5478156,
+    "ast_hash": "4733dda11f0510c9b1a0ce3099df0f10",
     "semantic_hash": ""
   },
   "src/main.tsx": {
-    "mtime": 1796030359.2329154,
-    "seen": 1796031364.2609072,
-    "ast_hash": "844a9eefbf0c3622b53ffeaded4383a7",
+    "mtime": 1796122858.2340713,
+    "seen": 1796123876.7015748,
+    "ast_hash": "ed5b02f997396bd3f93b16644d4e1e25",
     "semantic_hash": ""
   },
   "src/store/agents.test.ts": {
-    "mtime": 1795693219.6320088,
-    "seen": 1795696598.0977225,
-    "ast_hash": "f83f315229d16136613a721a86fe1582",
+    "mtime": 1796120871.2123723,
+    "seen": 1796123876.7025826,
+    "ast_hash": "af8538ff61d727ac96c2dbb631d3f168",
     "semantic_hash": ""
   },
   "src/store/agents.ts": {
-    "mtime": 1795693137.155616,
-    "seen": 1795696598.0977225,
-    "ast_hash": "01592af166ee7dae465f1ddf0bdb5654",
+    "mtime": 1796120850.1503654,
+    "seen": 1796123876.7025826,
+    "ast_hash": "47bcaedb5057545ef8d9f3f3cfbaf7a8",
     "semantic_hash": ""
   },
   "src/test/fixtures.ts": {
@@ -408,21 +408,21 @@
     "semantic_hash": ""
   },
   "src/ui/ActivityFeed.tsx": {
-    "mtime": 1795741569.1340523,
-    "seen": 1795741811.8355417,
-    "ast_hash": "c4d36172cc5213c1106f4c8c2056ade0",
+    "mtime": 1796119454.6692476,
+    "seen": 1796123876.7025826,
+    "ast_hash": "ed9a5b6d80b9605f7f1834bdcd64efef",
     "semantic_hash": ""
   },
   "src/ui/AgentDetails.tsx": {
-    "mtime": 1795743326.668288,
-    "seen": 1795743398.434095,
-    "ast_hash": "31d4a492a73dfb61968b80c8e1de1b05",
+    "mtime": 1796034837.7254598,
+    "seen": 1796035337.5390322,
+    "ast_hash": "1c51688f4405c17d6492b300148d61ac",
     "semantic_hash": ""
   },
   "src/ui/AgentList.tsx": {
-    "mtime": 1795875656.9409564,
-    "seen": 1795883697.8267007,
-    "ast_hash": "049546212bbe45b0a7c9924ea2a1be6b",
+    "mtime": 1796136199.5361462,
+    "seen": 1796136344.7120256,
+    "ast_hash": "3156f846de7087a43c5f1e93986dea8c",
     "semantic_hash": ""
   },
   "src/ui/StateBadge.tsx": {
@@ -450,15 +450,15 @@
     "semantic_hash": ""
   },
   "src/ui/tree.test.ts": {
-    "mtime": 1795498624.0564446,
-    "seen": 1795499690.4025412,
-    "ast_hash": "2b521174fbd33b0a35e9291335c95307",
+    "mtime": 1796122900.9807842,
+    "seen": 1796123876.7025826,
+    "ast_hash": "6e59e5106249dfe9e69269fbaa815bd1",
     "semantic_hash": ""
   },
   "src/ui/tree.ts": {
-    "mtime": 1795691141.766352,
-    "seen": 1795696598.0977225,
-    "ast_hash": "40c6225d95d281d4c25f5b91445a5f03",
+    "mtime": 1796120713.0200312,
+    "seen": 1796123876.7025826,
+    "ast_hash": "b0e6d26ea365ceafc53170b12b9eeb42",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -516,87 +516,87 @@
     "semantic_hash": ""
   },
   "src-tauri/icons/128x128.png": {
-    "mtime": 1796015819.8059733,
-    "seen": 1796015881.0472245,
-    "ast_hash": "ad8df7ff10c07d15cfedafc4ef226be6",
+    "mtime": 1796134824.6170328,
+    "seen": 1796136344.7120256,
+    "ast_hash": "c10bfe2370ad02fb21b9bd764f60a584",
     "semantic_hash": ""
   },
   "src-tauri/icons/128x128@2x.png": {
-    "mtime": 1796015819.824448,
-    "seen": 1796015881.0472245,
-    "ast_hash": "b9a660611c4f73e60181693fce2766ac",
+    "mtime": 1796134824.6566756,
+    "seen": 1796136344.7120256,
+    "ast_hash": "2d413f0dac39404259b32f23d9b7453d",
     "semantic_hash": ""
   },
   "src-tauri/icons/32x32.png": {
-    "mtime": 1796015819.798922,
-    "seen": 1796015881.0472245,
-    "ast_hash": "dafb30b3e8cc4a08f407d5823241d374",
+    "mtime": 1796134824.5794673,
+    "seen": 1796136344.7120256,
+    "ast_hash": "b7cae2624d0c2e99c9d20a0eb862208a",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square107x107Logo.png": {
-    "mtime": 1795494376.7383833,
-    "seen": 1795499690.4025412,
-    "ast_hash": "9382f82d5e8ad7b1d2eff9f3971d8b4e",
+    "mtime": 1796134824.9310389,
+    "seen": 1796136344.7120256,
+    "ast_hash": "8d2f7d48532ce51a147d74e5a3d6ff57",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square142x142Logo.png": {
-    "mtime": 1795494376.8842008,
-    "seen": 1795499690.4025412,
-    "ast_hash": "00ae2eec81ab8b204cfa00fab0be0362",
+    "mtime": 1796134824.9662013,
+    "seen": 1796136344.7120256,
+    "ast_hash": "080a1533a2a339a4bff50aade38383a0",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square150x150Logo.png": {
-    "mtime": 1795494376.9938078,
-    "seen": 1795499690.4025412,
-    "ast_hash": "e1801702d0413307442ae55aa8c9acf1",
+    "mtime": 1796134825.0019095,
+    "seen": 1796136344.7120256,
+    "ast_hash": "ef7ed2104685d1e06b5719d023363055",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square284x284Logo.png": {
-    "mtime": 1795494377.1136925,
-    "seen": 1795499690.4025412,
-    "ast_hash": "5b2d2aab134c383787597dc197319cb8",
+    "mtime": 1796134825.0482852,
+    "seen": 1796136344.7120256,
+    "ast_hash": "e6facb9c2be3252e743507da58afb08c",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square30x30Logo.png": {
-    "mtime": 1795494377.224594,
-    "seen": 1795499690.4025412,
-    "ast_hash": "2702003bb4f224ccdbd3464e18c562c5",
+    "mtime": 1796134824.8131003,
+    "seen": 1796136344.7120256,
+    "ast_hash": "9bbb48f48c22b3b5abc05d3a40a1d553",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square310x310Logo.png": {
-    "mtime": 1795494377.3445525,
-    "seen": 1795499690.4025412,
-    "ast_hash": "a1c28af3eb9254a3f8141adecb290e3b",
+    "mtime": 1796134825.0974445,
+    "seen": 1796136344.7120256,
+    "ast_hash": "45b43f0ce97bb9db410ba93bd517ad7e",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square44x44Logo.png": {
-    "mtime": 1795494377.4766235,
-    "seen": 1795499690.4025412,
-    "ast_hash": "0836f45b54365b7300d79c6df814a9a6",
+    "mtime": 1796134824.8407795,
+    "seen": 1796136344.7120256,
+    "ast_hash": "6e056e505c5513feeb71427ca8fe2249",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square71x71Logo.png": {
-    "mtime": 1795494377.60838,
-    "seen": 1795499690.4025412,
-    "ast_hash": "91cc13421035e4351aa0dcf81407e3fb",
+    "mtime": 1796134824.8700707,
+    "seen": 1796136344.7120256,
+    "ast_hash": "44c251dfe72702f0e9560ab31d4b73e1",
     "semantic_hash": ""
   },
   "src-tauri/icons/Square89x89Logo.png": {
-    "mtime": 1795494377.7407403,
-    "seen": 1795499690.4025412,
-    "ast_hash": "0deca3cac5c14bee39f4f63dfdcb9045",
+    "mtime": 1796134824.899889,
+    "seen": 1796136344.7120256,
+    "ast_hash": "947d282a856bb07902fe09e169b43bcc",
     "semantic_hash": ""
   },
   "src-tauri/icons/StoreLogo.png": {
-    "mtime": 1795494377.9023542,
-    "seen": 1795499690.4025412,
-    "ast_hash": "9373c3288326966e31cc9fdad60870d6",
+    "mtime": 1796134825.122899,
+    "seen": 1796136344.7120256,
+    "ast_hash": "8beca67353e7ddcdf6eb37ecca300e5f",
     "semantic_hash": ""
   },
   "src-tauri/icons/icon.png": {
-    "mtime": 1796015819.890178,
-    "seen": 1796015881.0472245,
-    "ast_hash": "b7c697842f47c71343bb1a32ba3a80ba",
+    "mtime": 1796134824.7865498,
+    "seen": 1796136344.7120256,
+    "ast_hash": "213111c3252fbbd2a4b95035ae61c22b",
     "semantic_hash": ""
   },
   "src-tauri/src/integrations.rs": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "src/ui/Integrations.tsx": {
-    "mtime": 1796030815.7558758,
-    "seen": 1796031364.2609072,
-    "ast_hash": "dbf53be98a17a7a18cfbf5efc7dcf3b8",
+    "mtime": 1796041732.7712297,
+    "seen": 1796042045.0348063,
+    "ast_hash": "c1bf9de072d0c0fe975fc4da37eda288",
     "semantic_hash": ""
   },
   "src/ui/integrationRows.test.ts": {
@@ -624,15 +624,15 @@
     "semantic_hash": ""
   },
   ".claude/plan/agentic-office-plan.md": {
-    "mtime": 1795850971.5548248,
-    "seen": 1795851028.463237,
-    "ast_hash": "9bacf06008c1b3f2e6275613959aeee7",
+    "mtime": 1796130234.655216,
+    "seen": 1796130480.5717065,
+    "ast_hash": "39dcb6ea8eb51d43b588060739008828",
     "semantic_hash": ""
   },
   ".claude/plan/agentic-office-progress.md": {
-    "mtime": 1796022359.7568896,
-    "seen": 1796031364.2609072,
-    "ast_hash": "02b18eea3f541c2bfcb233a52dcf0e1b",
+    "mtime": 1796131071.6549718,
+    "seen": 1796136344.7120256,
+    "ast_hash": "cabfd5372db932dc481c4d0b66dfae6d",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0004-claude-needs-no-hooks.md": {
@@ -642,15 +642,15 @@
     "semantic_hash": ""
   },
   "tools/pixel-art/build.ts": {
-    "mtime": 1795969175.6992953,
-    "seen": 1795969563.9813206,
-    "ast_hash": "201d5f666b10d57e2ffe759ec498209c",
+    "mtime": 1796052117.500518,
+    "seen": 1796052566.5488153,
+    "ast_hash": "bf749b9ac97acad554192382ef39dea9",
     "semantic_hash": ""
   },
   "tools/pixel-art/furniture.ts": {
-    "mtime": 1796015692.3137496,
-    "seen": 1796015881.045706,
-    "ast_hash": "df5c4306d85db2da6ecd057f7451c406",
+    "mtime": 1796134161.341233,
+    "seen": 1796136344.7120256,
+    "ast_hash": "05dc72304bedaf01497d960b472b28e2",
     "semantic_hash": ""
   },
   "tools/pixel-art/grid.test.ts": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "tools/pixel-art/iso.ts": {
-    "mtime": 1795710560.9099276,
-    "seen": 1795735172.845011,
-    "ast_hash": "a2662f3fd4146bd2e681d8ca41337567",
+    "mtime": 1796133445.613312,
+    "seen": 1796136344.7120256,
+    "ast_hash": "cd408d8f1416a9340ffdfbde0314b56a",
     "semantic_hash": ""
   },
   "tools/pixel-art/mascot.test.ts": {
@@ -708,20 +708,20 @@
     "semantic_hash": ""
   },
   "docs/art/style-guide.md": {
-    "mtime": 1796022354.4318593,
-    "seen": 1796031364.2609072,
-    "ast_hash": "f72679f8a76812bb0f978466bc84c8f1",
+    "mtime": 1796129226.315259,
+    "seen": 1796130480.5717065,
+    "ast_hash": "5e4f100626dadcf860770db7dae0c790",
     "semantic_hash": ""
   },
   "docs/art/style-sample.png": {
-    "mtime": 1796015780.1891873,
-    "seen": 1796015881.0467122,
+    "mtime": 1796134784.75397,
+    "seen": 1796136344.7120256,
     "ast_hash": "5f33e604a13da71c34cb52d81e5cb9eb",
     "semantic_hash": ""
   },
   "docs/art/style-sample@4x.png": {
-    "mtime": 1796015780.235904,
-    "seen": 1796015881.0467122,
+    "mtime": 1796134784.8236086,
+    "seen": 1796136344.7120256,
     "ast_hash": "d13f0aa3b4739f3700edd886aefa038f",
     "semantic_hash": ""
   },
@@ -750,27 +750,27 @@
     "semantic_hash": ""
   },
   "src/assets/agent-ramps.json": {
-    "mtime": 1796015817.0992625,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134821.9645555,
+    "seen": 1796136344.7120256,
     "ast_hash": "ff1b279998ab21195784ff143789abf2",
     "semantic_hash": ""
   },
   "src/assets/sprites/indicators.json": {
-    "mtime": 1796015797.4750352,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134806.2660408,
+    "seen": 1796136344.7120256,
     "ast_hash": "2ba8529cd1847f77fa9c44bbc809edc0",
     "semantic_hash": ""
   },
   "src/assets/sprites/mascot.json": {
-    "mtime": 1796015797.469297,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134806.262538,
+    "seen": 1796136344.7120256,
     "ast_hash": "383fddb9644a74f07f12b2de21e84bb1",
     "semantic_hash": ""
   },
   "src/office/OfficeView.tsx": {
-    "mtime": 1796030362.4030702,
-    "seen": 1796031364.2609072,
-    "ast_hash": "6a5bc4099677a5cd327b12c96034abe3",
+    "mtime": 1796123113.2077897,
+    "seen": 1796123876.7015748,
+    "ast_hash": "8d150098c4a4baaf8a6ce87b6841d1be",
     "semantic_hash": ""
   },
   "src/office/activityMap.ts": {
@@ -798,27 +798,27 @@
     "semantic_hash": ""
   },
   "src/office/characters/controller.ts": {
-    "mtime": 1795692961.878397,
-    "seen": 1795696598.0977225,
-    "ast_hash": "f6b548c0313de8baa07ec1e88e35edd3",
+    "mtime": 1796121451.432647,
+    "seen": 1796123876.7015748,
+    "ast_hash": "1e1f99aa11c875bf63f33899e82e7245",
     "semantic_hash": ""
   },
   "src/office/characters/reservations.ts": {
-    "mtime": 1795692737.4408612,
-    "seen": 1795696598.0977225,
-    "ast_hash": "fb6931d5809f0a66408600ad2247fa25",
+    "mtime": 1796107621.054461,
+    "seen": 1796114280.2081282,
+    "ast_hash": "c5967445f5caf48beebb5a9663dcbbe1",
     "semantic_hash": ""
   },
   "src/office/characters/sprites.ts": {
-    "mtime": 1795852987.43468,
-    "seen": 1795853125.0109713,
-    "ast_hash": "b9aed11ccb4984c9829e74fdc87cca1c",
+    "mtime": 1796119583.8603833,
+    "seen": 1796123876.7015748,
+    "ast_hash": "67dc02e3f18e8e81233e91f467ef60c3",
     "semantic_hash": ""
   },
   "src/office/controller.test.ts": {
-    "mtime": 1795692984.3695197,
-    "seen": 1795696598.0977225,
-    "ast_hash": "f01ce378bdd2eb41bb1e1e24d0fb45f0",
+    "mtime": 1796107682.1565104,
+    "seen": 1796114280.2081282,
+    "ast_hash": "448ca0c34f4c6145ad50d30279115ab8",
     "semantic_hash": ""
   },
   "src/office/depth.test.ts": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "src/office/officeMap.test.ts": {
-    "mtime": 1795738738.6371517,
-    "seen": 1795738915.230741,
-    "ast_hash": "462558bf751cef2b655e6be1152a16ba",
+    "mtime": 1796052270.9976828,
+    "seen": 1796052566.5478156,
+    "ast_hash": "08ec7c920d441f9f7e15882987d31d11",
     "semantic_hash": ""
   },
   "src/office/sprites.test.ts": {
@@ -858,15 +858,15 @@
     "semantic_hash": ""
   },
   "src/office/tiled.test.ts": {
-    "mtime": 1795648260.8695455,
-    "seen": 1795650496.094026,
-    "ast_hash": "90df12326f3f619fce814a34d3c0c2b5",
+    "mtime": 1796107672.9112713,
+    "seen": 1796114280.2091334,
+    "ast_hash": "123615a5ffefd51cf701f63c16fabde4",
     "semantic_hash": ""
   },
   "src/office/tiled.ts": {
-    "mtime": 1795850746.614723,
-    "seen": 1795851028.462237,
-    "ast_hash": "c7cd9a92c7561920bec0d509225003a1",
+    "mtime": 1796107608.644184,
+    "seen": 1796114280.2091334,
+    "ast_hash": "8d14521ac3e8706245cb90ee31244391",
     "semantic_hash": ""
   },
   "src/replay.test.ts": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "src/ui/NavRail.tsx": {
-    "mtime": 1795876678.5900183,
-    "seen": 1795883697.8267007,
-    "ast_hash": "b31515dd7e08dbcbee53dd28c37def42",
+    "mtime": 1796043460.1402376,
+    "seen": 1796043638.2810643,
+    "ast_hash": "288efc1d49e47d8712c1cb856317873e",
     "semantic_hash": ""
   },
   "src/ui/icons.tsx": {
@@ -936,44 +936,44 @@
     "semantic_hash": ""
   },
   "tools/pixel-art/tiles.test.ts": {
-    "mtime": 1796015542.3766901,
-    "seen": 1796015881.045706,
-    "ast_hash": "7b2594e959b37eb12b66ab16ada42eed",
+    "mtime": 1796133191.5574548,
+    "seen": 1796136344.7120256,
+    "ast_hash": "09d3ed7fde9e622e52d32defad7210ef",
     "semantic_hash": ""
   },
   "tools/pixel-art/tiles.ts": {
-    "mtime": 1796015692.3157513,
-    "seen": 1796015881.045706,
-    "ast_hash": "eeb3c1e20af72676a75628a76c280490",
+    "mtime": 1796135364.3152707,
+    "seen": 1796136344.7120256,
+    "ast_hash": "f71fbba6d1d7f501ca75b784993e94ec",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0005-art-as-code-and-pixi-office.md": {
-    "mtime": 1795512428.3718188,
-    "seen": 1795512560.4339983,
-    "ast_hash": "7e0b86108ea7560540bbb6e4c010c287",
+    "mtime": 1796035642.508933,
+    "seen": 1796035782.8412943,
+    "ast_hash": "5427259a59ecd5d4c2a27345bfabab4d",
     "semantic_hash": ""
   },
   "docs/art/office-preview@2x.png": {
-    "mtime": 1796015818.3699741,
-    "seen": 1796015881.0467122,
-    "ast_hash": "54997ff72251b5b1480b230274cb730a",
+    "mtime": 1796134823.066802,
+    "seen": 1796136344.7120256,
+    "ast_hash": "e0e0a5ad7aec748d30653e6748bf625b",
     "semantic_hash": ""
   },
   "src/assets/office/tiles.png": {
-    "mtime": 1796015796.763793,
-    "seen": 1796015881.1553085,
-    "ast_hash": "6ce0dc97788cbf0f32ebbbe7ea5a3f33",
+    "mtime": 1796134805.700619,
+    "seen": 1796136344.7130256,
+    "ast_hash": "be9e829bd216925dd08b0242d62ac4e6",
     "semantic_hash": ""
   },
   "src/assets/sprites/indicators.png": {
-    "mtime": 1796015797.4730837,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134806.2660408,
+    "seen": 1796136344.7130256,
     "ast_hash": "e7cfcb15e498c26894f7c738ac39b8c6",
     "semantic_hash": ""
   },
   "src/assets/sprites/mascot.png": {
-    "mtime": 1796015797.4672885,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134806.2605374,
+    "seen": 1796136344.7130256,
     "ast_hash": "7bdd3568de77cc78dbc51167f0b552af",
     "semantic_hash": ""
   },
@@ -1020,15 +1020,15 @@
     "semantic_hash": ""
   },
   "src/ui/HookSetup.tsx": {
-    "mtime": 1795743825.6054685,
-    "seen": 1795743890.6075363,
-    "ast_hash": "1ece3688352d26ee9a488339866f0c53",
+    "mtime": 1796041731.6918626,
+    "seen": 1796042045.0348063,
+    "ast_hash": "67673366bec8d7e6f12a94e1858c957c",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/codex/mod.rs": {
-    "mtime": 1795689409.315079,
-    "seen": 1795689462.7367167,
-    "ast_hash": "ecf4c1d8d3db8870cd7530f278d3274c",
+    "mtime": 1796123301.9021459,
+    "seen": 1796123876.7015748,
+    "ast_hash": "0cc360be554c4ded801a26e0dd8bceb0",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/codex/rollout.rs": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/codex/tests.rs": {
-    "mtime": 1795689349.0653427,
-    "seen": 1795689462.7367167,
-    "ast_hash": "8a29eb5ffbb71bc13c3031429f4e2f0b",
+    "mtime": 1796122717.7715375,
+    "seen": 1796123876.7015748,
+    "ast_hash": "d41c393cadf459126a1da5d3934e2d13",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/codex/hook.rs": {
@@ -1074,15 +1074,15 @@
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/opencode/tests.rs": {
-    "mtime": 1795689409.3160772,
-    "seen": 1795689462.7367167,
-    "ast_hash": "c35a9285ad2ee5ef589fb1ddc5fe1271",
+    "mtime": 1796120373.9689577,
+    "seen": 1796123876.7015748,
+    "ast_hash": "e4d4cff410c81dc316c141fa29df5c3e",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/gemini/mod.rs": {
-    "mtime": 1796030602.707836,
-    "seen": 1796031364.259899,
-    "ast_hash": "24bc23ae74ff737ea37d27f6f6bfcc96",
+    "mtime": 1796120959.9003537,
+    "seen": 1796123876.7015748,
+    "ast_hash": "595e5e30460fca1449822e601d0ec348",
     "semantic_hash": ""
   },
   "src-tauri/src/adapters/gemini/tests.rs": {
@@ -1122,21 +1122,21 @@
     "semantic_hash": ""
   },
   "src-tauri/src/desktop.rs": {
-    "mtime": 1795743840.7393486,
-    "seen": 1795743890.6065228,
-    "ast_hash": "1dac5f5b7238a5c92b891b2f85b5b758",
+    "mtime": 1796120150.1201475,
+    "seen": 1796123876.7015748,
+    "ast_hash": "fe85667a60180594cdb4b3ad818b3c78",
     "semantic_hash": ""
   },
   "tools/pixel-art/icon.test.ts": {
-    "mtime": 1795743985.4474213,
-    "seen": 1795744048.9688292,
-    "ast_hash": "113067ab4ceb56e33209c497aa3824ed",
+    "mtime": 1796048283.6303747,
+    "seen": 1796048530.3255296,
+    "ast_hash": "4d62e719a1172855ca70ac6ad3999e0e",
     "semantic_hash": ""
   },
   "tools/pixel-art/icon.ts": {
-    "mtime": 1795744010.213738,
-    "seen": 1795744048.9688292,
-    "ast_hash": "243d2b6fea0fbaa8637b9d87ef22977c",
+    "mtime": 1796049148.70045,
+    "seen": 1796049403.869867,
+    "ast_hash": "921665e685f010e2807709df86634a9f",
     "semantic_hash": ""
   },
   "prompts/prompt-02.md": {
@@ -1146,21 +1146,21 @@
     "semantic_hash": ""
   },
   "src-tauri/src/settings.rs": {
-    "mtime": 1795800754.6803446,
-    "seen": 1795801864.0987222,
-    "ast_hash": "3f3b253d5c2a3691c74820c7fbdc79f1",
+    "mtime": 1796051996.4876885,
+    "seen": 1796052566.5478156,
+    "ast_hash": "8bba1cd8357d9e60498f04416b7cb4bc",
     "semantic_hash": ""
   },
   "src/ui/SettingsView.tsx": {
-    "mtime": 1796030445.0942903,
-    "seen": 1796031364.2609072,
-    "ast_hash": "60e1607a366221747b066cc9d2a0cc84",
+    "mtime": 1796129095.1318908,
+    "seen": 1796130480.5717065,
+    "ast_hash": "1946558882254481f77a1c2845cf92f9",
     "semantic_hash": ""
   },
   "src-tauri/src/notify.rs": {
-    "mtime": 1795650239.9845688,
-    "seen": 1795650496.0930288,
-    "ast_hash": "0260376fed833b813ab9dac55b5de20a",
+    "mtime": 1796119471.1362681,
+    "seen": 1796123876.7015748,
+    "ast_hash": "b46a8e66d8148afc6a9cab23a6c62de8",
     "semantic_hash": ""
   },
   "src-tauri/src/history.rs": {
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "src/history/HistoryView.tsx": {
-    "mtime": 1795845031.965397,
-    "seen": 1795845052.697717,
-    "ast_hash": "41b042357ada8785fdde108df37a7242",
+    "mtime": 1796120880.7336726,
+    "seen": 1796123876.7015748,
+    "ast_hash": "f47e3da6e40d6454e1b5797af4d00bf9",
     "semantic_hash": ""
   },
   "src/history/ReplayBar.tsx": {
@@ -1224,21 +1224,21 @@
     "semantic_hash": ""
   },
   "src-tauri/src/layouts.rs": {
-    "mtime": 1795847966.3461556,
-    "seen": 1795850064.597553,
-    "ast_hash": "cef01128e00d57297af4c8136af67cbc",
+    "mtime": 1796120138.716037,
+    "seen": 1796123876.7015748,
+    "ast_hash": "9eb3fca15067407e11294b7870598d2c",
     "semantic_hash": ""
   },
   "src/office/layout.test.ts": {
-    "mtime": 1795884674.511497,
-    "seen": 1795884752.3085532,
-    "ast_hash": "7c40847dfb2abb3f57e82c6cd58aa3d4",
+    "mtime": 1796052266.8090565,
+    "seen": 1796052566.5478156,
+    "ast_hash": "7170e75d718421a06b1f30d65456288b",
     "semantic_hash": ""
   },
   "src/office/layout.ts": {
-    "mtime": 1795760826.0369396,
-    "seen": 1795761192.0327501,
-    "ast_hash": "df5c7f8ae998e5793a233a4a9cbf9d26",
+    "mtime": 1796052020.5480042,
+    "seen": 1796052566.5478156,
+    "ast_hash": "caf19d781540cb78cc9a38ad8bffaf89",
     "semantic_hash": ""
   },
   "tools/soak/node-shim.d.ts": {
@@ -1266,9 +1266,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0008-desktop-shell-and-installer.md": {
-    "mtime": 1795607863.9953396,
-    "seen": 1795607885.8813145,
-    "ast_hash": "cf895be0de6934dfb71b939e777cfd2a",
+    "mtime": 1796047931.6489747,
+    "seen": 1796048530.3265295,
+    "ast_hash": "c32671935d0f9900d6b22560eac04044",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0009-history-retention-and-replay.md": {
@@ -1296,39 +1296,39 @@
     "semantic_hash": ""
   },
   "src/assets/sprites/codex.json": {
-    "mtime": 1796015798.0211887,
-    "seen": 1796015881.0447073,
-    "ast_hash": "629cad2e928e55a81cc54a4ed4561941",
+    "mtime": 1796134806.6172607,
+    "seen": 1796136344.7120256,
+    "ast_hash": "68aa0764323bdec5e2c5423a30f9673d",
     "semantic_hash": ""
   },
   "src/assets/sprites/deepseek.json": {
-    "mtime": 1796015798.2013147,
-    "seen": 1796015881.0447073,
-    "ast_hash": "878bd346953dcaa10f4a47d21d763725",
+    "mtime": 1796134806.749467,
+    "seen": 1796136344.7120256,
+    "ast_hash": "fc2b305cd87adb947de0332afc1e8699",
     "semantic_hash": ""
   },
   "src/assets/sprites/gemini.json": {
-    "mtime": 1796015798.3680313,
-    "seen": 1796015881.0447073,
-    "ast_hash": "d6aac97f8a3585ee1852dbc3bbb47f22",
+    "mtime": 1796134806.88142,
+    "seen": 1796136344.7120256,
+    "ast_hash": "ac5eb48022bffedd654f0da71f6eaf6d",
     "semantic_hash": ""
   },
   "src/assets/sprites/robot.json": {
-    "mtime": 1796015798.5154572,
-    "seen": 1796015881.0447073,
-    "ast_hash": "a705f533f2c3d5b7ef53396da26aec9b",
+    "mtime": 1796134806.9647188,
+    "seen": 1796136344.7120256,
+    "ast_hash": "71023081b6a5a34d73c3d901293126dc",
     "semantic_hash": ""
   },
   "src/assets/sprites/screens.json": {
-    "mtime": 1796015802.212299,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2802277,
+    "seen": 1796136344.7120256,
     "ast_hash": "49c4b8ba9f1c1ec0d623bfafb39cc01b",
     "semantic_hash": ""
   },
   "src/office/ZoomControls.tsx": {
-    "mtime": 1795740756.972336,
-    "seen": 1795741811.8355417,
-    "ast_hash": "753d6d3dff800b628ab3cc7a7a67fd0e",
+    "mtime": 1796037504.8572984,
+    "seen": 1796037884.2513797,
+    "ast_hash": "18ea76520aa9b2c817127d25b7000d1f",
     "semantic_hash": ""
   },
   "src/office/bubbles.test.ts": {
@@ -1398,15 +1398,15 @@
     "semantic_hash": ""
   },
   "tools/pixel-art/characters.test.ts": {
-    "mtime": 1795625619.224972,
-    "seen": 1795650496.094026,
-    "ast_hash": "a86123d0bcc29dd0f0e5602beba0a608",
+    "mtime": 1796111532.7553115,
+    "seen": 1796114280.2091334,
+    "ast_hash": "0d3184d5e89fccaecdfa255a7cfcd685",
     "semantic_hash": ""
   },
   "tools/pixel-art/characters.ts": {
-    "mtime": 1795625702.6209452,
-    "seen": 1795650496.094026,
-    "ast_hash": "4dd384a1cbec04546277df2cadc3d64c",
+    "mtime": 1796100449.597129,
+    "seen": 1796114280.2091334,
+    "ast_hash": "88f771f1b3bfe3839709bad6056658b1",
     "semantic_hash": ""
   },
   "tools/pixel-art/office.test.ts": {
@@ -1422,9 +1422,9 @@
     "semantic_hash": ""
   },
   "tools/pixel-art/stage.ts": {
-    "mtime": 1795738586.7923243,
-    "seen": 1795738915.2317386,
-    "ast_hash": "8f8e4a90067944b0cbea84119c22fd88",
+    "mtime": 1796101650.7137215,
+    "seen": 1796114280.2091334,
+    "ast_hash": "05950a93b45a388735efeed4b4acdb90",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0010-characters-codenames-departments.md": {
@@ -1434,44 +1434,44 @@
     "semantic_hash": ""
   },
   "docs/art/characters@4x.png": {
-    "mtime": 1796015803.2376745,
-    "seen": 1796015881.0467122,
+    "mtime": 1796134810.0554593,
+    "seen": 1796136344.7120256,
     "ast_hash": "9d8241520c1e130a7581d7d99d3b449d",
     "semantic_hash": ""
   },
   "docs/art/seating@4x.png": {
-    "mtime": 1796015803.810914,
-    "seen": 1796015881.0467122,
-    "ast_hash": "bbcfa2bc5b7512fe315c57a8d08f59e2",
+    "mtime": 1796134810.3551779,
+    "seen": 1796136344.7120256,
+    "ast_hash": "6bde0afe7a95491b1c91303a7cd34658",
     "semantic_hash": ""
   },
   "src/assets/sprites/codex.png": {
-    "mtime": 1796015798.0161386,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134806.6142612,
+    "seen": 1796136344.7130256,
     "ast_hash": "cb90d95da6754fc64b2ba65fef02dfdf",
     "semantic_hash": ""
   },
   "src/assets/sprites/deepseek.png": {
-    "mtime": 1796015798.1993165,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134806.747438,
+    "seen": 1796136344.7130256,
     "ast_hash": "975a6e2b85ea4aed2fea4d7a1834259a",
     "semantic_hash": ""
   },
   "src/assets/sprites/gemini.png": {
-    "mtime": 1796015798.3666737,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134806.8788056,
+    "seen": 1796136344.7130256,
     "ast_hash": "b5bd9075964d484ea345921febfb3a0d",
     "semantic_hash": ""
   },
   "src/assets/sprites/robot.png": {
-    "mtime": 1796015798.512403,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134806.9619112,
+    "seen": 1796136344.7130256,
     "ast_hash": "08c9a97c2cf210c749bb3171466d5c3f",
     "semantic_hash": ""
   },
   "src/assets/sprites/screens.png": {
-    "mtime": 1796015802.212299,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2792282,
+    "seen": 1796136344.7130256,
     "ast_hash": "91a1f2fbc2626a089b2271923d7d8727",
     "semantic_hash": ""
   },
@@ -1536,9 +1536,9 @@
     "semantic_hash": ""
   },
   "src/office/realMap.test.ts": {
-    "mtime": 1795760907.9251919,
-    "seen": 1795761192.0327501,
-    "ast_hash": "1a3a1e3aeb7f820d9614c9d25069fad7",
+    "mtime": 1796107672.4094174,
+    "seen": 1796114280.2091334,
+    "ast_hash": "c233b49571eab35637941b7c52b0b1f2",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0011-expanded-office.md": {
@@ -1566,8 +1566,8 @@
     "semantic_hash": ""
   },
   "docs/art/signs@4x.png": {
-    "mtime": 1796015803.9000306,
-    "seen": 1796015881.0467122,
+    "mtime": 1796134810.4474344,
+    "seen": 1796136344.7120256,
     "ast_hash": "21e089a957407444e1638965bcb00079",
     "semantic_hash": ""
   },
@@ -1614,9 +1614,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/button.tsx": {
-    "mtime": 1795180087.5618145,
-    "seen": 1795701357.2574284,
-    "ast_hash": "2700bddde0ac66fc6f2fc1b56fcfdc2d",
+    "mtime": 1796037490.9149282,
+    "seen": 1796037884.2513797,
+    "ast_hash": "e2d044eab4f22f10b9b076e70091fbcb",
     "semantic_hash": ""
   },
   "src/components/ui/card.tsx": {
@@ -1626,9 +1626,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/checkbox.tsx": {
-    "mtime": 1795182339.030552,
-    "seen": 1795701357.2574284,
-    "ast_hash": "19e8e7cc3303b133dee5157c63e19610",
+    "mtime": 1796041730.407474,
+    "seen": 1796042045.0348063,
+    "ast_hash": "320cf4a7bdfc7742387491fc4d09f9ea",
     "semantic_hash": ""
   },
   "src/components/ui/input.tsx": {
@@ -1668,9 +1668,9 @@
     "semantic_hash": ""
   },
   "docs/art/reception@4x.png": {
-    "mtime": 1796015819.7681658,
-    "seen": 1796015881.0467122,
-    "ast_hash": "1296c35ed66f9a1eedb0d6b5ebfde9d5",
+    "mtime": 1796134824.3560073,
+    "seen": 1796136344.7120256,
+    "ast_hash": "1aa7c9b4899c65b0b71a593c20e63a98",
     "semantic_hash": ""
   },
   "prompts/prompt-05.md": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "docs/art/corridor@4x.png": {
-    "mtime": 1796015819.0084572,
-    "seen": 1796015881.0467122,
-    "ast_hash": "0b3a07a4f7a1d8409de0311b4542a713",
+    "mtime": 1796134823.626441,
+    "seen": 1796136344.7120256,
+    "ast_hash": "b5e9e3360a9d23cd794e33cc050b58f2",
     "semantic_hash": ""
   },
   "tools/pixel-art/prompt05.test.ts": {
@@ -1692,15 +1692,15 @@
     "semantic_hash": ""
   },
   "docs/art/assets@4x.png": {
-    "mtime": 1796015812.3050296,
-    "seen": 1796015881.0467122,
+    "mtime": 1796134817.639777,
+    "seen": 1796136344.7120256,
     "ast_hash": "59f61178f3c5de2d63f2523218eb6c2b",
     "semantic_hash": ""
   },
   "docs/art/walls@4x.png": {
-    "mtime": 1796015814.4448893,
-    "seen": 1796015881.0467122,
-    "ast_hash": "174fb1a10d2809719cde3282514f152d",
+    "mtime": 1796134819.5274887,
+    "seen": 1796136344.7120256,
+    "ast_hash": "b16503148a63636eb587ee9d70ff9373",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0014-floor-plan-office-themed-walls-walkways.md": {
@@ -1722,15 +1722,15 @@
     "semantic_hash": ""
   },
   "docs/art/doors@4x.png": {
-    "mtime": 1796015817.0982442,
-    "seen": 1796015881.0467122,
-    "ast_hash": "7eccec7fe9bb761de5fe20545e75444c",
+    "mtime": 1796134821.9635518,
+    "seen": 1796136344.7120256,
+    "ast_hash": "c4d5913a0a7ba80d3d5a926843bbbcbb",
     "semantic_hash": ""
   },
   "src/components/ui/switch.tsx": {
-    "mtime": 1795740600.8585002,
-    "seen": 1795741811.8355417,
-    "ast_hash": "4a8c02960e963d1c6e6417d491cebdaf",
+    "mtime": 1796041729.14978,
+    "seen": 1796042045.0348063,
+    "ast_hash": "7639335776c5b4eadf2491eccba9c9f8",
     "semantic_hash": ""
   },
   "src/ui/Page.tsx": {
@@ -1758,9 +1758,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/select.tsx": {
-    "mtime": 1795800683.0142462,
-    "seen": 1795801864.0987222,
-    "ast_hash": "fd8856bb32056be4174d5386d092eb41",
+    "mtime": 1796034688.5204976,
+    "seen": 1796035337.5380325,
+    "ast_hash": "2d85582e8c465efdc2450e3d9a1e098c",
     "semantic_hash": ""
   },
   "src/ui/AgentAvatar.test.ts": {
@@ -1782,74 +1782,74 @@
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/antenna.json": {
-    "mtime": 1796015802.1619358,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2377443,
+    "seen": 1796136344.7120256,
     "ast_hash": "420e9a513b81e869e0790bb303f73a27",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/astronaut.json": {
-    "mtime": 1796015802.187741,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2571847,
+    "seen": 1796136344.7120256,
     "ast_hash": "7392a37bf52158f5f6b3d1fbd13dd5ee",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/bow-tie.json": {
-    "mtime": 1796015802.1907606,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.260184,
+    "seen": 1796136344.7120256,
     "ast_hash": "aa54af9c3d4e7544c9a67420bbfd79b8",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/cat.json": {
-    "mtime": 1796015802.1658084,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.240763,
+    "seen": 1796136344.7120256,
     "ast_hash": "cf908e58cc1e94eada309f72aedf2bf4",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/glasses.json": {
-    "mtime": 1796015802.1811647,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.25256,
+    "seen": 1796136344.7120256,
     "ast_hash": "789659ac5fc83d2c24d72b8fb1651361",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/goggles.json": {
-    "mtime": 1796015802.19378,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2647026,
+    "seen": 1796136344.7120256,
     "ast_hash": "d4d292949f168fc1ce1037d71bf4ec88",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/hard-hat.json": {
-    "mtime": 1796015802.1773286,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2487469,
+    "seen": 1796136344.7120256,
     "ast_hash": "665b722458e8da302de2bf292fdf655c",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/headphones.json": {
-    "mtime": 1796015802.1729615,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2467468,
+    "seen": 1796136344.7120256,
     "ast_hash": "406c464b5eea9ad330b12908bc0b1a87",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/orange.json": {
-    "mtime": 1796015802.1595726,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2352197,
+    "seen": 1796136344.7120256,
     "ast_hash": "9bed3df21da7d713c084d08b3280ae59",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/sprout.json": {
-    "mtime": 1796015802.1698117,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2437499,
+    "seen": 1796136344.7120256,
     "ast_hash": "633ba9e8b48200f8d63ca3e17d431a19",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/terminal.json": {
-    "mtime": 1796015802.1973007,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2667036,
+    "seen": 1796136344.7120256,
     "ast_hash": "a86bd4796e706270319c72a8e4d8ae32",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/wizard.json": {
-    "mtime": 1796015802.1835046,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134809.2551765,
+    "seen": 1796136344.7120256,
     "ast_hash": "b61904d01fbdfd780290cdf081288ef1",
     "semantic_hash": ""
   },
@@ -1866,9 +1866,9 @@
     "semantic_hash": ""
   },
   "tools/pixel-art/reference-robots.ts": {
-    "mtime": 1795746748.0214005,
-    "seen": 1795746782.3283136,
-    "ast_hash": "1a308cb97422e862df71730ac70dfa2e",
+    "mtime": 1796101609.8428607,
+    "seen": 1796114280.2091334,
+    "ast_hash": "236863490f5fc40acb1d080920bbce96",
     "semantic_hash": ""
   },
   "references/robot-sprite-sheets/01-orange.png": {
@@ -1944,87 +1944,87 @@
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/antenna.png": {
-    "mtime": 1796015802.1595726,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.236228,
+    "seen": 1796136344.7130256,
     "ast_hash": "56e9447c63e402a0d23687c8d901947c",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/astronaut.png": {
-    "mtime": 1796015802.1848586,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2561836,
+    "seen": 1796136344.7130256,
     "ast_hash": "e27771937f5000e9bac01788561a957f",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/bow-tie.png": {
-    "mtime": 1796015802.1887548,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2581837,
+    "seen": 1796136344.7130256,
     "ast_hash": "40d68faefe7bb1e2d1a497832c881fd9",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/cat.png": {
-    "mtime": 1796015802.1619358,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.238746,
+    "seen": 1796136344.7130256,
     "ast_hash": "39044ff0afb4c2d7b8129e240c89c2e9",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/glasses.png": {
-    "mtime": 1796015802.178325,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2497468,
+    "seen": 1796136344.7130256,
     "ast_hash": "ba1c98f58a6d37fec14e0827aefee6db",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/goggles.png": {
-    "mtime": 1796015802.1917534,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2616954,
+    "seen": 1796136344.7130256,
     "ast_hash": "866d8fd9e44cf61f044718e8f80f3a2b",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/hard-hat.png": {
-    "mtime": 1796015802.1737947,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2467468,
+    "seen": 1796136344.7130256,
     "ast_hash": "c99530a88331a1cde05134e406938ddb",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/headphones.png": {
-    "mtime": 1796015802.1698117,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2447453,
+    "seen": 1796136344.7130256,
     "ast_hash": "57598b9923950357357257df9f05b33e",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/orange.png": {
-    "mtime": 1796015802.1561062,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2327135,
+    "seen": 1796136344.7130256,
     "ast_hash": "52b780208d552cc57ffd9eb08e81ab7b",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/sprout.png": {
-    "mtime": 1796015802.1658084,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.240763,
+    "seen": 1796136344.7130256,
     "ast_hash": "80220b4ebbefff37084c18e4d4bcdc93",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/terminal.png": {
-    "mtime": 1796015802.1949975,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2647026,
+    "seen": 1796136344.7130256,
     "ast_hash": "18bce4f7e4cf7848a4248ef68a03d12b",
     "semantic_hash": ""
   },
   "src/assets/sprites/reference-robots/wizard.png": {
-    "mtime": 1796015802.1811647,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134809.2535672,
+    "seen": 1796136344.7130256,
     "ast_hash": "46f466733687eb15766c64cb2f6a6615",
     "semantic_hash": ""
   },
   "src/office/defaultMap.test.ts": {
-    "mtime": 1795760908.7145624,
-    "seen": 1795761192.0327501,
-    "ast_hash": "bb2729ab14c497c81fa1d6ff3f7aae49",
+    "mtime": 1796052254.0442028,
+    "seen": 1796052566.5478156,
+    "ast_hash": "ab946f045402859aa9431ecfc9635fa9",
     "semantic_hash": ""
   },
   "tools/pixel-art/default.test.ts": {
-    "mtime": 1795761815.4402418,
-    "seen": 1795761951.5353863,
-    "ast_hash": "5d19c01d3a9e43d8f5bcf46e6858b17f",
+    "mtime": 1796052322.559497,
+    "seen": 1796052566.5488153,
+    "ast_hash": "3136fd147297afeb2aa7e47d592d5766",
     "semantic_hash": ""
   },
   "tools/pixel-art/default.ts": {
@@ -2034,9 +2034,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0015-square-default-office.md": {
-    "mtime": 1795761919.5149856,
-    "seen": 1795761951.5353863,
-    "ast_hash": "14e43f12c51e3e25ab5806687455b1d9",
+    "mtime": 1796052034.065002,
+    "seen": 1796052566.5488153,
+    "ast_hash": "e70c4dd1d2744a5fe7a6f94e43b52a6b",
     "semantic_hash": ""
   },
   "prompts/prompt-07.md": {
@@ -2046,63 +2046,63 @@
     "semantic_hash": ""
   },
   "docs/art/default-preview@2x.png": {
-    "mtime": 1796015797.3841558,
-    "seen": 1796015881.0467122,
-    "ast_hash": "f29a792e37700409997eb1331ffc2e39",
+    "mtime": 1796134806.206444,
+    "seen": 1796136344.7120256,
+    "ast_hash": "a1b2b3b62a63a9a745b00d9e0eb5dbbb",
     "semantic_hash": ""
   },
   "src/components/ui/dialog.tsx": {
-    "mtime": 1795768021.1664102,
-    "seen": 1795791018.3834093,
-    "ast_hash": "3871c82aec892b53962d6eefd24837bd",
+    "mtime": 1796034697.1286187,
+    "seen": 1796035337.5380325,
+    "ast_hash": "43cab2272070f066728de2eddfe28ad5",
     "semantic_hash": ""
   },
   "src/office/tileArt.ts": {
-    "mtime": 1795800650.9613483,
-    "seen": 1795801864.0997114,
-    "ast_hash": "e4694c7dbc90b2e9e829d33b6cd5bfcc",
+    "mtime": 1796119525.472013,
+    "seen": 1796123876.7015748,
+    "ast_hash": "334eac61f0e3e5a6825f8418b26661b7",
     "semantic_hash": ""
   },
   "src/sandbox/AssetPanel.test.ts": {
-    "mtime": 1796017937.3024676,
-    "seen": 1796018254.3387496,
-    "ast_hash": "af9d837e1cbd2e668c98f01ec5b166d5",
+    "mtime": 1796119430.5391066,
+    "seen": 1796123876.7015748,
+    "ast_hash": "c0d6a5b2264c7e575b5aaaffd9aea7d9",
     "semantic_hash": ""
   },
   "src/sandbox/AssetPanel.tsx": {
-    "mtime": 1796018135.6165488,
-    "seen": 1796018254.3387496,
-    "ast_hash": "3344155161e2228c4618b2a15aedf471",
+    "mtime": 1796119223.340652,
+    "seen": 1796123876.7015748,
+    "ast_hash": "b0e78c8da5cf6742dad2b799a9868794",
     "semantic_hash": ""
   },
   "src/sandbox/MyOfficeView.tsx": {
-    "mtime": 1796030620.614977,
-    "seen": 1796031364.2609072,
-    "ast_hash": "df404d87a660cf2afb4964b9f687ef02",
+    "mtime": 1796037739.7583978,
+    "seen": 1796037884.2513797,
+    "ast_hash": "f093ad6b610433de6494bf4ede0cb5ec",
     "semantic_hash": ""
   },
   "src/sandbox/NewOfficeDialog.tsx": {
-    "mtime": 1796030360.2206302,
-    "seen": 1796031364.2609072,
-    "ast_hash": "399978b95730f54a36bc01aa464d94c4",
+    "mtime": 1796045097.62092,
+    "seen": 1796045524.9815016,
+    "ast_hash": "5827048404a4f1c3b30e264a686b8a85",
     "semantic_hash": ""
   },
   "src/sandbox/OfficeFiles.tsx": {
-    "mtime": 1796030454.1682496,
-    "seen": 1796031364.2609072,
-    "ast_hash": "513f1c4d358814701584b0f5e2a20387",
+    "mtime": 1796045114.2828994,
+    "seen": 1796045524.9815016,
+    "ast_hash": "ee9af40e463a98cc1f271ad176b47337",
     "semantic_hash": ""
   },
   "src/sandbox/PlacementBar.tsx": {
-    "mtime": 1795768718.6261737,
-    "seen": 1795791018.3834093,
-    "ast_hash": "6b8a24744729803a7cface5186720226",
+    "mtime": 1796037509.351292,
+    "seen": 1796037884.2513797,
+    "ast_hash": "531eb281b9dd420b4ddbad0a81833fe9",
     "semantic_hash": ""
   },
   "src/sandbox/SandboxCanvas.tsx": {
-    "mtime": 1795849128.701028,
-    "seen": 1795850064.598059,
-    "ast_hash": "4c9d880e552effe01c535581e92f979c",
+    "mtime": 1796121675.813564,
+    "seen": 1796123876.7015748,
+    "ast_hash": "ca727e29a9fc605bd1b40fe05d9c7ea0",
     "semantic_hash": ""
   },
   "src/sandbox/Thumb.tsx": {
@@ -2112,45 +2112,45 @@
     "semantic_hash": ""
   },
   "src/sandbox/Toolbar.tsx": {
-    "mtime": 1795848142.344015,
-    "seen": 1795850064.598059,
+    "mtime": 1796037732.1248915,
+    "seen": 1796037884.2513797,
     "ast_hash": "c4917e5e74f1aad8ecc52e5892b618ed",
     "semantic_hash": ""
   },
   "src/sandbox/catalog.test.ts": {
-    "mtime": 1796015542.375084,
-    "seen": 1796015881.0447073,
-    "ast_hash": "93aa3c1d5c507031ba666e6d564cbe45",
+    "mtime": 1796132901.1455345,
+    "seen": 1796136344.7120256,
+    "ast_hash": "e7461754a4ceedb5778c55084396fbc2",
     "semantic_hash": ""
   },
   "src/sandbox/catalog.ts": {
-    "mtime": 1796015737.6425111,
-    "seen": 1796015881.0447073,
-    "ast_hash": "58c6dda2cc2021e942019ed459ecf952",
+    "mtime": 1796132186.4034004,
+    "seen": 1796136344.7120256,
+    "ast_hash": "7846d9e3a6a44d448fe6d844e9df7a36",
     "semantic_hash": ""
   },
   "src/sandbox/format.test.ts": {
-    "mtime": 1795850746.6186266,
-    "seen": 1795851028.462237,
-    "ast_hash": "9d7d2b67763ddce7ca86463095814332",
+    "mtime": 1796045831.3890307,
+    "seen": 1796046034.336336,
+    "ast_hash": "eab8946677f8ddfe6b1e07dd4d667834",
     "semantic_hash": ""
   },
   "src/sandbox/format.ts": {
-    "mtime": 1796014746.3950453,
-    "seen": 1796015142.2639396,
-    "ast_hash": "56c2c6875665dd6f3009ed40bac042a8",
+    "mtime": 1796045814.1296196,
+    "seen": 1796046034.336336,
+    "ast_hash": "5c4c5488431705957f60eedf690d26c6",
     "semantic_hash": ""
   },
   "src/sandbox/grid.test.ts": {
-    "mtime": 1795849086.4846623,
-    "seen": 1795850064.598059,
-    "ast_hash": "7c6b55be795b7ac45ebe04eae2fc7b9b",
+    "mtime": 1796120683.7687552,
+    "seen": 1796123876.7025826,
+    "ast_hash": "833ec25261909a1a63a6f167f4f37475",
     "semantic_hash": ""
   },
   "src/sandbox/grid.ts": {
-    "mtime": 1795849086.4836702,
-    "seen": 1795850064.598059,
-    "ast_hash": "5edbf0052b9d22b5bd306c66ca56cbb5",
+    "mtime": 1796120772.798433,
+    "seen": 1796123876.7025826,
+    "ast_hash": "dab690c100438bd98bb13b3aab89c4f7",
     "semantic_hash": ""
   },
   "src/sandbox/presets.test.ts": {
@@ -2166,45 +2166,45 @@
     "semantic_hash": ""
   },
   "src/sandbox/resolve.test.ts": {
-    "mtime": 1796015542.3787065,
-    "seen": 1796015881.0447073,
-    "ast_hash": "53cda53988e126d72848ef064faed760",
+    "mtime": 1796132486.3866546,
+    "seen": 1796136344.7120256,
+    "ast_hash": "92bf8939035268d621e468ff00f1b125",
     "semantic_hash": ""
   },
   "src/sandbox/resolve.ts": {
-    "mtime": 1796015737.6438167,
-    "seen": 1796015881.0447073,
-    "ast_hash": "014d99cae305988fe2b92337ab0fb696",
+    "mtime": 1796132307.879777,
+    "seen": 1796136344.7120256,
+    "ast_hash": "47e5599326d2c59cf9c131af77da43e1",
     "semantic_hash": ""
   },
   "src/sandbox/scene.ts": {
-    "mtime": 1795864350.2223384,
-    "seen": 1795883697.8267007,
-    "ast_hash": "f002c23339577fa43a9a1b3c900655fc",
+    "mtime": 1796128528.9722173,
+    "seen": 1796130480.5717065,
+    "ast_hash": "3edf206f3ab782a4afb7870d65eda31f",
     "semantic_hash": ""
   },
   "src/sandbox/store.test.ts": {
-    "mtime": 1795858389.5310893,
-    "seen": 1795858558.1300852,
-    "ast_hash": "a2a6f6e8091308f6633aae7c21fb4c5a",
+    "mtime": 1796120816.4902103,
+    "seen": 1796123876.7025826,
+    "ast_hash": "1e29eee45e9b0df9943e037c6a19952d",
     "semantic_hash": ""
   },
   "src/sandbox/store.ts": {
-    "mtime": 1795858378.933488,
-    "seen": 1795858558.1300852,
-    "ast_hash": "b2ed729f058ec9983b75ddad26600b6d",
+    "mtime": 1796045779.3677409,
+    "seen": 1796046034.336336,
+    "ast_hash": "df621cd4dbec893f33539355375b2e73",
     "semantic_hash": ""
   },
   "src/sandbox/types.ts": {
-    "mtime": 1796015737.6415117,
-    "seen": 1796015881.045706,
-    "ast_hash": "e239a4d24e7673046e2b4f395fbb484f",
+    "mtime": 1796129051.986897,
+    "seen": 1796130480.5717065,
+    "ast_hash": "056295bc7a918faa0cf8aeeef033f0fa",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0016-my-office-sandbox.md": {
-    "mtime": 1795778442.9882276,
-    "seen": 1795791018.3834093,
-    "ast_hash": "44c381cccb38d23b6806e2e783138abc",
+    "mtime": 1796129225.8755982,
+    "seen": 1796130480.5717065,
+    "ast_hash": "8d644878a24d8b2ffa564e4d1c926572",
     "semantic_hash": ""
   },
   "prompts/prompt-08.md": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "src/sandbox/OfficePicker.tsx": {
-    "mtime": 1796030779.0602834,
-    "seen": 1796031364.2609072,
-    "ast_hash": "b7628cd31c1d7b540dae8015b1152644",
+    "mtime": 1796045106.1295726,
+    "seen": 1796045524.9815016,
+    "ast_hash": "b1d8ba090c1c14424f5130e62774682b",
     "semantic_hash": ""
   },
   "src/sandbox/OfficeThumb.tsx": {
@@ -2226,15 +2226,15 @@
     "semantic_hash": ""
   },
   "src/sandbox/RoomsPanel.tsx": {
-    "mtime": 1795801029.9427712,
-    "seen": 1795801864.0997114,
-    "ast_hash": "344f471274a003fa040a54324b6cc3ad",
+    "mtime": 1796037511.6532507,
+    "seen": 1796037884.2513797,
+    "ast_hash": "636af766ffe6eb145a2dd29e813683a8",
     "semantic_hash": ""
   },
   "src/sandbox/ToolDock.tsx": {
-    "mtime": 1795800056.2080162,
-    "seen": 1795801864.0997114,
-    "ast_hash": "e407bedd8029efe1727bb9ab790c4cc4",
+    "mtime": 1796034953.1820564,
+    "seen": 1796035337.5390322,
+    "ast_hash": "297eabd8c3b44a8bbffb1c21a7f678f8",
     "semantic_hash": ""
   },
   "src/sandbox/Tour.test.ts": {
@@ -2244,21 +2244,21 @@
     "semantic_hash": ""
   },
   "src/sandbox/Tour.tsx": {
-    "mtime": 1796030635.3353682,
-    "seen": 1796031364.2609072,
-    "ast_hash": "3a12f5984c464f2bb5f50926db94bfc7",
+    "mtime": 1796042196.1819005,
+    "seen": 1796042452.6145523,
+    "ast_hash": "d32a075f20318be470b4e22053cb6db0",
     "semantic_hash": ""
   },
   "src/sandbox/keys.test.ts": {
-    "mtime": 1795848880.7391672,
-    "seen": 1795850064.598059,
-    "ast_hash": "144712cf94434fd52674edd73eb63dd4",
+    "mtime": 1796042195.136585,
+    "seen": 1796042452.6145523,
+    "ast_hash": "4ca326872a6587363363a2f174077d96",
     "semantic_hash": ""
   },
   "src/sandbox/keys.ts": {
-    "mtime": 1795848880.7376523,
-    "seen": 1795850064.598059,
-    "ast_hash": "d0a479052f7116b132d9d83a605c3038",
+    "mtime": 1796042194.2922924,
+    "seen": 1796042452.6145523,
+    "ast_hash": "3019fc06079cf184da5808ba1af17fad",
     "semantic_hash": ""
   },
   "src/sandbox/picture.test.ts": {
@@ -2298,33 +2298,33 @@
     "semantic_hash": ""
   },
   "src/sandbox/StartScreen.tsx": {
-    "mtime": 1796030464.3372948,
-    "seen": 1796031364.2609072,
-    "ast_hash": "1f0a506eeaf5c2448a86d66e1944b4fa",
+    "mtime": 1796052120.5213456,
+    "seen": 1796052566.5478156,
+    "ast_hash": "457b9102da95c46c70ddd25b2c1fe76e",
     "semantic_hash": ""
   },
   "tools/pixel-art/collection-models.ts": {
-    "mtime": 1795968724.2310119,
-    "seen": 1795969563.9813206,
-    "ast_hash": "53b52d3e885e37594519ea94c0a80d7d",
+    "mtime": 1796111369.277243,
+    "seen": 1796114280.2091334,
+    "ast_hash": "ff798ebce7d55e09dc3673f2e71c8aaf",
     "semantic_hash": ""
   },
   "docs/art/office-collection@2x.png": {
-    "mtime": 1796015791.2556987,
-    "seen": 1796015881.0467122,
-    "ast_hash": "0fb43084e495cd5ea39c4c8b10e12f48",
+    "mtime": 1796134800.2731106,
+    "seen": 1796136344.7120256,
+    "ast_hash": "9907e0226ca7592b7f4e1974c58bb4a5",
     "semantic_hash": ""
   },
   "src/assets/sprites/effects.json": {
-    "mtime": 1796015797.4945176,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134806.2786763,
+    "seen": 1796136344.7120256,
     "ast_hash": "326efc2b460eb7421c44041dc0d6ad1e",
     "semantic_hash": ""
   },
   "src/components/ui/context-menu.tsx": {
-    "mtime": 1795848364.084717,
-    "seen": 1795850064.598059,
-    "ast_hash": "5f9e738db7a4e4439cda34e97ee32a64",
+    "mtime": 1796034699.5571628,
+    "seen": 1796035337.5380325,
+    "ast_hash": "42a91b70d348ed6ecfec83c4cdce05b7",
     "semantic_hash": ""
   },
   "src/sandbox/OfficeFiles.test.ts": {
@@ -2358,8 +2358,8 @@
     "semantic_hash": ""
   },
   "docs/art/smoke@4x.png": {
-    "mtime": 1796015797.721551,
-    "seen": 1796015881.0467122,
+    "mtime": 1796134806.4525106,
+    "seen": 1796136344.7120256,
     "ast_hash": "64b0328eb79cfc6acae3ce8540bfe051",
     "semantic_hash": ""
   },
@@ -2406,27 +2406,27 @@
     "semantic_hash": ""
   },
   "src/assets/sprites/effects.png": {
-    "mtime": 1796015797.4932294,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134806.2778018,
+    "seen": 1796136344.7130256,
     "ast_hash": "9f776c75e1c12a681314d197b8d9f982",
     "semantic_hash": ""
   },
   "src/office/backdrop.ts": {
-    "mtime": 1795850704.705143,
-    "seen": 1795851028.462237,
-    "ast_hash": "4087ee76f8aa8547aab1b96960dd54ac",
+    "mtime": 1796121457.4795344,
+    "seen": 1796123876.7015748,
+    "ast_hash": "0bbb6a12a9bfbe19c161d995438f6089",
     "semantic_hash": ""
   },
   "src/office/backgrounds.test.ts": {
-    "mtime": 1796021800.1982498,
-    "seen": 1796031364.2609072,
-    "ast_hash": "0f27ab68305b992ec4e2f690a18d1c7f",
+    "mtime": 1796120783.356206,
+    "seen": 1796123876.7015748,
+    "ast_hash": "87b06530d52c65e6f3d809245bbca81d",
     "semantic_hash": ""
   },
   "src/office/backgrounds.ts": {
-    "mtime": 1796022253.3334038,
-    "seen": 1796031364.2609072,
-    "ast_hash": "a2930638fc1df84c2d77fddbf546856d",
+    "mtime": 1796120774.1677506,
+    "seen": 1796123876.7015748,
+    "ast_hash": "6893c5e3a3747556c700ce31e4dec655",
     "semantic_hash": ""
   },
   "src/components/ui/empty.tsx": {
@@ -2454,50 +2454,50 @@
     "semantic_hash": ""
   },
   "src/assets/cursors/arrow.png": {
-    "mtime": 1796015797.7235878,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134806.4550433,
+    "seen": 1796136344.7130256,
     "ast_hash": "12dc424875935516c3847a297a270399",
     "semantic_hash": ""
   },
   "src/assets/cursors/blocked.png": {
-    "mtime": 1796015797.73987,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134806.4611285,
+    "seen": 1796136344.7130256,
     "ast_hash": "2f6606fd1ff039a3cecf395d66906204",
     "semantic_hash": ""
   },
   "src/assets/cursors/crosshair.png": {
-    "mtime": 1796015797.7378507,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134806.4590993,
+    "seen": 1796136344.7130256,
     "ast_hash": "271a66354a17ec86eeb514642a4d4dba",
     "semantic_hash": ""
   },
   "src/assets/cursors/grab.png": {
-    "mtime": 1796015797.7319453,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134806.4570713,
+    "seen": 1796136344.7130256,
     "ast_hash": "712ee809237b6a0b66ff7539d2b47f7e",
     "semantic_hash": ""
   },
   "src/assets/cursors/grabbing.png": {
-    "mtime": 1796015797.7329397,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134806.4585924,
+    "seen": 1796136344.7130256,
     "ast_hash": "9fb68f14188cf4db5955de81ecfb2c1c",
     "semantic_hash": ""
   },
   "src/assets/cursors/pointer.png": {
-    "mtime": 1796015797.72641,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134806.4565644,
+    "seen": 1796136344.7130256,
     "ast_hash": "dbc017aa8337a3e1c5386d6081740233",
     "semantic_hash": ""
   },
   "src/assets/cursors/text.png": {
-    "mtime": 1796015797.7388704,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134806.4601102,
+    "seen": 1796136344.7130256,
     "ast_hash": "6d3081fe301a5250b59685908ad86ffd",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/index.json": {
-    "mtime": 1796015796.7622852,
-    "seen": 1796015881.0447073,
+    "mtime": 1796134805.698622,
+    "seen": 1796136344.7120256,
     "ast_hash": "3e673513db2c253074234c65efa867b8",
     "semantic_hash": ""
   },
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "tools/pixel-art/office-seats.ts": {
-    "mtime": 1795968725.2142146,
-    "seen": 1795969563.9813206,
-    "ast_hash": "d404778efdf8d3d23d390084b253da51",
+    "mtime": 1796111369.6605809,
+    "seen": 1796114280.2091334,
+    "ast_hash": "725e36547d83a7bd9c3eec8d375ddf6b",
     "semantic_hash": ""
   },
   "tools/pixel-art/office-sheets.test.ts": {
@@ -2544,1671 +2544,1671 @@
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/aquarium_stand.png": {
-    "mtime": 1796015796.5714223,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5377803,
+    "seen": 1796136344.7130256,
     "ast_hash": "03606049df6e58fe483a5eec50f17afb",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/bookend_display.png": {
-    "mtime": 1796015796.6398854,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5971406,
+    "seen": 1796136344.7130256,
     "ast_hash": "8a389ef346af1e058f462a446884f690",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/ceramic_totem.png": {
-    "mtime": 1796015796.6106484,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5762248,
+    "seen": 1796136344.7130256,
     "ast_hash": "184bc9f273764fa0810748be3d7cff31",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/chess_display.png": {
-    "mtime": 1796015796.5905304,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5575068,
+    "seen": 1796136344.7130256,
     "ast_hash": "847d25256ecddb07e8b139faa86af188",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/crystal_specimen.png": {
-    "mtime": 1796015796.576774,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5422194,
+    "seen": 1796136344.7130256,
     "ast_hash": "3af493d1851aac2869d45f55d33b40f8",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/dinosaur_model.png": {
-    "mtime": 1796015796.5998685,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5640402,
+    "seen": 1796136344.7130256,
     "ast_hash": "b5bcec2131cc22ab58c98df3d39102ad",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/driftwood_sculpture.png": {
-    "mtime": 1796015796.6308544,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5903845,
+    "seen": 1796136344.7130256,
     "ast_hash": "7cae0e49df64d91f58a6f934618ca899",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/flip_calendar_stand.png": {
-    "mtime": 1796015796.6526608,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6081724,
+    "seen": 1796136344.7130256,
     "ast_hash": "1390a2e7f3a6b9631913c8e89931ed0a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/herb_trough.png": {
-    "mtime": 1796015796.5618155,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5301733,
+    "seen": 1796136344.7130256,
     "ast_hash": "e3d31856654b15f21acc1672a8b1c90e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/hourglass_stand.png": {
-    "mtime": 1796015796.6486607,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6041777,
+    "seen": 1796136344.7130256,
     "ast_hash": "fd58fde3b368dae81a7c67f37a81dbed",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/kinetic_mobile.png": {
-    "mtime": 1796015796.6150804,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5801342,
+    "seen": 1796136344.7130256,
     "ast_hash": "63c91c6c493b262db84ed243b742d8bb",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/meteorite_display.png": {
-    "mtime": 1796015796.5802805,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5454645,
+    "seen": 1796136344.7130256,
     "ast_hash": "285df209a1f6e893981e55e3e7962d72",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/monstera_planter.png": {
-    "mtime": 1796015796.5477521,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5173197,
+    "seen": 1796136344.7130256,
     "ast_hash": "e648e1db914e085df83b9cdba22c9b53",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/moss_terrarium.png": {
-    "mtime": 1796015796.5663376,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5345778,
+    "seen": 1796136344.7130256,
     "ast_hash": "03304e3bcf2eb9ac0e3aee6034f5c307",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/orchid_stand.png": {
-    "mtime": 1796015796.5567918,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5262773,
+    "seen": 1796136344.7130256,
     "ast_hash": "b152fd1128350b862a367c2a11f7a5cc",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/origami_display.png": {
-    "mtime": 1796015796.5878108,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5535052,
+    "seen": 1796136344.7130256,
     "ast_hash": "7e7a87b87a88aeb5ffc87999125adc4e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/paper_lantern_stand.png": {
-    "mtime": 1796015796.6196082,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5832362,
+    "seen": 1796136344.7130256,
     "ast_hash": "44a6b2a41a0679f27babea3c33a26641",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/record_crate.png": {
-    "mtime": 1796015796.6446576,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6001391,
+    "seen": 1796136344.7130256,
     "ast_hash": "8c11c4029ae1829e1e39ba6e65a503e4",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/sailboat_model.png": {
-    "mtime": 1796015796.6038597,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5680392,
+    "seen": 1796136344.7130256,
     "ast_hash": "9876d41cd49ae4174a9ec77bd9090989",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/sand_garden.png": {
-    "mtime": 1796015796.6226225,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.585387,
+    "seen": 1796136344.7130256,
     "ast_hash": "f6f994c807ca0b91823b7b512b12d8c5",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/scale_rocket.png": {
-    "mtime": 1796015796.5958686,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5600371,
+    "seen": 1796136344.7130256,
     "ast_hash": "fc1b4bb318b2006fc39a2c15f1af4f46",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/scale_wind_turbine.png": {
-    "mtime": 1796015796.607649,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.573041,
+    "seen": 1796136344.7130256,
     "ast_hash": "1e5d596ed2b8a248af0b646603544873",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/snake_plant.png": {
-    "mtime": 1796015796.551765,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5225174,
+    "seen": 1796136344.7130256,
     "ast_hash": "ed8e471d64fcc9c70e2657a8de475dd0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/stained_glass_stand.png": {
-    "mtime": 1796015796.582691,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5489843,
+    "seen": 1796136344.7130256,
     "ast_hash": "c3889da5491dfaa81cd8abf9142fe888",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/decor/trophy_pedestal.png": {
-    "mtime": 1796015796.6368825,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5929508,
+    "seen": 1796136344.7130256,
     "ast_hash": "97177333e8effdbe377f9e0691325e0d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/bench_multimeter.png": {
-    "mtime": 1796015796.696612,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6435933,
+    "seen": 1796136344.7130256,
     "ast_hash": "dc93b32a648d49fa62428d847a6c920d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/bench_power_supply.png": {
-    "mtime": 1796015796.6884308,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6369896,
+    "seen": 1796136344.7130256,
     "ast_hash": "930fbdbb3c08915a0e40ea40c5bf4910",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/conference_camera.png": {
-    "mtime": 1796015796.7429533,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.680519,
+    "seen": 1796136344.7130256,
     "ast_hash": "55b4ad06208e605e6dbd0c71d17fadf0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/countertop_dishwasher.png": {
-    "mtime": 1796015796.738968,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6773655,
+    "seen": 1796136344.7130256,
     "ast_hash": "7156566768461aed64d932b51c7859cd",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/desktop_nas.png": {
-    "mtime": 1796015796.6736093,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6251147,
+    "seen": 1796136344.7130256,
     "ast_hash": "b07036512aafe8ebbbf3ef6349c2bd8a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/digital_microscope.png": {
-    "mtime": 1796015796.7011192,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6476002,
+    "seen": 1796136344.7130256,
     "ast_hash": "62c6e6cb6cdfa71c032cc048fd893124",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/electric_kettle.png": {
-    "mtime": 1796015796.724827,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6685152,
+    "seen": 1796136344.7130256,
     "ast_hash": "745bc0d97c39d95446e7af62dadde9b6",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/espresso_grinder.png": {
-    "mtime": 1796015796.72089,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6639209,
+    "seen": 1796136344.7130256,
     "ast_hash": "a62364b420c5352efd29cd9344269119",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/filament_dryer.png": {
-    "mtime": 1796015796.7100239,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.654988,
+    "seen": 1796136344.7130256,
     "ast_hash": "611ca4bb5aa0199c5fe2257b8064dea1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/film_scanner.png": {
-    "mtime": 1796015796.6610253,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6164668,
+    "seen": 1796136344.7130256,
     "ast_hash": "6262f9b0d43c5b3738671c007a51a75e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/flatbed_scanner.png": {
-    "mtime": 1796015796.6574266,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6119425,
+    "seen": 1796136344.7130256,
     "ast_hash": "e436803eff4dbcb06375d8419e100430",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/induction_hotplate.png": {
-    "mtime": 1796015796.733956,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6742122,
+    "seen": 1796136344.7130256,
     "ast_hash": "e8ae9739463142b33e655416674bd9dd",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/laser_cutter.png": {
-    "mtime": 1796015796.7049403,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6519723,
+    "seen": 1796136344.7130256,
     "ast_hash": "9a3d42dd4d3fc2a85f2e230e6154c7b9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/microwave.png": {
-    "mtime": 1796015796.7292972,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6717381,
+    "seen": 1796136344.7130256,
     "ast_hash": "44f00628a2a21ce6092bfc568f2061ac",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/network_cable_tester.png": {
-    "mtime": 1796015796.6695795,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.623178,
+    "seen": 1796136344.7130256,
     "ast_hash": "dd44ad85b1cf59b8b27637014dc2f222",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/network_switch.png": {
-    "mtime": 1796015796.6638558,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.61978,
+    "seen": 1796136344.7130256,
     "ast_hash": "72280fa8b855c344d94ea854b1673157",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/oscilloscope.png": {
-    "mtime": 1796015796.6841862,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6329932,
+    "seen": 1796136344.7130256,
     "ast_hash": "f7bae79aa240010d5ed9dfaf3984b412",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/pcb_placement_station.png": {
-    "mtime": 1796015796.7142067,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.657981,
+    "seen": 1796136344.7130256,
     "ast_hash": "e2a64e4a4246ca5f9ad5bebae646f39c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/podcast_mixer.png": {
-    "mtime": 1796015796.7476113,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6845288,
+    "seen": 1796136344.7130256,
     "ast_hash": "9396e053677b96a1de45de57e38356f1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/soldering_station.png": {
-    "mtime": 1796015796.6924274,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6404223,
+    "seen": 1796136344.7130256,
     "ast_hash": "90662903870203a9d7aecc4d785e7e85",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/studio_softbox.png": {
-    "mtime": 1796015796.7553513,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6915064,
+    "seen": 1796136344.7130256,
     "ast_hash": "7bdf342ddf5fa22b16ea8d8b4593419d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/ticket_kiosk.png": {
-    "mtime": 1796015796.7602797,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6966162,
+    "seen": 1796136344.7130256,
     "ast_hash": "d1660d2757c12c2f6ac1d8242f924911",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/ups_tower.png": {
-    "mtime": 1796015796.6798341,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6293018,
+    "seen": 1796136344.7130256,
     "ast_hash": "d3a106c2c86f449a8b4231933ddbd89a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/video_switcher.png": {
-    "mtime": 1796015796.751911,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6880298,
+    "seen": 1796136344.7130256,
     "ast_hash": "2d0c8d6cf043c62560ad97ec6ca3634d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/equipment/vinyl_cutter.png": {
-    "mtime": 1796015796.718457,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.6614013,
+    "seen": 1796136344.7130256,
     "ast_hash": "bdcf35af10de84666ed9f54c3281981f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/bamboo_strips.png": {
-    "mtime": 1796015794.1460185,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.0400047,
+    "seen": 1796136344.7130256,
     "ast_hash": "c5bfd27e7246466d39e01e017016a8f0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/basalt_pavers.png": {
-    "mtime": 1796015794.1986215,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.0930202,
+    "seen": 1796136344.7130256,
     "ast_hash": "a90cc86f4e9b9833c92de8d690040874",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/brushed_concrete.png": {
-    "mtime": 1796015794.1860821,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.0789402,
+    "seen": 1796136344.7130256,
     "ast_hash": "2afa6d1be247e561f4aff1e759b8e5e1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/chevron_oak.png": {
-    "mtime": 1796015793.986232,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134802.9731038,
+    "seen": 1796136344.7130256,
     "ast_hash": "c18810b0be4a460682995d508c9e372b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/end_grain_wood.png": {
-    "mtime": 1796015794.0020463,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134802.9853654,
+    "seen": 1796136344.7130256,
     "ast_hash": "e4d15380c30f73b0a6387ad006eda520",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/esd_vinyl.png": {
-    "mtime": 1796015794.3899074,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.2512395,
+    "seen": 1796136344.7130256,
     "ast_hash": "212423f86d6fd159bc79af7164dbf090",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/glazed_mosaic.png": {
-    "mtime": 1796015794.2626655,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.1576607,
+    "seen": 1796136344.7130256,
     "ast_hash": "a831f29df71f15f9f06054c5cb95d3fd",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/hazard_stripe_tile.png": {
-    "mtime": 1796015794.4723592,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.2995741,
+    "seen": 1796136344.7130256,
     "ast_hash": "5855112bfc7db8a290d13f5f378ad43b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/hex_ceramic.png": {
-    "mtime": 1796015794.2247317,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.1205916,
+    "seen": 1796136344.7130256,
     "ast_hash": "7cd51ea68a34f00d6567654d49fd2b69",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/honed_limestone.png": {
-    "mtime": 1796015794.1736975,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.062138,
+    "seen": 1796136344.7130256,
     "ast_hash": "98efae61e8e3f2095f2ae0673e1fd496",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/irregular_flagstone.png": {
-    "mtime": 1796015794.159891,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.0508964,
+    "seen": 1796136344.7130256,
     "ast_hash": "574ac178d1f39cd0c0f5df8b9ff18d47",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/loop_pile_carpet.png": {
-    "mtime": 1796015794.2987738,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.196407,
+    "seen": 1796136344.7130256,
     "ast_hash": "da1f02eee2b12c606f8eec6e854680d6",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/marble_veins.png": {
-    "mtime": 1796015794.2738998,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.1706874,
+    "seen": 1796136344.7130256,
     "ast_hash": "154c3be668ace3304f1209ac5ddbaba0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/octagon_and_dot.png": {
-    "mtime": 1796015794.2497394,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.1445632,
+    "seen": 1796136344.7130256,
     "ast_hash": "c90f4586517cf6198385abe635a4c343",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/patchwork_carpet.png": {
-    "mtime": 1796015794.3130212,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.211409,
+    "seen": 1796136344.7130256,
     "ast_hash": "d3d6329e104ff3f4643b14de8fb4ad31",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/pinstripe_carpet.png": {
-    "mtime": 1796015794.2855253,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.1808426,
+    "seen": 1796136344.7130256,
     "ast_hash": "0913f3a16e7bfa93a7fa1176c1fa62b0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/raised_access_panels.png": {
-    "mtime": 1796015794.4463308,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.2722707,
+    "seen": 1796136344.7130256,
     "ast_hash": "fe07d13db343651a718b0335acd5457b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/saltillo_tile.png": {
-    "mtime": 1796015794.2110486,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.1058493,
+    "seen": 1796136344.7130256,
     "ast_hash": "656814d2bf8b1c79f8cb6cf7c6baae30",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/scallop_tile.png": {
-    "mtime": 1796015794.2377167,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.1324916,
+    "seen": 1796136344.7130256,
     "ast_hash": "4961b2df68711172af59b4078dbe86cf",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/steel_mesh_grating.png": {
-    "mtime": 1796015794.4619658,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.2867177,
+    "seen": 1796136344.7130256,
     "ast_hash": "7f7a84846c9b406361d0631ca9e64786",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/studded_rubber.png": {
-    "mtime": 1796015794.4070394,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.2631135,
+    "seen": 1796136344.7130256,
     "ast_hash": "06e19036f6504d868cc09dd99c4678e0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/tatami_panels.png": {
-    "mtime": 1796015794.3652217,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.239242,
+    "seen": 1796136344.7130256,
     "ast_hash": "e802d87af6a27c8b6e32667acc629802",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/walnut_inlay.png": {
-    "mtime": 1796015794.1326673,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.0254524,
+    "seen": 1796136344.7130256,
     "ast_hash": "a70944948add012bf922648e075c0801",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/whitewashed_pine.png": {
-    "mtime": 1796015794.0143943,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.0045695,
+    "seen": 1796136344.7130256,
     "ast_hash": "1641fb5ff946384cc165535ce6d74abf",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/floors/woven_sisal.png": {
-    "mtime": 1796015794.331795,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134803.223535,
+    "seen": 1796136344.7130256,
     "ast_hash": "857df177a587a91eb35e292592982167",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/bistro_counter.png": {
-    "mtime": 1796015796.528628,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.497428,
+    "seen": 1796136344.7130256,
     "ast_hash": "9847576108c3c4a976224cd037d94d3f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/blueprint_tube_rack.png": {
-    "mtime": 1796015796.4782941,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.442664,
+    "seen": 1796136344.7130256,
     "ast_hash": "37f3563a3a80d900970e9cdb53820117",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/cable_cubby.png": {
-    "mtime": 1796015796.5020373,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.464446,
+    "seen": 1796136344.7130256,
     "ast_hash": "385c4a56aa08cd8566b0a581067b0919",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/compact_workbench.png": {
-    "mtime": 1796015796.4508483,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4109316,
+    "seen": 1796136344.7130256,
     "ast_hash": "946e72f1720bfb26e62eb8b93c6c4bca",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/console_table.png": {
-    "mtime": 1796015796.4564848,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.421543,
+    "seen": 1796136344.7130256,
     "ast_hash": "ba3a892a91524a66a6c18b4bd64a1f09",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/corner_worktable.png": {
-    "mtime": 1796015796.4469693,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4055002,
+    "seen": 1796136344.7130256,
     "ast_hash": "e9258ee1d041123a0a779380dcd4c841",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/display_pedestal.png": {
-    "mtime": 1796015796.4687145,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4341419,
+    "seen": 1796136344.7130256,
     "ast_hash": "3c7f055104891d8b069ca817f4634225",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/drop_leaf_table.png": {
-    "mtime": 1796015796.461089,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4266107,
+    "seen": 1796136344.7130256,
     "ast_hash": "3e7dd509ebcf9ff2489731f339bcdf6c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/folding_divider.png": {
-    "mtime": 1796015796.5186286,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4875717,
+    "seen": 1796136344.7130256,
     "ast_hash": "61eb7e968f5cf4b84b3daac0b9c4e372",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/key_cabinet.png": {
-    "mtime": 1796015796.486393,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4503634,
+    "seen": 1796136344.7130256,
     "ast_hash": "0e3125fbb76aecfe5c4fc8d1974f58c4",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/ladder_bookcase.png": {
-    "mtime": 1796015796.4979882,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4598756,
+    "seen": 1796136344.7130256,
     "ast_hash": "9664a402385afae2693f928d5d6ff434",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/library_return_bin.png": {
-    "mtime": 1796015796.505742,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.470974,
+    "seen": 1796136344.7130256,
     "ast_hash": "6134221f36093d59ccfb0c6f2dbe1214",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/magazine_rack.png": {
-    "mtime": 1796015796.5135286,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.482131,
+    "seen": 1796136344.7130256,
     "ast_hash": "be6ec44068039bc5247cb003098cd42d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/mobile_drawer_unit.png": {
-    "mtime": 1796015796.5326886,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.5023444,
+    "seen": 1796136344.7130256,
     "ast_hash": "ffaf86c0ff4abd0acd98d0b71b15648c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/open_coat_rack.png": {
-    "mtime": 1796015796.5087662,
-    "seen": 1796015881.0472245,
+    "mtime": 1796134805.4781368,
+    "seen": 1796136344.7130256,
     "ast_hash": "b38a0464b909c1bc82abbd1d9a8cb6b1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/pedal_recycle_station.png": {
-    "mtime": 1796015796.5388558,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.507916,
+    "seen": 1796136344.7130256,
     "ast_hash": "ceb11d2cdf2d6c3683dc3b230d4b7cf5",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/pedestal_side_table.png": {
-    "mtime": 1796015796.464674,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.430139,
+    "seen": 1796136344.7130256,
     "ast_hash": "c76aa4a49ce76feb92fa2847bab187ee",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/pigeonhole_shelf.png": {
-    "mtime": 1796015796.4931254,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.4558644,
+    "seen": 1796136344.7130256,
     "ast_hash": "901a18341ccb0084d7b62c414835207d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/potting_bench.png": {
-    "mtime": 1796015796.4543822,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.4150434,
+    "seen": 1796136344.7130256,
     "ast_hash": "764b2e08a4063a5889819773e0fa0f8b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/rolltop_desk.png": {
-    "mtime": 1796015796.4401398,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.3944602,
+    "seen": 1796136344.7130256,
     "ast_hash": "4970470a310deb52beeec8369991375c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/step_ladder.png": {
-    "mtime": 1796015796.5432293,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.5118978,
+    "seen": 1796136344.7130256,
     "ast_hash": "6d3d3fec4ea9cdeaf34aea84875b8be2",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/tambour_cabinet.png": {
-    "mtime": 1796015796.480815,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.446671,
+    "seen": 1796136344.7130256,
     "ast_hash": "cd42d8604b7a5c79af7bf7aeada5990b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/tool_pegboard_stand.png": {
-    "mtime": 1796015796.523634,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.4922128,
+    "seen": 1796136344.7130256,
     "ast_hash": "eacab5c2f6699cdc54031d96c104a740",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/wash_station.png": {
-    "mtime": 1796015796.4730616,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.4386444,
+    "seen": 1796136344.7130256,
     "ast_hash": "1362c5b975b57045895c73aab8e98ac9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/furniture/writing_bureau.png": {
-    "mtime": 1796015796.4439542,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.3992457,
+    "seen": 1796136344.7130256,
     "ast_hash": "a562828f056f1a4161eee77d0f9f09d3",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/banquette_seat.png": {
-    "mtime": 1796015796.397822,
-    "seen": 1796015881.0482345,
-    "ast_hash": "fc5f12dde65082661f394e46cc7bfb64",
+    "mtime": 1796134805.3444233,
+    "seen": 1796136344.7130256,
+    "ast_hash": "f42815ab338057d344858c0ed0d02602",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/butterfly_chair.png": {
-    "mtime": 1796015796.3605967,
-    "seen": 1796015881.0482345,
-    "ast_hash": "b0225b3de782f6fca97c521f236b7bfc",
+    "mtime": 1796134805.2927165,
+    "seen": 1796136344.7130256,
+    "ast_hash": "742eeabaeaaa7c6aa93b0668088dc7df",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/cane_back_chair.png": {
-    "mtime": 1796015796.3448398,
-    "seen": 1796015881.0482345,
-    "ast_hash": "3156138ca079fa5b2788986b2dea61ed",
+    "mtime": 1796134805.2728062,
+    "seen": 1796136344.7130256,
+    "ast_hash": "8601b51fe4e9b0ecfc4928269d5331ba",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/channel_back_chair.png": {
-    "mtime": 1796015796.3786874,
-    "seen": 1796015881.0482345,
-    "ast_hash": "9a0353ff4878fb426a90ed1f177d0dd9",
+    "mtime": 1796134805.3123538,
+    "seen": 1796136344.7130256,
+    "ast_hash": "12727450511268005c7e9f6be99e0361",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/cross_brace_chair.png": {
-    "mtime": 1796015796.4291296,
-    "seen": 1796015881.0482345,
-    "ast_hash": "42a43dd43e5c8d35948ab2788860081f",
+    "mtime": 1796134805.383379,
+    "seen": 1796136344.7130256,
+    "ast_hash": "f4a2c733147b36a0fe48377c4ba11823",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/director_chair.png": {
-    "mtime": 1796015796.355189,
-    "seen": 1796015881.0482345,
-    "ast_hash": "cdd8b9315ba2a5a1524962d2cdcaa29a",
+    "mtime": 1796134805.286402,
+    "seen": 1796136344.7130256,
+    "ast_hash": "28074a1ccb8a79e307c0b0630488fbc4",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/drum_stool.png": {
-    "mtime": 1796015796.4072378,
-    "seen": 1796015881.0482345,
+    "mtime": 1796134805.354517,
+    "seen": 1796136344.7130256,
     "ast_hash": "6f1f3dd145cc21a505c144d04b1dd598",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/floor_cushion.png": {
-    "mtime": 1796015796.4200213,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.3707078,
+    "seen": 1796136344.7130256,
     "ast_hash": "06ee2c20646436d309f7e18e6ddd2b1b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/hairpin_stool.png": {
-    "mtime": 1796015796.4094288,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.3578598,
+    "seen": 1796136344.7130256,
     "ast_hash": "8916ba0c2a83d4c9bf881659484373eb",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/ladderback_chair.png": {
-    "mtime": 1796015796.331736,
-    "seen": 1796015881.1543083,
-    "ast_hash": "a34fb35ef711e0558ced66334a5049bc",
+    "mtime": 1796134805.2515914,
+    "seen": 1796136344.7130256,
+    "ast_hash": "e3d609bb2cb6fa0cd4bdf311b108cfac",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/papasan_chair.png": {
-    "mtime": 1796015796.3825946,
-    "seen": 1796015881.1543083,
-    "ast_hash": "60b5cd6f1e6f35144fe4f14ffed7fe41",
+    "mtime": 1796134805.3211184,
+    "seen": 1796136344.7130256,
+    "ast_hash": "059dc202a751bf2fddd4c8dd42b3244e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/piano_stool.png": {
-    "mtime": 1796015796.413785,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.3655798,
+    "seen": 1796136344.7130256,
     "ast_hash": "dd66de563e28f4397b59b720f4dc0a1d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/shop_step_stool.png": {
-    "mtime": 1796015796.4124448,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.3623679,
+    "seen": 1796136344.7130256,
     "ast_hash": "3a0811a0158780b2468c00240023efd3",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/slatted_bench.png": {
-    "mtime": 1796015796.401259,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.3481605,
+    "seen": 1796136344.7130256,
     "ast_hash": "1e6839d580c506caf05de9e4b968c33e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/sled_base_chair.png": {
-    "mtime": 1796015796.3493924,
-    "seen": 1796015881.1543083,
-    "ast_hash": "f58a8714dfd8b3400f341d92667043b8",
+    "mtime": 1796134805.2790492,
+    "seen": 1796136344.7130256,
+    "ast_hash": "0125f25c0362d3541bd07d3e85e3e8da",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/sling_lounge_chair.png": {
-    "mtime": 1796015796.365676,
-    "seen": 1796015881.1543083,
-    "ast_hash": "3bab1606f8a909c51c770cc3bfe851cb",
+    "mtime": 1796134805.2981098,
+    "seen": 1796136344.7130256,
+    "ast_hash": "1289d73f6e667948f36e04ac7070f149",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/square_pouf.png": {
-    "mtime": 1796015796.417801,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.3675764,
+    "seen": 1796136344.7130256,
     "ast_hash": "f55293cb079ab5cbf27dbdbe48bd5dca",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/storage_ottoman.png": {
-    "mtime": 1796015796.4234607,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.376935,
+    "seen": 1796136344.7130256,
     "ast_hash": "7d776010f816d3179261248952812077",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/swivel_pod_chair.png": {
-    "mtime": 1796015796.3872955,
-    "seen": 1796015881.1543083,
-    "ast_hash": "6ddb7c59cb328085042ac20d264ec1c8",
+    "mtime": 1796134805.3296106,
+    "seen": 1796136344.7130256,
+    "ast_hash": "3baf2712beb2c0086612e6202667df37",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/tripod_stool.png": {
-    "mtime": 1796015796.4052234,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.3517873,
+    "seen": 1796136344.7130256,
     "ast_hash": "442d5a940b71730855124fa07e710e5e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/tufted_club_chair.png": {
-    "mtime": 1796015796.3727696,
-    "seen": 1796015881.1543083,
-    "ast_hash": "22feeb40c4fea0f0d837a8dcb0a1ee71",
+    "mtime": 1796134805.3063574,
+    "seen": 1796136344.7130256,
+    "ast_hash": "2bafdd9c5906d243bef1e657bdd8d0bf",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/webbed_chair.png": {
-    "mtime": 1796015796.4351277,
-    "seen": 1796015881.1543083,
-    "ast_hash": "ef1002f6fbd84910a61b9658913766c4",
+    "mtime": 1796134805.3887055,
+    "seen": 1796136344.7130256,
+    "ast_hash": "f277579e6625abaf5f234af69c8642fc",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/wicker_lounge_chair.png": {
-    "mtime": 1796015796.3928463,
-    "seen": 1796015881.1543083,
-    "ast_hash": "22d9659c10d5fe419a9d8cf7d64203dc",
+    "mtime": 1796134805.337288,
+    "seen": 1796136344.7130256,
+    "ast_hash": "63444f4d6a28f498502da4b2a9dbe7d6",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/windsor_chair.png": {
-    "mtime": 1796015796.335746,
-    "seen": 1796015881.1543083,
-    "ast_hash": "03f0e077ac649188c8830317069d49d1",
+    "mtime": 1796134805.2603095,
+    "seen": 1796136344.7130256,
+    "ast_hash": "43c608f877b0da8c565dac9baf268752",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/seating/wishbone_chair.png": {
-    "mtime": 1796015796.3407457,
-    "seen": 1796015881.1543083,
-    "ast_hash": "6774151b92f13b8ef51f4774d11d453b",
+    "mtime": 1796134805.266359,
+    "seen": 1796136344.7130256,
+    "ast_hash": "620bd8e92e0ecb306cf9fbc510457bd9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/acoustic_foam.png": {
-    "mtime": 1796015796.2832835,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.1882384,
+    "seen": 1796136344.7130256,
     "ast_hash": "c8a8e4977c16180b65413f3da6637f97",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/beadboard.png": {
-    "mtime": 1796015795.2855847,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.0603466,
+    "seen": 1796136344.7130256,
     "ast_hash": "a484715e5a6a25fbe6566b25d1bd2f1e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/botanical_wallpaper.png": {
-    "mtime": 1796015795.9496844,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.8327274,
+    "seen": 1796136344.7130256,
     "ast_hash": "d4e4b238c77306a6635428b0dea2f0bb",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/bullnose_ceramic.png": {
-    "mtime": 1796015794.5740259,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.4087067,
+    "seen": 1796136344.7130256,
     "ast_hash": "8876aa24ff5f0110a5b659771440022c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/coffered_oak.png": {
-    "mtime": 1796015795.4316285,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.2010489,
+    "seen": 1796136344.7130256,
     "ast_hash": "1f9d5383c7038b7dd86e738a921a72c9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/enamel_panels.png": {
-    "mtime": 1796015796.157433,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.039129,
+    "seen": 1796136344.7130256,
     "ast_hash": "b52853e3d0b6fb0283dbacb5ea1ee1cb",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/exposed_aggregate.png": {
-    "mtime": 1796015795.2108111,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.997285,
+    "seen": 1796136344.7130256,
     "ast_hash": "b8ccfe56d267aa647ae916a822640eaf",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/felt_strips.png": {
-    "mtime": 1796015795.6649625,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.4329655,
+    "seen": 1796136344.7130256,
     "ast_hash": "e7bbaacb6172e3b2df81f5cdea31165e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/framed_linen.png": {
-    "mtime": 1796015795.8156984,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.6274705,
+    "seen": 1796136344.7130256,
     "ast_hash": "313df479e913e8a9963203bdd1cb293e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/frosted_glass_block.png": {
-    "mtime": 1796015794.7234333,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.5448103,
+    "seen": 1796136344.7130256,
     "ast_hash": "6ffc96f3f9b6eb4fa011d3096d619996",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/glazed_brick.png": {
-    "mtime": 1796015794.5044258,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.3306644,
+    "seen": 1796136344.7130256,
     "ast_hash": "9994d72406bb2d375e19349020ab53a7",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/pegboard.png": {
-    "mtime": 1796015795.5922916,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134804.3558977,
+    "seen": 1796136344.7130256,
     "ast_hash": "7b2a39fdc4acedfdef344698e5dd90d4",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/pinstripe_wallpaper.png": {
-    "mtime": 1796015795.8841362,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134804.749488,
+    "seen": 1796136344.7130256,
     "ast_hash": "473095553e9f294670e1c084dc0d017f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/plywood_seams.png": {
-    "mtime": 1796015795.5094662,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134804.272144,
+    "seen": 1796136344.7130256,
     "ast_hash": "d101bdeb3c135c40c0e7e959901cc210",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/raked_render.png": {
-    "mtime": 1796015795.1390615,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134803.9263816,
+    "seen": 1796136344.7130256,
     "ast_hash": "ef6bc8c6c28727e8063fdb5c0c5430e7",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/riveted_steel.png": {
-    "mtime": 1796015796.0190918,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134804.9038365,
+    "seen": 1796136344.7130256,
     "ast_hash": "3561e953f5580af29178c17007c3995a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/rusticated_limestone.png": {
-    "mtime": 1796015794.9883716,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134803.7771077,
+    "seen": 1796136344.7130256,
     "ast_hash": "eeca9dc6708adbbcfa7a880db3b9ffd6",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/sandstone_ashlar.png": {
-    "mtime": 1796015794.8933108,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134803.6915083,
+    "seen": 1796136344.7130256,
     "ast_hash": "5a9c1b2fa2704d4a015179b702f3f497",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/scalloped_tile.png": {
-    "mtime": 1796015794.8055534,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134803.619664,
+    "seen": 1796136344.7130256,
     "ast_hash": "fe63a42de7d661c62484ae4d8538f47e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/shiplap.png": {
-    "mtime": 1796015795.35889,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134804.134602,
+    "seen": 1796136344.7130256,
     "ast_hash": "ac1cf0630211a10ce1bdc6f0fb091e99",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/square_porcelain.png": {
-    "mtime": 1796015794.6410465,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134803.4765694,
+    "seen": 1796136344.7130256,
     "ast_hash": "ff292e69a60effbafaacff28acd08bb3",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/tadelakt_plaster.png": {
-    "mtime": 1796015795.0692577,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134803.8480742,
+    "seen": 1796136344.7130256,
     "ast_hash": "618f4892621959c54150679084b2df31",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/translucent_ribs.png": {
-    "mtime": 1796015796.0931542,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134804.9708147,
+    "seen": 1796136344.7130256,
     "ast_hash": "4a2a156def41aadd2a26472e248ae261",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/wire_mesh_panels.png": {
-    "mtime": 1796015796.213298,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134805.110323,
+    "seen": 1796136344.7130256,
     "ast_hash": "ed88ba0f3bcee85287a92df9d67ea7ad",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/woven_cane.png": {
-    "mtime": 1796015795.738162,
-    "seen": 1796015881.1553085,
+    "mtime": 1796134804.5120008,
+    "seen": 1796136344.7130256,
     "ast_hash": "e110145ff06cec2d51de40c1c9f832f9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/acoustic_foam.png": {
-    "mtime": 1796015796.3059297,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.2181506,
+    "seen": 1796136344.7130256,
     "ast_hash": "76d53aa905e6a03d79bcaa1452d503e9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/beadboard.png": {
-    "mtime": 1796015795.308038,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.081251,
+    "seen": 1796136344.7130256,
     "ast_hash": "91bc381643bda3938a1cae7c54ce3d4c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/botanical_wallpaper.png": {
-    "mtime": 1796015795.9728222,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.8536127,
+    "seen": 1796136344.7130256,
     "ast_hash": "1d4fd96e44f55aa90afaa3313bc18ca1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/bullnose_ceramic.png": {
-    "mtime": 1796015794.593218,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.429033,
+    "seen": 1796136344.7130256,
     "ast_hash": "d76e9aed10d7f32f333cb0de363956ef",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/coffered_oak.png": {
-    "mtime": 1796015795.4547327,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.22299,
+    "seen": 1796136344.7130256,
     "ast_hash": "bc29e2f46100ee9fa7e8a46918c17c9f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/enamel_panels.png": {
-    "mtime": 1796015796.1746173,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.0624871,
+    "seen": 1796136344.7130256,
     "ast_hash": "816953ae77825e6619137c12449fd4e5",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/exposed_aggregate.png": {
-    "mtime": 1796015795.2393627,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.0173235,
+    "seen": 1796136344.7130256,
     "ast_hash": "5e5e30445abe1583f88ebf8c60712e89",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/felt_strips.png": {
-    "mtime": 1796015795.6890852,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.4564326,
+    "seen": 1796136344.7130256,
     "ast_hash": "4dc48773e8e69dc665e38b9ed92e9b30",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/framed_linen.png": {
-    "mtime": 1796015795.8398237,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.652383,
+    "seen": 1796136344.7130256,
     "ast_hash": "32b31a528fd6ea53af3935bd60bdda1c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/frosted_glass_block.png": {
-    "mtime": 1796015794.7461827,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.5656934,
+    "seen": 1796136344.7130256,
     "ast_hash": "f6ac81451baadc12a65bc07c13af8fa3",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/glazed_brick.png": {
-    "mtime": 1796015794.5301886,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.3622339,
+    "seen": 1796136344.7130256,
     "ast_hash": "7eb0fac6ce02c31233ce7c0d118202fc",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/pegboard.png": {
-    "mtime": 1796015795.6144822,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.3829398,
+    "seen": 1796136344.7130256,
     "ast_hash": "3e723c4f09475f742f5ccae4224a2018",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/pinstripe_wallpaper.png": {
-    "mtime": 1796015795.9053276,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.788484,
+    "seen": 1796136344.7130256,
     "ast_hash": "811801661c17628e2865dbd0bc19a062",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/plywood_seams.png": {
-    "mtime": 1796015795.5402703,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.2983124,
+    "seen": 1796136344.7130256,
     "ast_hash": "6764fabf96825d607f69f83d89f3a876",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/raked_render.png": {
-    "mtime": 1796015795.1623566,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.9490192,
+    "seen": 1796136344.7130256,
     "ast_hash": "91a49e6657711a40f3b5628630ad55c2",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/riveted_steel.png": {
-    "mtime": 1796015796.0461845,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.9269037,
+    "seen": 1796136344.7130256,
     "ast_hash": "b2c06e55d642cd38ca02e917f2bd1edf",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/rusticated_limestone.png": {
-    "mtime": 1796015795.0159068,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.8031642,
+    "seen": 1796136344.7130256,
     "ast_hash": "e0449f56dffb49ab13fa5c80273dc4e9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/sandstone_ashlar.png": {
-    "mtime": 1796015794.9260945,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.7178042,
+    "seen": 1796136344.7130256,
     "ast_hash": "d49e51d0c01644c3e4d1e1e2c44b2e0f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/scalloped_tile.png": {
-    "mtime": 1796015794.8302114,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.6416576,
+    "seen": 1796136344.7130256,
     "ast_hash": "9b62e8440cff3215c27a2e73b5b094f3",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/shiplap.png": {
-    "mtime": 1796015795.383664,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.1574306,
+    "seen": 1796136344.7130256,
     "ast_hash": "ab5dc73b5b69c0980f2ecfdce2bdd048",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/square_porcelain.png": {
-    "mtime": 1796015794.6679804,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.4982746,
+    "seen": 1796136344.7130256,
     "ast_hash": "16ff1bb3ab3b5849e4586d0798e9bf0a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/tadelakt_plaster.png": {
-    "mtime": 1796015795.0926247,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.87439,
+    "seen": 1796136344.7130256,
     "ast_hash": "401e3079b22084b3c2e3f13d1311b0b9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/translucent_ribs.png": {
-    "mtime": 1796015796.114666,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.9904,
+    "seen": 1796136344.7130256,
     "ast_hash": "c727ccce5de37ee4a9291c539abd9420",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/wire_mesh_panels.png": {
-    "mtime": 1796015796.2355344,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.1355693,
+    "seen": 1796136344.7130256,
     "ast_hash": "81ee01f787994ae23f63fe5dcc6ff885",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/corners/woven_cane.png": {
-    "mtime": 1796015795.7644749,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.5477011,
+    "seen": 1796136344.7130256,
     "ast_hash": "bdd834a5bf31b1dd3a479eec6a656308",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/acoustic_foam.png": {
-    "mtime": 1796015796.2943485,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.2032666,
+    "seen": 1796136344.7130256,
     "ast_hash": "f1ba1a624c7567f0825cb3923a5a5fce",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/beadboard.png": {
-    "mtime": 1796015795.2981231,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.0727706,
+    "seen": 1796136344.7130256,
     "ast_hash": "df6ffb1c1c03fb7783e45dc6cf4c92f0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/botanical_wallpaper.png": {
-    "mtime": 1796015795.9641285,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.8453548,
+    "seen": 1796136344.7130256,
     "ast_hash": "72c801701ba092fa8d881e001f9ea8a8",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/bullnose_ceramic.png": {
-    "mtime": 1796015794.5862055,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.420999,
+    "seen": 1796136344.7130256,
     "ast_hash": "89742fbbf4a91c908eb5dcaa9123c928",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/coffered_oak.png": {
-    "mtime": 1796015795.445211,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.2143068,
+    "seen": 1796136344.7130256,
     "ast_hash": "e997d707451911254560f12dd8aecc70",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/enamel_panels.png": {
-    "mtime": 1796015796.1688025,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.0511332,
+    "seen": 1796136344.7130256,
     "ast_hash": "b584257282fcbe6a4d44740c08205a2e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/exposed_aggregate.png": {
-    "mtime": 1796015795.2278106,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.0089066,
+    "seen": 1796136344.7130256,
     "ast_hash": "c5bdbfc2c8430c57591842318dd62113",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/felt_strips.png": {
-    "mtime": 1796015795.6775455,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.4457414,
+    "seen": 1796136344.7130256,
     "ast_hash": "35a07f7cf6ec774d6fab9300f6f06097",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/framed_linen.png": {
-    "mtime": 1796015795.8298254,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.640237,
+    "seen": 1796136344.7130256,
     "ast_hash": "5e4546335a6f30c3b58757c58633b0ff",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/frosted_glass_block.png": {
-    "mtime": 1796015794.735641,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.5556958,
+    "seen": 1796136344.7130256,
     "ast_hash": "f79a33ac9abf18a13ed7568545048f4d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/glazed_brick.png": {
-    "mtime": 1796015794.51749,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.3481927,
+    "seen": 1796136344.7130256,
     "ast_hash": "e00e3e1f966e6e787379014d1d3faee1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/pegboard.png": {
-    "mtime": 1796015795.6046453,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.3737388,
+    "seen": 1796136344.7130256,
     "ast_hash": "1be61abac036649e6c11963d32f845f7",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/pinstripe_wallpaper.png": {
-    "mtime": 1796015795.8973298,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.7783058,
+    "seen": 1796136344.7130256,
     "ast_hash": "9df04547cfae2a5840237d10c8207f38",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/plywood_seams.png": {
-    "mtime": 1796015795.5232062,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.2857392,
+    "seen": 1796136344.7130256,
     "ast_hash": "9a8a055282b40a82bec5c2378bacf47f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/raked_render.png": {
-    "mtime": 1796015795.1533916,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.9387994,
+    "seen": 1796136344.7130256,
     "ast_hash": "110baa6f70334e52d6796b50b53ac4aa",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/riveted_steel.png": {
-    "mtime": 1796015796.034007,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.917437,
+    "seen": 1796136344.7130256,
     "ast_hash": "1eabd02c5be5fae6853e87e7ad4e7773",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/rusticated_limestone.png": {
-    "mtime": 1796015795.0023692,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.7929666,
+    "seen": 1796136344.7130256,
     "ast_hash": "d493f48ca9fa96aae435cede27557c85",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/sandstone_ashlar.png": {
-    "mtime": 1796015794.9110997,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.7060814,
+    "seen": 1796136344.7130256,
     "ast_hash": "4e0f6501cc8866e333800c85b9d3de8a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/scalloped_tile.png": {
-    "mtime": 1796015794.8197646,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.6314313,
+    "seen": 1796136344.7130256,
     "ast_hash": "ea61995056eeb869dc8e2be914a021ad",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/shiplap.png": {
-    "mtime": 1796015795.374849,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.1469834,
+    "seen": 1796136344.7130256,
     "ast_hash": "276e43867d18b7c3b4e8197234f9a202",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/square_porcelain.png": {
-    "mtime": 1796015794.6557527,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.4899044,
+    "seen": 1796136344.7130256,
     "ast_hash": "3cee18ec39516d8a5c675018594256fc",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/tadelakt_plaster.png": {
-    "mtime": 1796015795.0841074,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.8620594,
+    "seen": 1796136344.7130256,
     "ast_hash": "78e0b0cd6f622d6384fb30b084400854",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/translucent_ribs.png": {
-    "mtime": 1796015796.105678,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.981962,
+    "seen": 1796136344.7130256,
     "ast_hash": "b07a3236b09cade3d722382d87295fe1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/wire_mesh_panels.png": {
-    "mtime": 1796015796.2254786,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.1239421,
+    "seen": 1796136344.7130256,
     "ast_hash": "eae5ee17da7d6774aeca0cedf7988684",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/doors/woven_cane.png": {
-    "mtime": 1796015795.7527375,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.5325506,
+    "seen": 1796136344.7130256,
     "ast_hash": "59e643cdb8c596237fc37c94c8868106",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/acoustic_foam.png": {
-    "mtime": 1796015796.3261812,
-    "seen": 1796015881.1543083,
-    "ast_hash": "f3578777945d23ddd919a75555e57c59",
+    "mtime": 1796134805.241451,
+    "seen": 1796136344.7130256,
+    "ast_hash": "5ea0f4cee094334f3529e7d2ecb6ef88",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/beadboard.png": {
-    "mtime": 1796015795.33019,
-    "seen": 1796015881.1543083,
-    "ast_hash": "ead018de8d29704ffa079ed072441865",
+    "mtime": 1796134804.104842,
+    "seen": 1796136344.7130256,
+    "ast_hash": "766f4c6e75ad21e193f7cb935dc5a254",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/botanical_wallpaper.png": {
-    "mtime": 1796015795.9932656,
-    "seen": 1796015881.1543083,
-    "ast_hash": "56a9fe375d02e9965e818550383aa26a",
+    "mtime": 1796134804.8780856,
+    "seen": 1796136344.7130256,
+    "ast_hash": "7d9d4d20f7445c8adc54056f46d590c9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/bullnose_ceramic.png": {
-    "mtime": 1796015794.6144865,
-    "seen": 1796015881.1543083,
-    "ast_hash": "9ace18bbcdda96cceaaee223b52a3fdc",
+    "mtime": 1796134803.4530869,
+    "seen": 1796136344.7130256,
+    "ast_hash": "fc80a2376ef074b57b1a27efa22330fd",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/coffered_oak.png": {
-    "mtime": 1796015795.4764893,
-    "seen": 1796015881.1543083,
-    "ast_hash": "3639ae643ae5612025e91707d88da97a",
+    "mtime": 1796134804.2454226,
+    "seen": 1796136344.7130256,
+    "ast_hash": "b04805fde51245db08f96d61cd484cd6",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/enamel_panels.png": {
-    "mtime": 1796015796.191435,
-    "seen": 1796015881.1543083,
-    "ast_hash": "1cc30b3749b82202e0981893c68a431e",
+    "mtime": 1796134805.0850961,
+    "seen": 1796136344.7130256,
+    "ast_hash": "84fcd80b8e3a14a9ab42317d0357b771",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/exposed_aggregate.png": {
-    "mtime": 1796015795.263781,
-    "seen": 1796015881.1543083,
-    "ast_hash": "d12b6cf1a068f36cee3461b8bfd4ec0f",
+    "mtime": 1796134804.0398026,
+    "seen": 1796136344.7130256,
+    "ast_hash": "d12f5feaa0ce563ad4fb2b45c29c44a5",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/felt_strips.png": {
-    "mtime": 1796015795.7096815,
-    "seen": 1796015881.1543083,
-    "ast_hash": "eb1163c9810007c886961ae17170bcb5",
+    "mtime": 1796134804.4886465,
+    "seen": 1796136344.7130256,
+    "ast_hash": "4f1fbb64211e8ed9fd4744cb9457750d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/framed_linen.png": {
-    "mtime": 1796015795.8633585,
-    "seen": 1796015881.1543083,
-    "ast_hash": "79b5d01c3a342f1660df5e091a20551a",
+    "mtime": 1796134804.6718092,
+    "seen": 1796136344.7130256,
+    "ast_hash": "8565c7057c3e5489881221227e6fde6d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/frosted_glass_block.png": {
-    "mtime": 1796015794.7695868,
-    "seen": 1796015881.1543083,
-    "ast_hash": "8ea402052e4f61f0128a70190596cb39",
+    "mtime": 1796134803.5893466,
+    "seen": 1796136344.7130256,
+    "ast_hash": "8da009075f07dc0d9583586e29617c0e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/glazed_brick.png": {
-    "mtime": 1796015794.5532305,
-    "seen": 1796015881.1543083,
-    "ast_hash": "fa0abdec7e4c3001fd92e2e001044a4f",
+    "mtime": 1796134803.3878374,
+    "seen": 1796136344.7130256,
+    "ast_hash": "1f0de9b49d0c7b136ec1cc298bc86a9c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/pegboard.png": {
-    "mtime": 1796015795.6383948,
-    "seen": 1796015881.1543083,
-    "ast_hash": "016ef2cb932dfe0275bbd8e3fb628224",
+    "mtime": 1796134804.4110904,
+    "seen": 1796136344.7130256,
+    "ast_hash": "74a85532c012f53e583e6a27d4b38159",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/pinstripe_wallpaper.png": {
-    "mtime": 1796015795.9270885,
-    "seen": 1796015881.1543083,
-    "ast_hash": "71a635710524281b6669579208c94a11",
+    "mtime": 1796134804.81197,
+    "seen": 1796136344.7130256,
+    "ast_hash": "388425b01b4356fce2acbb627bffa674",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/plywood_seams.png": {
-    "mtime": 1796015795.5647438,
-    "seen": 1796015881.1543083,
-    "ast_hash": "c917c3a2c4dfa0623b508812eab2af46",
+    "mtime": 1796134804.319691,
+    "seen": 1796136344.7130256,
+    "ast_hash": "99be31616d2b86ca0d696f0d5c4a7b09",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/raked_render.png": {
-    "mtime": 1796015795.1850796,
-    "seen": 1796015881.1543083,
-    "ast_hash": "204d77247bc1234286a67f94088dc287",
+    "mtime": 1796134803.9716825,
+    "seen": 1796136344.7130256,
+    "ast_hash": "257ddd5b68a7c372533fec35cdbef9c0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/riveted_steel.png": {
-    "mtime": 1796015796.0684714,
-    "seen": 1796015881.1543083,
-    "ast_hash": "009d3755e884f5cc59b820ccee79d2f3",
+    "mtime": 1796134804.9487097,
+    "seen": 1796136344.7130256,
+    "ast_hash": "54ad97647e1fe59264ae9829273b17b0",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/rusticated_limestone.png": {
-    "mtime": 1796015795.04034,
-    "seen": 1796015881.1543083,
-    "ast_hash": "fbc885f64b980243e4429c6e648f0557",
+    "mtime": 1796134803.8246903,
+    "seen": 1796136344.7130256,
+    "ast_hash": "b2171183e17064a0b45c523e12ed427b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/sandstone_ashlar.png": {
-    "mtime": 1796015794.953824,
-    "seen": 1796015881.1543083,
-    "ast_hash": "c4568c686c9d7ef87dec0fd350cca9db",
+    "mtime": 1796134803.7422183,
+    "seen": 1796136344.7130256,
+    "ast_hash": "60ebc4134b0aee071459151189ac96b7",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/scalloped_tile.png": {
-    "mtime": 1796015794.8536563,
-    "seen": 1796015881.1543083,
-    "ast_hash": "9bc0fe4030d7541d5d9184dd66f8d0fe",
+    "mtime": 1796134803.663708,
+    "seen": 1796136344.7130256,
+    "ast_hash": "36e4aac476769b1bf49f2d016117b3e7",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/shiplap.png": {
-    "mtime": 1796015795.4090054,
-    "seen": 1796015881.1543083,
-    "ast_hash": "a81faee1658232bd2ee2b224d803d42e",
+    "mtime": 1796134804.1799493,
+    "seen": 1796136344.7130256,
+    "ast_hash": "aefe72d68086995e74995cafc1abae90",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/square_porcelain.png": {
-    "mtime": 1796015794.6933804,
-    "seen": 1796015881.1543083,
-    "ast_hash": "fd9da64e90a332198e383dcca4ad0753",
+    "mtime": 1796134803.5193288,
+    "seen": 1796136344.7130256,
+    "ast_hash": "8b37aacf0c5838dc7c82d16ac241c097",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/tadelakt_plaster.png": {
-    "mtime": 1796015795.1144538,
-    "seen": 1796015881.1543083,
-    "ast_hash": "56479cf347763a48fd822b0de9f79a0c",
+    "mtime": 1796134803.8998325,
+    "seen": 1796136344.7130256,
+    "ast_hash": "71840aac07c7db00ecc6d14c4ab30d1f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/translucent_ribs.png": {
-    "mtime": 1796015796.1357405,
-    "seen": 1796015881.1543083,
-    "ast_hash": "43d3b06d65d6c8218575893b10673787",
+    "mtime": 1796134805.0142312,
+    "seen": 1796136344.7130256,
+    "ast_hash": "69584367381bc00616a70c1afa1344ea",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/wire_mesh_panels.png": {
-    "mtime": 1796015796.254553,
-    "seen": 1796015881.1543083,
-    "ast_hash": "6863055d355f30a58a4fa83ffddd50f0",
+    "mtime": 1796134805.1595716,
+    "seen": 1796136344.7130256,
+    "ast_hash": "489f963dace142d6959d56191e473c3d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/corners/woven_cane.png": {
-    "mtime": 1796015795.788649,
-    "seen": 1796015881.1543083,
-    "ast_hash": "509e3bd0843d633e08d39e8b2b3a78f1",
+    "mtime": 1796134804.5765486,
+    "seen": 1796136344.7130256,
+    "ast_hash": "34dfdbddacd118ec888c15da373643ea",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/acoustic_foam.png": {
-    "mtime": 1796015796.321244,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.2336926,
+    "seen": 1796136344.7130256,
     "ast_hash": "8e73f8d68fe5b900fbfc764691c47784",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/beadboard.png": {
-    "mtime": 1796015795.324617,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.0990276,
+    "seen": 1796136344.7130256,
     "ast_hash": "6c8aa018efa108a836e8276248e3671e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/botanical_wallpaper.png": {
-    "mtime": 1796015795.988251,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.8715007,
+    "seen": 1796136344.7130256,
     "ast_hash": "da70b3ceb57ebdd6f77c6f88984a46f4",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/bullnose_ceramic.png": {
-    "mtime": 1796015794.6084802,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.4469845,
+    "seen": 1796136344.7130256,
     "ast_hash": "e75dd6e5f39edc01b8d0553bc8816c43",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/coffered_oak.png": {
-    "mtime": 1796015795.469959,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.2382717,
+    "seen": 1796136344.7130256,
     "ast_hash": "3e4041a742a5d4fc57e827c4ab0586f1",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/enamel_panels.png": {
-    "mtime": 1796015796.1867595,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.0800822,
+    "seen": 1796136344.7130256,
     "ast_hash": "87a815d009949964f4c5e72c06a3e21f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/exposed_aggregate.png": {
-    "mtime": 1796015795.257274,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.033663,
+    "seen": 1796136344.7130256,
     "ast_hash": "ba091d7019561a65bbd2805d7614dfdf",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/felt_strips.png": {
-    "mtime": 1796015795.7056928,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.480039,
+    "seen": 1796136344.7130256,
     "ast_hash": "6b2b8520a01c3c263f41a65b2c51965c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/framed_linen.png": {
-    "mtime": 1796015795.8568075,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.665714,
+    "seen": 1796136344.7130256,
     "ast_hash": "3a6a64b956e72669374b219280d07ba6",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/frosted_glass_block.png": {
-    "mtime": 1796015794.7650464,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.5841365,
+    "seen": 1796136344.7130256,
     "ast_hash": "a332f2cad44a604e501ffeb9d0418b93",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/glazed_brick.png": {
-    "mtime": 1796015794.548063,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.3796713,
+    "seen": 1796136344.7130256,
     "ast_hash": "dcacffce5911a2a053a3617845874c83",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/pegboard.png": {
-    "mtime": 1796015795.632194,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.4039838,
+    "seen": 1796136344.7130256,
     "ast_hash": "3a549c69fe93a1ceb1b00f479b98d59b",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/pinstripe_wallpaper.png": {
-    "mtime": 1796015795.9209661,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.8054314,
+    "seen": 1796136344.7130256,
     "ast_hash": "f465add8ccff80ee1a81f659740e754e",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/plywood_seams.png": {
-    "mtime": 1796015795.557192,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.313732,
+    "seen": 1796136344.7130256,
     "ast_hash": "d3b72f1aef92f5ad6f7288587edd1e2a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/raked_render.png": {
-    "mtime": 1796015795.1784914,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.966602,
+    "seen": 1796136344.7130256,
     "ast_hash": "ccb622dd2a0595477944715c9482ca80",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/riveted_steel.png": {
-    "mtime": 1796015796.060788,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.943325,
+    "seen": 1796136344.7130256,
     "ast_hash": "e0ae65d42e19bad2ae346bb11cd43bda",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/rusticated_limestone.png": {
-    "mtime": 1796015795.03581,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.8199723,
+    "seen": 1796136344.7130256,
     "ast_hash": "ee1bb8eb05e5e5bcf753a1f4d09190f3",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/sandstone_ashlar.png": {
-    "mtime": 1796015794.946737,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.7360694,
+    "seen": 1796136344.7130256,
     "ast_hash": "5df64de09b752415acd971560c65d983",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/scalloped_tile.png": {
-    "mtime": 1796015794.8462682,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.6568234,
+    "seen": 1796136344.7130256,
     "ast_hash": "4159cc94d193a942153efe18865d6f91",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/shiplap.png": {
-    "mtime": 1796015795.4021342,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.172524,
+    "seen": 1796136344.7130256,
     "ast_hash": "d5275b4224147de569950ef1efdda1db",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/square_porcelain.png": {
-    "mtime": 1796015794.6872804,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.5137484,
+    "seen": 1796136344.7130256,
     "ast_hash": "fcb01bf81d9a5c5ffcabd104c96577c9",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/tadelakt_plaster.png": {
-    "mtime": 1796015795.109634,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134803.8928595,
+    "seen": 1796136344.7130256,
     "ast_hash": "d6bc7fd476d77ee2697f8707e6ee30d8",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/translucent_ribs.png": {
-    "mtime": 1796015796.1307395,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.0080624,
+    "seen": 1796136344.7130256,
     "ast_hash": "cab86c4748262aced45b815cff1b661f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/wire_mesh_panels.png": {
-    "mtime": 1796015796.2497551,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134805.1529126,
+    "seen": 1796136344.7130256,
     "ast_hash": "aaf744d6f21bfc99fe9031ca027ba1bf",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/doors/woven_cane.png": {
-    "mtime": 1796015795.7816117,
-    "seen": 1796015881.1543083,
+    "mtime": 1796134804.5706143,
+    "seen": 1796136344.7130256,
     "ast_hash": "105baf99655f6a315a22283a6835bc59",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/acoustic_foam.png": {
-    "mtime": 1796015796.312834,
-    "seen": 1796015881.1543083,
-    "ast_hash": "8ca1c03088ea29469bac5324a3e48d06",
+    "mtime": 1796134805.2265825,
+    "seen": 1796136344.7130256,
+    "ast_hash": "1e8b12ebaea7692cf081ccf086b06513",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/beadboard.png": {
-    "mtime": 1796015795.316318,
-    "seen": 1796015881.1543083,
-    "ast_hash": "d0035539152755fe78fcbe817cda5768",
+    "mtime": 1796134804.0887668,
+    "seen": 1796136344.7130256,
+    "ast_hash": "1242899e6d85829918f686ed240f749a",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/botanical_wallpaper.png": {
-    "mtime": 1796015795.9806757,
-    "seen": 1796015881.1543083,
-    "ast_hash": "507a0a82ab6cf90579e641ad8e7988a7",
+    "mtime": 1796134804.8633537,
+    "seen": 1796136344.7130256,
+    "ast_hash": "ab2681b1870ad8d822b82725530ba9b5",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/bullnose_ceramic.png": {
-    "mtime": 1796015794.6014698,
-    "seen": 1796015881.1543083,
-    "ast_hash": "4a254cc77fd17bc646440f897bf2f06f",
+    "mtime": 1796134803.4387794,
+    "seen": 1796136344.7130256,
+    "ast_hash": "a6f354a086ffc8dfffd7a7f4d09bb882",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/coffered_oak.png": {
-    "mtime": 1796015795.4633455,
-    "seen": 1796015881.1543083,
-    "ast_hash": "d4db2265f11dea891400a2c9802dfdb3",
+    "mtime": 1796134804.2296345,
+    "seen": 1796136344.7130256,
+    "ast_hash": "38c9255de4d302a81c8d32689151f787",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/enamel_panels.png": {
-    "mtime": 1796015796.1817505,
-    "seen": 1796015881.1543083,
-    "ast_hash": "71caf213d390d69e04dd38a58522d3b7",
+    "mtime": 1796134805.0726168,
+    "seen": 1796136344.7130256,
+    "ast_hash": "070a152beab536e78cd548e88704a014",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/exposed_aggregate.png": {
-    "mtime": 1796015795.249092,
-    "seen": 1796015881.1553085,
-    "ast_hash": "5d784ccb2b2eb3127677eea181cab4c3",
+    "mtime": 1796134804.0267236,
+    "seen": 1796136344.7130256,
+    "ast_hash": "535bdca23e75cc7039c927a646062c28",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/felt_strips.png": {
-    "mtime": 1796015795.6976113,
-    "seen": 1796015881.1553085,
-    "ast_hash": "7de1fa45cc2cf3cd95596f59361c4bec",
+    "mtime": 1796134804.4657009,
+    "seen": 1796136344.7130256,
+    "ast_hash": "b598340d127ef13fb1b7b4e40e70f498",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/framed_linen.png": {
-    "mtime": 1796015795.8487895,
-    "seen": 1796015881.1553085,
-    "ast_hash": "d7ec26e623eab76bb0265becf392216a",
+    "mtime": 1796134804.660161,
+    "seen": 1796136344.7130256,
+    "ast_hash": "ee56c2103a82ead4ad1005ec0fc2b335",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/frosted_glass_block.png": {
-    "mtime": 1796015794.756194,
-    "seen": 1796015881.1553085,
-    "ast_hash": "bfc030eb6d685be525513f6aa195adec",
+    "mtime": 1796134803.5759747,
+    "seen": 1796136344.7130256,
+    "ast_hash": "446590c7b50fe94955751eb94653c8b5",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/glazed_brick.png": {
-    "mtime": 1796015794.5389116,
-    "seen": 1796015881.1553085,
-    "ast_hash": "0a3e4e0afa44e1e2918f4d7c6e4bd874",
+    "mtime": 1796134803.3730633,
+    "seen": 1796136344.7130256,
+    "ast_hash": "34205fc83a1c34446ce93401723bbf6f",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/pegboard.png": {
-    "mtime": 1796015795.6242194,
-    "seen": 1796015881.1553085,
-    "ast_hash": "55b5effd41f98e09c1d0cfb446ca8697",
+    "mtime": 1796134804.3946414,
+    "seen": 1796136344.7130256,
+    "ast_hash": "4ac0ec6cf814a713922a30e635dddb7c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/pinstripe_wallpaper.png": {
-    "mtime": 1796015795.9146862,
-    "seen": 1796015881.1553085,
-    "ast_hash": "d2a2d47ccff4df6a06e6dffb24bbca0b",
+    "mtime": 1796134804.7981088,
+    "seen": 1796136344.7130256,
+    "ast_hash": "94b0ae35082f628372e16a91b1afaea8",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/plywood_seams.png": {
-    "mtime": 1796015795.5486877,
-    "seen": 1796015881.1553085,
-    "ast_hash": "691f55e94693c8393b525fc613969c62",
+    "mtime": 1796134804.3056798,
+    "seen": 1796136344.7130256,
+    "ast_hash": "4f2cb816c1a0948dddcf5b7d59291548",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/raked_render.png": {
-    "mtime": 1796015795.1714895,
-    "seen": 1796015881.1553085,
-    "ast_hash": "c71b07a94c5ad0fc1d389a16eb277a3f",
+    "mtime": 1796134803.9594886,
+    "seen": 1796136344.7130256,
+    "ast_hash": "8cb9de885729b9b94114c200b31bdc3c",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/riveted_steel.png": {
-    "mtime": 1796015796.0548396,
-    "seen": 1796015881.1553085,
-    "ast_hash": "05ff1aa6ae573a8c609575fa7e9e02b2",
+    "mtime": 1796134804.934989,
+    "seen": 1796136344.7130256,
+    "ast_hash": "43e733f336c54e450294bb3b39f606f7",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/rusticated_limestone.png": {
-    "mtime": 1796015795.025491,
-    "seen": 1796015881.1553085,
-    "ast_hash": "ac61d909d354ff881d85694bbc348cf7",
+    "mtime": 1796134803.812377,
+    "seen": 1796136344.7130256,
+    "ast_hash": "5d9c4f0532b7ef832dbd89356548ba2d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/sandstone_ashlar.png": {
-    "mtime": 1796015794.9376175,
-    "seen": 1796015881.1553085,
-    "ast_hash": "cad68f6fde559702ca49a68583c16d96",
+    "mtime": 1796134803.7264454,
+    "seen": 1796136344.7130256,
+    "ast_hash": "135cbb0cef50a9895adaa09a749a0a57",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/scalloped_tile.png": {
-    "mtime": 1796015794.8385265,
-    "seen": 1796015881.1553085,
-    "ast_hash": "f89b81427210b56dcf9da2cd86b80910",
+    "mtime": 1796134803.649261,
+    "seen": 1796136344.7130256,
+    "ast_hash": "3d5a0f5006267d12269e7a02c656cb1d",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/shiplap.png": {
-    "mtime": 1796015795.3927524,
-    "seen": 1796015881.1553085,
-    "ast_hash": "a2dec0696e3bede43ef0f25a41a6f8cb",
+    "mtime": 1796134804.165489,
+    "seen": 1796136344.7130256,
+    "ast_hash": "57a06ea7bd06cbc29b26eb7ddfed3707",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/square_porcelain.png": {
-    "mtime": 1796015794.6785622,
-    "seen": 1796015881.1553085,
-    "ast_hash": "0891a530798fe9da4bdae11893573159",
+    "mtime": 1796134803.5068855,
+    "seen": 1796136344.7130256,
+    "ast_hash": "819b113760ef15e4cb1de96a310ebc25",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/tadelakt_plaster.png": {
-    "mtime": 1796015795.1005626,
-    "seen": 1796015881.1553085,
-    "ast_hash": "719b486d6ab2bed9b8d7fdb4f7928984",
+    "mtime": 1796134803.883039,
+    "seen": 1796136344.7130256,
+    "ast_hash": "6ac7ddad8b424fcde6839b59ef1e83f6",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/translucent_ribs.png": {
-    "mtime": 1796015796.1222086,
-    "seen": 1796015881.1553085,
-    "ast_hash": "df57b66212acd589ff14dff2fd614924",
+    "mtime": 1796134805.0005193,
+    "seen": 1796136344.7130256,
+    "ast_hash": "24fb03fa55e71d01cf24eddb9dd34795",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/wire_mesh_panels.png": {
-    "mtime": 1796015796.2437692,
-    "seen": 1796015881.1553085,
-    "ast_hash": "811a23c8a139d642a5a2d6279bc27bd3",
+    "mtime": 1796134805.144524,
+    "seen": 1796136344.7130256,
+    "ast_hash": "66af3d00f584914356724cd69236af55",
     "semantic_hash": ""
   },
   "src/assets/office/sheets/walls/low/partitions/woven_cane.png": {
-    "mtime": 1796015795.774162,
-    "seen": 1796015881.1553085,
-    "ast_hash": "714891dca49b703f3f8c454986f9b1d6",
+    "mtime": 1796134804.5583143,
+    "seen": 1796136344.7130256,
+    "ast_hash": "9d15e186c137bca780d58c630b539e3a",
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/install.rs": {
-    "mtime": 1796031082.9474163,
-    "seen": 1796031364.259899,
-    "ast_hash": "02d718bc112cc77e782c2832c802f71e",
+    "mtime": 1796119526.0247774,
+    "seen": 1796123876.7015748,
+    "ast_hash": "51c4041508ec01c2912ed9b431228b3e",
     "semantic_hash": ""
   },
   "src/components/ui/tabs.tsx": {
-    "mtime": 1796030393.271977,
-    "seen": 1796031364.2609072,
-    "ast_hash": "5e521864b38d00c34e4076ddedd7a5c3",
+    "mtime": 1796034683.952243,
+    "seen": 1796035337.5380325,
+    "ast_hash": "edb6d676f4ba6c33fcc87b0400a2a73e",
     "semantic_hash": ""
   },
   "src/sandbox/OfficePicker.test.ts": {
-    "mtime": 1796030668.5337121,
-    "seen": 1796031364.2609072,
-    "ast_hash": "b88ed76b4f698c79a9697dd4322aaf51",
+    "mtime": 1796052272.040704,
+    "seen": 1796052566.5478156,
+    "ast_hash": "3c569df6c29df6aa58c5290d52f09192",
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0019-install-missing-harnesses.md": {
@@ -4218,15 +4218,711 @@
     "semantic_hash": ""
   },
   "docs/architecture/decisions/0020-built-in-offices-on-my-office-page.md": {
-    "mtime": 1796030663.6523812,
-    "seen": 1796031364.2609072,
-    "ast_hash": "d42c1d1f40bf0b2b350d11500dfd7fce",
+    "mtime": 1796052034.5434418,
+    "seen": 1796052566.5488153,
+    "ast_hash": "b5a2766f905bf0a770110befaa729017",
     "semantic_hash": ""
   },
   "prompts/prompt-12.md": {
     "mtime": 1796029302.1491754,
     "seen": 1796031364.2609072,
     "ast_hash": "9a2838ad6f1b24cde27bdbfc1b3fe527",
+    "semantic_hash": ""
+  },
+  "src/sound/play.ts": {
+    "mtime": 1796034556.1695814,
+    "seen": 1796035337.5390322,
+    "ast_hash": "3314ae1f52ab57824e550e483e7a17b4",
+    "semantic_hash": ""
+  },
+  "src/sound/sandbox.test.ts": {
+    "mtime": 1796119147.6795073,
+    "seen": 1796123876.7025826,
+    "ast_hash": "4e10220070c0e785893d1f60f531dd70",
+    "semantic_hash": ""
+  },
+  "src/sound/sandbox.ts": {
+    "mtime": 1796119120.2017102,
+    "seen": 1796123876.7025826,
+    "ast_hash": "1b3fea6d20cd60ee516cd2bb7b65c79d",
+    "semantic_hash": ""
+  },
+  "src/sound/scope.tsx": {
+    "mtime": 1796042434.7820015,
+    "seen": 1796042452.6145523,
+    "ast_hash": "0e246a84f5fbae43628c01c9885de398",
+    "semantic_hash": ""
+  },
+  "src/sound/ui.test.ts": {
+    "mtime": 1796041809.8325725,
+    "seen": 1796042045.0348063,
+    "ast_hash": "60507bd8ffa441822c1e442aa98e1d4d",
+    "semantic_hash": ""
+  },
+  "src/sound/ui.ts": {
+    "mtime": 1796044215.3137047,
+    "seen": 1796044342.6179404,
+    "ast_hash": "2887e9f2142cb33bd9a6c640cbf2ba29",
+    "semantic_hash": ""
+  },
+  "src/store/logoTheme.test.ts": {
+    "mtime": 1796120295.976083,
+    "seen": 1796123876.7025826,
+    "ast_hash": "c0944283ae257e38cdafa37e42f629e0",
+    "semantic_hash": ""
+  },
+  "src/store/logoTheme.ts": {
+    "mtime": 1796120256.5649383,
+    "seen": 1796123876.7025826,
+    "ast_hash": "e3950b442fede01686ea237ddacf941f",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/AgentopiaLogo.test.ts": {
+    "mtime": 1796049077.515551,
+    "seen": 1796049403.869867,
+    "ast_hash": "fef8b9372f647a15f5d883b445258d2c",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/AgentopiaLogo.tsx": {
+    "mtime": 1796122814.6958196,
+    "seen": 1796123876.7025826,
+    "ast_hash": "02a85b6741c066416b4c56b0720c3229",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/logoCore.ts": {
+    "mtime": 1796129073.086439,
+    "seen": 1796130480.5717065,
+    "ast_hash": "624dc54b22c8b7fa2ffa429dc680f03d",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/original/agentopia-logo.js": {
+    "mtime": 1796048585.0302591,
+    "seen": 1796049403.869867,
+    "ast_hash": "a8df89e4b4c50c73f9709da75cde613f",
+    "semantic_hash": ""
+  },
+  "prompts/prompt-13.md": {
+    "mtime": 1796034052.1096983,
+    "seen": 1796035337.5390322,
+    "ast_hash": "1b51aa5439bef77da7ad7584aaa05584",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/original/index.html": {
+    "mtime": 1796048585.041751,
+    "seen": 1796049403.869867,
+    "ast_hash": "c0df02d25e5e05abb207f6e5b058d092",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/close.mp3": {
+    "mtime": 1796034744.7394936,
+    "seen": 1796035337.541328,
+    "ast_hash": "95ea1f8e6d002741546fa64e1ab385b4",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/delete.mp3": {
+    "mtime": 1796034745.5152361,
+    "seen": 1796035337.541328,
+    "ast_hash": "3f8a51876bc36c532873be9438c36adb",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/error.mp3": {
+    "mtime": 1796034744.1536121,
+    "seen": 1796035337.541328,
+    "ast_hash": "c9737a501f24e66a833e7b93d897c763",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/move.mp3": {
+    "mtime": 1796034879.8536441,
+    "seen": 1796035337.541328,
+    "ast_hash": "6fc8d69f27c714e63f29ae126b221b76",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/notify.mp3": {
+    "mtime": 1796034875.1905355,
+    "seen": 1796035337.541328,
+    "ast_hash": "87a58ebd6f0b9502c994019d9a4f954a",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/open.mp3": {
+    "mtime": 1796034744.5457013,
+    "seen": 1796035337.541328,
+    "ast_hash": "9126806aea4f2d472d9d3ce3747092c3",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/paint.mp3": {
+    "mtime": 1796034878.8208015,
+    "seen": 1796035337.541328,
+    "ast_hash": "bf031550790d01425aaf61a5edfb20f7",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/pick.mp3": {
+    "mtime": 1796034876.306369,
+    "seen": 1796035337.541328,
+    "ast_hash": "6c49b2182c49c00d89c367a31f905400",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/rotate.mp3": {
+    "mtime": 1796034745.324883,
+    "seen": 1796035337.541328,
+    "ast_hash": "61833569c7cd60980d52ff8c7c42dc5d",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/success.mp3": {
+    "mtime": 1796034744.3540359,
+    "seen": 1796035337.541328,
+    "ast_hash": "d8f40977425236faff06f14682187bf7",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/tab.mp3": {
+    "mtime": 1796034744.937008,
+    "seen": 1796035337.541328,
+    "ast_hash": "f1ebe8de346375b5208b08403ae3aaff",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/toggle.mp3": {
+    "mtime": 1796034743.7717984,
+    "seen": 1796035337.541328,
+    "ast_hash": "6d7b12fc1b3165b076da079c9e728fd7",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/back-001.mp3": {
+    "mtime": 1796037140.266631,
+    "seen": 1796037884.2539012,
+    "ast_hash": "4b5e7f5e5dfafade78729e9766bb9ccd",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/click-002.mp3": {
+    "mtime": 1796037140.2811856,
+    "seen": 1796037884.2539012,
+    "ast_hash": "7b3a835b9cc3ba43214169ede3e872a1",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/click-003.mp3": {
+    "mtime": 1796037140.2821865,
+    "seen": 1796037884.2539012,
+    "ast_hash": "9e93a5964209d59f279f76834e4c01f9",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/drop-001.mp3": {
+    "mtime": 1796037140.2721796,
+    "seen": 1796037884.2539012,
+    "ast_hash": "841ddc860cedafc34d62224d1a3b3bb6",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/drop-002.mp3": {
+    "mtime": 1796037140.273174,
+    "seen": 1796037884.2548974,
+    "ast_hash": "8e338d6f1c6096f4092ce8c9e0344f4e",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/drop-003.mp3": {
+    "mtime": 1796037140.2741752,
+    "seen": 1796037884.2548974,
+    "ast_hash": "6fc8d69f27c714e63f29ae126b221b76",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/drop-004.mp3": {
+    "mtime": 1796037140.2751727,
+    "seen": 1796037884.2548974,
+    "ast_hash": "95fc6d241a3ce1ba432d520c681886e3",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/maximize-006.mp3": {
+    "mtime": 1796037140.2761748,
+    "seen": 1796037884.2548974,
+    "ast_hash": "044a02ac8635a671f5be80edc1e7a584",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/maximize-007.mp3": {
+    "mtime": 1796037140.2771783,
+    "seen": 1796037884.2548974,
+    "ast_hash": "5380024fdfb9bd4d3bd8bec12b4bd59f",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/maximize-008.mp3": {
+    "mtime": 1796037140.2771783,
+    "seen": 1796037884.2548974,
+    "ast_hash": "33130cfe0531042bc82400a153cf0b73",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/maximize-009.mp3": {
+    "mtime": 1796037140.2781897,
+    "seen": 1796037884.2548974,
+    "ast_hash": "02d0f0fc8eeaae6e8a261a3f70181b63",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/minimize-006.mp3": {
+    "mtime": 1796037140.2791915,
+    "seen": 1796037884.2548974,
+    "ast_hash": "1062197ff1b95ac6a342e496af0f61c1",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/select-001.mp3": {
+    "mtime": 1796037140.280191,
+    "seen": 1796037884.2548974,
+    "ast_hash": "6c49b2182c49c00d89c367a31f905400",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/sandbox/select-002.mp3": {
+    "mtime": 1796037140.280191,
+    "seen": 1796037884.2548974,
+    "ast_hash": "f17c9de4ced1898fd80e48529b08cd64",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/LICENSE-NEXUS-UI.txt": {
+    "mtime": 1796044216.7551827,
+    "seen": 1796044342.6179404,
+    "ast_hash": "a3620b0c59a9880f265393726d8df0d3",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/alert.wav": {
+    "mtime": 1796042368.1810133,
+    "seen": 1796042452.618552,
+    "ast_hash": "8343f6e6a1746c1d026ea7b9a846f456",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/beacon.wav": {
+    "mtime": 1796042369.1904068,
+    "seen": 1796042452.618552,
+    "ast_hash": "84fbec332a72d5f2048e1d16f903d5b2",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/boot.wav": {
+    "mtime": 1796042370.2538128,
+    "seen": 1796042452.618552,
+    "ast_hash": "e466ce0ccfba67888c6b8226fb493f3a",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/bump.wav": {
+    "mtime": 1796042370.9605694,
+    "seen": 1796042452.618552,
+    "ast_hash": "74cfba1c867f01ce516468e2fbbff460",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/charge.wav": {
+    "mtime": 1796042372.1279564,
+    "seen": 1796042452.618552,
+    "ast_hash": "673e563ddd72f92c42f207592dc928be",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/chime.wav": {
+    "mtime": 1796042373.1412287,
+    "seen": 1796042452.618552,
+    "ast_hash": "4e206192b391d22e6ad489a37e353a18",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/complete.wav": {
+    "mtime": 1796042373.534305,
+    "seen": 1796042452.618552,
+    "ast_hash": "f8dcd566951b38deda8ba1de240f1963",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/drop.wav": {
+    "mtime": 1796042374.020788,
+    "seen": 1796042452.618552,
+    "ast_hash": "28c75cafd12c070e1fc921b5b3fe47fe",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/glide.wav": {
+    "mtime": 1796042374.5625226,
+    "seen": 1796042452.618552,
+    "ast_hash": "fdc88f0cf996b7e8666f8b54642d4bff",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/hush.wav": {
+    "mtime": 1796042374.9778562,
+    "seen": 1796042452.618552,
+    "ast_hash": "475dca6459ef2ac41575efb63d6a85e4",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/knock.wav": {
+    "mtime": 1796042375.3857386,
+    "seen": 1796042452.618552,
+    "ast_hash": "a63cee2645783794c854cc72757c16ff",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/landed.wav": {
+    "mtime": 1796042375.847416,
+    "seen": 1796042452.618552,
+    "ast_hash": "802ae842a169a7a0cef3467b71c625e7",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/latch-off.wav": {
+    "mtime": 1796042376.314975,
+    "seen": 1796042452.618552,
+    "ast_hash": "9c2a7976f130fffee0e19c1953e9b789",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/latch-on.wav": {
+    "mtime": 1796042376.9315317,
+    "seen": 1796042452.618552,
+    "ast_hash": "893e4192738a75296df4174fbe3a8e51",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/lift-nexus.wav": {
+    "mtime": 1796042377.396906,
+    "seen": 1796042452.618552,
+    "ast_hash": "c710c100ba02eb3ded7dd627e07be2a3",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/loading.wav": {
+    "mtime": 1796042377.8204024,
+    "seen": 1796042452.618552,
+    "ast_hash": "3265303bd2d1b8170f56ed061805b66f",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/paid-nexus.wav": {
+    "mtime": 1796042378.223906,
+    "seen": 1796042452.618552,
+    "ast_hash": "840e18b696d9f6d0f5ec376a16abcf3a",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/ping.wav": {
+    "mtime": 1796042378.618105,
+    "seen": 1796042452.618552,
+    "ast_hash": "434a3da164b2673a2c5257bf75a5303e",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/pop.wav": {
+    "mtime": 1796042378.943107,
+    "seen": 1796042452.618552,
+    "ast_hash": "fa36f6536f7e234d30c1a9d80560fd4f",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/step.wav": {
+    "mtime": 1796042379.237856,
+    "seen": 1796042452.618552,
+    "ast_hash": "ac37eb5ff1407c388cf5eac2406b02ce",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/tap.wav": {
+    "mtime": 1796042380.0631392,
+    "seen": 1796042452.618552,
+    "ast_hash": "9ceaf65debb06f4130b4b0b542e0bce1",
+    "semantic_hash": ""
+  },
+  "src/assets/sounds/ui/tick.wav": {
+    "mtime": 1796042380.4104936,
+    "seen": 1796042452.618552,
+    "ast_hash": "1e60a18d39944fec2637fabd75f5fb25",
+    "semantic_hash": ""
+  },
+  "src/assets/music/clock-in-chimes.ogg": {
+    "mtime": 1796042084.8876681,
+    "seen": 1796042111.836426,
+    "ast_hash": "c89b95de3c230925a01d5527a5bf9433",
+    "semantic_hash": ""
+  },
+  "src/assets/music/cubicle-sync.ogg": {
+    "mtime": 1796042086.7747917,
+    "seen": 1796042111.836426,
+    "ast_hash": "0f76c150d606fd3b3402e684b9a2b5b7",
+    "semantic_hash": ""
+  },
+  "src/assets/music/desk-lamp-sunrise.ogg": {
+    "mtime": 1796042088.2753758,
+    "seen": 1796042111.836426,
+    "ast_hash": "429150b9e225eb4cb5fb56881488f749",
+    "semantic_hash": ""
+  },
+  "src/assets/music/floor-plan-shuffle.ogg": {
+    "mtime": 1796042089.685566,
+    "seen": 1796042111.836426,
+    "ast_hash": "459406900735ae163e1705cbbbecb7df",
+    "semantic_hash": ""
+  },
+  "src/assets/music/the-9-am-hustle.ogg": {
+    "mtime": 1796042090.73901,
+    "seen": 1796042111.836426,
+    "ast_hash": "32f3672349fb4da2791bc81678f329bb",
+    "semantic_hash": ""
+  },
+  "src/music/player.test.ts": {
+    "mtime": 1796042121.8790326,
+    "seen": 1796042452.6145523,
+    "ast_hash": "46bcabee849bc2a4accdc1bc874489cc",
+    "semantic_hash": ""
+  },
+  "src/music/player.ts": {
+    "mtime": 1796042105.6310997,
+    "seen": 1796042452.6145523,
+    "ast_hash": "ac29a4ce15b7c2d5e5b39d703efcb91c",
+    "semantic_hash": ""
+  },
+  "src/sandbox/MusicPanel.test.ts": {
+    "mtime": 1796042252.3676147,
+    "seen": 1796042452.6145523,
+    "ast_hash": "fe9cda7d251ea0911c2251dfd0a83ca8",
+    "semantic_hash": ""
+  },
+  "src/sandbox/MusicPanel.tsx": {
+    "mtime": 1796042250.6497135,
+    "seen": 1796042452.6145523,
+    "ast_hash": "fc3b7ed7fc3d4aa096f258bc4a8c5828",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/ThemeBackdrop.tsx": {
+    "mtime": 1796044195.7112122,
+    "seen": 1796044342.6179404,
+    "ast_hash": "2801d14bfddc06d49c13de22e814b913",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/particleField.test.ts": {
+    "mtime": 1796045845.1142588,
+    "seen": 1796046034.336336,
+    "ast_hash": "54bfc0cab630f7fcc08ce4ee879449d6",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/particleField.ts": {
+    "mtime": 1796045790.9402497,
+    "seen": 1796046034.336336,
+    "ast_hash": "c5793364e3e5b7fa289340debd29d8c1",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0021-agentopia-office-background.md": {
+    "mtime": 1796049099.6380143,
+    "seen": 1796049403.869867,
+    "ast_hash": "fb1a75e019b74be7c3a0d8fcefcda412",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/logoMark.test.ts": {
+    "mtime": 1796046422.2545798,
+    "seen": 1796046603.439267,
+    "ast_hash": "9749d27b8bf69a2535b464e4433f9c8c",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/logoMark.ts": {
+    "mtime": 1796046419.9800377,
+    "seen": 1796046603.439267,
+    "ast_hash": "2f7ccc4a3e14dfb73b0bbc00cfa8cff7",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/AppIconPreview.tsx": {
+    "mtime": 1796122846.4060555,
+    "seen": 1796123876.7025826,
+    "ast_hash": "d229e7815d3ee35ace1c32a2911dfa0d",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/appIcon.test.ts": {
+    "mtime": 1796047242.0352712,
+    "seen": 1796047656.032208,
+    "ast_hash": "872566283ff325572c5c081587ab1c52",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/appIcon.ts": {
+    "mtime": 1796047295.5640192,
+    "seen": 1796047656.032208,
+    "ast_hash": "50c051802849441f476e2cc34884a7e2",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0022-runtime-app-icon.md": {
+    "mtime": 1796048015.1069398,
+    "seen": 1796048530.3265295,
+    "ast_hash": "b896b8d640d630c15d4bdd8709227257",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0023-default-app-icon-golden-a.md": {
+    "mtime": 1796047925.6067686,
+    "seen": 1796048530.3265295,
+    "ast_hash": "1156618ce9e7dabf7ef34a205edff701",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0024-my-office-is-the-default-office.md": {
+    "mtime": 1796052032.289008,
+    "seen": 1796052566.5488153,
+    "ast_hash": "8a7fb34c67673f156e80a39ca78c5479",
+    "semantic_hash": ""
+  },
+  "prompts/prompt-14.md": {
+    "mtime": 1796051265.713299,
+    "seen": 1796052566.5488153,
+    "ast_hash": "f02c7b2a7e837f8d5476f23b90f85cc3",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796051034944-6eb3779a-3c77-432e-9c78-bfbcc387550d.png": {
+    "mtime": 1796051034.9603565,
+    "seen": 1796052566.5488153,
+    "ast_hash": "28ed14d588a49cea5fd7e306a51f0b93",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796051037148-204fd912-59b3-4d7b-b0ad-d83d7cd09400.png": {
+    "mtime": 1796051037.1637247,
+    "seen": 1796052566.5488153,
+    "ast_hash": "7e94c7ac7be8597d6c0ce4de1424f8d6",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796051039136-33ca07e4-f849-4860-bb0e-171fd57ac4aa.png": {
+    "mtime": 1796051039.15152,
+    "seen": 1796052566.5488153,
+    "ast_hash": "7e94c7ac7be8597d6c0ce4de1424f8d6",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796051042645-bffdaacc-a450-41ff-ba4c-e08f181e011d.png": {
+    "mtime": 1796051042.663877,
+    "seen": 1796052566.5488153,
+    "ast_hash": "8e7fea9e3e72755d9b1499eb486456a7",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796051215720-b0dfec5c-5f98-4ff6-be61-4d8a46f6af42.png": {
+    "mtime": 1796051215.734484,
+    "seen": 1796052566.5488153,
+    "ast_hash": "28ed14d588a49cea5fd7e306a51f0b93",
+    "semantic_hash": ""
+  },
+  ".vitest/json/output.json": {
+    "mtime": 1796101359.259291,
+    "seen": 1796114280.2081282,
+    "ast_hash": "4fbce9a8fee8e575bae5045a08bed8b2",
+    "semantic_hash": ""
+  },
+  "src/office/seatAlignment.test.ts": {
+    "mtime": 1796107617.8051486,
+    "seen": 1796114280.2091334,
+    "ast_hash": "ba88cc95969afd78726560f7ae81cfd8",
+    "semantic_hash": ""
+  },
+  "tools/pixel-art/tile-ids.test.ts": {
+    "mtime": 1796113994.6674938,
+    "seen": 1796114280.2091334,
+    "ast_hash": "949575d8d778afcdb305d7a39b8ee5c5",
+    "semantic_hash": ""
+  },
+  "tools/pixel-art/tile-order.ts": {
+    "mtime": 1796113715.719624,
+    "seen": 1796114280.2091334,
+    "ast_hash": "1b749aa720aeedfe1dd3457328d27fac",
+    "semantic_hash": ""
+  },
+  "prompts/prompt-15.md": {
+    "mtime": 1796102811.944335,
+    "seen": 1796114280.2091334,
+    "ast_hash": "3fcaefe19d97dce6b14d6691d88a0c23",
+    "semantic_hash": ""
+  },
+  "tools/pixel-art/tile-id-baseline.txt": {
+    "mtime": 1796113521.1685023,
+    "seen": 1796114280.2091334,
+    "ast_hash": "5189c418b48cfb1a087bf9b555c89fd4",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796102648085-ca557bdc-d3a3-495f-aaa8-9fe66234b748.png": {
+    "mtime": 1796102648.113613,
+    "seen": 1796114280.2101312,
+    "ast_hash": "26330705b4ac0ef25bcfee4c5c554f73",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796102652972-f7d664d3-137d-4dc7-ad25-41e3f24de6c0.png": {
+    "mtime": 1796102652.9903662,
+    "seen": 1796114280.2101312,
+    "ast_hash": "b6bc758e7fc69be786af281300dd0e4e",
+    "semantic_hash": ""
+  },
+  "src-tauri/src/monitor/log_path.rs": {
+    "mtime": 1796123251.7140899,
+    "seen": 1796123876.7015748,
+    "ast_hash": "8f683db6959d68205a75f9c8cbcf9b7a",
+    "semantic_hash": ""
+  },
+  "src/ui/theme/color.ts": {
+    "mtime": 1796119749.608129,
+    "seen": 1796123876.7025826,
+    "ast_hash": "15424b59abb82443e61873aabcd02544",
+    "semantic_hash": ""
+  },
+  "src/ui/theme/palette.test.ts": {
+    "mtime": 1796120318.3766253,
+    "seen": 1796123876.7025826,
+    "ast_hash": "d31963d94448d0134f4e86476f1c8d61",
+    "semantic_hash": ""
+  },
+  "src/ui/theme/palette.ts": {
+    "mtime": 1796120240.3388648,
+    "seen": 1796123876.7025826,
+    "ast_hash": "d960aeca35dcc6be24d2a7108c1ce989",
+    "semantic_hash": ""
+  },
+  "src/ui/theme/useAppTheme.ts": {
+    "mtime": 1796120265.901455,
+    "seen": 1796123876.7025826,
+    "ast_hash": "2f659bba332ca4911fd8214d8aaa9831",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0025-logo-theme-colours-the-app.md": {
+    "mtime": 1796120555.5930834,
+    "seen": 1796123876.7035835,
+    "ast_hash": "65995912597192c99203f17261e6cc94",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0026-wall-pieces-share-tiles-with-furniture.md": {
+    "mtime": 1796121589.685781,
+    "seen": 1796123876.7035835,
+    "ast_hash": "48a3b78e45d61de6c9d6c1560fd899ba",
+    "semantic_hash": ""
+  },
+  "prompts/prompt-16.md": {
+    "mtime": 1796118394.9647696,
+    "seen": 1796123876.7035835,
+    "ast_hash": "73a536ef91e74c64d733bb761b605e10",
+    "semantic_hash": ""
+  },
+  "src/store/titleScreen.test.ts": {
+    "mtime": 1796128986.3049133,
+    "seen": 1796130480.5717065,
+    "ast_hash": "77388d9a5cedfaf32a41336f48e216cc",
+    "semantic_hash": ""
+  },
+  "src/store/titleScreen.ts": {
+    "mtime": 1796128972.015789,
+    "seen": 1796130480.5717065,
+    "ast_hash": "07e2f5a3d009fc72389a10d9607860ee",
+    "semantic_hash": ""
+  },
+  "src/ui/TitleScreen.tsx": {
+    "mtime": 1796131070.356993,
+    "seen": 1796136344.7120256,
+    "ast_hash": "a52605ed88c7aeaf3104d8203518cc7d",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/buttonCore.test.ts": {
+    "mtime": 1796129162.2760372,
+    "seen": 1796130480.5717065,
+    "ast_hash": "6de4f327b71d8333bd10ec0ffbaaa5b4",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/buttonCore.ts": {
+    "mtime": 1796129174.5942397,
+    "seen": 1796130480.5717065,
+    "ast_hash": "62068f000ae509948e1706ba4c60a094",
+    "semantic_hash": ""
+  },
+  "src/ui/logo/logoCore.test.ts": {
+    "mtime": 1796129180.6085374,
+    "seen": 1796130480.5717065,
+    "ast_hash": "90a44007838ee271de1ea6bef6e873b3",
+    "semantic_hash": ""
+  },
+  "docs/architecture/decisions/0027-title-screen.md": {
+    "mtime": 1796128971.3187983,
+    "seen": 1796130480.5717065,
+    "ast_hash": "8103a327d7088ec1c21cc67249fa5d30",
+    "semantic_hash": ""
+  },
+  "prompts/prompt-17.md": {
+    "mtime": 1796127819.9213166,
+    "seen": 1796130480.5733309,
+    "ast_hash": "722fd666e37e3327ddba64f2b0136a67",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796127587980-07e4e8e4-86d7-47ff-9383-c97f3dfa38fb.png": {
+    "mtime": 1796127587.9952998,
+    "seen": 1796130480.5733309,
+    "ast_hash": "2b01e7915f9362e24a131c7f9aa924be",
+    "semantic_hash": ""
+  },
+  "prompts/orca-paste-1796127740463-e33cb5eb-9147-4214-8b8f-a329592ef05c.png": {
+    "mtime": 1796127740.481305,
+    "seen": 1796130480.5733309,
+    "ast_hash": "2559dc820280c99183407152bb92562c",
     "semantic_hash": ""
   },
   "package-lock.json": {

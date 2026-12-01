@@ -138,10 +138,18 @@ export function characterFrames(d: Design): { frames: { name: string; grid: Grid
   return { frames, tags };
 }
 
-/** Sheet meta the app needs: pivot, leg rows cropped when seated, head height above the pivot, hover. */
+/** Sheet meta the app needs: pivot, the leg rows a sitter is lifted by, head height above the pivot, hover. */
 export function characterMeta(d: Design): { pivot: { x: number; y: number }; legRows: number; hover: number; top: number } {
   const g = characterGrid(d, "sw");
   let top: number = CFRAME.h;
-  for (let y = 0; y < g.height && top === CFRAME.h; y++) for (let x = 0; x < g.width; x++) if (g.get(x, y) !== TRANSPARENT) top = y;
-  return { pivot: { x: CFRAME.ax, y: CFRAME.ay }, legRows: d.legRows || d.hover, hover: d.hover, top: CFRAME.ay - top };
+  let bottom = -1;
+  for (let y = 0; y < g.height; y++)
+    for (let x = 0; x < g.width; x++)
+      if (g.get(x, y) !== TRANSPARENT) {
+        if (top === CFRAME.h) top = y;
+        bottom = y;
+      }
+  // Seated, the app lifts a sprite by SEAT_Z - legRows; set legRows so the sheet's lowest pixel (feet, or a floating
+  // body's belly) lands on Claude's seat line, whatever its hover gap.
+  return { pivot: { x: CFRAME.ax, y: CFRAME.ay }, legRows: Math.max(0, CFRAME.ay - bottom + 1), hover: d.hover, top: CFRAME.ay - top };
 }

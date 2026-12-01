@@ -85,10 +85,21 @@ pub async fn install_harness(rt: State<'_, RuntimeHandle>, harness: Harness) -> 
     crate::integrations::install::spawn(command, crate::integrations::install::npm_dir(harness, npm.as_deref()))
 }
 
+/// The Settings screen's program-name text: a long paste is refused before parsing.
+const MAX_SIGNATURES_TEXT: usize = 16 * 1024;
+
+fn check_signatures_text(text: &str) -> Result<(), String> {
+    if text.len() > MAX_SIGNATURES_TEXT {
+        return Err(format!("the program list is too long ({} bytes; the limit is 16 KiB)", text.len()));
+    }
+    Ok(())
+}
+
 /// Saves the user's program names for presence-only agents (comma or line separated) and applies
 /// them at once. Returns the names kept after checking.
 #[tauri::command]
 pub async fn set_generic_signatures(rt: State<'_, RuntimeHandle>, text: String) -> Result<Vec<String>, String> {
+    check_signatures_text(&text)?;
     let names = generic::parse_signatures(&text);
     let json = serde_json::to_string(&names).map_err(|e| e.to_string())?;
     rt.db.set_setting(SIGNATURES_SETTING, &json).map_err(|e| e.to_string())?;
@@ -124,13 +135,21 @@ pub async fn read_layout(app: tauri::AppHandle, name: String) -> Result<String, 
     layouts::read(&layouts_dir(&app)?, &name).map_err(|e| format!("{e:#}"))
 }
 
+/// The system Explorer by full path: Windows searches the app's working folder before System32, so
+/// a planted `explorer.exe` next to it would otherwise run instead.
+fn explorer_exe() -> std::ffi::OsString {
+    std::env::var_os("SystemRoot")
+        .map(|root| std::path::PathBuf::from(root).join("explorer.exe").into_os_string())
+        .unwrap_or_else(|| "explorer.exe".into())
+}
+
 /// Creates the layouts folder with starter copies of the Default and Built-in maps and their tileset (never over
 /// existing files) and opens it in Explorer.
 #[tauri::command]
 pub async fn open_layouts_folder(app: tauri::AppHandle) -> Result<(), String> {
     let dir = layouts_dir(&app)?;
     layouts::write_starter(&dir).map_err(|e| format!("{e:#}"))?;
-    std::process::Command::new("explorer").arg(&dir).spawn().map_err(|e| e.to_string())?;
+    std::process::Command::new(explorer_exe()).arg(&dir).spawn().map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -289,13 +308,77 @@ pub async fn set_compact(app: tauri::AppHandle, compact: bool) -> Result<(), Str
     crate::desktop::set_compact(&app, compact).map_err(|e| e.to_string())
 }
 
+/// The largest side of a custom app icon (the decoder in `desktop` checks it too, but only after
+/// decoding; this check reads the PNG header first).
+const MAX_ICON_SIDE: u32 = 1024;
+
+/// A PNG's declared size, from its IHDR chunk (width and height at bytes 16..24, big-endian).
+/// None for bytes that are not a PNG header; the decoder reports those.
+fn png_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    let header = bytes.get(..24)?;
+    if !header.starts_with(b"\x89PNG\r\n\x1a\n") || &header[12..16] != b"IHDR" {
+        return None;
+    }
+    Some((u32::from_be_bytes(header[16..20].try_into().ok()?), u32::from_be_bytes(header[20..24].try_into().ok()?)))
+}
+
+/// Refuses a PNG whose declared sides are too large before anything allocates the decoded image:
+/// a 2 MiB file can otherwise expand into gigabytes of pixels.
+fn check_icon_size(bytes: &[u8]) -> Result<(), String> {
+    if let Some((width, height)) = png_size(bytes)
+        && (width > MAX_ICON_SIDE || height > MAX_ICON_SIDE)
+    {
+        return Err(format!("the icon is {width}x{height}; at most {MAX_ICON_SIDE}x{MAX_ICON_SIDE} is allowed"));
+    }
+    Ok(())
+}
+
 /// Sets the running app's window and tray icon from PNG bytes, or restores the default with `None`.
 /// The choice is saved in Agentopia's data folder and applied again at the next start.
 #[tauri::command]
 pub async fn set_app_icon(app: tauri::AppHandle, png: Option<Vec<u8>>) -> Result<(), String> {
+    if let Some(bytes) = &png {
+        check_icon_size(bytes)?;
+    }
     crate::desktop::set_app_icon(&app, png)
 }
 
 fn hook_target(rt: &RuntimeHandle, harness: Harness) -> Result<HookTarget, String> {
     installer::target_for(harness, &rt.hook_paths).ok_or_else(|| format!("Agentopia has no live updates for {}", harness.label()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn long_signature_text_is_refused_before_parsing() {
+        assert!(check_signatures_text("aider, goose").is_ok());
+        assert!(check_signatures_text(&"a".repeat(MAX_SIGNATURES_TEXT)).is_ok(), "the limit itself is allowed");
+        let err = check_signatures_text(&"a".repeat(MAX_SIGNATURES_TEXT + 1)).unwrap_err();
+        assert!(err.contains("16 KiB"), "{err}");
+    }
+
+    #[test]
+    fn a_png_with_huge_declared_sides_is_refused_before_decoding() {
+        let png = include_bytes!("../icons/32x32.png");
+        let (w, h) = png_size(png).expect("the bundled icon is a PNG");
+        assert!(w > 0 && h > 0);
+        assert!(check_icon_size(png).is_ok());
+        let mut bomb = png.to_vec();
+        bomb[16..20].copy_from_slice(&50_000u32.to_be_bytes());
+        bomb[20..24].copy_from_slice(&50_000u32.to_be_bytes());
+        let err = check_icon_size(&bomb).unwrap_err();
+        assert!(err.contains("1024x1024"), "{err}");
+        assert!(check_icon_size(b"not a png").is_ok(), "the decoder reports non-PNG bytes");
+    }
+
+    #[test]
+    fn the_system_explorer_is_used_by_full_path_when_known() {
+        let exe = explorer_exe().to_string_lossy().to_lowercase();
+        assert!(exe.ends_with("explorer.exe"), "{exe}");
+        if std::env::var_os("SystemRoot").is_some() {
+            assert!(exe.contains(":\\"), "a full path, not a name the working folder could shadow: {exe}");
+        }
+    }
 }

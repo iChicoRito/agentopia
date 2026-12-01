@@ -24,7 +24,7 @@ export type Interaction = { area: AreaId; tx: number; ty: number; facing: Facing
 export type TileInfo = {
   id: number; name: string; x: number; y: number; width: number; height: number; footprint: [number, number]; blocks: boolean;
   seat: boolean; edges: Facing[]; front: string | null; layer: "ground" | "front" | null; screens: [number, number][] | null;
-  open: string | null; door: Facing | null;
+  open: string | null; door: Facing | null; facing: Facing | null;
 };
 export type Furniture = { gid: number; tile: string } & Rect;
 
@@ -92,6 +92,7 @@ export function loadOffice(tmj: unknown, tsj: unknown): OfficeMap {
       seat: p.seat === true, edges, front: typeof p.front === "string" ? p.front : null, layer: p.layer === "ground" || p.layer === "front" ? p.layer : null,
       screens: screens && screens.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)) ? screens : null,
       open: typeof p.open === "string" ? p.open : null, door: typeof p.door === "string" && p.door in SIDE_BIT ? (p.door as Facing) : null,
+      facing: typeof p.facing === "string" && p.facing in SIDE_BIT ? (p.facing as Facing) : null,
     });
   }
   const floor = layer("floor").data as number[];

@@ -9,6 +9,7 @@ import { expansionFurniture } from "./office-furniture.ts";
 import { expansionSeats } from "./office-seats.ts";
 import { C, outlineOf } from "./palette.ts";
 import { offsetsFor, screenOffsets, TEST_BENCH_MONITORS, TEST_BENCH_SCREENS, WORKSTATION_MONITORS_DESC } from "./screens.ts";
+import { appendOnly } from "./tile-order.ts";
 import type { TileSpec } from "./tiled.ts";
 
 const SCRATCH = 192;
@@ -24,7 +25,18 @@ function shifted(o: Origin, dx: number, dy: number): Origin {
   return { ...o, ox: o.ox + bx - ax, oy: o.oy + by - ay };
 }
 
-function render(w: number, h: number, draw: (g: Grid, o: Origin) => void, outline = true, swap = false, turn: Turn = 0, join?: "x" | "y", ghost?: (g: Grid, o: Origin) => void) {
+function render(
+  w: number,
+  h: number,
+  draw: (g: Grid, o: Origin) => void,
+  outline = true,
+  swap = false,
+  turn: Turn = 0,
+  join?: "x" | "y",
+  ghost?: (g: Grid, o: Origin) => void,
+  joinEnds: "back" | "front" | "both" = "back",
+  after?: (g: Grid, o: Origin) => void,
+) {
   const fx = SCRATCH / 2;
   const fy = SCRATCH * 0.75;
   const o: Origin = { ox: fx - (w - h) * TILE, oy: fy - ((w + h) * TILE) / 2, swap };
@@ -33,12 +45,22 @@ function render(w: number, h: number, draw: (g: Grid, o: Origin) => void, outlin
   draw(g, o);
   if (outline) g.outline(outlineOf);
   if (join) {
-    // The previous piece is the neighbour along `join` that sits behind on screen: a turned piece's local -x may point to world +x.
+    // The neighbour along `join` that sits behind on screen is the piece a run continues from; the other side is the one
+    // ahead. A turned piece's local -x may point to world +x, so the screen order decides. `joinEnds` says which ends a
+    // wall may continue into: back (the original join), front (the piece ahead) or both.
     const step = (s: number) => shifted(o, join === "x" ? s : 0, join === "y" ? s : 0);
-    const back = step(-TILE).oy < step(TILE).oy ? step(-TILE) : step(TILE);
-    seamless(g, draw, o, (pair) => draw(pair, back), outline);
+    const a = step(-TILE);
+    const b = step(TILE);
+    const back = a.oy < b.oy ? a : b;
+    const front = back === a ? b : a;
+    const ends = joinEnds === "both" ? [back, front] : joinEnds === "front" ? [front] : [back];
+    seamless(g, draw, o, (pair) => {
+      for (const end of ends) draw(pair, end);
+    }, outline);
   }
   if (ghost) seamless(g, draw, o, ghost, outline);
+  // A joined cap repaints its joining ends after outlining, so no baked end outline crosses the wall it meets.
+  if (after) after(g, o);
   let [x0, y0, x1, y1] = [SCRATCH, SCRATCH, -1, -1];
   for (let y = 0; y < SCRATCH; y++)
     for (let x = 0; x < SCRATCH; x++)
@@ -69,7 +91,7 @@ function seamless(g: Grid, draw: (g: Grid, o: Origin) => void, o: Origin, ghost:
  * drawn over a seated agent), `layer` ("ground": under every agent; "front": over agents on its tile), `screens`
  * (workstation: "dx,dy;dx,dy" of each monitor's screen from the anchor).
  */
-type Def = { name: string; fp: [number, number]; blocks: boolean; draw: (g: Grid, o: Origin) => void; outline?: boolean; props?: Record<string, string | boolean>; swap?: boolean; turn?: Turn; join?: "x" | "y"; ghost?: (g: Grid, o: Origin) => void };
+type Def = { name: string; fp: [number, number]; blocks: boolean; draw: (g: Grid, o: Origin) => void; outline?: boolean; props?: Record<string, string | boolean>; swap?: boolean; turn?: Turn; join?: "x" | "y"; joinEnds?: "back" | "front" | "both"; ghost?: (g: Grid, o: Origin) => void; after?: (g: Grid, o: Origin) => void };
 export const FACINGS = ["sw", "se", "ne", "nw"] as const;
 
 const FLOORS = { wood: [F.WOOD, C.floorWood], blue: [F.BLUE_TILE, C.blueTile], carpet: [F.CARPET, C.carpet] } as const;
@@ -239,10 +261,22 @@ function prompt05(): Def[] {
   for (const theme of F.HALF_THEMES)
     for (const side of ["x", "y"] as const) {
       const draw = (g: Grid, o: Origin) => F.themedHalfWall(g, o, side, theme);
+      // A join variant runs its cap 1 unit past each joining end, so the union with the piece there is convex: no
+      // cap-outline notch is left where the end piece's cap outline used to meet the run (prompt-16 follow-up 3).
+      const joinExt = (o: Origin, behind: boolean, front: boolean) => {
+        const high = F.faceMirrored(o, side);
+        return { lo: (behind && !high) || (front && high) || undefined, hi: (behind && high) || (front && !high) || undefined };
+      };
+      const drawJoin = (behind: boolean, front: boolean) => (g: Grid, o: Origin) =>
+        F.themedHalfWall(g, o, side, theme, joinExt(o, behind, front));
+      const afterJoin = (behind: boolean, front: boolean) => (g: Grid, o: Origin) =>
+        F.repaintHalfWallCap(g, o, side, joinExt(o, behind, front));
       const edges = side === "x" ? "ne" : "nw";
       d.push(
         { name: `half_wall_${side}_${theme}`, fp: [1, 1], blocks: false, draw, props: { edges } },
-        { name: `half_wall_${side}_${theme}_join`, fp: [1, 1], blocks: false, join: side, draw, props: { edges } },
+        { name: `half_wall_${side}_${theme}_join`, fp: [1, 1], blocks: false, join: side, draw: drawJoin(true, false), after: afterJoin(true, false), props: { edges } },
+        { name: `half_wall_${side}_${theme}_joinf`, fp: [1, 1], blocks: false, join: side, joinEnds: "front", draw: drawJoin(false, true), after: afterJoin(false, true), props: { edges } },
+        { name: `half_wall_${side}_${theme}_joinb`, fp: [1, 1], blocks: false, join: side, joinEnds: "both", draw: drawJoin(true, true), after: afterJoin(true, true), props: { edges } },
       );
     }
   for (const side of ["x", "y"] as const) d.push({ name: `front_wall_${side}_cream_join`, fp: [1, 1], blocks: false, join: side, draw: (g, o) => F.lowWall(g, o, side, C.cream), props: { layer: "front" } });
@@ -400,8 +434,16 @@ function collectionObjectTiles(modelsByCategory: Record<string, Record<string, P
       tiles.push({name, fp:[1,1], blocks:!seat, turn:index as Turn,
         props:{asset, facing, category, ...(seat ? {seat:true} : {}), ...(overlay.length ? {front:name+"_front"} : {})},
         draw:(g,o)=>drawModel(g,o,parts)});
-      if (overlay.length) tiles.push({name:name+"_front",fp:[1,1],blocks:false,turn:index as Turn,
-        props:{layer:"front",seatOwner:asset,facing},draw:(g,o)=>drawModel(g,o,overlay)});
+      // The front copies the base model's own pixels inside the overlay silhouette, so it is an exact pixel subset of
+      // the base (no new outline: the base already has it).
+      if (overlay.length) tiles.push({name:name+"_front",fp:[1,1],blocks:false,turn:index as Turn,outline:false,
+        props:{layer:"front",seatOwner:asset,facing},draw:(g,o)=>{
+          const full = new Grid(g.width, g.height);
+          drawModel(full, o, parts);
+          const over = new Grid(g.width, g.height);
+          drawModel(over, o, overlay);
+          for (let i = 0; i < g.px.length; i++) if (over.px[i] !== -1) g.px[i] = full.px[i];
+        }});
     }
   }
   return tiles;
@@ -464,11 +506,25 @@ function lowWallTiles(themes: (keyof typeof wallFloorPairs)[]): Def[] {
       const door = `room_door_${theme}`;
       const open = `${door}_open_${facing}`;
       const draw = (g: Grid, o: Origin) => F.themedHalfWall(g, o, side, theme, {}, floor);
+      // A join variant runs its cap 1 unit past each joining end: the union there is convex, and no cap-outline notch
+      // is left where an end piece's cap used to meet the run.
+      const joinExt = (o: Origin, behind: boolean, front: boolean) => {
+        const high = F.faceMirrored(o, side);
+        return { lo: (behind && !high) || (front && high) || undefined, hi: (behind && high) || (front && !high) || undefined };
+      };
+      const drawJoin = (behind: boolean, front: boolean) => (g: Grid, o: Origin) =>
+        F.themedHalfWall(g, o, side, theme, joinExt(o, behind, front), floor);
+      const afterJoin = (behind: boolean, front: boolean) => (g: Grid, o: Origin) =>
+        F.repaintHalfWallCap(g, o, side, joinExt(o, behind, front));
       tiles.push(
         { name: `${partition}_${facing}`, fp: [1, 1], blocks: false, turn, draw,
           props: { ...lowWallProps(theme, "partition"), asset: partition, facing, edges } },
-        { name: `${partition}_join_${facing}`, fp: [1, 1], blocks: false, turn, draw, join: side,
+        { name: `${partition}_join_${facing}`, fp: [1, 1], blocks: false, turn, draw: drawJoin(true, false), after: afterJoin(true, false), join: side,
           props: { asset: partition + "_join", facing, edges } },
+        { name: `${partition}_joinf_${facing}`, fp: [1, 1], blocks: false, turn, draw: drawJoin(false, true), after: afterJoin(false, true), join: side, joinEnds: "front",
+          props: { asset: partition + "_joinf", facing, edges } },
+        { name: `${partition}_joinb_${facing}`, fp: [1, 1], blocks: false, turn, draw: drawJoin(true, true), after: afterJoin(true, true), join: side, joinEnds: "both",
+          props: { asset: partition + "_joinb", facing, edges } },
         { name: `${door}_${facing}`, fp: [1, 1], blocks: false, turn,
           draw: (g, o) => F.roomDoor(g, o, side, theme, false, { floor, style }),
           props: { ...lowWallProps(theme, "door"), asset: door, facing, door: edges, open } },
@@ -534,22 +590,77 @@ export function expansionFloorTiles(id: keyof typeof expansionFloors, turn: Turn
  * by the next piece's `_join` twin (src/sandbox/resolve.ts picks it).
  * shortcut: a lone corner's -x/-y arm end has no outline; add per-neighbour variants if lone corners look wrong.
  */
+type CornerMask = ("x" | "y")[];
+
+/** Per turn, the local arms whose ends point toward world -x/-y: the pieces drawn before the corner join them. */
+const CORNER_BEHIND: Record<Turn, CornerMask> = { 0: [], 1: ["x"], 2: ["x", "y"], 3: ["y"] };
+/** Per turn, the other local arms: the pieces ahead, which the corner's join variants ghost. */
+const CORNER_FORWARD: Record<Turn, CornerMask> = { 0: ["x", "y"], 1: ["y"], 2: [], 3: ["x"] };
+
+/** Ghosts the half-wall pieces a corner's arms run into, as a plain straight run in the same theme. */
+function cornerGhost(turn: Turn, theme: F.PartitionTheme, floor: ReturnType<typeof pairedFloor>, extra: CornerMask) {
+  return (g: Grid, o: Origin): void => {
+    for (const arm of [...CORNER_BEHIND[turn], ...extra]) {
+      F.themedHalfWall(g, shifted(o, arm === "x" ? TILE : 0, arm === "y" ? TILE : 0), arm, theme, {}, floor);
+    }
+  };
+}
+
+/**
+ * One corner join variant: its joined arm ends run their cap one unit into the wall they meet and lose the end outline
+ * there, and the caps are repainted after outlining. A variant is derived art, never a panel asset: its props keep only
+ * what a saved office reads (asset, facing, edges), so the catalog does not list it as a placeable piece.
+ */
+function cornerJoinDef(
+  theme: F.PartitionTheme, facing: F.Facing, turn: Turn, floor: ReturnType<typeof pairedFloor>,
+  extra: CornerMask, edges: string,
+): Def {
+  const base = `half_wall_corner_${theme}`;
+  const ext = { x: extra.includes("x"), y: extra.includes("y") };
+  return {
+    name: `${base}_join${extra.join("")}_${facing}`, fp: [1, 1], blocks: false, turn,
+    props: { asset: `${base}_join${extra.join("")}`, facing, edges },
+    draw: (g, o) => F.themedHalfCorner(g, o, theme, floor, ext),
+    ghost: cornerGhost(turn, theme, floor, extra),
+    after: (g, o) => F.repaintHalfCornerCaps(g, o, ext),
+  };
+}
+
 function halfCorners(themes: readonly F.PartitionTheme[] = F.HALF_THEMES): Def[] {
-  // Per turn: which local arms (x: back edge arm, toward local +x; y: left edge arm, toward local +y) end at world -x/-y.
-  const behind: Record<Turn, ("x" | "y")[]> = { 0: [], 1: ["x"], 2: ["x", "y"], 3: ["y"] };
   return themes.flatMap((theme) =>
-    FACINGS.map((facing, turn): Def => {
+    FACINGS.flatMap((facing, turn): Def[] => {
       const floor = pairedFloor(theme, turn);
-      return {
-        name: `half_wall_corner_${theme}_${facing}`, fp: [1, 1], blocks: false, turn: turn as Turn,
-        props: { ...lowWallProps(theme, "corner"), asset: `half_wall_corner_${theme}`, facing, edges: ["ne,nw", "nw,sw", "sw,se", "se,ne"][turn] },
+      const base = `half_wall_corner_${theme}`;
+      const props = { ...lowWallProps(theme, "corner"), asset: base, facing, edges: ["ne,nw", "nw,sw", "sw,se", "se,ne"][turn] };
+      const baseDef: Def = {
+        name: `${base}_${facing}`, fp: [1, 1], blocks: false, turn: turn as Turn, props,
         draw: (g, o) => F.themedHalfCorner(g, o, theme, floor),
-        ghost: (g, o) => {
-          for (const arm of behind[turn as Turn]) {
-            F.themedHalfWall(g, shifted(o, arm === "x" ? TILE : 0, arm === "y" ? TILE : 0), arm, theme, {}, floor);
-          }
-        },
+        ghost: cornerGhost(turn as Turn, theme, floor, []),
       };
+      // Variants with forward-arm masks keep their historical ids and order; the rest are appended by halfCornerExtras.
+      const arms = CORNER_FORWARD[turn as Turn];
+      const masks: CornerMask[] = arms.length === 2 ? [[arms[0]], [arms[1]], arms] : arms.length === 1 ? [arms] : [];
+      return [baseDef, ...masks.map((extra) => cornerJoinDef(theme, facing, turn as Turn, floor, extra, props.edges))];
+    }),
+  );
+}
+
+/**
+ * Corner join variants for the arm masks that have no historical tile (behind-arm joins and the ne facing). Appended
+ * after every existing tile, so no saved id moves; resolve picks them by the arms a wall actually covers.
+ */
+function halfCornerExtras(themes: readonly F.PartitionTheme[] = F.HALF_THEMES): Def[] {
+  return themes.flatMap((theme) =>
+    FACINGS.flatMap((facing, turn): Def[] => {
+      const floor = pairedFloor(theme, turn);
+      const edges = ["ne,nw", "nw,sw", "sw,se", "se,ne"][turn];
+      const arms = CORNER_FORWARD[turn as Turn];
+      const historical = new Set(
+        (arms.length === 2 ? [[arms[0]], [arms[1]], arms] : arms.length === 1 ? [arms] : []).map((extra) => extra.join("")),
+      );
+      const all: CornerMask[] = [["x"], ["y"], ["x", "y"]];
+      return all.filter((extra) => !historical.has(extra.join("")))
+        .map((extra) => cornerJoinDef(theme, facing, turn as Turn, floor, extra, edges));
     }),
   );
 }
@@ -592,7 +703,7 @@ function halfWallEnds(themes: readonly F.PartitionTheme[] = F.HALF_THEMES): Def[
 }
 
 function renderTile(t: Def): TileSpec {
-  const r = render(t.fp[0], t.fp[1], t.draw, t.outline ?? true, t.swap, t.turn, t.join, t.ghost);
+  const r = render(t.fp[0], t.fp[1], t.draw, t.outline ?? true, t.swap, t.turn, t.join, t.ghost, t.joinEnds, t.after);
   const props: NonNullable<Def["props"]> = { blocks: t.blocks, ax: String(r.ax), ay: String(r.ay), ...t.props };
   const desk = /^workstation_[a-z]+_se$/.test(t.name);
   const monitors = desk ? WORKSTATION_MONITORS_DESC : t.name === "test_bench_sw" ? TEST_BENCH_MONITORS : null;
@@ -615,15 +726,17 @@ export function officeTiles(): TileSpec[] {
     ...halfCorners(wallIds),
     ...halfWallEnds(wallIds),
   ].map(renderTile);
-  // Appended last, so no saved gid moves.
+  // The chair fronts are the last of the tiles that existed before; newer tiles follow them.
   for (const facing of ["ne", "nw"] as const) tiles.push(chairFrontTile(tiles, facing));
-  return tiles;
+  // Corner join variants for arm masks that had no tile before: appended last, so no saved id moves.
+  tiles.push(...halfCornerExtras().map(renderTile), ...halfCornerExtras(wallIds).map(renderTile));
+  return appendOnly(tiles);
 }
 
 /**
- * A chair's front tile: the base tile's own pixels for the low part of its backrest. An empty chair looks exactly as
- * before (the pixels equal the base's), while a sitter is drawn behind that low band. Only NE and NW have the
- * backrest between the sitter and the viewer. Copied from the rendered base tile, so there is no new top face or
+ * A chair's front tile: the base tile's own pixels for the whole backrest (z 7 to 16, with its top face). An empty
+ * chair looks exactly as before (the pixels equal the base's), while a sitter is drawn behind that band. Only NE and
+ * NW have the backrest between the sitter and the viewer. Copied from the rendered base tile, so there is no new
  * outline at the cut.
  */
 function chairFrontTile(tiles: TileSpec[], facing: "ne" | "nw"): TileSpec {
@@ -634,9 +747,9 @@ function chairFrontTile(tiles: TileSpec[], facing: "ne" | "nw"): TileSpec {
   const o: Origin = { ox: SCRATCH / 2, oy: SCRATCH * 0.75 - TILE };
   const x0 = SCRATCH / 2 - ax;
   const y0 = SCRATCH * 0.75 - ay;
-  // The backrest box as chair() draws it, and the low band a task chair puts in the front layer (z 7 to 11).
+  // The backrest box as chair() draws it, and the full band it puts in the front layer (z 7 to 16).
   const b = facing === "ne" ? { x: 4, y: 11, w: 8, d: 2 } : { x: 11, y: 4, w: 2, d: 8 };
-  const z = [7, 11] as const;
+  const z = [7, 16] as const;
   const at = (x: number, y: number, h: number): [number, number] => {
     const [sx, sy] = toScreen(o, x, y, h);
     return [sx - x0, sy - y0];
@@ -644,6 +757,7 @@ function chairFrontTile(tiles: TileSpec[], facing: "ne" | "nw"): TileSpec {
   const mask = new Grid(base.grid.width, base.grid.height);
   mask.poly([at(b.x, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x, b.y + b.d, z[1])], 1);
   mask.poly([at(b.x + b.w, b.y, z[0]), at(b.x + b.w, b.y + b.d, z[0]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x + b.w, b.y, z[1])], 1);
+  mask.poly([at(b.x, b.y, z[1]), at(b.x + b.w, b.y, z[1]), at(b.x + b.w, b.y + b.d, z[1]), at(b.x, b.y + b.d, z[1])], 1);
   const grid = new Grid(base.grid.width, base.grid.height);
   for (let j = 0; j < grid.height; j++)
     for (let i = 0; i < grid.width; i++)

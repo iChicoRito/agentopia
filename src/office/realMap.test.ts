@@ -8,15 +8,15 @@ const view = (key: string, state: AgentView["state"]): AgentView =>
   ({ key, harness: "claude_code", sessionId: "s", agentId: key, parentKey: null, depth: 0, name: key, agentType: null, model: null, workspace: null, state, evidence: "observed", toolName: null, target: null, color: 0, startedAtMs: 0, updatedAtMs: 0 }) as AgentView;
 
 describe("the real 12x12 office under load", () => {
-  it("fills 30 coding agents into engineering without crashing: 25 distinct tiles, the rest share the first desk", () => {
-    // engineering fits 25 agents (5 desks + 20 standing tiles); the 5 left over pile onto the first desk.
+  it("fills 30 coding agents without crashing: every agent on its own tile, 25 in engineering and 5 standing elsewhere", () => {
+    // engineering fits 25 agents (5 desks + 20 standing tiles); the 5 left over stand on the nearest free tiles elsewhere.
     const res = new Reservations(DEFAULT_MAP);
     const cs = Array.from({ length: 30 }, (_, i) => new CharacterController(`agent-${i}`, DEFAULT_MAP, res));
     cs.forEach((c) => c.setView(view(c.key, "coding"), 0));
     for (let t = 0; t < 30000; t += 16) cs.forEach((c) => c.update(16, t + 16));
     const rooms = cs.map((c) => DEFAULT_MAP.areaAt(Math.floor(c.x), Math.floor(c.y)));
-    expect(rooms.every((r) => r === "engineering")).toBe(true);
-    expect(new Set(cs.map((c) => `${Math.floor(c.x)},${Math.floor(c.y)}`)).size).toBe(25);
+    expect(new Set(cs.map((c) => `${Math.floor(c.x)},${Math.floor(c.y)}`)).size).toBe(30);
+    expect(rooms.filter((r) => r === "engineering")).toHaveLength(25);
   });
 
   it("every department has a reachable point and the longest walk is under 20 s", () => {

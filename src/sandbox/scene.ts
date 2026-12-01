@@ -1,7 +1,5 @@
 import "pixi.js/unsafe-eval"; // Pixi builds shader code with new Function otherwise; the CSP forbids eval.
-import { Application, Container, Graphics, Sprite, Texture, TextureStyle, type FrameObject } from "pixi.js";
-import tilesUrl from "../assets/office/tiles.png";
-import tsjRaw from "../assets/office/tiles.tsj?raw";
+import { Application, Container, Graphics, Sprite, TextureStyle, type FrameObject } from "pixi.js";
 import fxJson from "../assets/sprites/effects.json";
 import fxUrl from "../assets/sprites/effects.png";
 import { Backdrop } from "../office/backdrop";
@@ -10,10 +8,10 @@ import { cut, loadImage } from "../office/characters/sprites";
 import { fitZoom, zoomAt, zoomStep, type Camera } from "../office/camera";
 import { depthOf, LAYER } from "../office/depth";
 import { screenToTile, tileToScreen } from "../office/iso";
-import { mapBounds, placeTile, sliceTiles, type Art, type Tsj } from "../office/tileArt";
-import { assetById, tileMeta } from "./catalog";
+import { loadTileArt, mapBounds, placeTile, type Art } from "../office/tileArt";
+import { assetById, faceOfGid, tileMeta } from "./catalog";
 import { assetAt, ghostLayers, hopsAt, insideOffice, landingSpots } from "./grid";
-import { officeToDoc } from "./resolve";
+import { cornerJointShift, effectiveWallFacing, jointSpriteOffsets, officeToDoc, wallFaceSide, type JointWall } from "./resolve";
 import { roomKind, spotsFor } from "./rooms";
 import { takeLanded, takeRemoved } from "./store";
 import type { DocObject, Ghost, OfficeDoc, Room, RoomDraft, SandboxOffice } from "./types";
@@ -23,11 +21,33 @@ TextureStyle.defaultOptions.scaleMode = "nearest";
 const OK = 0x22c55e;
 const BAD = 0xef4444;
 const CURSOR = 0x94a3b8;
+/** Effects and interaction draw every frame; an idle builder only needs the slow rate. */
+const FAST_FPS = 60;
+const SLOW_FPS = 30;
+/** An interaction keeps the full rate this long after it ends. */
+const FAST_MS = 300;
 /** How far a smoke puff drifts over its life, in art pixels: outward along the floor, and up. */
 const PUFF_SPREAD = 4;
 const PUFF_RISE = 3;
 /** Art pixels above the floor the removal pop is centred at, about the middle of a desk's height. */
 const POP_LIFT = 10;
+/**
+ * Painter's layers for a physical wall piece that shares its tile with furniture: a back-edge piece hides behind the
+ * furniture, a front-edge piece covers it. Both sit inside the 10-point depth step, below a seat's front overlay.
+ */
+const BEHIND_FURNITURE = 0.5;
+const OVER_FURNITURE = LAYER.front - 0.5;
+
+/** The paint layer of one drawn object: `front` for the tileset's front layer, else the wall piece's edge side, else furniture. */
+function drawLayer(meta: { layer: "ground" | "front" | null } | undefined, side: "back" | "front" | null): number {
+  if (meta?.layer === "front") return LAYER.front;
+  return side === "back" ? BEHIND_FURNITURE : side === "front" ? OVER_FURNITURE : LAYER.furniture;
+}
+
+/** A corner joint shift in world art units becomes a sprite offset in screen px: (x - y, (x + y) / 2). */
+const shiftScreen = (s: { x: number; y: number }) => ({ x: s.x - s.y, y: (s.x + s.y) / 2 });
+/** The same shift as a painter's-depth nudge: the art uses 16 world units per tile and depth steps 10 per tile. */
+const shiftDepth = (s: { x: number; y: number }) => ((s.x + s.y) * 10) / 16;
 
 /**
  * The sandbox's Pixi scene: draws one OfficeDoc at a time and redraws only what changed.
@@ -92,16 +112,20 @@ export class SandboxScene {
   userMoved = false;
   onZoom: ((zoom: number) => void) | undefined;
   dpr = window.devicePixelRatio || 1;
+  private scaleQuery: MediaQueryList | null = null;
+  /** The builder may draw (its page is shown, the window is visible); the scene pauses itself while nothing moves. */
+  private allowed = false;
+  /** Until when an interaction needs the full rate. */
+  private fastUntil = 0;
 
   async init(host: HTMLElement): Promise<void> {
     await this.app.init({ resizeTo: host, antialias: false, roundPixels: true, backgroundAlpha: 0, resolution: this.dpr, autoDensity: true });
     this.app.canvas.style.imageRendering = "pixelated";
     host.appendChild(this.app.canvas);
 
-    const img = new Image();
-    img.src = tilesUrl;
-    const [, fxImg] = await Promise.all([img.decode(), loadImage(fxUrl)]);
-    this.tex = sliceTiles(JSON.parse(tsjRaw) as Tsj, Texture.from(img));
+    // The atlas is shared with the live office (one 16 MB texture instead of two), the effects sheet is not.
+    const [tex, fxImg] = await Promise.all([loadTileArt(), loadImage(fxUrl)]);
+    this.tex = tex;
     const fx = cut(fxImg, fxJson);
     this.smoke = fx.get("smoke") ?? [];
     this.darkSmoke = fx.get("darkSmoke") ?? [];
@@ -116,6 +140,7 @@ export class SandboxScene {
     this.app.renderer.on("resize", () => {
       this.sizeBackdrop();
       if (!this.userMoved) this.fit();
+      this.wake(); // a resized canvas is blank until it is drawn once
     });
     this.sizeBackdrop();
     this.watchScale();
@@ -124,25 +149,27 @@ export class SandboxScene {
 
   /** Windows scaling can change while the app runs (another monitor, settings): keep the camera honest. */
   private watchScale(): void {
-    const mq = matchMedia(`(resolution: ${this.dpr}dppx)`);
-    mq.addEventListener(
-      "change",
-      () => {
-        if (!this.app.renderer) return; // destroyed
-        this.dpr = window.devicePixelRatio || 1;
-        this.app.renderer.resolution = this.dpr;
-        this.fit();
-        this.watchScale();
-      },
-      { once: true },
-    );
+    // One live query at a time, and the handler is kept so `destroy` can remove it: leaving My Office must not leave
+    // a listener (and this whole scene) behind.
+    this.scaleQuery?.removeEventListener("change", this.onScaleChange);
+    this.scaleQuery = matchMedia(`(resolution: ${this.dpr}dppx)`);
+    this.scaleQuery.addEventListener("change", this.onScaleChange, { once: true });
   }
+
+  private readonly onScaleChange = () => {
+    if (!this.app.renderer) return; // destroyed
+    this.dpr = window.devicePixelRatio || 1;
+    this.app.renderer.resolution = this.dpr;
+    this.fit();
+    this.watchScale();
+  };
 
   /** Redraw what changed. Diff by cell index (floor, walls) and by uid + part index (furniture). */
   sync(office: SandboxOffice): void {
     this.office = office;
     if (!this.tex) return; // still loading; init syncs once ready
     this.drawDoc(officeToDoc(office));
+    this.wake(); // an edit (and any landing effect) must be drawn even if the scene had gone idle
   }
 
   private drawDoc(doc: OfficeDoc): void {
@@ -215,7 +242,8 @@ export class SandboxScene {
   private drawFurniture(doc: OfficeDoc): void {
     const seen = new Set<string>();
     const parts = new Map<string, number>();
-    for (const f of doc.furniture) {
+    const shifts = jointSpriteOffsets(doc);
+    for (const [index, f] of doc.furniture.entries()) {
       const base = f.uid === null ? `g:${f.gid}:${f.tx}:${f.ty}` : `${f.uid}`;
       const i = parts.get(base) ?? 0;
       parts.set(base, i + 1);
@@ -224,11 +252,13 @@ export class SandboxScene {
       const hidden = this.hiddenUid !== null && f.uid === this.hiddenUid;
       const meta = tileMeta(f.gid);
       const ground = meta?.layer === "ground";
-      const s = this.part(key, f, ground ? this.groundObjects : this.objects, f.gid);
+      const shift = shifts[index];
+      const s = this.part(key, f, ground ? this.groundObjects : this.objects, f.gid, shiftScreen(shift));
       s.visible = !hidden;
       seen.add(key);
       if (ground) continue;
-      s.zIndex = depthOf(f, meta?.layer === "front" ? LAYER.front : LAYER.furniture);
+      const face = faceOfGid(f.gid);
+      s.zIndex = depthOf(f, drawLayer(meta, wallFaceSide(face?.asset, face?.facing ?? "sw"))) + shiftDepth(shift);
       // A seat's front part (backrest, sofa arm) is drawn over whoever sits there.
       if (!meta?.front) continue;
       const fk = `${key}:front`;
@@ -245,13 +275,15 @@ export class SandboxScene {
     }
   }
 
-  /** One furniture sprite, created on first use, retextured and moved when its part changes. */
-  private part(key: string, f: DocObject, parent: Container, gid: number): Sprite {
+  /** One furniture sprite, created on first use, retextured and moved when its part or joint shift changes. */
+  private part(key: string, f: DocObject, parent: Container, gid: number, off = { x: 0, y: 0 }): Sprite {
     const art = this.tex!.get(gid)!;
-    const at = `${gid}:${f.tx}:${f.ty}:${f.w}:${f.h}`;
+    const at = `${gid}:${f.tx}:${f.ty}:${f.w}:${f.h}:${off.x}:${off.y}`;
+    const p = tileToScreen(f.tx + f.w, f.ty + f.h);
     let s = this.furniture.get(key);
     if (!s) {
       s = placeTile(this.tex!, gid, f.tx, f.ty, f.w, f.h);
+      s.position.set(p.x - art.ax + off.x, p.y - art.ay + off.y);
       this.furniture.set(key, s);
       this.baseY.set(key, s.y);
       this.placement.set(key, at);
@@ -259,9 +291,8 @@ export class SandboxScene {
       return s;
     }
     if (this.placement.get(key) !== at) {
-      const p = tileToScreen(f.tx + f.w, f.ty + f.h);
       s.texture = art.t;
-      s.position.set(p.x - art.ax, p.y - art.ay);
+      s.position.set(p.x - art.ax + off.x, p.y - art.ay + off.y);
       this.baseY.set(key, s.y);
       this.placement.set(key, at);
     }
@@ -278,19 +309,23 @@ export class SandboxScene {
     if (hiddenChanged && this.doc) this.drawFurniture(this.doc);
     this.drawGhost();
     this.drawMarks();
+    this.wake();
   }
 
   /** One faint diamond for the brush / select hover under the pointer; under the eraser, the asset it would take, in red. */
   setCursor(cell: { tx: number; ty: number } | null, erasing = false): void {
+    if (cell?.tx === this.cursor?.tx && cell?.ty === this.cursor?.ty && erasing === this.erasing) return;
     this.cursor = cell;
     this.erasing = erasing;
     this.drawMarks();
+    this.wake();
   }
 
   /** The marked rooms, the one being drawn, and whether the Rooms view is open. A room being drawn always shows. */
   setRooms(list: Room[], draft: RoomDraft | null, show: boolean): void {
     this.rooms = { list, draft, show };
     this.drawRooms();
+    this.wake();
   }
 
   /** Each room as a tinted parallelogram with an outline in its colour; a refused draft in red; spots as dots. */
@@ -318,16 +353,30 @@ export class SandboxScene {
   private drawGhost(): void {
     for (const c of this.ghostRoot.removeChildren()) c.destroy();
     const ghost = this.ghost;
-    const view = ghost ? assetById(ghost.asset)?.views[ghost.facing] : undefined;
+    // A half-wall corner previews the facing its neighbouring wall line will give it, so the ghost is what is placed.
+    const facing = ghost && this.office ? effectiveWallFacing(ghost.asset, ghost.facing, ghost.tx, ghost.ty, this.office.assets) : ghost?.facing;
+    const view = ghost && facing ? assetById(ghost.asset)?.views[facing] : undefined;
     if (!ghost || !view || !this.tex) {
       this.ghostRoot.visible = false;
       return;
     }
     const layers = ghostLayers(view.parts.map((p) => ({ gid: p.gid, dx: p.dx, dy: p.dy, w: p.w, h: p.h })), ghost.tx, ghost.ty, (gid) => tileMeta(gid));
-    for (const l of layers) this.ghostRoot.addChild(placeTile(this.tex, l.gid, l.tx, l.ty, l.w, l.h));
+    // The preview shows the same joint shift the placed piece will take, so it lands where it looked.
+    const walls: JointWall[] = (this.office?.assets ?? []).map((a) => ({ asset: a.asset, facing: a.facing, tx: a.tx, ty: a.ty }));
+    const shift = cornerJointShift({ asset: ghost.asset, facing: facing ?? ghost.facing, tx: ghost.tx, ty: ghost.ty }, walls);
+    const off = shiftScreen(shift);
+    for (const l of layers) {
+      const s = placeTile(this.tex, l.gid, l.tx, l.ty, l.w, l.h);
+      s.position.set(s.x + off.x, s.y + off.y);
+      this.ghostRoot.addChild(s);
+    }
     this.ghostRoot.visible = true;
     this.ghostRoot.alpha = 0.6;
-    this.ghostRoot.zIndex = depthOf({ tx: ghost.tx, ty: ghost.ty, w: view.w, h: view.h }, LAYER.furniture);
+    // The preview takes the same layer the placed piece will: behind the furniture on its tile, or over it.
+    const gid = view.parts[0]?.gid ?? 0;
+    const face = faceOfGid(gid);
+    const layer = drawLayer(tileMeta(gid), wallFaceSide(face?.asset, facing ?? ghost.facing));
+    this.ghostRoot.zIndex = depthOf({ tx: ghost.tx, ty: ghost.ty, w: view.w, h: view.h }, layer) + shiftDepth(shift);
   }
 
   private drawMarks(): void {
@@ -417,11 +466,13 @@ export class SandboxScene {
   setBackground(bg: Background | undefined): void {
     this.backdrop.set(bg);
     this.backdrop.step(performance.now(), this.dpr);
+    this.wake();
   }
 
   /** A sparkle burst where the user pressed the office, in canvas CSS px; only an Agentopia background shows one. */
   burstAt(cssX: number, cssY: number): void {
     this.backdrop.burst(cssX, cssY);
+    this.wake();
   }
 
   private sizeBackdrop(): void {
@@ -432,6 +483,13 @@ export class SandboxScene {
     const now = performance.now();
     this.backdrop.step(now, this.dpr);
     if (this.puffs.length) this.stepPuffs(now);
+    const busy = this.hops.size > 0 || this.puffs.length > 0 || now < this.fastUntil;
+    // Nothing moves (and no ambient backdrop): stop until the next edit or pointer move, which wakes the scene.
+    if (!busy && !this.backdrop.animating()) {
+      this.app.stop();
+      return;
+    }
+    this.app.ticker.maxFPS = busy ? FAST_FPS : SLOW_FPS;
     if (this.hops.size === 0) return;
     // Each hop restores its own base y when it lands, so overlapping hops cannot leave an offset behind.
     const { lift, landed } = hopsAt(this.hops, now);
@@ -485,6 +543,7 @@ export class SandboxScene {
     this.world.scale.set(this.cam.zoom / this.dpr);
     this.world.position.set(this.cam.x / this.dpr, this.cam.y / this.dpr);
     this.onZoom?.(this.cam.zoom);
+    this.interacted();
   }
 
   /** The tile under a pointer at (cssX, cssY), measured in CSS px inside the host; null in the margin. */
@@ -503,14 +562,24 @@ export class SandboxScene {
     return { x: (this.cam.x + art.x * this.cam.zoom) / this.dpr, y: (this.cam.y + art.y * this.cam.zoom) / this.dpr };
   }
 
-  stop(): void {
+  /** Whether the builder may draw at all: its page is shown and the window is visible. */
+  setActive(active: boolean): void {
     if (!this.app.renderer) return;
-    this.app.stop();
+    this.allowed = active;
+    if (active) this.wake();
+    else this.app.stop();
   }
 
-  start(): void {
-    if (!this.app.renderer) return;
+  /** Draw now, when the builder is allowed to: an edit, a pointer mark, a camera move, a resize. */
+  private wake(): void {
+    if (!this.allowed || !this.app.renderer || this.app.ticker.started) return;
     this.app.start();
+  }
+
+  /** A user action: full rate for a moment, so the view and its marks stay smooth. */
+  private interacted(): void {
+    this.fastUntil = performance.now() + FAST_MS;
+    this.wake();
   }
 
   private clearAll(): void {
@@ -533,6 +602,8 @@ export class SandboxScene {
   }
 
   destroy(): void {
+    this.scaleQuery?.removeEventListener("change", this.onScaleChange);
+    this.scaleQuery = null;
     this.backdrop.destroy();
     if (!this.app.renderer) return;
     // Not `true`: that also releases Pixi's global pools, which the other office's renderer (the live office or My

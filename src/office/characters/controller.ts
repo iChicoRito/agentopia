@@ -78,6 +78,11 @@ export class CharacterController {
     return this.applied;
   }
 
+  /** Walking, or holding the next route until the tile boundary: the office should draw every frame. */
+  get moving(): boolean {
+    return this.next !== null || this.pending !== null;
+  }
+
   setView(view: AgentView, nowMs: number): void {
     this.viewInferred = view.evidence === "inferred";
     if (view.parentKey !== undefined) this.helper = view.parentKey !== null;
@@ -195,9 +200,11 @@ export class CharacterController {
       this.anim = this.dir === "sw" || this.dir === "se" ? "walk_front" : "walk_back";
       return;
     }
-    this.dir = this.arrival.facing;
-    this.anim = this.arrival.anim;
     this.seated = this.applied !== "disconnected" && this.map.isSeat(this.from.tx, this.from.ty);
+    const seat = this.seated ? this.map.seatAt(this.from.tx, this.from.ty) : undefined;
+    const facing = seat ? this.map.tiles.get(seat.gid)?.facing : null;
+    this.dir = facing ?? this.arrival.facing;
+    this.anim = this.arrival.anim;
     if (this.applied === "disconnected") {
       this.exitAt = nowMs + EXIT_MS;
       this.exitStartedAt = nowMs;

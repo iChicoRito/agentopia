@@ -104,6 +104,34 @@ export function hookRow(info: HookInfo | null, nowMs: number, harness: Harness =
   }
 }
 
+export interface HookSummary {
+  text: string;
+  tone: "muted" | "info" | "positive" | "attention" | "negative";
+}
+
+/** One short line for a compact card face; null when this harness has no live updates. */
+export function hookSummary(info: HookInfo | null, harness: Harness): HookSummary | null {
+  if (!info) return null;
+  const plugin = harness === "open_code";
+  const noun = plugin ? "Plugin" : "Live updates";
+  switch (info.state) {
+    case "not_installed":
+      return { text: `${noun} not set up`, tone: "muted" };
+    case "installed":
+      return {
+        text: info.lastHookMs !== null ? `${noun}: receiving` : `${noun}: no events yet`,
+        tone: info.lastHookMs !== null ? "positive" : "info",
+      };
+    case "partial":
+      return {
+        text: !info.relayPresent ? "Helper program missing" : plugin ? "Plugin needs repair" : "Live updates need repair",
+        tone: "attention",
+      };
+    case "unreadable":
+      return { text: `${noun} unreadable`, tone: "negative" };
+  }
+}
+
 export interface DiffLine {
   kind: "hunk" | "context" | "add" | "remove";
   text: string;

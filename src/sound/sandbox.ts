@@ -1,5 +1,7 @@
 import type { UiSoundEvent } from "./scope";
 import { play } from "./play";
+import { UI_VOLUME } from "./ui";
+import hushSound from "../assets/sounds/ui/hush.wav";
 import assetPick from "../assets/sounds/sandbox/pick.mp3";
 import back001 from "../assets/sounds/sandbox/back-001.mp3";
 import click002 from "../assets/sounds/sandbox/click-002.mp3";
@@ -32,7 +34,7 @@ export type SoundFile = string | readonly string[];
 
 /**
  * SoundCN sounds for the office builder sandbox. Sounds are CC0 (Kenney, kenney.nl) from soundcn.xyz; the shared
- * controls play these through SoundScope, so a Nexus UI sound can never play inside the builder.
+ * controls play these through SoundScope. One builder action, cancel (Escape), plays a Nexus UI sound instead.
  */
 export const SANDBOX_SOUNDS: Partial<Record<UiSoundEvent, SoundFile>> = {
   click: [click002, click003],
@@ -73,7 +75,10 @@ export type SandboxAction =
 
 export type SandboxSoundEvent = UiSoundEvent | SandboxAction;
 
-/** Every builder action has a file, so a new action cannot stay silent by accident. */
+/**
+ * Every builder action has a file, so a new action cannot stay silent by accident. Cancel (Escape) is the one
+ * Nexus UI file: a soft close/back sound instead of the SoundCN close the spec called laser-like.
+ */
 export const SANDBOX_ACTIONS: Record<SandboxAction, SoundFile> = {
   place: PLACE_SOUNDS,
   background: PLACE_SOUNDS,
@@ -93,7 +98,7 @@ export const SANDBOX_ACTIONS: Record<SandboxAction, SoundFile> = {
   "office-save": successSound,
   "office-delete": deleteSound,
   "tour-step": tabSound,
-  cancel: closeSound,
+  cancel: hushSound,
 };
 
 /** One file for an event: a fixed file, or a random variant. */
@@ -118,5 +123,6 @@ export function playSandbox(e: SandboxSoundEvent): void {
   if (now - (lastAt.get(e) ?? 0) < GAP_MS) return;
   lastAt.set(e, now);
   const src = e in SANDBOX_SOUNDS ? sandboxSound(e as UiSoundEvent) : oneOf(SANDBOX_ACTIONS[e as SandboxAction]);
-  if (src) play(src, VOLUME);
+  // The Nexus UI files are peak-normalized for the general-UI volume, not the SoundCN builder volume.
+  if (src) play(src, e === "cancel" ? UI_VOLUME : VOLUME);
 }

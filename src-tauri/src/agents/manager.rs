@@ -6,6 +6,7 @@ use super::codenames;
 use super::colors::{PALETTE_SIZE, pick_color};
 use super::fsm::{self, FsmCtx, FsmInput};
 use crate::events::classify::baseline_for_subagent_type;
+use crate::events::redact::secrets;
 use crate::events::{AgentEvent, AgentState, AgentView, EventKind, EventSource, Evidence, agent_key};
 
 /// Agents in disconnected stay visible this long (exit animation, greyed list row).
@@ -95,6 +96,8 @@ impl AgentManager {
             } else if taken.contains(&view.name) {
                 view.name = codenames::pick(&taken, self.next_seed());
             }
+            // a row saved before this redaction may still carry a secret in its title
+            view.title = view.title.as_deref().map(secrets);
             taken.insert(view.name.clone());
             self.identities.insert(view.key.clone(), (view.name.clone(), view.color));
             let since = view.updated_at_ms;
@@ -255,7 +258,7 @@ impl AgentManager {
         };
         self.identities.insert(key.to_string(), (name.clone(), color));
         let named = ev.agent_name.is_some();
-        let title = Some(ev.agent_name.clone().unwrap_or_else(|| default_name(ev, parent_key.is_some())));
+        let title = Some(ev.agent_name.as_deref().map(secrets).unwrap_or_else(|| default_name(ev, parent_key.is_some())));
         Tracked {
             view: AgentView {
                 key: key.to_string(),
@@ -342,11 +345,12 @@ fn update_fields(t: &mut Tracked, ev: &AgentEvent) {
         }
     // The harness's names only change the title: the codename stays for the whole session.
     if let Some(name) = &ev.agent_name {
+        let title = secrets(name);
         if ev.kind == EventKind::AgentRenamed {
-            v.title = Some(name.clone());
+            v.title = Some(title);
             t.renamed = true;
         } else if !t.renamed {
-            v.title = Some(name.clone());
+            v.title = Some(title);
         }
         t.named = true;
     }
@@ -729,6 +733,29 @@ mod tests {
         m.apply(&AgentEvent { agent_name: Some("agentic-office-45".into()), ..ev(K::StatusChanged, 2) });
         assert_eq!(m.get(MAIN).unwrap().title.as_deref(), Some("Build the office"));
         assert_eq!(m.get(MAIN).unwrap().name, codename, "a rename changes the title, never the codename");
+    }
+
+    #[test]
+    fn a_harness_title_keeps_its_words_but_loses_its_secret() {
+        let mut m = AgentManager::new();
+        m.apply(&AgentEvent { agent_name: Some("Wire up OPENAI_API_KEY=sk-proj-1234567890".into()), ..ev(K::SessionStarted, 0) });
+        let title = m.get(MAIN).unwrap().title.clone().unwrap();
+        assert!(!title.contains("sk-proj-1234567890"), "the secret was stored: {title}");
+        assert!(title.contains("Wire up OPENAI_API_KEY"), "the harmless words stay: {title}");
+        m.apply(&AgentEvent { agent_name: Some("Build the login page".into()), ..ev(K::AgentRenamed, 1) });
+        assert_eq!(m.get(MAIN).unwrap().title.as_deref(), Some("Build the login page"), "an ordinary title is unchanged");
+    }
+
+    #[test]
+    fn a_restored_title_is_masked_too() {
+        let mut first = AgentManager::new();
+        first.apply(&ev(K::SessionStarted, 0));
+        let mut saved = first.snapshot();
+        saved[0].title = Some("deploy with ghp_abcdefghijklmnop1234".into());
+        let mut m = AgentManager::new();
+        m.restore(saved);
+        let title = m.get(MAIN).unwrap().title.clone().unwrap();
+        assert!(!title.contains("ghp_abcdefghijklmnop1234"), "an old stored title kept its secret: {title}");
     }
 
     #[test]

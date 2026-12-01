@@ -71,6 +71,8 @@ pub struct CodexAdapter {
     names: HashMap<String, String>,
     /// Index files read in full once this run (later only their new lines).
     indexes_read: HashSet<PathBuf>,
+    /// When every rollout was last walked (the rescan fallback for missed watcher events).
+    last_full_scan_ms: i64,
 }
 
 impl CodexAdapter {
@@ -86,6 +88,7 @@ impl CodexAdapter {
             procs: HashMap::new(),
             names: HashMap::new(),
             indexes_read: HashSet::new(),
+            last_full_scan_ms: 0,
         };
         adapter.add_home(home.join(".codex"));
         if let Some(dir) = codex_home_env {
@@ -113,7 +116,7 @@ impl CodexAdapter {
         let added: Vec<PathBuf> =
             self.homes.iter().map(|h| h.join("sessions")).filter(|s| s.is_dir() && !self.roots.contains(s)).collect();
         for root in &added {
-            tracing::info!(root = %root.display(), "watching Codex sessions");
+            tracing::info!(root = %crate::monitor::log_path::log_path(root), "watching Codex sessions");
         }
         self.roots.extend(added.iter().cloned());
         self.new_roots.extend(added.iter().cloned());
@@ -168,7 +171,7 @@ impl CodexAdapter {
             return;
         }
         let lines = ctx.tailer.read_new_lines(path).unwrap_or_else(|e| {
-            tracing::debug!(path = %path.display(), error = %e, "cannot read rollout");
+            tracing::debug!(path = %crate::monitor::log_path::log_path(path), error = %e, "cannot read rollout");
             Vec::new()
         });
         let rctx = self.rollouts.get_mut(path).expect("inserted above");
@@ -496,8 +499,17 @@ impl HarnessAdapter for CodexAdapter {
         self.refresh_roots();
         // names first, so a session starts with its name
         self.read_names(ctx, out);
-        for root in self.roots.clone() {
-            self.scan_root(&root, ctx, out);
+        // The walk lists and checks every rollout ever recorded; with a working watcher new lines
+        // arrive from it, so the walk is only the fallback and runs every FULL_SCAN_MS.
+        let full = !self.started
+            || !ctx.watcher_active
+            || ctx.now_ms < self.last_full_scan_ms
+            || ctx.now_ms - self.last_full_scan_ms >= super::FULL_SCAN_MS;
+        if full {
+            self.last_full_scan_ms = ctx.now_ms;
+            for root in self.roots.clone() {
+                self.scan_root(&root, ctx, out);
+            }
         }
         self.end_quiet(ctx, out);
         self.started = true;
@@ -644,7 +656,7 @@ fn is_rollout(path: &Path) -> bool {
 /// History is never parsed: the cursor goes to the end of the file.
 fn skip(path: &Path, ctx: &mut SourceCtx) {
     if let Err(e) = ctx.tailer.skip_to_end(path) {
-        tracing::debug!(path = %path.display(), error = %e, "cannot open rollout");
+        tracing::debug!(path = %crate::monitor::log_path::log_path(path), error = %e, "cannot open rollout");
     }
 }
 
