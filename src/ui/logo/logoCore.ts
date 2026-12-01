@@ -64,6 +64,14 @@ interface Particle {
   [key: string]: any;
 }
 
+/** Where particles sit relative to the wordmark. */
+export type ParticleLayer = "back" | "both" | "front";
+
+/** Whether a particle draws behind the letters, given its own side and the layer setting. */
+export function isBehindLayer(front: boolean, layer: ParticleLayer): boolean {
+  return layer === "back" || (layer !== "front" && !front);
+}
+
 export interface LogoState {
   bounce: boolean;
   shine: boolean;
@@ -71,6 +79,20 @@ export interface LogoState {
   amp: number;
   speed: number;
   density: number;
+  /** Particle speed multiplier, separate from the letter speed; default 1. */
+  pspeed: number;
+  /** Sideways drift in logo pixels per second (negative blows left); default 0. Particles wrap at the field edges. */
+  wind: number;
+  /** Default "both": each particle picks its side. "back"/"front" puts every particle on one side of the letters. */
+  layer: ParticleLayer;
+  /** Particles per click burst when burst() gets no count; default 24. */
+  burstSize: number;
+  /** Read by callers (the core handles no pointer events); default true. */
+  clickBurst: boolean;
+  /** Emitter types to hide, e.g. "glint" or "ember"; default empty. */
+  off: Set<string>;
+  /** Moves the wordmark up by this many logo pixels, to make room for a button; default 0. */
+  offsetY: number;
 }
 
 export interface LogoOptions {
@@ -82,6 +104,13 @@ export interface LogoOptions {
   amplitude?: number;
   speed?: number;
   density?: number;
+  pspeed?: number;
+  wind?: number;
+  layer?: ParticleLayer;
+  burstSize?: number;
+  clickBurst?: boolean;
+  off?: Iterable<string>;
+  offsetY?: number;
   marginX?: number;
   marginY?: number;
   fx?: FxPreset;
@@ -102,6 +131,14 @@ export interface LogoCore {
   draw: (t?: number) => void;
   setTheme: (name: string | string[]) => void;
   burst: (x: number, y: number, n?: number) => void;
+  /** Unique emitter types of the current theme, in FX order. */
+  readonly emitters: string[];
+  /** Drop live particles of one emitter type now. */
+  removeType: (type: string) => void;
+  /** Drop all live particles now. */
+  clear: () => void;
+  /** Read-only view of live particles (type, field position, layer side), for callers and tests. */
+  readonly particles: ReadonlyArray<{ type: string; x: number; y: number; front: boolean }>;
   /** Resize the field in pixels; the glyph stays centred. */
   resize: (fw: number, fh: number) => void;
   /** Switch between the whole word and the single "A" without changing the field size. */
@@ -174,6 +211,26 @@ export const FX: Record<string, FxPreset> = {
   blueprint: { burst: ['ffffff','cfe6ff','8ec0ff'], emit: [{ type: 'cross', rate: 5, colors: ['ffffff','cfe6ff'] }, { type: 'star', rate: 4, colors: ['cfe6ff','ffffff'] }, { type: 'glint', rate: 2.5, colors: ['ffffff'] }] },
   arcade:    { burst: ['ffe02a','ff3a3a','3a8aff'], emit: [{ type: 'coin', rate: 3, colors: ['ffe02a','ffb020'] }, { type: 'scanline', rate: 0.25, colors: ['5a5a8a'] }, { type: 'sparkle', rate: 4, colors: ['ff3a3a','3a8aff','ffe02a'] }, { type: 'glint', rate: 2.5, colors: ['ffffff'] }] },
 };
+
+/** Display names for the particle types, copied from the theme editor's TYPE_NAMES. */
+export const EFFECT_LABELS: Record<string, string> = {
+  ember: "Embers", sparkle: "Sparkles", glint: "Glints on the letters", bubble: "Bubbles", snow: "Snow",
+  bat: "Bats", star: "Twinkling stars", petal: "Petals", leaf: "Leaves", spark: "Light streaks",
+  dust: "Dust", confetti: "Confetti", firefly: "Fireflies", aurora: "Aurora shimmer", heart: "Hearts",
+  coin: "Coins", rocket: "Fireworks", egg: "Eggs", fairy: "Fairy dust", code: "Code rain",
+  shard: "Ice shards", drip: "Drips", fish: "Fish", meteor: "Shooting stars", rain: "Rain",
+  bee: "Bees", chip: "Chocolate chips", slice: "Fruit slices", gem: "Gems", grain: "Film grain",
+  scratch: "Film scratches", jelly: "Jellyfish", mist: "Mist", bird: "Birds", flame: "Flames",
+  lightning: "Lightning", pebble: "Pebbles", spiral: "Spiral inflow", berry: "Strawberries",
+  fizz: "Fizz", prism: "Prism sparkles", streak: "Glitch streaks", block: "Glitch blocks",
+  cross: "Registration marks", scanline: "Scanline roll",
+};
+
+/** The unique particle types of a theme's preset, in FX order (the same list a core reports as `emitters`). */
+export function themeEffects(theme: string): string[] {
+  const preset = FX[theme] || FX.golden;
+  return [...new Set(preset.emit.map((e) => e.type))];
+}
 
 // Soft background gradient per theme: [top, bottom, glow behind the logo, optional pattern].
 // Each was checked for contrast: letters vs background ≥ 3.5:1, every particle type ≥ 2.5:1.
@@ -349,7 +406,17 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
     amp: opts.amplitude ?? 2,          // bounce height in logo pixels
     speed: opts.speed ?? 1,
     density: opts.density ?? 1,        // particle amount multiplier
+    pspeed: opts.pspeed ?? 1,          // particle motion multiplier, separate from the letters
+    wind: opts.wind ?? 0,              // sideways drift in logo pixels per second
+    layer: opts.layer ?? "both",       // behind the letters, in front, or each particle on its own side
+    burstSize: opts.burstSize ?? 24,   // particles per click burst
+    clickBurst: opts.clickBurst ?? true,
+    off: new Set<string>(opts.off ?? []), // emitter types to hide
+    offsetY: opts.offsetY ?? 0,        // wordmark shifted up, e.g. to make room for a button
   };
+  // Tied-to-the-letters and event particles never blow sideways.
+  const NO_WIND = new Set(['glint', 'drip', 'lightning', 'scanline', 'scratch', 'grain', 'aurora', 'cross', 'star', 'burst']);
+  const OY = () => Math.round(state.offsetY || 0);
 
   // ---------- particles ----------
   const parts: Particle[] = [];
@@ -379,7 +446,7 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
       case 'code':   Object.assign(p, { x: (rnd(0, W)) | 0, y: -6, vy: rnd(25, 45), life: H / 25 + 2, len: (rnd(4, 9)) | 0, front: Math.random() < 0.25 }); break;
       case 'shard':  Object.assign(p, { x: rnd(0, W), y: -3, vx: rnd(-2, 2), vy: rnd(8, 14), sw: rnd(1, 3), life: H / 8 + 3 }); break;
       case 'drip':
-        if (drawLetters) { const k = ((Math.random() * fillCells.length / 2) | 0) * 2; Object.assign(p, { x: fillCells[k] + MX, y: fillCells[k + 1] + MY, vy: 0, life: 3, front: true, grav: true }); }
+        if (drawLetters) { const k = ((Math.random() * fillCells.length / 2) | 0) * 2; Object.assign(p, { x: fillCells[k] + MX, y: fillCells[k + 1] + MY - OY(), vy: 0, life: 3, front: true, grav: true }); }
         else Object.assign(p, { x: rnd(2, W - 2), y: -3, vy: rnd(4, 8), life: H / 8 + 3, front: true, grav: true });   // field: drips from the top edge
         break;
       case 'fish': { const dir = Math.random() < 0.5 ? 1 : -1; Object.assign(p, { x: dir > 0 ? -5 : W + 5, y: rnd(3, H - 3), vx: dir * rnd(10, 18), sw: 0, life: W / 10 + 2, dir }); break; }
@@ -395,7 +462,7 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
       case 'mist':   Object.assign(p, { x: -9, y: rnd(MY, H - 4), vx: rnd(5, 9), life: (W + 24) / 5, len: (rnd(6, 14)) | 0, front: Math.random() < 0.3 }); break;
       case 'bird': { const dir = Math.random() < 0.5 ? 1 : -1; Object.assign(p, { x: dir > 0 ? -4 : W + 4, y: rnd(2, MY), vx: dir * rnd(12, 18), sw: rnd(2, 3), life: W / 12 + 2, front: true }); break; }
       case 'flame':
-        if (drawLetters) { const k = ((Math.random() * topCells.length / 2) | 0) * 2; Object.assign(p, { x: topCells[k] + MX, y: topCells[k + 1] + MY - 2, vy: -rnd(10, 18), sw: rnd(2, 4), life: rnd(0.4, 0.8), front: true, cols: e.cols }); }
+        if (drawLetters) { const k = ((Math.random() * topCells.length / 2) | 0) * 2; Object.assign(p, { x: topCells[k] + MX, y: topCells[k + 1] + MY - OY() - 2, vy: -rnd(10, 18), sw: rnd(2, 4), life: rnd(0.4, 0.8), front: true, cols: e.cols }); }
         else Object.assign(p, { x: rnd(2, W - 2), y: H - rnd(0, 4), vy: -rnd(10, 18), sw: rnd(2, 4), life: rnd(0.4, 0.8), front: true, cols: e.cols });   // field: flames along the bottom edge
         break;
       case 'lightning': {
@@ -412,14 +479,14 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
       case 'cross':  Object.assign(p, { x: rnd(4, W - 4), y: rnd(4, H - 4), vx: rnd(-1.5, 1.5), vy: rnd(-1.5, 1.5), life: rnd(2.5, 4.5), front: false }); break;
       case 'scanline': Object.assign(p, { x: 0, y: -1, vy: rnd(18, 28), life: H / 18 + 1, front: true }); break;
       case 'glint':
-        if (drawLetters) { const k = ((Math.random() * fillCells.length / 2) | 0) * 2; Object.assign(p, { x: fillCells[k] + MX, y: fillCells[k + 1] + MY, life: 0.7, front: true }); }
+        if (drawLetters) { const k = ((Math.random() * fillCells.length / 2) | 0) * 2; Object.assign(p, { x: fillCells[k] + MX, y: fillCells[k + 1] + MY - OY(), life: 0.7, front: true }); }
         else Object.assign(p, { x: rnd(2, W - 2), y: rnd(2, H - 2), life: 0.7, front: true });   // field: twinkles anywhere
         break;
       default:       Object.assign(p, { type: 'sparkle', x: rnd(2, W - 2), y: rnd(2, H - 2), life: rnd(0.7, 1.1) });
     }
     parts.push(p);
   }
-  function burst(x: number, y: number, n = 24) {   // x, y in canvas pixels
+  function burst(x: number, y: number, n = state.burstSize) {   // x, y in canvas pixels
     for (let i = 0; i < n && parts.length < MAXP + 60; i++) {
       const a = rnd(0, 6.28), sp = rnd(15, 45);
       parts.push({ type: 'burst', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 10, age: 0, life: rnd(0.6, 1.1), c: pick(fx.burst), front: true, ph: 0, sw: 0 });
@@ -586,10 +653,12 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
 
   let last: number | null = null;
   function step(t: number) {
-    const dt = last === null ? 0 : Math.min(0.05, Math.max(0, (t - last) / 1000)) * state.speed;
+    const dt0 = last === null ? 0 : Math.min(0.05, Math.max(0, (t - last) / 1000)) * state.speed;
+    const dt = dt0 * state.pspeed;                    // particles run on their own clock
     last = t;
     if (state.particles) {
       for (const e of fx.emit) {
+        if (state.off.has(e.type)) continue;
         e.acc += e.rate * state.density * (useDensity ? 1 : ON_LOGO.has(e.type) ? 1 : EVENTS.has(e.type) ? Math.sqrt(rateK) : rateK) * dt;
         while (e.acc >= 1) { e.acc -= 1; if (parts.length < MAXP) spawn(e); }
       }
@@ -610,8 +679,10 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
         const c = pick<number>(p.cols), c2 = pick<number>(p.cols);
         for (let j = 0; j < 30; j++) { const a = j / 30 * 6.283, sp = rnd(22, 34); parts.push({ type: 'burst', x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: rnd(0.7, 1.1), c: j % 2 ? c : c2, front: false, ph: 0, sw: 0, g: 18 }); }
       }
-      p.x += (p.vx + (p.sw ? Math.sin(p.age * 2.2 + p.ph) * p.sw : 0)) * dt;
+      const blown = state.wind !== 0 && !NO_WIND.has(p.type);
+      p.x += (p.vx + (p.sw ? Math.sin(p.age * 2.2 + p.ph) * p.sw : 0) + (blown ? state.wind : 0)) * dt;
       p.y += p.vy * dt;
+      if (blown) { if (p.x < -10) p.x += W + 20; else if (p.x > W + 10) p.x -= W + 20; }   // wrap around in the wind
       if (p.age >= p.life || p.y > H + 6 || p.y < -8 || p.x < -10 || p.x > W + 10) parts.splice(i, 1);
     }
   }
@@ -620,7 +691,8 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
     step(t);
     buf.fill(0);
     const ts = t / 1000;
-    for (const p of parts) if (!p.front) drawParticle(p, ts);
+    const behind = (p: Particle) => isBehindLayer(p.front, state.layer);
+    for (const p of parts) if (behind(p)) drawParticle(p, ts);
     if (drawLetters) {
       const s = t / 1000 * state.speed;
       const cyc = (s % 3.2) / 1.4;                   // sweep takes 1.4s, then rests
@@ -642,7 +714,7 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
         for (let li = 0; li < letters.length; li++) {
           const cells = letters[li];
           for (let k = 0; k < cells.length; k += 3) {
-            const x = cells[k] + MX + rowDx[cells[k + 1]], y = cells[k + 1] + MY;
+            const x = cells[k] + MX + rowDx[cells[k + 1]], y = cells[k + 1] + MY - OY();
             put(x - off, y, GL_M); put(x + off, y, GL_C);
           }
         }
@@ -651,14 +723,14 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
         const cells = letters[li];
         const dy = state.bounce ? Math.round(-Math.max(0, Math.sin(s * 3 - li * 0.55)) * state.amp) : 0;
         for (let k = 0; k < cells.length; k += 3) {
-          const x = cells[k] + MX + (fx.glitch ? rowDx[cells[k + 1]] : 0), y = cells[k + 1] + MY + dy, p = cells[k + 2];
+          const x = cells[k] + MX + (fx.glitch ? rowDx[cells[k + 1]] : 0), y = cells[k + 1] + MY - OY() + dy, p = cells[k + 2];
           const d = cells[k] + cells[k + 1] * 0.6 - band;
           if (x < 0 || x >= W) continue;
           buf[y * W + x] = ((d >= 0 && d < 6) || (d >= 9 && d < 11)) ? palShine[p] : pal[p];
         }
       }
     }
-    for (const p of parts) if (p.front) drawParticle(p, ts);
+    for (const p of parts) if (!behind(p)) drawParticle(p, ts);
     ctx.putImageData(img, 0, 0);
   }
   setTheme(opts.theme || 'golden');
@@ -670,6 +742,10 @@ export function createLogoCanvas(opts: LogoOptions = {}): LogoCore {
   return {
     get canvas() { return canvas; },
     draw, burst, state,
+    get emitters() { return [...new Set(fx.emit.map((e) => e.type))]; },
+    get particles() { return parts; },
+    removeType(t: string) { for (let i = parts.length - 1; i >= 0; i--) if (parts[i].type === t) parts.splice(i, 1); },
+    clear() { parts.length = 0; },
     setTheme(n) { setTheme(n); warm(); },
     resize(fw, fh) { layout(fw, fh); parts.length = 0; warm(); draw(0); },
     // 'word' = whole AGENTOPIA, 'A' = the single letter A. Keeps the current field size.
