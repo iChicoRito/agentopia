@@ -51,6 +51,8 @@ export interface MusicState {
   playing: boolean;
   /** Whether entering the game starts a random track. Default on. */
   autoplay: boolean;
+  /** The owner's explicit library pick, or null until a known row is clicked. */
+  pick: string | null;
   loop: LoopMode;
   shuffle: boolean;
   /** The user's base volume, 0..1. */
@@ -59,8 +61,10 @@ export interface MusicState {
   duration: number;
   route: MusicRoute;
   choose(i: number): void;
-  /** Start the track with this id; an unknown id changes nothing. */
+  /** Start the track with this id and remember it as the owner's pick; an unknown id changes nothing. */
   chooseById(id: string): void;
+  /** Start an exact track by id, idempotently; an unknown id changes nothing. */
+  playTrack(id: string, fadeMs?: number): string;
   play(): void;
   pause(): void;
   toggle(): void;
@@ -78,7 +82,7 @@ export interface MusicState {
   setAutoplay(on: boolean): void;
   setVolume(v: number): void;
   setRoute(r: MusicRoute): void;
-  /** Start a random non-title track, avoiding the current one; returns the played id. */
+  /** Home start: replay the saved explicit pick when it still exists, else a random Office track; returns the played id. */
   playRandom(fadeMs?: number): string;
   /** Start the track for a logo theme, falling back to the title track; returns the played id. */
   playTheme(theme: string, fadeMs?: number): string;
@@ -92,11 +96,21 @@ const FADE_STEP_MS = 20;
 const TITLE_TRACK_ID = "default-title-screen";
 const AUTOPLAY_KEY = "music.autoplay";
 const VOLUME_KEY = "music.volume";
+const PICK_KEY = "music.pick";
 const DEFAULT_VOLUME = 1;
 
 /** Full volume in the office (Home) and the builder; half everywhere else. */
 export function routeGain(route: MusicRoute): number {
   return route === "office" || route === "myoffice" ? 1 : HALF_GAIN;
+}
+
+/**
+ * The title screen track: the Agentopia Title track until the user has chosen a theme, and
+ * that theme's track afterwards, with the usual Halloween/unknown fallback to the title track.
+ */
+export function titleTrackId(theme: string, hasChosenTheme: boolean): string {
+  if (!hasChosenTheme) return TITLE_TRACK_ID;
+  return themeTrack(theme)?.id ?? TITLE_TRACK_ID;
 }
 
 const cycle: LoopMode[] = ["off", "all", "one"];
@@ -119,6 +133,15 @@ function storedVolume(): number {
     return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_VOLUME;
   } catch {
     return DEFAULT_VOLUME;
+  }
+}
+
+/** The owner's explicit library pick, or null when none is saved or storage is unavailable. */
+function storedPick(): string | null {
+  try {
+    return localStorage.getItem(PICK_KEY);
+  } catch {
+    return null;
   }
 }
 
@@ -293,6 +316,7 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
       current: null,
       playing: false,
       autoplay: storedAutoplay(),
+      pick: storedPick(),
       loop: "all",
       shuffle: false,
       volume: storedVolume(),
@@ -307,7 +331,19 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
       chooseById: (id) => {
         const i = TRACKS.findIndex((track) => track.id === id);
         if (i < 0) return;
+        set({ pick: id });
+        remember(PICK_KEY, id);
         start(i);
+      },
+      playTrack: (id, fadeMs = FADE_MS) => {
+        const i = TRACKS.findIndex((track) => track.id === id);
+        if (i < 0) return "";
+        if (i === get().current) {
+          if (!get().playing) play();
+          return id;
+        }
+        start(i, fadeMs);
+        return id;
       },
       play,
       pause,
@@ -352,27 +388,29 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
         syncVolume();
       },
       playRandom: (fadeMs = FADE_MS) => {
+        // The owner's explicit pick survives restarts, including a theme track; unknown ids fall through.
+        // The in-memory pick wins, so a blocked storage write still lasts for this session.
+        const saved = get().pick ?? storedPick();
+        const picked = trackById(saved ?? "");
+        if (picked) return get().playTrack(picked.id, fadeMs);
+
+        // No usable pick: a random Office track only. The title and the 49 theme tracks are never auto-picked.
         const current = get().current;
-        const pool: number[] = [];
+        const office: number[] = [];
         TRACKS.forEach((track, i) => {
-          if (track.id === TITLE_TRACK_ID || i === current) return;
-          pool.push(i);
+          if (track.theme === null && track.id !== TITLE_TRACK_ID) office.push(i);
         });
-        const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : TRACKS.findIndex((track) => track.id !== TITLE_TRACK_ID);
-        if (pick < 0) return "";
+        const pool = office.filter((i) => i !== current);
+        const choices = pool.length > 0 ? pool : office;
+        if (choices.length === 0) return "";
+        const pick = choices[Math.floor(Math.random() * choices.length)];
         start(pick, fadeMs);
         return TRACKS[pick].id;
       },
       playTheme: (theme, fadeMs = FADE_MS) => {
         const track = themeTrack(theme) ?? trackById(TITLE_TRACK_ID);
         if (!track) return "";
-        const i = TRACKS.indexOf(track);
-        if (i === get().current) {
-          if (!get().playing) play();
-          return track.id;
-        }
-        start(i, fadeMs);
-        return track.id;
+        return get().playTrack(track.id, fadeMs);
       },
     };
   });

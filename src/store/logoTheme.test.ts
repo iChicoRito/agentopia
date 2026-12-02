@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { LOGO_THEMES } from "../ui/logo/AgentopiaLogo";
-import { createLogoThemeStore, LOGO_THEME_APP_KEY, LOGO_THEME_KEY } from "./logoTheme";
+import { createLogoThemeStore, hasChosenTheme, LOGO_THEME_APP_KEY, LOGO_THEME_KEY } from "./logoTheme";
 
 const DEFAULT = LOGO_THEMES[0].id;
 let stored: Map<string, string>;
@@ -20,8 +20,28 @@ afterEach(() => {
 });
 
 describe("logo theme store", () => {
-  test("defaults to the first logo theme", () => {
+  test("a fresh profile defaults to the first logo theme and has not chosen one", () => {
     expect(createLogoThemeStore().getState().theme).toBe(DEFAULT);
+    expect(hasChosenTheme()).toBe(false);
+  });
+
+  test("a saved known theme is the active theme and counts as chosen", () => {
+    stored.set(LOGO_THEME_KEY, LOGO_THEMES[2].id);
+    expect(createLogoThemeStore().getState().theme).toBe(LOGO_THEMES[2].id);
+    expect(hasChosenTheme()).toBe(true);
+  });
+
+  test("an unknown saved id is not a choice and still falls back to the default", () => {
+    stored.set(LOGO_THEME_KEY, "not-a-theme");
+    expect(createLogoThemeStore().getState().theme).toBe(DEFAULT);
+    expect(hasChosenTheme()).toBe(false);
+  });
+
+  test("choosing Golden explicitly counts as a choice", () => {
+    const store = createLogoThemeStore();
+    store.getState().setTheme(DEFAULT);
+    expect(store.getState().theme).toBe(DEFAULT);
+    expect(hasChosenTheme()).toBe(true);
   });
 
   test("setTheme applies the theme and saves it to localStorage", () => {
@@ -54,6 +74,7 @@ describe("logo theme store", () => {
     const store = createLogoThemeStore();
     expect(store.getState().theme).toBe(DEFAULT);
     expect(store.getState().applyToApp).toBe(true);
+    expect(hasChosenTheme()).toBe(false);
     store.getState().setTheme(LOGO_THEMES[1].id);
     store.getState().setApplyToApp(false);
     expect(store.getState().theme).toBe(LOGO_THEMES[1].id);

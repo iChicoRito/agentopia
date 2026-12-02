@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onWindowVisible } from "../ipc/backend";
-import { useMusic } from "../music/player";
+import { titleTrackId, useMusic } from "../music/player";
 import { playUi } from "../sound/ui";
-import { useLogoTheme } from "../store/logoTheme";
+import { hasChosenTheme, useLogoTheme } from "../store/logoTheme";
 import { useTitleScreen } from "../store/titleScreen";
 import { createButtonCanvas, type ButtonCore } from "./logo/buttonCore";
 import { createLogoCanvas, type LogoCore } from "./logo/logoCore";
@@ -174,19 +174,22 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme]);
 
-  // Start the theme's track when this screen opens and again if the theme changes while it is
-  // open. A play() refused before any gesture is retried once on the first pointerdown or
-  // keydown. START and unmount never stop or rewind: App's onStart owns what plays next.
+  // Start the title track when this screen opens and again if the theme changes while it is
+  // open. A fresh profile gets the Agentopia Title track; once the user has chosen a theme it
+  // gets that theme's track. A play() refused before any gesture is retried once on the first
+  // pointerdown or keydown. START and unmount never stop or rewind: App's onStart owns what
+  // plays next.
   useEffect(() => {
-    useMusic.getState().playTheme(theme);
+    const track = titleTrackId(theme, hasChosenTheme());
+    useMusic.getState().playTrack(track);
     const retry = () => {
       window.removeEventListener("pointerdown", retry, true);
       window.removeEventListener("keydown", retry, true);
       // Always retry here: the first play may still be pending, so `playing` can read true even
-      // though it rejects a moment after this gesture. playTheme is idempotent and never restarts
+      // though it rejects a moment after this gesture. playTrack is idempotent and never restarts
       // a currently playing track; play() then nudges the same element without changing its src,
       // current track or position. Listeners are already gone, so there is one nudge at most.
-      useMusic.getState().playTheme(theme);
+      useMusic.getState().playTrack(track);
       if (useMusic.getState().current !== null) useMusic.getState().play();
     };
     window.addEventListener("pointerdown", retry, true);
