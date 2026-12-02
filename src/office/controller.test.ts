@@ -410,7 +410,9 @@ describe("seat facing", () => {
         height: 2,
         tileset: "tiles.tsj",
         floor: new Array(8).fill(1),
-        walls: new Array(8).fill(0),
+        // Walls close the sofa's only two approach sides (gid 3 blocks): the loader would otherwise derive a resting
+        // point on it (src/office/seats.ts), and this test needs a seat that no point covers.
+        walls: [0, 0, 3, 0, 0, 0, 0, 3],
         furniture: [
           { gid: 4, tx: 1, ty: 0, w: 1, h: 1 }, // chair, the read point
           { gid: 7, tx: 3, ty: 0, w: 1, h: 1 }, // sofa, a seat with no point

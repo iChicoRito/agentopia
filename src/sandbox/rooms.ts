@@ -4,7 +4,8 @@
  * (Reception) become interaction points, written to the saved file's `interactions` layer, so the live office reads a
  * saved office like any layout. Pure: no store, no Pixi.
  */
-import type { AreaId, Facing, Interaction, SpotRole } from "../office/tiled";
+import { STEP_FACING, type AreaId, type Facing, type Interaction, type SpotRole } from "../office/tiled";
+import type { SeatSource } from "../office/seats";
 import { faceOfGid, tileMeta } from "./catalog";
 import type { OfficeDoc, Room } from "./types";
 
@@ -138,6 +139,52 @@ export function spotsFor(doc: Pick<OfficeDoc, "width" | "height" | "walls" | "fu
     }
   }
   return out;
+}
+
+/** No edges: a cell outside the office, or one no furniture stands on. */
+const NO_EDGES: readonly Facing[] = [];
+
+/**
+ * An office document as the core seat derivation reads it (src/office/seats.ts): the same blocked cells, seat tiles
+ * and edge crossings `loadOffice` builds, from the doc's walls and furniture gids. The builder passes `spotsFor(doc)`
+ * as the stored points, so a seat a room already covers keeps exactly that spot and is never derived twice.
+ */
+export function seatSourceOf(doc: Pick<OfficeDoc, "width" | "height" | "walls" | "furniture" | "areas">): SeatSource {
+  const { width: W, height: H } = doc;
+  const inside = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < W && ty < H;
+  // As loadOffice: a painted wall blocks unless its tile says otherwise; furniture only when its tile says so.
+  const blocked = new Uint8Array(W * H);
+  const sides: (Facing[] | undefined)[] = new Array(W * H);
+  const tiles = new Map<number, { seat: boolean; facing: Facing | null }>();
+  doc.walls.forEach((gid, i) => {
+    if (gid && tileMeta(gid)?.blocks !== false) blocked[i] = 1;
+  });
+  const edgesAt = (tx: number, ty: number): readonly Facing[] => (inside(tx, ty) ? sides[ty * W + tx] ?? NO_EDGES : NO_EDGES);
+  for (const f of doc.furniture) {
+    if (!tiles.has(f.gid)) tiles.set(f.gid, { seat: tileMeta(f.gid)?.seat === true, facing: faceOfGid(f.gid)?.facing ?? null });
+    const meta = tileMeta(f.gid);
+    for (let y = f.ty; y < f.ty + f.h; y++)
+      for (let x = f.tx; x < f.tx + f.w; x++) {
+        if (!inside(x, y)) continue;
+        if (meta?.blocks === true) blocked[y * W + x] = 1;
+        if (!meta?.edges.length) continue;
+        const at = (sides[y * W + x] ??= []);
+        for (const e of meta.edges) if (!at.includes(e)) at.push(e);
+      }
+  }
+  return {
+    width: W,
+    height: H,
+    furniture: doc.furniture,
+    tiles,
+    areaAt: (tx, ty) => doc.areas.find((r) => inRect(r, tx, ty))?.area,
+    isBlocked: (tx, ty) => !inside(tx, ty) || blocked[ty * W + tx] === 1,
+    // The seat's own back and arms, and the neighbour's facing side, block the step (see loadOffice's crosses).
+    crosses: (tx, ty, dx, dy) => {
+      const f = STEP_FACING(dx, dy);
+      return !edgesAt(tx, ty).includes(f) && !edgesAt(tx + dx, ty + dy).includes(OPPOSITE[f]);
+    },
+  };
 }
 
 /** One room's line in the Rooms checklist. */

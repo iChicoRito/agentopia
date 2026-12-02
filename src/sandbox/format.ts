@@ -1,7 +1,8 @@
 import { DEFAULT_TSJ, parseLayout } from "../office/layout";
 import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, PARTICLES_DEFAULT, readBackground } from "../office/backgrounds";
+import { deriveSeatSpots } from "../office/seats";
 import type { OfficeMap } from "../office/tiled";
-import { roomKind, roomsOverlap, spotsFor } from "./rooms";
+import { roomKind, roomsOverlap, seatSourceOf, spotsFor } from "./rooms";
 import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, type DocObject, type OfficeDoc, type Room } from "./types";
 
 /**
@@ -10,8 +11,9 @@ import { OFFICE_MAX_SIDE, OFFICE_MIN_SIDE, type DocObject, type OfficeDoc, type 
  * and the gids are the tileset's ids plus one. The file names `tiles.tsj` but `offices\` holds no tileset, so opening
  * one in Tiled needs `tiles.tsj` and `tiles.png` beside it (copy both from the layouts folder).
  *
- * Rooms (ADR-0017): `areas` holds the marked rooms, and `interactions` the spots derived from them (`spotsFor`), so the
- * live office reads a saved office like any layout. Interactions are never read back: the rooms are the truth.
+ * Rooms (ADR-0017): `areas` holds the marked rooms, and `interactions` the spots derived from them (`spotsFor`),
+ * plus a resting spot for every further seat the core derivation finds (src/office/seats.ts), so the live office
+ * reads a saved office like any layout. Interactions are never read back: the rooms are the truth.
  */
 export const FORMAT_VERSION = 1;
 
@@ -73,7 +75,11 @@ export function toTmj(doc: OfficeDoc): string {
   });
   const str = (name: string, value: string) => ({ name, type: "string", value });
   const walls = array(doc.walls) as number[];
-  const interactions = spotsFor({ width, height, walls, furniture: array(doc.furniture) as DocObject[], areas: array(doc.areas) as Room[] }).map((p) => ({
+  const docFurniture = array(doc.furniture) as DocObject[];
+  const docRooms = array(doc.areas) as Room[];
+  // Room spots first (desk coding, library reading, roles), then a resting spot for every seat they miss.
+  const roomSpots = spotsFor({ width, height, walls, furniture: docFurniture, areas: docRooms });
+  const interactions = [...roomSpots, ...deriveSeatSpots(seatSourceOf({ width, height, walls, furniture: docFurniture, areas: docRooms }), roomSpots)].map((p) => ({
     id: oid++,
     name: "",
     type: "",
