@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clampZoom, fitZoom, zoomAt } from "./camera";
-import { depthOf, LAYER } from "./depth";
+import { depthOf, LAYER, mascotDepth } from "./depth";
 
 const desk = { tx: 2, ty: 2, w: 2, h: 1 };
 
@@ -78,5 +78,14 @@ describe("seat layering (prompt-02)", () => {
 
   it("an agent one tile closer to the viewer draws over another seat's front part", () => {
     expect(depthOf({ tx: 4, ty: 6, w: 1, h: 1 }, L.front)).toBeLessThan(depthOf({ x: 4.5, y: 7.5 }, L.character));
+  });
+
+  it("a multi-tile seat footprint does not move the seated character's depth", () => {
+    const sofa = { tx: 4, ty: 6, w: 3, h: 2 };
+    const at = { x: 4.5, y: 6.5 };
+    expect(mascotDepth(at, sofa)).toBe(depthOf(at, L.character));
+    expect(mascotDepth(at, sofa)).toBe(mascotDepth(at));
+    expect(mascotDepth(at, sofa)).toBeLessThan(depthOf(sofa, L.character));
+    expect(mascotDepth(at, sofa)).toBeLessThan(depthOf(sofa, L.front));
   });
 });

@@ -12,7 +12,7 @@ import { CharacterController, EXIT_MS, needsMascot } from "./characters/controll
 import { characterFor, robotFor } from "./characters/identity";
 import { Reservations } from "./characters/reservations";
 import { loadSprites, sheetFor, tagFor, type SpriteSet } from "./characters/sprites";
-import { depthOf, LAYER } from "./depth";
+import { depthOf, furnitureDepth, LAYER, mascotDepth, onWallPlane } from "./depth";
 import { DOOR_HOLD_MS, doorTiles, someoneAt } from "./doors";
 import { spreadPlates } from "./plates";
 import { tileToScreen } from "./iso";
@@ -170,7 +170,7 @@ class Scene {
         ground.addChild(s); // rugs and mats: under every agent
         continue;
       }
-      s.zIndex = depthOf(f, info.layer === "front" ? LAYER.front : LAYER.furniture);
+      s.zIndex = info.layer === "front" ? depthOf(f, LAYER.front) : furnitureDepth(f, onWallPlane(f, this.map));
       this.objects.addChild(s);
       // A door starts shut and swaps to its open tile while someone goes through (`swingDoors`).
       const open = info.open ? byName.get(info.open) : undefined;
@@ -414,9 +414,9 @@ class Scene {
     const sheet = sheetFor(this.sprites, character, view.color);
     const p = tileToScreen(ctrl.x, ctrl.y);
     m.root.position.set(Math.round(p.x), Math.round(p.y));
-    // Seated, sort by the seat's footprint so its front part covers the mascot; otherwise by its own point.
-    const seat = ctrl.seated ? this.map.seatAt(Math.floor(ctrl.x), Math.floor(ctrl.y)) : undefined;
-    m.root.zIndex = depthOf(seat ?? { x: ctrl.x, y: ctrl.y }, LAYER.character);
+    // Seated or walking, sort by the character's own point, like the approved art preview. The
+    // seat's front overlay is a separate higher layer and still covers the seated body.
+    m.root.zIndex = mascotDepth({ x: ctrl.x, y: ctrl.y });
     // Seated: the body rests on the cushion. Floating characters bob one pixel while they are not seated.
     const lift = ctrl.seated ? SEAT_Z - sheet.legRows : 0;
     const bob = !ctrl.seated && sheet.hover ? Math.round(Math.sin(((now + m.phase) / HOVER_MS) * Math.PI * 2)) : 0;
