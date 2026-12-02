@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { BGM_TRACKS, createMusicStore, LIBRARY_TRACKS, routeGain, themeTrack, trackById, TRACKS } from "./player";
+import { BGM_TRACKS, createMusicStore, LIBRARY_TRACKS, routeGain, themeTrack, titleTrackId, trackById, TRACKS } from "./player";
 
 class FakeAudio {
   static instances: FakeAudio[] = [];
@@ -89,6 +89,7 @@ describe("music player", () => {
     expect(s.current).toBeNull();
     expect(s.playing).toBe(false);
     expect(s.autoplay).toBe(true);
+    expect(s.pick).toBeNull();
     expect(s.loop).toBe("all");
     expect(s.shuffle).toBe(false);
     expect(s.volume).toBe(1);
@@ -97,12 +98,14 @@ describe("music player", () => {
     expect(FakeAudio.instances).toHaveLength(0);
   });
 
-  test("restores autoplay and volume from storage", () => {
+  test("restores autoplay, volume and pick from storage", () => {
     storage.setItem("music.autoplay", "false");
     storage.setItem("music.volume", "0.35");
+    storage.setItem("music.pick", "winter");
     const restored = createMusicStore().getState();
     expect(restored.autoplay).toBe(false);
     expect(restored.volume).toBe(0.35);
+    expect(restored.pick).toBe("winter");
   });
 
   test("autoplay is on unless the stored value is exactly false", () => {
@@ -162,6 +165,21 @@ describe("music player", () => {
     expect(themeTrack("unknown")?.id).toBe("default-title-screen");
   });
 
+  test("titleTrackId uses the Agentopia Title track on a fresh profile", () => {
+    expect(titleTrackId("golden", false)).toBe("default-title-screen");
+    expect(titleTrackId("winter", false)).toBe("default-title-screen");
+  });
+
+  test("titleTrackId uses the chosen theme's track", () => {
+    expect(titleTrackId("winter", true)).toBe("winter");
+    expect(titleTrackId("golden", true)).toBe("golden");
+  });
+
+  test("titleTrackId falls back to the Agentopia Title track for Halloween and unknown themes", () => {
+    expect(titleTrackId("halloween", true)).toBe("default-title-screen");
+    expect(titleTrackId("unknown", true)).toBe("default-title-screen");
+  });
+
   test("playTheme starts the theme's track and returns its id", () => {
     const id = store.getState().playTheme("golden", 0);
     audio = FakeAudio.instances[0];
@@ -196,30 +214,137 @@ describe("music player", () => {
     expect(audio.playCalls).toBe(2);
   });
 
-  test("playRandom avoids the current track and the title track", () => {
-    store.getState().choose(TRACKS.findIndex((track) => track.id === "golden"));
+  test("playTrack starts an exact track and does not restart it while playing", () => {
+    expect(store.getState().playTrack("default-title-screen", 0)).toBe("default-title-screen");
+    audio = FakeAudio.instances[0];
+    expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "default-title-screen"));
+    expect(audio.src).toBe(trackById("default-title-screen")?.src);
+    expect(audio.playCalls).toBe(1);
+
+    expect(store.getState().playTrack("default-title-screen", 0)).toBe("default-title-screen");
+    expect(audio.playCalls).toBe(1);
+    expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "default-title-screen"));
+  });
+
+  test("playTrack resumes the same track when it is paused", () => {
+    store.getState().playTrack("golden", 0);
+    audio = FakeAudio.instances[0];
+    store.getState().pause();
+    store.getState().playTrack("golden", 0);
+    expect(store.getState().playing).toBe(true);
+    expect(audio.playCalls).toBe(2);
+  });
+
+  test("playTrack ignores an unknown id", () => {
+    expect(store.getState().playTrack("not-a-track", 0)).toBe("");
+    expect(FakeAudio.instances).toHaveLength(0);
+    expect(store.getState().current).toBeNull();
+  });
+
+  test("playRandom falls back to an Office track, avoiding the current one", () => {
+    store.getState().choose(0);
     vi.spyOn(Math, "random").mockReturnValue(0);
     const id = store.getState().playRandom(0);
-    expect(id).not.toBe("golden");
-    expect(id).not.toBe("default-title-screen");
+    expect(LIBRARY_TRACKS.map((track) => track.id)).toContain(id);
+    expect(trackById(id)?.theme).toBeNull();
+    expect(id).not.toBe("clock-in-chimes");
     expect(store.getState().playing).toBe(true);
   });
 
-  test("playRandom starts a track while paused and returns its id", () => {
+  test("playRandom starts an Office track while paused and returns its id", () => {
     store.getState().choose(0);
     store.getState().pause();
     const id = store.getState().playRandom(0);
+    expect(LIBRARY_TRACKS.map((track) => track.id)).toContain(id);
     expect(store.getState().playing).toBe(true);
     expect(TRACKS[store.getState().current ?? -1].id).toBe(id);
   });
 
-  test("chooseById starts a known track and ignores an unknown one", () => {
+  test("a fresh profile has no pick and playRandom starts one of the five Office tracks", () => {
+    expect(storage.getItem("music.pick")).toBeNull();
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const id = store.getState().playRandom(0);
+    expect(LIBRARY_TRACKS.map((track) => track.id)).toContain(id);
+    expect(trackById(id)?.theme).toBeNull();
+    expect(id).not.toBe("default-title-screen");
+    expect(storage.getItem("music.pick")).toBeNull();
+  });
+
+  test("playRandom replays a saved pick, including a theme track", () => {
+    storage.setItem("music.pick", "golden");
+    const id = store.getState().playRandom(0);
+    expect(id).toBe("golden");
+    expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "golden"));
+    expect(storage.getItem("music.pick")).toBe("golden");
+  });
+
+  test("playRandom falls back to Office when the saved pick is stale", () => {
+    storage.setItem("music.pick", "not-a-track");
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const id = store.getState().playRandom(0);
+    expect(LIBRARY_TRACKS.map((track) => track.id)).toContain(id);
+    expect(trackById(id)?.theme).toBeNull();
+    expect(storage.getItem("music.pick")).toBe("not-a-track");
+  });
+
+  test("a blocked storage write still keeps the explicit pick for this session", () => {
+    vi.spyOn(storage, "setItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+
+    store.getState().chooseById("cubicle-sync");
+    expect(store.getState().pick).toBe("cubicle-sync");
+    expect(storage.getItem("music.pick")).toBeNull();
+    expect(store.getState().playRandom(0)).toBe("cubicle-sync");
+  });
+
+  test("a saved default-title-screen pick is replayed", () => {
+    storage.setItem("music.pick", "default-title-screen");
+    expect(store.getState().playRandom(0)).toBe("default-title-screen");
+    expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "default-title-screen"));
+  });
+
+  test("the in-memory pick wins over a different stored value", () => {
+    store.getState().chooseById("cubicle-sync");
+    storage.setItem("music.pick", "golden");
+    expect(store.getState().playRandom(0)).toBe("cubicle-sync");
+  });
+
+  test("chooseById starts a known track, remembers it, and ignores an unknown one", () => {
     store.getState().chooseById("golden");
     expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "golden"));
+    expect(store.getState().pick).toBe("golden");
+    expect(storage.getItem("music.pick")).toBe("golden");
 
     const before = store.getState().current;
     store.getState().chooseById("unknown");
     expect(store.getState().current).toBe(before);
+    expect(store.getState().pick).toBe("golden");
+    expect(storage.getItem("music.pick")).toBe("golden");
+  });
+
+  test("theme, title, transport and random playback do not overwrite the pick", () => {
+    store.getState().chooseById("cubicle-sync");
+    expect(storage.getItem("music.pick")).toBe("cubicle-sync");
+
+    store.getState().playTheme("golden", 0);
+    expect(storage.getItem("music.pick")).toBe("cubicle-sync");
+
+    store.getState().playTrack("default-title-screen", 0);
+    expect(storage.getItem("music.pick")).toBe("cubicle-sync");
+
+    store.getState().next();
+    expect(storage.getItem("music.pick")).toBe("cubicle-sync");
+
+    store.getState().prev();
+    expect(storage.getItem("music.pick")).toBe("cubicle-sync");
+
+    store.getState().toggle();
+    store.getState().setShuffle(true);
+    expect(storage.getItem("music.pick")).toBe("cubicle-sync");
+
+    expect(store.getState().playRandom(0)).toBe("cubicle-sync");
+    expect(storage.getItem("music.pick")).toBe("cubicle-sync");
   });
 
   test("routeGain is full only on Home and in the builder", () => {

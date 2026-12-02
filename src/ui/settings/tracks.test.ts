@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TRACKS } from "../../music/player";
-import { groupTracks, TITLE_TRACK_ID } from "./tracks";
+import { filterTracks, groupTracks, TITLE_TRACK_ID, trackSubtitle } from "./tracks";
 
 describe("groupTracks", () => {
   const groups = groupTracks(TRACKS);
@@ -24,5 +24,53 @@ describe("groupTracks", () => {
     expect(title?.tracks.map((t) => t.id)).toEqual([TITLE_TRACK_ID]);
     expect(groups.find((g) => g.id === "office")?.tracks.some((t) => t.id === TITLE_TRACK_ID)).toBe(false);
     expect(groups.find((g) => g.id === "themes")?.tracks.every((t) => t.theme !== null)).toBe(true);
+  });
+});
+
+describe("filterTracks", () => {
+  it("keeps every track for an empty or whitespace-only query", () => {
+    expect(filterTracks(TRACKS, "")).toEqual(TRACKS);
+    expect(filterTracks(TRACKS, "   ")).toEqual(TRACKS);
+  });
+
+  it("matches titles case-insensitively after trimming", () => {
+    expect(filterTracks(TRACKS, "  CLOCK  ").map((t) => t.id)).toEqual(["clock-in-chimes"]);
+  });
+
+  it("matches title text only, not group labels", () => {
+    expect(filterTracks(TRACKS, "Office tracks")).toEqual([]);
+    expect(filterTracks(TRACKS, "Themes")).toEqual([]);
+  });
+
+  it("returns nothing when no title matches", () => {
+    expect(filterTracks(TRACKS, "zzzzz")).toEqual([]);
+  });
+
+  it("keeps the group order and counts for an unfiltered library", () => {
+    const filtered = groupTracks(filterTracks(TRACKS, ""));
+    expect(filtered.map((g) => [g.id, g.tracks.length])).toEqual([
+      ["office", 5],
+      ["title", 1],
+      ["themes", 49],
+    ]);
+  });
+
+  it("filters within groups without moving a track to another group", () => {
+    const filtered = groupTracks(filterTracks(TRACKS, "sakura"));
+    expect(filtered.find((g) => g.id === "themes")?.tracks.map((t) => t.id)).toEqual(["sakura"]);
+    expect(filtered.find((g) => g.id === "office")?.tracks).toEqual([]);
+    expect(filtered.find((g) => g.id === "title")?.tracks).toEqual([]);
+  });
+});
+
+describe("trackSubtitle", () => {
+  it("labels office and title tracks by their group", () => {
+    expect(trackSubtitle(TRACKS.find((t) => t.id === "clock-in-chimes")!)).toBe("Office track");
+    expect(trackSubtitle(TRACKS.find((t) => t.id === TITLE_TRACK_ID)!)).toBe("Title screen");
+  });
+
+  it("labels a themed track with its appearance theme label", () => {
+    expect(trackSubtitle(TRACKS.find((t) => t.theme === "sakura")!)).toBe("Sakura");
+    expect(trackSubtitle(TRACKS.find((t) => t.theme === "summer")!)).toBe("Summer beach");
   });
 });

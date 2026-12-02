@@ -9,13 +9,25 @@ export const LOGO_THEME_APP_KEY = "appearance.logoThemeApp";
 
 const DEFAULT_THEME = LOGO_THEMES[0].id;
 
-function storedTheme(): string {
+/** The saved theme id when it is one the app knows, otherwise null (fresh, unknown or blocked). */
+// Unreadable storage deliberately counts as fresh: no saved choice could exist either.
+function storedThemeId(): string | null {
   try {
     const id = localStorage.getItem(LOGO_THEME_KEY);
-    return LOGO_THEMES.some((t) => t.id === id) ? (id as string) : DEFAULT_THEME;
+    return id !== null && LOGO_THEMES.some((t) => t.id === id) ? id : null;
   } catch {
-    return DEFAULT_THEME;
+    return null;
   }
+}
+
+/** True once the user has chosen a known logo theme; a fresh or unknown profile is false. */
+export function hasChosenTheme(): boolean {
+  return storedThemeId() !== null;
+}
+
+/** The saved known theme, or Golden for a fresh or unknown profile. */
+function storedTheme(): string {
+  return storedThemeId() ?? DEFAULT_THEME;
 }
 
 /** Missing or unknown values mean on, so the feature works the first time it ships. */
