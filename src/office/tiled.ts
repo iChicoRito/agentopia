@@ -1,5 +1,6 @@
 import { readBackground, type Background } from "./backgrounds";
 import type { Tile } from "./iso";
+import { deriveSeatSpots } from "./seats";
 
 /**
  * Every area name a layout may use: the five required departments (entrance, engineering, research, conference, lounge)
@@ -128,7 +129,7 @@ export function loadOffice(tmj: unknown, tsj: unknown): OfficeMap {
   // Decoration only: an unknown pattern is the plain backdrop, never a reason to refuse the map.
   const mapProps = props(m);
   const background = readBackground(mapProps.background, mapProps.backgroundTint, mapProps.backgroundMotion, mapProps.backgroundTheme, mapProps.backgroundParticles);
-  return {
+  const map: OfficeMap = {
     ...(background ? { background } : {}),
     width, height, floor, walls, furniture, areas, interactions, tiles,
     isBlocked: (tx, ty) => !inside(tx, ty) || blocked[ty * width + tx] === 1,
@@ -145,6 +146,9 @@ export function loadOffice(tmj: unknown, tsj: unknown): OfficeMap {
       return !(from & SIDE_BIT[f]) && !(to & SIDE_BIT[OPPOSITE[f]]);
     },
   };
+  // Placed seating (W12): a seat no stored point covers gets a resting point. Stored points stay exactly as parsed.
+  map.interactions.push(...deriveSeatSpots(map, map.interactions));
+  return map;
 }
 
 export type { Tile };

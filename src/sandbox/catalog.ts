@@ -78,6 +78,8 @@ export interface TileMeta {
   front: number | null;
   seat: boolean;
   blocks: boolean | undefined;
+  /** The sides (by the facing crossed in) that block a step, as `loadOffice` reads them. */
+  edges: Facing[];
 }
 
 const META = new Map<number, TileMeta>();
@@ -92,6 +94,7 @@ const META = new Map<number, TileMeta>();
     const layer = p.get("layer");
     const front = p.get("front");
     const blocks = p.get("blocks");
+    const edges = String(p.get("edges") ?? "").split(",").filter((e): e is Facing => FACINGS.includes(e as Facing));
     META.set(t.id + 1, {
       ax: Number(p.get("ax")),
       ay: Number(p.get("ay")),
@@ -99,6 +102,7 @@ const META = new Map<number, TileMeta>();
       front: typeof front === "string" ? (byName.get(front) ?? null) : null,
       seat: p.get("seat") === true,
       blocks: typeof blocks === "boolean" ? blocks : undefined,
+      edges,
     });
   }
 }

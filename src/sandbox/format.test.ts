@@ -3,7 +3,7 @@ import { DEFAULT_TSJ } from "../office/layout";
 import { parseLayout } from "../office/layout";
 import { loadOffice } from "../office/tiled";
 import { FORMAT_VERSION, fromTmj, toTmj } from "./format";
-import type { OfficeDoc } from "./types";
+import type { OfficeDoc, Room } from "./types";
 
 type Json = Record<string, unknown> & {
   layers: { name: string; data?: number[]; objects?: Json[] }[];
@@ -203,6 +203,139 @@ describe("My Office format: rooms (ADR-0017)", () => {
     // Only Engineering and the Lounge: parseLayout names the missing rooms, as Settings would.
     const result = parseLayout(toTmj(withRooms()), DEFAULT_TSJ);
     expect("errors" in result ? result.errors : []).toContain('no "entrance" area');
+  });
+});
+
+describe("My Office format: placed seating (W12)", () => {
+  /** The 12×10 office made Reception: its room spots are standing spots, so a seat there has no spot yet. */
+  const reception: Room = { area: "entrance", tx: 1, ty: 1, w: 10, h: 8 };
+  const TASK_CHAIR_NE = 56; // facing ne
+  const TASK_CHAIR_SW = 58; // the same chair turned two steps clockwise
+  const SOFA_SW_FAR = 62; // facing sw, edges ne,nw: its sw and se sides are open
+
+  /** The 12×10 office with one placed seat and these rooms. */
+  const withSeat = (gid: number, tx: number, ty: number, rooms: Room[] = []): OfficeDoc => ({
+    ...office(),
+    furniture: [{ gid, tx, ty, w: 1, h: 1, uid: 1 }],
+    areas: rooms,
+  });
+
+  /** Every interaction point the saved file holds, as the live office reads it. */
+  const pointsOf = (doc: OfficeDoc) => {
+    const m = mapOf(doc);
+    return (layer(m, "interactions").objects ?? []).map((o) => {
+      const p = Object.fromEntries(((o.properties as { name: string; value: unknown }[] | undefined) ?? []).map((x) => [x.name, x.value]));
+      return {
+        area: p.area as string,
+        tx: Math.floor(Number(o.x) / 16),
+        ty: Math.floor(Number(o.y) / 16),
+        facing: p.facing as string,
+        anim: p.anim as string,
+        ...(p.role ? { role: p.role as string } : {}),
+      };
+    });
+  };
+  const at = (doc: OfficeDoc, tx: number, ty: number) => pointsOf(doc).filter((p) => p.tx === tx && p.ty === ty);
+
+  test("saves_a_placed_reception_seat_as_a_resting_spot_with_the_assets_facing", () => {
+    const saved = mapOf(withSeat(TASK_CHAIR_NE, 3, 4, [reception]));
+    expect(at(withSeat(TASK_CHAIR_NE, 3, 4, [reception]), 3, 4)).toEqual([
+      { area: "entrance", tx: 3, ty: 4, facing: "ne", anim: "resting" },
+    ]);
+    // The live loader keeps the saved spot and derives no second one on that tile.
+    expect(loadOffice(saved, DEFAULT_TSJ).interactions.filter((p) => p.tx === 3 && p.ty === 4)).toEqual([
+      { area: "entrance", tx: 3, ty: 4, facing: "ne", anim: "resting" },
+    ]);
+  });
+
+  test("follows_a_rotation: the saved spot faces the chairs new way", () => {
+    expect(at(withSeat(TASK_CHAIR_NE, 3, 4, [reception]), 3, 4).map((p) => p.facing)).toEqual(["ne"]);
+    expect(at(withSeat(TASK_CHAIR_SW, 3, 4, [reception]), 3, 4).map((p) => p.facing)).toEqual(["sw"]);
+  });
+
+  test("moves_with_the_seat: the old tile loses its spot and the new one gets it", () => {
+    const moved = withSeat(TASK_CHAIR_NE, 3, 5, [reception]);
+    expect(at(moved, 3, 4)).toEqual([]);
+    expect(at(moved, 3, 5)).toEqual([{ area: "entrance", tx: 3, ty: 5, facing: "ne", anim: "resting" }]);
+  });
+
+  test("a_deleted_seat_leaves_no_spot", () => {
+    const without = withSeat(TASK_CHAIR_NE, 3, 4, [reception]);
+    without.furniture = [];
+    expect(at(without, 3, 4)).toEqual([]);
+  });
+
+  test("a_room_spot_wins_on_its_seat_and_is_neither_changed_nor_doubled", () => {
+    const engineering: Room = { area: "engineering", tx: 1, ty: 1, w: 9, h: 7 };
+    const desk = withSeat(TASK_CHAIR_NE, 3, 4, [engineering]);
+    expect(at(desk, 3, 4)).toEqual([{ area: "engineering", tx: 3, ty: 4, facing: "ne", anim: "coding" }]);
+    expect(loadOffice(mapOf(desk), DEFAULT_TSJ).interactions.filter((p) => p.tx === 3 && p.ty === 4)).toEqual([
+      { area: "engineering", tx: 3, ty: 4, facing: "ne", anim: "coding" },
+    ]);
+    const research: Room = { area: "research", tx: 1, ty: 1, w: 9, h: 7 };
+    expect(at(withSeat(TASK_CHAIR_NE, 3, 4, [research]), 3, 4)).toEqual([
+      { area: "research", tx: 3, ty: 4, facing: "ne", anim: "reading", role: "read" },
+    ]);
+  });
+
+  test("a_seat_outside_every_room_gives_no_spot", () => {
+    // Choice (W12): an interaction point needs an area, so a seat in no marked room is not derived.
+    expect(pointsOf(withSeat(TASK_CHAIR_NE, 3, 4))).toEqual([]);
+  });
+
+  test("a_seat_with_every_approach_blocked_gives_no_spot", () => {
+    const doc = withSeat(TASK_CHAIR_NE, 3, 4, [reception]);
+    for (const [tx, ty] of [[2, 4], [4, 4], [3, 3], [3, 5]]) doc.walls[ty * 12 + tx] = 269; // a blocking wall piece
+    expect(loadOffice(mapOf(doc), DEFAULT_TSJ).isBlocked(3, 4)).toBe(false); // the seat is free: its approach sides are walled
+    expect(at(doc, 3, 4)).toEqual([]);
+  });
+
+  test("a_seat_tile_that_is_blocked_gets_no_spot", () => {
+    // A chair on a back-wall cell, as the Default office's decorative seats are: the wall keeps the tile blocked.
+    const doc = withSeat(TASK_CHAIR_NE, 2, 0, [{ area: "entrance", tx: 0, ty: 0, w: 5, h: 5 }]);
+    expect(at(doc, 2, 0)).toEqual([]);
+    expect(loadOffice(mapOf(doc), DEFAULT_TSJ).interactions.some((p) => p.tx === 2 && p.ty === 0)).toBe(false);
+  });
+
+  test("a_reception_seat_walled_off_from_the_door_gets_no_spot", () => {
+    // A two-cell pocket: the chair at (2,2) and floor at (3,2), sealed off from the rest of Reception.
+    const pocket = [[1, 2], [2, 1], [2, 3], [3, 1], [3, 3], [4, 2]];
+    const sealed = withSeat(TASK_CHAIR_NE, 2, 2, [reception]);
+    for (const [tx, ty] of pocket) sealed.walls[ty * 12 + tx] = 269;
+    expect(at(sealed, 2, 2)).toEqual([]);
+    expect(loadOffice(mapOf(sealed), DEFAULT_TSJ).interactions.some((p) => p.tx === 2 && p.ty === 2)).toBe(false);
+    // A doorway at (4,2) connects the pocket: saved and loaded, the chair gets its one resting point.
+    const connected = withSeat(TASK_CHAIR_NE, 2, 2, [reception]);
+    for (const [tx, ty] of pocket) connected.walls[ty * 12 + tx] = 269;
+    connected.walls[2 * 12 + 4] = 0;
+    expect(at(connected, 2, 2)).toEqual([{ area: "entrance", tx: 2, ty: 2, facing: "ne", anim: "resting" }]);
+    expect(loadOffice(mapOf(connected), DEFAULT_TSJ).interactions.filter((p) => p.tx === 2 && p.ty === 2)).toEqual([
+      { area: "entrance", tx: 2, ty: 2, facing: "ne", anim: "resting" },
+    ]);
+  });
+
+  test("an_edge_seat_saves_the_spot_the_loader_derives, and none when its sides are closed", () => {
+    // sofa_sw_far (edges ne,nw) has its sw and se sides open; a wall at (6,5) leaves only sw.
+    const withSofa = (wallCells: number[][]): OfficeDoc => {
+      const doc: OfficeDoc = { ...office(), furniture: [{ gid: SOFA_SW_FAR, tx: 5, ty: 5, w: 1, h: 1, uid: 1 }], areas: [reception] };
+      for (const [tx, ty] of wallCells) doc.walls[ty * 12 + tx] = 269;
+      return doc;
+    };
+    /** The saved file without any point on the sofa's tile, so the loader has to derive it from the edges. */
+    const derivedByLoader = (doc: OfficeDoc) => {
+      const bare = mapOf(doc);
+      layer(bare, "interactions").objects = layer(bare, "interactions").objects!.filter(
+        (o) => !(Math.floor(Number(o.x) / 16) === 5 && Math.floor(Number(o.y) / 16) === 5),
+      );
+      return loadOffice(bare, DEFAULT_TSJ).interactions.filter((p) => p.tx === 5 && p.ty === 5);
+    };
+    const oneOpen = withSofa([[6, 5]]);
+    expect(at(oneOpen, 5, 5)).toEqual([{ area: "entrance", tx: 5, ty: 5, facing: "sw", anim: "resting" }]);
+    expect(derivedByLoader(oneOpen)).toEqual([{ area: "entrance", tx: 5, ty: 5, facing: "sw", anim: "resting" }]);
+    // Both open sides walled: the save writes no point (the ne/nw sides stay edge-blocked), and neither does the loader.
+    const closed = withSofa([[6, 5], [5, 6]]);
+    expect(at(closed, 5, 5)).toEqual([]);
+    expect(derivedByLoader(closed)).toEqual([]);
   });
 });
 

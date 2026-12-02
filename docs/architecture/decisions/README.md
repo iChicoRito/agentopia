@@ -32,3 +32,4 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0025](0025-logo-theme-colours-the-app.md) | The logo theme colours the whole app through 18 CSS custom properties; Golden stays neutral; a default-on Settings switch turns it off | accepted |
 | [0026](0026-wall-pieces-share-tiles-with-furniture.md) | Physical wall pieces collide in their own class, so furniture can share their tile and stand flush; draw order follows the piece's facing | accepted |
 | [0027](0027-title-screen.md) | A title screen shows once at each visible launch; its options live in localStorage `appearance.titleScreen`, follow the logo theme and respect reduced motion | accepted |
+| [0028](0028-derived-seat-spots.md) | Seat spots are derived from placed seat tiles (stored points win; load- and save-time derivation, only for seats reachable from the door; no role, `resting`), so placed seating is sittable without hand-placed points | accepted |
