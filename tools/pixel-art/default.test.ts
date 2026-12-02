@@ -35,6 +35,22 @@ function reach(): Set<string> {
   return seen;
 }
 
+/** Tiles reachable from the door without stepping on any seat: where an agent may stand to enter one. */
+function reachableStandingTiles(): Set<string> {
+  const seen = new Set([`${DOOR.tx},${DOOR.ty}`]);
+  const queue: [number, number][] = [[DOOR.tx, DOOR.ty]];
+  for (let i = 0; i < queue.length; i++) {
+    const [x, y] = queue[i];
+    for (const d of Object.keys(STEP) as Dir[]) {
+      const [nx, ny] = [x + STEP[d][0], y + STEP[d][1]];
+      if (blocked(nx, ny) || isSeat(nx, ny) || seen.has(`${nx},${ny}`) || !crosses(x, y, d)) continue;
+      seen.add(`${nx},${ny}`);
+      queue.push([nx, ny]);
+    }
+  }
+  return seen;
+}
+
 const AREAS = ["research", "planning", "conference", "architecture", "lounge", "engineering", "testing", "review", "entrance"];
 /** Wall pieces, doors and low walls: edge decor that is not furniture standing in a room. */
 const isWallPiece = (n: string) => /^(half_wall_|room_door_|front_wall_|door_x_|entrance_door)/.test(n);
@@ -101,7 +117,7 @@ describe("Default office layout", () => {
     expect(count("engineering")).toBe(18);
     expect(count("conference")).toBe(8);
     expect(count("planning")).toBe(6);
-    expect(count("lounge")).toBe(8);
+    expect(count("lounge")).toBe(6);
     expect(count("architecture")).toBe(4);
     expect(count("testing")).toBe(4);
     expect(count("review")).toBe(4);
@@ -119,6 +135,25 @@ describe("Default office layout", () => {
         return !blocked(nx, ny) && !isSeat(nx, ny) && crosses(p.tx, p.ty, d);
       });
       expect(free, `${p.area} seat ${p.tx},${p.ty} is boxed in`).toBe(true);
+    }
+  });
+
+  it("every sofa seat stands on a seat and is entered from a reachable, allowed side", () => {
+    // A sofa half is a seat with edge masks: its back and arms cannot be crossed. If both open sides face a wall, a
+    // lamp or another sofa, the spot can never be sat on even though it sits on a `seat: true` tile. Pin that here.
+    const standing = reachableStandingTiles();
+    const isSofaHalf = (gid: number) => /^sofa_(sw|se|ne|nw)_(far|near)$/.test(name(gid));
+    const sofaSeats = spec.interactions.filter((p) => spec.furniture.some((f) => covers(f, p.tx, p.ty) && isSofaHalf(f.gid)));
+    expect(sofaSeats.length).toBeGreaterThan(0);
+    for (const p of sofaSeats) {
+      const seat = spec.furniture.find((f) => covers(f, p.tx, p.ty) && isSofaHalf(f.gid))!;
+      expect(isSeat(p.tx, p.ty), `sofa spot ${p.tx},${p.ty} is not on a seat`).toBe(true);
+      expect(prop(seat.gid, "facing"), `sofa ${p.tx},${p.ty} art facing`).toBe(p.facing);
+      const approach = (Object.keys(STEP) as Dir[]).some((d) => {
+        const [nx, ny] = [p.tx + STEP[d][0], p.ty + STEP[d][1]];
+        return standing.has(`${nx},${ny}`) && crosses(p.tx, p.ty, d);
+      });
+      expect(approach, `sofa seat ${p.tx},${p.ty} has no reachable approach tile on an allowed side`).toBe(true);
     }
   });
 

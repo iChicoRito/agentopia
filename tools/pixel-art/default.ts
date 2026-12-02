@@ -114,14 +114,13 @@ export function defaultSpec(tiles: TileSpec[]): MapSpec {
     seat("research", "task_chair_ne", tx + 1, 4, "ne", "reading", "read");
   }
 
-  // Lounge (back corner, y5-8): the L-sofa against the left wall with a lamp where its arms meet and a low table as its
-  // ottoman, one armchair group round a table, the coffee machine, and the room sign on the left wall.
+  // Lounge (back corner, y5-8): one 2x1 "Sofa" (the sofa_far + sofa_near halves) at the back of the room with a lamp
+  // beside its far arm; both seats are entered from the room side. One armchair group round a table, the coffee machine,
+  // and the room sign on the left wall.
   put("sign_y_cup", 0, 6);
   put("standing_lamp", 1, 5);
   seat("lounge", "sofa_sw_far", 2, 5, "sw", "resting");
   seat("lounge", "sofa_sw_near", 3, 5, "sw", "resting");
-  seat("lounge", "sofa_se_far", 1, 6, "se", "resting");
-  seat("lounge", "sofa_se_near", 1, 7, "se", "resting");
   put("coffee_table", 3, 7);
   put("coffee_table", 6, 7);
   seat("lounge", "armchair_sw", 6, 6, "sw", "resting");
