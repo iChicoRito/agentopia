@@ -1,6 +1,7 @@
 import { useLayoutEffect } from "react";
 import { useLogoTheme } from "../../store/logoTheme";
 import { applyAppTheme, type ThemeMode } from "./palette";
+import { useThemeMusic } from "./themeMusic";
 
 /**
  * Applies the picked logo theme's palette to the whole app as CSS variables,
@@ -15,4 +16,7 @@ export function useAppTheme(light: boolean): void {
   useLayoutEffect(() => {
     applyAppTheme(document.documentElement, logoTheme, mode, applyToApp);
   }, [logoTheme, mode, applyToApp]);
+  // Follows real theme changes with that theme's music; silent on the first render and on
+  // unrelated re-renders, so a --hidden launch stays quiet until the title screen opens.
+  useThemeMusic();
 }

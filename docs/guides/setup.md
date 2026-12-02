@@ -24,6 +24,8 @@ Agents and their helpers show a logo for the reported model in the Agents and De
 
 Art: `npm run art` redraws every tile, sprite and the office map from `tools/pixel-art/` into `src/assets/`, plus previews in `docs/art/`. Run it after changing the art code; the outputs are committed with the code.
 
+Audio assets: `npm run audio` rebuilds `src/assets/bgm/` from `C:\Users\marka\Downloads\Music Themes` (49 unique theme tracks plus the default title; one duplicate Galaxy is dropped). The source folder is not needed for a normal build or `npm run build`. The command needs `ffmpeg` 8.1.1 with `libopus` and `ffprobe` on PATH. Expected output: 50 OGG files, about 104 MB, Ogg Opus 96 kbps VBR 48 kHz stereo. The manifest test decodes each file when those tools are present and skips only that decode check when they are absent. See [tools/audio/README.md](../../tools/audio/README.md).
+
 Hook relay: `npm run tauri dev` builds only the app. Before you install hooks from a dev build, build the relay once with `cargo build --manifest-path src-tauri/Cargo.toml --bins`. `cargo test` also builds it. A release build (`tauri build`) includes it.
 
 Where the app keeps its files:

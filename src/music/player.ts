@@ -1,26 +1,47 @@
 import { create } from "zustand";
 import type { StoreApi, UseBoundStore } from "zustand";
 import type { View } from "../ui/NavRail";
+import { BGM_TRACKS } from "../assets/bgm/manifest";
 import clockInChimes from "../assets/music/clock-in-chimes.ogg";
 import cubicleSync from "../assets/music/cubicle-sync.ogg";
 import deskLampSunrise from "../assets/music/desk-lamp-sunrise.ogg";
 import floorPlanShuffle from "../assets/music/floor-plan-shuffle.ogg";
 import theNineAmHustle from "../assets/music/the-9-am-hustle.ogg";
 
+export { BGM_TRACKS };
+
 export interface Track {
   id: string;
   title: string;
+  /** Logo theme id for background music, or null for the office tracks and the title track. */
+  theme: string | null;
   /** Vite asset URL of the Ogg Opus file. */
   src: string;
 }
 
-export const TRACKS: readonly Track[] = [
-  { id: "clock-in-chimes", title: "Clock-In Chimes", src: clockInChimes },
-  { id: "cubicle-sync", title: "Cubicle Sync", src: cubicleSync },
-  { id: "desk-lamp-sunrise", title: "Desk Lamp Sunrise", src: deskLampSunrise },
-  { id: "floor-plan-shuffle", title: "Floor Plan Shuffle", src: floorPlanShuffle },
-  { id: "the-9-am-hustle", title: "The 9 AM Hustle", src: theNineAmHustle },
+/** The five office tracks; their indices stay 0..4 so saved choices still line up. */
+export const LIBRARY_TRACKS: readonly Track[] = [
+  { id: "clock-in-chimes", title: "Clock-In Chimes", theme: null, src: clockInChimes },
+  { id: "cubicle-sync", title: "Cubicle Sync", theme: null, src: cubicleSync },
+  { id: "desk-lamp-sunrise", title: "Desk Lamp Sunrise", theme: null, src: deskLampSunrise },
+  { id: "floor-plan-shuffle", title: "Floor Plan Shuffle", theme: null, src: floorPlanShuffle },
+  { id: "the-9-am-hustle", title: "The 9 AM Hustle", theme: null, src: theNineAmHustle },
 ];
+
+/** Every playable track: the office library first, then the title track and one per logo theme. */
+export const TRACKS: readonly Track[] = [...LIBRARY_TRACKS, ...BGM_TRACKS];
+
+const BY_ID = new Map(TRACKS.map((track) => [track.id, track]));
+
+/** The track with this id, or undefined when the id is unknown. */
+export function trackById(id: string): Track | undefined {
+  return BY_ID.get(id);
+}
+
+/** The background track for a logo theme, or the title track when it has none (Halloween) or is unknown. */
+export function themeTrack(theme: string): Track | undefined {
+  return TRACKS.find((track) => track.theme === theme) ?? trackById(TITLE_TRACK_ID);
+}
 
 export type LoopMode = "off" | "all" | "one";
 export type MusicRoute = View;
@@ -28,6 +49,8 @@ export type MusicRoute = View;
 export interface MusicState {
   current: number | null;
   playing: boolean;
+  /** Whether entering the game starts a random track. Default on. */
+  autoplay: boolean;
   loop: LoopMode;
   shuffle: boolean;
   /** The user's base volume, 0..1. */
@@ -36,23 +59,40 @@ export interface MusicState {
   duration: number;
   route: MusicRoute;
   choose(i: number): void;
+  /** Start the track with this id; an unknown id changes nothing. */
+  chooseById(id: string): void;
   play(): void;
   pause(): void;
   toggle(): void;
-  stop(): void;
+  /** No argument stops at once; a fade length (ms) ramps down first. Overloaded so `onClick={stop}` stays valid. */
+  stop: {
+    (): void;
+    (fadeMs: number): void;
+  };
   next(): void;
   prev(): void;
   seek(seconds: number): void;
   setLoop(m: LoopMode): void;
   cycleLoop(): void;
   setShuffle(on: boolean): void;
+  setAutoplay(on: boolean): void;
   setVolume(v: number): void;
   setRoute(r: MusicRoute): void;
+  /** Start a random non-title track, avoiding the current one; returns the played id. */
+  playRandom(fadeMs?: number): string;
+  /** Start the track for a logo theme, falling back to the title track; returns the played id. */
+  playTheme(theme: string, fadeMs?: number): string;
 }
 
 const HALF_GAIN = 0.5;
 const PREV_RESTART_S = 3;
 const TIME_UPDATE_MS = 250;
+const FADE_MS = 200;
+const FADE_STEP_MS = 20;
+const TITLE_TRACK_ID = "default-title-screen";
+const AUTOPLAY_KEY = "music.autoplay";
+const VOLUME_KEY = "music.volume";
+const DEFAULT_VOLUME = 1;
 
 /** Full volume in the office (Home) and the builder; half everywhere else. */
 export function routeGain(route: MusicRoute): number {
@@ -61,20 +101,97 @@ export function routeGain(route: MusicRoute): number {
 
 const cycle: LoopMode[] = ["off", "all", "one"];
 
+/** Missing or unknown stored values mean on, so the feature works the first time it ships. */
+function storedAutoplay(): boolean {
+  try {
+    return localStorage.getItem(AUTOPLAY_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+/** Clamped stored volume, or full volume when it is missing or unusable. */
+function storedVolume(): number {
+  try {
+    const raw = localStorage.getItem(VOLUME_KEY);
+    if (raw === null || raw.trim() === "") return DEFAULT_VOLUME;
+    const value = Number(raw);
+    return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_VOLUME;
+  } catch {
+    return DEFAULT_VOLUME;
+  }
+}
+
+function remember(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // storage can be unavailable; the choice still applies for this run
+  }
+}
+
 /** One music store and its single audio element; tests make a fresh one per case. */
 export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
   let el: HTMLAudioElement | null = null;
   let lastTimeUpdate = 0;
+  let fadeTimer: ReturnType<typeof setInterval> | null = null;
+  /** The pending pause/rewind of a faded stop; survives route and volume changes. */
+  let stopFinish: (() => void) | null = null;
 
   return create<MusicState>()((set, get) => {
-    const syncVolume = () => {
-      if (el) el.volume = get().volume * routeGain(get().route);
+    const effectiveVolume = () => get().volume * routeGain(get().route);
+
+    const cancelFade = () => {
+      if (fadeTimer !== null) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+      stopFinish = null;
     };
 
-    const start = (i: number) => {
+    const fadeTo = (target: number, ms: number, done?: () => void) => {
+      cancelFade();
+      const audio = ensure();
+      if (ms <= 0) {
+        audio.volume = target;
+        done?.();
+        return;
+      }
+      const from = audio.volume;
+      const steps = Math.max(1, Math.round(ms / FADE_STEP_MS));
+      const stepMs = ms / steps;
+      let step = 0;
+      fadeTimer = setInterval(() => {
+        step += 1;
+        const ratio = step / steps;
+        audio.volume = Math.min(1, Math.max(0, from + (target - from) * ratio));
+        if (step >= steps) {
+          cancelFade();
+          audio.volume = target;
+          done?.();
+        }
+      }, stepMs);
+    };
+
+    const syncVolume = () => {
+      // A faded stop must still pause and rewind when the route or volume changes mid-fade.
+      if (stopFinish !== null) return;
+      cancelFade();
+      if (el) el.volume = effectiveVolume();
+    };
+
+    const start = (i: number, fadeMs = 0) => {
       const audio = ensure();
       set({ current: i, playing: true, position: 0, duration: 0 });
       audio.src = TRACKS[i].src;
+      const target = effectiveVolume();
+      if (fadeMs > 0) {
+        audio.volume = 0;
+        fadeTo(target, fadeMs);
+      } else {
+        cancelFade();
+        audio.volume = target;
+      }
       void audio.play().catch(() => set({ playing: false }));
     };
 
@@ -91,6 +208,8 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
     };
 
     const onEnded = () => {
+      // A faded stop leaves the element playing while the volume ramps down; no advance can start.
+      if (!get().playing) return;
       const { loop, shuffle, current } = get();
       if (loop === "one") {
         const audio = ensure();
@@ -133,35 +252,61 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
         return;
       }
       const audio = ensure();
+      cancelFade();
+      audio.volume = effectiveVolume();
       set({ playing: true });
       void audio.play().catch(() => set({ playing: false }));
     };
 
     const pause = () => {
+      cancelFade();
       el?.pause();
       set({ playing: false });
     };
 
-    const stop = () => {
-      if (el) {
-        el.pause();
-        el.currentTime = 0;
+    const stop = (fadeMs = 0) => {
+      const audio = el;
+      if (!audio) {
+        cancelFade();
+        set({ playing: false, position: 0 });
+        return;
       }
-      set({ playing: false, position: 0 });
+      const finish = () => {
+        audio.pause();
+        audio.currentTime = 0;
+        set({ playing: false, position: 0 });
+      };
+      if (fadeMs > 0) {
+        set({ playing: false });
+        fadeTo(0, fadeMs, () => {
+          stopFinish = null;
+          finish();
+        });
+        stopFinish = finish;
+        return;
+      }
+      cancelFade();
+      finish();
     };
 
     return {
       current: null,
       playing: false,
+      autoplay: storedAutoplay(),
       loop: "all",
       shuffle: false,
-      volume: 1,
+      volume: storedVolume(),
       position: 0,
       duration: 0,
       route: "office",
 
       choose: (i) => {
         if (i < 0 || i >= TRACKS.length) return;
+        start(i);
+      },
+      chooseById: (id) => {
+        const i = TRACKS.findIndex((track) => track.id === id);
+        if (i < 0) return;
         start(i);
       },
       play,
@@ -189,13 +334,45 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
       setLoop: (loop) => set({ loop }),
       cycleLoop: () => set({ loop: cycle[(cycle.indexOf(get().loop) + 1) % cycle.length] }),
       setShuffle: (shuffle) => set({ shuffle }),
+      setAutoplay: (autoplay) => {
+        remember(AUTOPLAY_KEY, String(autoplay));
+        set({ autoplay });
+      },
       setVolume: (volume) => {
-        set({ volume: Math.min(1, Math.max(0, volume)) });
+        if (!Number.isFinite(volume)) return;
+        const next = Math.min(1, Math.max(0, volume));
+        if (next === get().volume) return;
+        set({ volume: next });
         syncVolume();
+        remember(VOLUME_KEY, String(next));
       },
       setRoute: (route) => {
+        if (route === get().route) return;
         set({ route });
         syncVolume();
+      },
+      playRandom: (fadeMs = FADE_MS) => {
+        const current = get().current;
+        const pool: number[] = [];
+        TRACKS.forEach((track, i) => {
+          if (track.id === TITLE_TRACK_ID || i === current) return;
+          pool.push(i);
+        });
+        const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : TRACKS.findIndex((track) => track.id !== TITLE_TRACK_ID);
+        if (pick < 0) return "";
+        start(pick, fadeMs);
+        return TRACKS[pick].id;
+      },
+      playTheme: (theme, fadeMs = FADE_MS) => {
+        const track = themeTrack(theme) ?? trackById(TITLE_TRACK_ID);
+        if (!track) return "";
+        const i = TRACKS.indexOf(track);
+        if (i === get().current) {
+          if (!get().playing) play();
+          return track.id;
+        }
+        start(i, fadeMs);
+        return track.id;
       },
     };
   });
