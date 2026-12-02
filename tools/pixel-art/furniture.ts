@@ -897,14 +897,16 @@ export function repaintHalfWallCap(g: Grid, o: Origin, side: "x" | "y", ext: { l
   isoBox(g, o, { ...box, z: H + 2, h: 0 }, C.cream, top);
   const z = H + 2;
   // The top-only strip covers the outline ring beside each joined end; four units is enough to hide it under the run.
+  // Its back edge stays on the cap's own back edge (y/x = -T-1): running it one unit further back erases the run's top
+  // outline there, and the cream then shows a 1 px bump above the piece beside it. In front it still runs one unit on.
   if (ext.lo) {
-    if (side === "x") isoBox(g, o, { x: a0, y: -T - 2, z, w: 4, d: T + 4, h: 0 }, C.cream, top);
-    else isoBox(g, o, { x: -T - 2, y: a0, z, w: T + 4, d: 4, h: 0 }, C.cream, top);
+    if (side === "x") isoBox(g, o, { x: a0, y: -T - 1, z, w: 4, d: T + 3, h: 0 }, C.cream, top);
+    else isoBox(g, o, { x: -T - 1, y: a0, z, w: T + 3, d: 4, h: 0 }, C.cream, top);
   }
   if (ext.hi) {
     const end = a0 + len;
-    if (side === "x") isoBox(g, o, { x: end - 4, y: -T - 2, z, w: 4, d: T + 4, h: 0 }, C.cream, top);
-    else isoBox(g, o, { x: -T - 2, y: end - 4, z, w: T + 4, d: 4, h: 0 }, C.cream, top);
+    if (side === "x") isoBox(g, o, { x: end - 4, y: -T - 1, z, w: 4, d: T + 3, h: 0 }, C.cream, top);
+    else isoBox(g, o, { x: -T - 1, y: end - 4, z, w: T + 3, d: 4, h: 0 }, C.cream, top);
   }
 }
 
@@ -968,12 +970,14 @@ export function repaintHalfCornerCaps(g: Grid, o: Origin, ext: CornerExt): void 
   });
   paintCornerCaps(g, o, arms);
   // The outline pass also ringed the cap's outer top edge beside the joined end, where it borders the wall it meets
-  // rather than empty space. A short top-only cream strip there hides that ring without touching the free edge.
+  // rather than empty space. A short top-only cream strip there hides that ring without touching the free edge. It
+  // stops at the cap's own back edge (one unit less than the cap's front extension), or it would paint out the run's
+  // top outline and show a 1 px cream bump where the cap meets the piece beside it.
   const all = { top: C.cream.light, left: C.cream.light, right: C.cream.light };
   const z = PARTITION_H + 2;
   for (const arm of arms) {
-    if (arm.side === "x" && ext.x) isoBox(g, o, { x: arm.cap.x + arm.cap.w - 8, y: arm.cap.y - 1, z, w: 9, d: arm.cap.d + 2, h: 0 }, C.cream, all);
-    if (arm.side === "y" && ext.y) isoBox(g, o, { x: arm.cap.x - 1, y: arm.cap.y + arm.cap.d - 8, z, w: arm.cap.w + 2, d: 9, h: 0 }, C.cream, all);
+    if (arm.side === "x" && ext.x) isoBox(g, o, { x: arm.cap.x + arm.cap.w - 8, y: arm.cap.y, z, w: 9, d: arm.cap.d + 1, h: 0 }, C.cream, all);
+    if (arm.side === "y" && ext.y) isoBox(g, o, { x: arm.cap.x, y: arm.cap.y + arm.cap.d - 8, z, w: arm.cap.w + 1, d: 9, h: 0 }, C.cream, all);
   }
 }
 
