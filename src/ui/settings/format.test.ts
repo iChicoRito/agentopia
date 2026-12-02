@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMusicTime } from "./MusicPanel";
+import { formatMusicTime } from "./format";
 
 describe("formatMusicTime", () => {
   it("formats seconds as m:ss", () => {

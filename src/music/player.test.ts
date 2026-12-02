@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createMusicStore, routeGain, TRACKS } from "./player";
+import { BGM_TRACKS, createMusicStore, LIBRARY_TRACKS, routeGain, themeTrack, trackById, TRACKS } from "./player";
 
 class FakeAudio {
   static instances: FakeAudio[] = [];
@@ -45,30 +45,181 @@ class FakeAudio {
   }
 }
 
+class FakeStorage {
+  private data = new Map<string, string>();
+
+  getItem(key: string): string | null {
+    return this.data.get(key) ?? null;
+  }
+
+  setItem(key: string, value: string): void {
+    this.data.set(key, value);
+  }
+
+  removeItem(key: string): void {
+    this.data.delete(key);
+  }
+
+  clear(): void {
+    this.data.clear();
+  }
+}
+
 let store: ReturnType<typeof createMusicStore>;
 let audio: FakeAudio;
+let storage: FakeStorage;
 
 beforeEach(() => {
   FakeAudio.instances = [];
+  storage = new FakeStorage();
   vi.stubGlobal("Audio", FakeAudio);
+  vi.stubGlobal("localStorage", storage);
   store = createMusicStore();
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 describe("music player", () => {
-  test("starts idle with loop all, no shuffle and full volume", () => {
+  test("starts idle with loop all, no shuffle, full volume and autoplay on", () => {
     const s = store.getState();
     expect(s.current).toBeNull();
     expect(s.playing).toBe(false);
+    expect(s.autoplay).toBe(true);
     expect(s.loop).toBe("all");
     expect(s.shuffle).toBe(false);
     expect(s.volume).toBe(1);
     expect(s.position).toBe(0);
     expect(s.route).toBe("office");
     expect(FakeAudio.instances).toHaveLength(0);
+  });
+
+  test("restores autoplay and volume from storage", () => {
+    storage.setItem("music.autoplay", "false");
+    storage.setItem("music.volume", "0.35");
+    const restored = createMusicStore().getState();
+    expect(restored.autoplay).toBe(false);
+    expect(restored.volume).toBe(0.35);
+  });
+
+  test("autoplay is on unless the stored value is exactly false", () => {
+    storage.setItem("music.autoplay", "nonsense");
+    expect(createMusicStore().getState().autoplay).toBe(true);
+    storage.setItem("music.autoplay", "true");
+    expect(createMusicStore().getState().autoplay).toBe(true);
+  });
+
+  test("stored volume is clamped and unusable values fall back to full", () => {
+    storage.setItem("music.volume", "1.6");
+    expect(createMusicStore().getState().volume).toBe(1);
+    storage.setItem("music.volume", "-0.2");
+    expect(createMusicStore().getState().volume).toBe(0);
+    storage.setItem("music.volume", "loud");
+    expect(createMusicStore().getState().volume).toBe(1);
+    storage.setItem("music.volume", "");
+    expect(createMusicStore().getState().volume).toBe(1);
+    storage.setItem("music.volume", "   ");
+    expect(createMusicStore().getState().volume).toBe(1);
+  });
+
+  test("setAutoplay and setVolume persist their values", () => {
+    store.getState().setAutoplay(false);
+    expect(storage.getItem("music.autoplay")).toBe("false");
+    expect(createMusicStore().getState().autoplay).toBe(false);
+
+    store.getState().setVolume(0.6);
+    expect(storage.getItem("music.volume")).toBe("0.6");
+    expect(createMusicStore().getState().volume).toBe(0.6);
+  });
+
+  test("volume is clamped to 0..1", () => {
+    store.getState().setVolume(1.4);
+    expect(store.getState().volume).toBe(1);
+    store.getState().setVolume(-0.2);
+    expect(store.getState().volume).toBe(0);
+  });
+
+  test("track list keeps the five office tracks first and adds 49 themes plus the title", () => {
+    expect(LIBRARY_TRACKS).toHaveLength(5);
+    expect(LIBRARY_TRACKS.every((track) => track.theme === null)).toBe(true);
+    expect(TRACKS.slice(0, 5)).toEqual(LIBRARY_TRACKS);
+    expect(BGM_TRACKS).toHaveLength(50);
+    expect(TRACKS).toHaveLength(55);
+    expect(new Set(TRACKS.map((track) => track.id)).size).toBe(55);
+    expect(TRACKS.filter((track) => track.theme !== null)).toHaveLength(49);
+    expect(trackById("default-title-screen")?.theme).toBeNull();
+    expect(trackById("golden")?.theme).toBe("golden");
+    expect(trackById("desert")?.theme).toBe("desert");
+    expect(trackById("halloween")).toBeUndefined();
+  });
+
+  test("themeTrack finds a themed track and falls back to the title track otherwise", () => {
+    expect(themeTrack("golden")?.id).toBe("golden");
+    expect(themeTrack("halloween")?.id).toBe("default-title-screen");
+    expect(themeTrack("unknown")?.id).toBe("default-title-screen");
+  });
+
+  test("playTheme starts the theme's track and returns its id", () => {
+    const id = store.getState().playTheme("golden", 0);
+    audio = FakeAudio.instances[0];
+    expect(id).toBe("golden");
+    expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "golden"));
+    expect(store.getState().playing).toBe(true);
+    expect(audio.src).toBe(trackById("golden")?.src);
+  });
+
+  test("playTheme falls back to the title track for Halloween and unknown themes", () => {
+    expect(store.getState().playTheme("halloween", 0)).toBe("default-title-screen");
+    audio = FakeAudio.instances[0];
+    expect(audio.src).toBe(trackById("default-title-screen")?.src);
+
+    expect(store.getState().playTheme("unknown", 0)).toBe("default-title-screen");
+    expect(audio.src).toBe(trackById("default-title-screen")?.src);
+  });
+
+  test("playTheme does not restart the same playing track", () => {
+    store.getState().playTheme("golden", 0);
+    audio = FakeAudio.instances[0];
+    store.getState().playTheme("golden", 0);
+    expect(audio.playCalls).toBe(1);
+  });
+
+  test("playTheme resumes the same track when it is paused", () => {
+    store.getState().playTheme("golden", 0);
+    audio = FakeAudio.instances[0];
+    store.getState().pause();
+    store.getState().playTheme("golden", 0);
+    expect(store.getState().playing).toBe(true);
+    expect(audio.playCalls).toBe(2);
+  });
+
+  test("playRandom avoids the current track and the title track", () => {
+    store.getState().choose(TRACKS.findIndex((track) => track.id === "golden"));
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const id = store.getState().playRandom(0);
+    expect(id).not.toBe("golden");
+    expect(id).not.toBe("default-title-screen");
+    expect(store.getState().playing).toBe(true);
+  });
+
+  test("playRandom starts a track while paused and returns its id", () => {
+    store.getState().choose(0);
+    store.getState().pause();
+    const id = store.getState().playRandom(0);
+    expect(store.getState().playing).toBe(true);
+    expect(TRACKS[store.getState().current ?? -1].id).toBe(id);
+  });
+
+  test("chooseById starts a known track and ignores an unknown one", () => {
+    store.getState().chooseById("golden");
+    expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "golden"));
+
+    const before = store.getState().current;
+    store.getState().chooseById("unknown");
+    expect(store.getState().current).toBe(before);
   });
 
   test("routeGain is full only on Home and in the builder", () => {
@@ -151,6 +302,135 @@ describe("music player", () => {
     expect(s.position).toBe(0);
     expect(audio.currentTime).toBe(0);
     expect(audio.paused).toBe(true);
+  });
+
+  test("stop with a fade ramps down, then pauses and rewinds", () => {
+    vi.useFakeTimers();
+    store.getState().choose(0);
+    audio = FakeAudio.instances[0];
+    audio.currentTime = 42;
+
+    store.getState().stop(200);
+    expect(store.getState().playing).toBe(false);
+    expect(audio.paused).toBe(false);
+
+    vi.advanceTimersByTime(100);
+    expect(audio.volume).toBeCloseTo(0.5);
+    expect(audio.paused).toBe(false);
+
+    vi.advanceTimersByTime(100);
+    expect(audio.volume).toBe(0);
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(0);
+    expect(store.getState().position).toBe(0);
+  });
+
+  test("ended during a stop fade does not start the next track", () => {
+    vi.useFakeTimers();
+    store.getState().choose(0);
+    audio = FakeAudio.instances[0];
+    const playCalls = audio.playCalls;
+
+    store.getState().stop(200);
+    audio.emit("ended");
+
+    expect(store.getState().current).toBe(0);
+    expect(store.getState().playing).toBe(false);
+    expect(audio.src).toBe(TRACKS[0].src);
+    expect(audio.playCalls).toBe(playCalls);
+
+    vi.advanceTimersByTime(200);
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(0);
+  });
+
+  test("a repeated setRoute does not cancel the stop fade", () => {
+    vi.useFakeTimers();
+    store.getState().choose(0);
+    audio = FakeAudio.instances[0];
+    audio.currentTime = 42;
+
+    store.getState().stop(200);
+    store.getState().setRoute("office");
+    vi.advanceTimersByTime(200);
+
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(0);
+    expect(store.getState().position).toBe(0);
+  });
+
+  test("a real setRoute during stop(200) still pauses and rewinds", () => {
+    vi.useFakeTimers();
+    store.getState().choose(0);
+    audio = FakeAudio.instances[0];
+    audio.currentTime = 42;
+
+    store.getState().stop(200);
+    store.getState().setRoute("settings");
+    expect(store.getState().route).toBe("settings");
+
+    vi.advanceTimersByTime(100);
+    expect(audio.paused).toBe(false);
+    vi.advanceTimersByTime(100);
+
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(0);
+    expect(audio.volume).toBe(0);
+    expect(store.getState().position).toBe(0);
+  });
+
+  test("a real setVolume during stop(200) still pauses and rewinds", () => {
+    vi.useFakeTimers();
+    store.getState().choose(0);
+    audio = FakeAudio.instances[0];
+    audio.currentTime = 42;
+
+    store.getState().stop(200);
+    store.getState().setVolume(0.3);
+    expect(store.getState().volume).toBe(0.3);
+
+    vi.advanceTimersByTime(200);
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(0);
+    expect(store.getState().position).toBe(0);
+  });
+
+  test("playTheme fades in to the effective gain", () => {
+    vi.useFakeTimers();
+    store.getState().setVolume(0.8);
+    store.getState().setRoute("settings");
+    store.getState().playTheme("golden");
+
+    audio = FakeAudio.instances[0];
+    expect(audio.volume).toBe(0);
+    vi.advanceTimersByTime(200);
+    expect(audio.volume).toBeCloseTo(0.4);
+  });
+
+  test("setVolume cancels an active fade", () => {
+    vi.useFakeTimers();
+    store.getState().playTheme("golden");
+    audio = FakeAudio.instances[0];
+    vi.advanceTimersByTime(40);
+
+    store.getState().setVolume(0.5);
+    expect(audio.volume).toBe(0.5);
+    vi.advanceTimersByTime(300);
+    expect(audio.volume).toBe(0.5);
+  });
+
+  test("a repeated setVolume does not cancel an active fade", () => {
+    vi.useFakeTimers();
+    store.getState().playTheme("golden");
+    audio = FakeAudio.instances[0];
+    vi.advanceTimersByTime(40);
+    const mid = audio.volume;
+    expect(mid).toBeGreaterThan(0);
+
+    store.getState().setVolume(1);
+    expect(audio.volume).toBe(mid);
+    vi.advanceTimersByTime(200);
+    expect(audio.volume).toBe(1);
   });
 
   test("next and prev wrap around the track list", () => {

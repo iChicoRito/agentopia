@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Armchair, BrickWall, Check, ChevronDown, Flower2, Grid2x2, LampDesk, Monitor, Music, Wallpaper, type LucideIcon } from "lucide-react";
+import { Armchair, BrickWall, Check, ChevronDown, Flower2, Grid2x2, LampDesk, Monitor, Wallpaper, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 import { Switch } from "../components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
@@ -10,7 +10,6 @@ import { LOGO_THEMES } from "../ui/logo/logoCore";
 import { logoMarkURL } from "../ui/logo/logoMark";
 import { ASSETS, FLOORS, WALL_THEMES, assetById, floorById, wallPieces } from "./catalog";
 import { TAB_KEYS, TOOL_KEYS } from "./keys";
-import { MusicPanel } from "./MusicPanel";
 import { RoomsPanel } from "./RoomsPanel";
 import { useSandbox } from "./store";
 import { Thumb } from "./Thumb";
@@ -25,7 +24,6 @@ const TABS: readonly { id: PanelTab; label: string; Icon: LucideIcon }[] = [
   { id: "decor", label: "Decor", Icon: Flower2 },
   { id: "equipment", label: "Equipment", Icon: Monitor },
   { id: "background", label: "Background", Icon: Wallpaper },
-  { id: "music", label: "Music", Icon: Music },
 ];
 
 /** Plain words for the paint hint; the ids alone would read badly ("half_wall"). */
@@ -287,7 +285,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
   // The Legacy switch shows only where it changes the list.
   const hasLegacy =
     (tab === "walls" && WALL_THEMES.some((w) => w.legacy)) ||
-    (tab !== "floors" && tab !== "background" && tab !== "music" && ASSETS.some((a) => a.category === tab && a.legacy));
+    (tab !== "floors" && tab !== "background" && ASSETS.some((a) => a.category === tab && a.legacy));
 
   // The paint strip stays up for both the place and paint tools; under paint it also marks the active finish.
   const picked = tool.kind === "place" || tool.kind === "paint" ? assetById(tool.asset) : undefined;
@@ -334,7 +332,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           ))}
         </div>
         {!rooms && (
-          <div className="grid grid-cols-8 gap-0.5" role="group" aria-label="Panel tabs" data-tour="asset-tabs">
+          <div className="grid grid-cols-7 gap-0.5" role="group" aria-label="Panel tabs" data-tour="asset-tabs">
             {TABS.map((t) => {
               const key = String(TAB_KEYS.indexOf(t.id) + 1);
               const on = tab === t.id;
@@ -378,7 +376,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           <div className="flex min-h-11 items-center justify-between gap-2 px-3 pt-2.5 pb-2">
             <h3 className="flex min-w-0 items-baseline gap-1.5 text-sm font-semibold text-foreground">
               {category.label}
-              {tab !== "background" && tab !== "music" && <span className="text-xs font-normal text-muted-foreground tabular-nums">{slots.length}</span>}
+              {tab !== "background" && <span className="text-xs font-normal text-muted-foreground tabular-nums">{slots.length}</span>}
             </h3>
             <div className="flex shrink-0 items-center gap-3">
               {tab === "walls" && (
@@ -410,7 +408,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
             </div>
           </div>
 
-          {tab !== "background" && tab !== "music" && family && variants.length > 0 && (
+          {tab !== "background" && family && variants.length > 0 && (
             <div className="mx-3 mb-2 rounded-lg border border-border bg-muted/30 p-2">
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {tool.kind === "paint" || repaintable ? `Click a placed ${FAMILY_WORDS[family] ?? family} to repaint it` : `Swap for another ${FAMILY_WORDS[family] ?? family}`}
@@ -448,9 +446,7 @@ export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           )}
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3" data-tour="asset-grid">
-            {tab === "music" ? (
-              <MusicPanel />
-            ) : tab === "background" ? (
+            {tab === "background" ? (
               <BackgroundPicker />
             ) : slots.length > 0 ? (
               tab === "walls" ? (

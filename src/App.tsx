@@ -223,6 +223,14 @@ function App() {
     useMusic.getState().setRoute(compact ? "office" : view);
   }, [view, compact]);
 
+  // Compact while the title is open: it unmounts without START, so close it and fade its music out.
+  // Declared after the route effect: setRoute calls syncVolume, which cancels any fade already running.
+  useEffect(() => {
+    if (!compact || !titleOpen) return;
+    setTitleOpen(false);
+    useMusic.getState().stop(200);
+  }, [compact, titleOpen, setTitleOpen]);
+
   useEffect(() => {
     if (!REPLAY) return;
     const start = Date.now();
@@ -309,8 +317,12 @@ function App() {
         {titleShown && (
           <TitleScreen
             onStart={() => {
+              const music = useMusic.getState();
               setTitleOpen(false);
               setView("office");
+              music.setRoute("office");          // synchronous, before any sound: the route effect runs after the next render
+              if (music.autoplay) music.playRandom();
+              else music.stop(200);
             }}
           />
         )}

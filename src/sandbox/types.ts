@@ -42,8 +42,8 @@ export type OfficeTypeId = "blank" | "startup" | "corporate" | "lab" | "studio";
 /** The asset panel's tabs. "background" holds no assets: it picks the pattern around the office (src/office/backgrounds.ts). */
 export type CategoryId = "floors" | "walls" | "seating" | "furniture" | "decor" | "equipment" | "background";
 
-/** What the right-hand panel shows: one asset category, the Rooms view, or the music player. */
-export type PanelTab = CategoryId | "rooms" | "music";
+/** What the right-hand panel shows: one asset category or the Rooms view. */
+export type PanelTab = CategoryId | "rooms";
 
 /**
  * A room the user marked, in tiles: one rectangle per area id, never overlapping another room. The seats and shelves

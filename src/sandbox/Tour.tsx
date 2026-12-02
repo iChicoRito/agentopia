@@ -64,7 +64,7 @@ const STEPS: readonly Step[] = [
   {
     target: "[data-tour='asset-tabs']",
     title: "Panel tabs",
-    body: "Floors, walls, seating, furniture, decor, equipment, the background around the office, and the music player. The keys 1 to 8 switch between them.",
+    body: "Floors, walls, seating, furniture, decor, equipment, and the background around the office. The keys 1 to 7 switch between them.",
     side: "left",
     tab: "floors",
   },
