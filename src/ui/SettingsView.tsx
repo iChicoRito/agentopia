@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
@@ -11,11 +11,12 @@ import { useUiSound } from "../sound/scope";
 import { playUi } from "../sound/ui";
 import { useLogoTheme } from "../store/logoTheme";
 import { useTitleScreen, windLabel } from "../store/titleScreen";
-import { BellIcon, CheckIcon, DatabaseIcon, FailedIcon, PaletteIcon, PowerIcon } from "./icons";
+import { BellIcon, DatabaseIcon, PaletteIcon, PowerIcon } from "./icons";
 import { AgentopiaLogo, LOGO_THEMES } from "./logo/AgentopiaLogo";
 import { EFFECT_LABELS, themeEffects } from "./logo/logoCore";
 import { renderAppIconPNG } from "./logo/appIcon";
 import { AppIconPreview } from "./logo/AppIconPreview";
+import { createThemeSync, iconNeedsApply } from "./logo/iconSync";
 import { ThemeBackdrop } from "./logo/ThemeBackdrop";
 import { PageHeader, SectionCard, SettingRow } from "./Page";
 import { AudioSettings } from "./settings/MusicPlayer";
@@ -40,10 +41,10 @@ const TITLE_LAYERS = [
   { id: "front", label: "In front" },
 ] as const;
 
-/** The applied icon choice on this device: a logo theme id, or "default". The icon itself is the PNG the backend saved. */
+/** The logo theme whose icon is applied on this device. The icon itself is the PNG the backend saved. */
 const APP_ICON_KEY = "appearance.appIcon";
 
-/** The applied icon theme saved on this device, or null when the default icon is in use. */
+/** The applied icon theme saved on this device, or null when none has been recorded yet. */
 function storedAppIcon(): string | null {
   try {
     const id = localStorage.getItem(APP_ICON_KEY);
@@ -61,6 +62,46 @@ function rememberAppIcon(theme: string): void {
   }
 }
 
+/** Reports an apply failure to the Settings view that is mounted right now. */
+let reportIconError: ((failed: boolean) => void) | null = null;
+
+/**
+ * One icon sync for the whole app, not one per Settings mount. The debounce and the apply queue
+ * outlive the Settings view, so leaving the tab cannot drop the last theme or start a second
+ * queue. The queue re-checks the saved icon when an apply actually runs; the view only asks.
+ */
+const iconSync = createThemeSync(async (theme) => {
+  if (!iconNeedsApply(storedAppIcon(), theme)) {
+    reportIconError?.(false);
+    return;
+  }
+  reportIconError?.(false);
+  try {
+    const png = await renderAppIconPNG(theme);
+    await setAppIcon(png);
+    rememberAppIcon(theme);
+  } catch (error) {
+    console.error("Couldn't update the app icon", error);
+    reportIconError?.(true);
+  }
+});
+
+/**
+ * Boot reconcile: apply the saved logo theme's icon once at app start when it differs from the
+ * stored icon. It shares the module queue with Settings, so a Settings mount just afterwards
+ * queues the same theme and the queue's stored check skips the duplicate write.
+ */
+export function reconcileIconAtBoot(): void {
+  try {
+    const theme = useLogoTheme.getState().theme;
+    if (!iconNeedsApply(storedAppIcon(), theme)) return;
+    iconSync.request(theme);
+    iconSync.flush();
+  } catch (error) {
+    console.error("Couldn't reconcile the app icon", error);
+  }
+}
+
 /** Application preferences. Each change is saved at once; the backend returns what is in effect. */
 export function SettingsView({ theme, onThemeChange }: {
   theme: Theme;
@@ -73,14 +114,30 @@ export function SettingsView({ theme, onThemeChange }: {
   const setLogoTheme = useLogoTheme((s) => s.setTheme);
   const logoThemeApp = useLogoTheme((s) => s.applyToApp);
   const setLogoThemeApp = useLogoTheme((s) => s.setApplyToApp);
-  // The picker starts on the applied theme, or on the default icon's theme (the bundled golden "A").
-  const [iconTheme, setIconTheme] = useState(() => storedAppIcon() ?? "golden");
-  const [defaultInUse, setDefaultInUse] = useState(() => storedAppIcon() === null);
-  const [iconBusy, setIconBusy] = useState(false);
-  const [iconStatus, setIconStatus] = useState<{ text: string; error: boolean } | null>(null);
+  const [iconError, setIconError] = useState(false);
   useEffect(() => {
     loadSettings().then(setSettings, (e) => setError(String(e)));
   }, []);
+  useEffect(() => {
+    const report = (failed: boolean) => setIconError(failed);
+    reportIconError = report;
+    return () => {
+      if (reportIconError === report) reportIconError = null;
+      // Leaving Settings must not drop a theme change still inside the debounce window.
+      iconSync.flush();
+    };
+  }, []);
+  // Reconcile the saved icon once when Settings opens, then debounce real logo-theme changes.
+  const firstIconSync = useRef(true);
+  useEffect(() => {
+    iconSync.request(logoTheme);
+    if (firstIconSync.current) {
+      firstIconSync.current = false;
+      iconSync.flush();
+    }
+    // Clearing is separate from the request: the queue re-checks the saved icon when it runs.
+    if (!iconNeedsApply(storedAppIcon(), logoTheme)) setIconError(false);
+  }, [logoTheme]);
   const save = (next: AppSettings) => {
     setError(null);
     return saveSettings(next).then(setSettings, (e) => {
@@ -88,44 +145,6 @@ export function SettingsView({ theme, onThemeChange }: {
       playUi("error");
     });
   };
-  const applyIcon = () => {
-    setIconBusy(true);
-    setIconStatus(null);
-    renderAppIconPNG(iconTheme)
-      .then((png) => setAppIcon(png))
-      .then(
-        () => {
-          rememberAppIcon(iconTheme);
-          setDefaultInUse(false);
-          setIconStatus({ text: "Icon applied", error: false });
-          playUi("success");
-        },
-        (e) => {
-          setIconStatus({ text: String(e), error: true });
-          playUi("error");
-        },
-      )
-      .finally(() => setIconBusy(false));
-  };
-  const useDefaultIcon = () => {
-    setIconBusy(true);
-    setIconStatus(null);
-    setAppIcon(null)
-      .then(
-        () => {
-          rememberAppIcon("default");
-          setDefaultInUse(true);
-          setIconStatus({ text: "Default icon in use", error: false });
-          playUi("success");
-        },
-        (e) => {
-          setIconStatus({ text: String(e), error: true });
-          playUi("error");
-        },
-      )
-      .finally(() => setIconBusy(false));
-  };
-
   return (
     <main className="min-h-0 min-w-0 overflow-y-auto px-6 py-5" aria-label="Settings">
       <PageHeader title="Settings" description="Each change is saved at once." />
@@ -211,47 +230,15 @@ export function SettingsView({ theme, onThemeChange }: {
                 </div>
               </div>
               <div className="mt-6 min-w-0 md:mt-0">
-                <label htmlFor="app-icon" className="text-sm font-medium text-foreground">App icon</label>
+                <div className="text-sm font-medium text-foreground">App icon</div>
                 <p className="mt-0.5 text-sm text-muted-foreground">The Agentopia icon on the taskbar, title bar and tray.</p>
                 <div className="mt-3 grid h-52 place-items-center overflow-hidden rounded-xl border border-border">
-                  <AppIconPreview theme={iconTheme} />
+                  <AppIconPreview theme={logoTheme} />
                 </div>
-                <div className="mt-2">
-                  <Select
-                    value={iconTheme}
-                    items={LOGO_THEMES.map((t) => ({ value: t.id, label: t.label }))}
-                    onValueChange={(id) => id !== null && setIconTheme(id)}
-                  >
-                    <SelectTrigger id="app-icon" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LOGO_THEMES.map((t) => (
-                        <SelectItem key={t.id} value={t.id}>
-                          {t.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <Button type="button" onClick={applyIcon} disabled={iconBusy || (defaultInUse && iconTheme === "golden")}>
-                    Apply icon
-                  </Button>
-                  <Button type="button" variant="secondary" onClick={useDefaultIcon} disabled={iconBusy}>
-                    Use default (Golden)
-                  </Button>
-                  {iconStatus && (
-                    <span role="status" className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground wrap-anywhere">
-                      {iconStatus.error ? (
-                        <FailedIcon aria-hidden className="size-3.5 shrink-0" />
-                      ) : (
-                        <CheckIcon aria-hidden className="size-3.5 shrink-0" />
-                      )}
-                      {iconStatus.text}
-                    </span>
-                  )}
-                </div>
+                <p className="mt-2 text-xs text-muted-foreground">Follows your logo theme. Applied to the taskbar, title bar and tray.</p>
+                {iconError && (
+                  <p role="status" className="mt-1 text-xs text-muted-foreground">Couldn't update the app icon</p>
+                )}
               </div>
             </div>
           </SectionCard>

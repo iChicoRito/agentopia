@@ -22,7 +22,7 @@ import { AgentDetails } from "./ui/AgentDetails";
 import { CompactIcon, ExpandIcon } from "./ui/icons";
 import { Integrations } from "./ui/Integrations";
 import { NavRail, type View } from "./ui/NavRail";
-import { SettingsView, type Theme } from "./ui/SettingsView";
+import { SettingsView, reconcileIconAtBoot, type Theme } from "./ui/SettingsView";
 import { TitleScreen } from "./ui/TitleScreen";
 import { useAppTheme } from "./ui/theme/useAppTheme";
 import { MyOfficeView } from "./sandbox/MyOfficeView";
@@ -216,6 +216,11 @@ function App() {
   useEffect(() => {
     const off = onCompact(setCompactState);
     return () => void off.then((f) => f());
+  }, []);
+
+  // Apply the saved logo theme's app icon once at boot; Settings also reconciles on its own mount.
+  useEffect(() => {
+    reconcileIconAtBoot();
   }, []);
 
   // The player is app-wide: it keeps playing while MyOfficeView mounts and unmounts.
