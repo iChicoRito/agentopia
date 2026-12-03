@@ -11,6 +11,20 @@ describe("integration toggle", () => {
   });
 });
 
+describe("product catalog", () => {
+  test("installProduct sends the catalog id", async () => {
+    const { installProduct } = await import("./backend");
+    await installProduct("pi");
+    expect(invoke).toHaveBeenCalledWith("install_product", { product: "pi" });
+  });
+
+  test("openProductDownload sends the catalog id", async () => {
+    const { openProductDownload } = await import("./backend");
+    await openProductDownload("antigravity");
+    expect(invoke).toHaveBeenCalledWith("open_product_download", { product: "antigravity" });
+  });
+});
+
 describe("settings", () => {
   test("saving settings sends save_settings with the whole object", async () => {
     const { saveSettings } = await import("./backend");

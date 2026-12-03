@@ -14,7 +14,7 @@ Agentopia has no HTTP API ([openapi.yaml](openapi.yaml) says so). The window tal
 |---|---|---|
 | `get_snapshot` | none | `{ seq, agents: AgentView[], identities: { key, name, color }[] }`. `identities`: the codename and colour of every stored agent, so feed rows of agents that ended before this run show the names the office used. |
 | `get_recent_events` | `limit` (capped at 1000) | `AgentEvent[]`, the newest `limit`, oldest first |
-| `get_monitor_status` | none | `{ configDirs, watchedRoots, liveProcesses, integrations: Integration[], errors, startedAtMs }`, refreshed by the backend at startup and every 10 s |
+| `get_monitor_status` | none | `{ configDirs, watchedRoots, liveProcesses, integrations: Integration[], products: ProductStatus[], errors, startedAtMs }`, refreshed by the backend at startup and every 10 s |
 | `preview_hooks` | `harness` (`codex` or `open_code`), `action` (`install` or `remove`) | `HookPreview { file, diff, token, changes }`. Changes nothing. `diff` is a unified diff with 3 lines of context. |
 | `set_integration_enabled` | `harness`, `enabled` | nothing. Saved as setting `integration.<harness>.enabled` (on by default), so it survives a restart. Off: the harness's live agents end (inferred) and its events are dropped; its adapter keeps following it. On again: agents it ended that still run come back (inferred). |
 | `set_generic_signatures` | `text`: program names, separated by commas or lines | the names kept (lower case, `.exe` dropped; only letters, digits, `.`, `_`, `-`; at most 64 characters; `claude`, `codex`, `opencode`, `gemini`, `node`, `bun` refused). Saved as setting `generic.signatures` and applied at once: a running program with one of these names shows as an Other tools agent, processing (inferred), until it is gone from the process scan (inferred). The text is at most 16 KiB; a longer paste is refused before it is parsed. |
@@ -35,6 +35,8 @@ Agentopia has no HTTP API ([openapi.yaml](openapi.yaml) says so). The window tal
 | `set_compact` | `compact` | nothing. `true`: the window becomes a small (480×320) always-on-top window with only the office, and its place and size are kept; `false`: back to them. Also in the tray menu ("Compact window"). Emits `app://compact`. Not remembered across restarts. |
 | `apply_hooks` | `harness`, `action`, `token` from the preview the user saw | nothing. Fails, and changes nothing, if the file changed since the preview or the relay is missing. Before writing, it keeps a backup and copies the relay. It writes atomically (temp file, then rename). Repair is `install` again: it adds only the missing entries (for OpenCode it rewrites our plugin file). For OpenCode, remove deletes the plugin file. |
 | `install_harness` | `harness` | nothing. Refused with an error string for `generic`, for a harness whose program is already found, and for an npm-based command when npm.cmd is missing; otherwise it opens `powershell.exe -NoLogo -NoExit -Command <the harness's official install command>` in a new visible window and returns once the window is open. Agentopia itself keeps writing only to its own data folder. |
+| `install_product` | `product` (a catalog product ID) | nothing. Runs only a Command product's static catalog command in a visible PowerShell window, like `install_harness`; the command text never comes from the window. An unknown ID, a Download product, a product already installed, or an npm-based command with no npm.cmd is refused. |
+| `open_product_download` | `product` (a catalog product ID) | nothing. Opens only a Download product's static catalog URL through the backend's system Explorer; an unknown ID or a Command product is refused. No URL comes from the window and no opener library is used. |
 
 ## Events
 
@@ -48,6 +50,12 @@ Agentopia has no HTTP API ([openapi.yaml](openapi.yaml) says so). The window tal
 Load order in the UI: subscribe to both events, then call `get_snapshot`. Changes that arrive before the snapshot are applied after it; any change with `seq` at or below the snapshot's `seq` is already included.
 
 `Integration` (one per known harness, for the Integrations screen): `{ harness, found: string[] (program and config folders; empty when not installed), monitoring: "passive" | "not_supported", running (harness processes now), lastEventMs (newest stored event, or null), hooks: HookInfo | null, program: string | null, install: InstallOption | null, enabled }`. `enabled` is false when the user turned the harness off. The `generic` row (Other tools) lists the watched program names in `found`. `program` is the full path of the harness's CLI when found, else null. `install` is present only when the CLI is not found and the harness is not `generic`. `InstallOption` = `{ command, needs: string | null }`: the exact official command shown to the user, and "Node.js (npm)" when that command needs npm and no npm.cmd is found.
+
+`ProductStatus` describes each of the 14 catalog products using `{ id, name, kind: "cli" | "desktop" | "tui", installed, found: string[], program: string | null, running, install: ProductInstall | null, harness: Harness | null }`. Registered packages, executable evidence and running processes can set `installed`. The `found` list contains details, including executable paths, package IDs and data folders. The count comes from the latest scan of product processes.
+
+`harness` names the card that carries session activity. Claude Desktop, ChatGPT Desktop and OpenCode Desktop use their existing harness cards. Antigravity, DeepSeek, Pi, OMP, Hermes and Command Code CLI use Other tools. Command Code Desktop reports product presence and sets `harness` to null. Agent activity comes from the unified event stream.
+
+`ProductInstall` is either `{ kind: "command", command, needs: string | null }` for a copy-ready CLI command or `{ kind: "download", url }` for an official download page. The UI shows the action for a missing product and uses the browser clipboard to copy commands.
 
 `HookInfo` (for Codex hooks and the OpenCode plugin, only when that harness is installed): `{ file, state, missing: string[], relayPresent, lastHookMs }`. `state` is one of:
 

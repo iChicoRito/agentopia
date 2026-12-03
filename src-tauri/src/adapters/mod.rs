@@ -1,11 +1,16 @@
 //! Harness adapters: each turns one coding harness's files and processes into unified events.
 //! Nothing outside an adapter knows a harness-specific format.
 
+pub mod antigravity;
 pub mod claude;
 pub mod codex;
+pub mod command_code;
+pub mod deepseek;
 pub mod gemini;
 pub mod generic;
+pub mod hermes;
 pub mod opencode;
+pub mod pi;
 pub mod signatures;
 
 use std::collections::HashSet;

@@ -61,12 +61,37 @@ export interface HookPreview {
   changes: boolean;
 }
 
+export type ProductKind = "cli" | "desktop" | "tui";
+
+/** A product's one install method: a copy-ready command, or an official download page. */
+export type ProductInstall =
+  | { kind: "command"; command: string; needs: string | null }
+  | { kind: "download"; url: string };
+
+/** Mirror of src-tauri/src/integrations/catalog.rs ProductStatus. */
+export interface ProductStatus {
+  /** One of the stable catalog IDs. */
+  id: string;
+  name: string;
+  kind: ProductKind;
+  installed: boolean;
+  found: string[];
+  program: string | null;
+  /** Top-level processes now. Presence only, never an agent count. */
+  running: number;
+  install: ProductInstall | null;
+  /** The existing card that owns agent evidence for this product, when there is one. */
+  harness: Harness | null;
+}
+
 /** Mirror of src-tauri/src/monitor/runtime.rs MonitorStatus. */
 export interface MonitorStatus {
   configDirs: string[];
   watchedRoots: string[];
   liveProcesses: number;
   integrations: Integration[];
+  /** Desktop apps and extra CLIs: installation and process presence only. */
+  products: ProductStatus[];
   errors: string[];
   startedAtMs: number;
 }
@@ -87,6 +112,12 @@ export const setIntegrationEnabled = (harness: Harness, enabled: boolean) => inv
 
 /** Opens a visible terminal window running the harness's official install command. */
 export const installHarness = (harness: Harness) => invoke<void>("install_harness", { harness });
+
+/** Runs one catalog product's static installer command in a visible PowerShell window. */
+export const installProduct = (product: string) => invoke<void>("install_product", { product });
+
+/** Opens one catalog product's static official download page in the system browser. */
+export const openProductDownload = (product: string) => invoke<void>("open_product_download", { product });
 
 /** Mirror of src-tauri/src/commands.rs SessionSummary: one session for the History screen. */
 export interface SessionSummary {

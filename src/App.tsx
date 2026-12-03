@@ -23,6 +23,8 @@ import { CompactIcon, ExpandIcon } from "./ui/icons";
 import { Integrations } from "./ui/Integrations";
 import { NavRail, type View } from "./ui/NavRail";
 import { SettingsView, reconcileIconAtBoot, type Theme } from "./ui/SettingsView";
+import { StartShutter } from "./ui/logo/StartShutter";
+import { REDUCED_MOTION_QUERY } from "./ui/logo/startTransition";
 import { TitleScreen } from "./ui/TitleScreen";
 import { useAppTheme } from "./ui/theme/useAppTheme";
 import { MyOfficeView } from "./sandbox/MyOfficeView";
@@ -182,6 +184,13 @@ function App() {
   }, []);
   const titleOpen = useTitleScreen((s) => s.open);
   const setTitleOpen = useTitleScreen((s) => s.setOpen);
+  // The START pixel shutter: its theme, and the guards that make one START enough.
+  const [startFx, setStartFx] = useState<{ theme: string; id: number } | null>(null);
+  const startGuard = useRef(false);
+  const startSeq = useRef(0);
+  const titleWasOpen = useRef(false);
+  const officeMain = useRef<HTMLElement>(null);
+  const focusAfterStart = useRef(false);
   // The title screen opens once, when the launch is first known to be visible. A --hidden start is known
   // as hidden first (so it never opens), and a later tray restore must not open it either.
   const launchChecked = useRef(false);
@@ -275,20 +284,57 @@ function App() {
   const officeShown = compact || view === "office";
   // The title screen is a launch screen, not a compact one: compact turns it off.
   const titleShown = titleOpen && !compact;
+  // The app stays inert while the title is up and until the shutter has fully revealed it, so
+  // Tab cannot reach controls under the overlay during the reveal.
+  const appInert = titleShown || startFx !== null;
+
+  // A fresh title-screen session may START once; the guard stays set through the shutter.
+  useLayoutEffect(() => {
+    if (titleOpen && !titleWasOpen.current) startGuard.current = false;
+    titleWasOpen.current = titleOpen;
+  }, [titleOpen]);
+
+  // The app is inert until the shutter finishes; then focus the office that is actually usable.
+  // During a replay the live office is inert, so pick the replay office's own group instead.
+  useEffect(() => {
+    if (titleShown || startFx !== null || !focusAfterStart.current) return;
+    focusAfterStart.current = false;
+    const groups = officeMain.current?.querySelectorAll<HTMLElement>('[aria-label^="Office (keys"]');
+    const target = groups ? [...groups].find((el) => !el.closest("[inert]")) : undefined;
+    target?.focus({ preventScroll: true });
+  }, [titleShown, startFx]);
+
+  const startTitle = (logoTheme: string) => {
+    if (startGuard.current) return;
+    startGuard.current = true;
+    focusAfterStart.current = true;
+    const music = useMusic.getState();
+    setView("office");
+    music.setRoute("office");          // synchronous, before any sound: the route effect runs after the next render
+    if (music.autoplay) music.playRandom();
+    else music.stop(200);
+    if (matchMedia(REDUCED_MOTION_QUERY).matches) {
+      setTitleOpen(false);             // reduced motion: no shutter, exactly the old instant close
+      return;
+    }
+    startSeq.current += 1;
+    setStartFx({ theme: logoTheme, id: startSeq.current });
+  };
+
   return (
     <ShownStore.Provider value={replay ? useReplayAgents : useAgents}>
       <TooltipProvider delay={300}>
         <div
           className={`grid h-screen ${compact ? "grid-cols-1" : "grid-cols-[auto_minmax(0,1fr)]"} bg-background text-foreground`}
-          inert={titleShown}
-          aria-hidden={titleShown ? true : undefined}
+          inert={appInert}
+          aria-hidden={appInert ? true : undefined}
         >
           {!compact && <NavRail connectError={connectError} status={status} view={view} onView={setView} agentsOpen={agentsOpen} onToggleAgents={toggleAgents} />}
           <div className={`grid min-h-0 min-w-0 ${compact ? "" : "grid-rows-[1fr_auto]"}`}>
             <div className="grid min-h-0 min-w-0">
               {/* The office stays mounted behind Integrations and in compact mode: switching back must not reload textures or replay every entrance. */}
               <div className={officeShown ? "flex min-h-0 min-w-0" : "hidden"}>
-                <main className="relative min-h-0 min-w-0 flex-1" aria-label="Office">
+                <main ref={officeMain} className="relative min-h-0 min-w-0 flex-1" aria-label="Office">
                   <div className="h-full" inert={replay !== null} aria-hidden={replay ? true : undefined}>
                     <Office key={layout.key} map={layout.map} active={officeShown && visible && !replay} store={useAgents} />
                   </div>
@@ -319,16 +365,13 @@ function App() {
             {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
           </div>
         </div>
-        {titleShown && (
-          <TitleScreen
-            onStart={() => {
-              const music = useMusic.getState();
-              setTitleOpen(false);
-              setView("office");
-              music.setRoute("office");          // synchronous, before any sound: the route effect runs after the next render
-              if (music.autoplay) music.playRandom();
-              else music.stop(200);
-            }}
+        {titleShown && <TitleScreen onStart={startTitle} />}
+        {startFx && (
+          <StartShutter
+            key={startFx.id}
+            theme={startFx.theme}
+            onCovered={() => setTitleOpen(false)}   // unmount the title while fully covered
+            onDone={() => setStartFx(null)}
           />
         )}
       </TooltipProvider>

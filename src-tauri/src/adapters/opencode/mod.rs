@@ -66,8 +66,12 @@ pub struct OpenCodeAdapter {
     /// Newest `session_v2.time_updated` read.
     sessions_after: i64,
     sessions: HashMap<String, Session>,
-    /// OpenCode processes running now: pid -> the folder they work in.
+    /// OpenCode CLI processes running now: pid -> the folder they work in. The desktop app is
+    /// kept out of this map: its one global server is presence, not per-project activity.
     procs: HashMap<u32, Option<PathBuf>>,
+    /// Desktop app processes seen by the scan, keyed by (pid, start time). Their cwd must never
+    /// be read as a project folder.
+    desktop: HashSet<(u32, i64)>,
     /// Permission and question ids already answered (a reply can overtake its prompt).
     answered: HashSet<String>,
 }
@@ -84,6 +88,7 @@ impl OpenCodeAdapter {
             sessions_after: 0,
             sessions: HashMap::new(),
             procs: HashMap::new(),
+            desktop: HashSet::new(),
             answered: HashSet::new(),
         }
     }
@@ -116,6 +121,15 @@ impl OpenCodeAdapter {
         if let Err(e) = self.try_poll(ctx, out) {
             // a locked or half-checkpointed database: the next change or rescan reads it again
             tracing::debug!(error = %e, "cannot read the OpenCode database");
+        }
+        // The desktop UI is a product process, not a Harness process, so no exit event reaches
+        // `on_process`. Drop the read-only handle after the last read once neither a CLI nor the
+        // desktop app is running, so OpenCode can checkpoint and remove its WAL files.
+        if self.conn.is_some()
+            && self.procs.is_empty()
+            && ctx.procs.product_processes("opencode_desktop").is_empty()
+        {
+            self.conn = None;
         }
     }
 
@@ -161,12 +175,24 @@ impl OpenCodeAdapter {
         if !self.sessions.contains_key(&row.id) {
             let Some(mut s) = self.identity(row)? else { return Ok(false) };
             if startup {
-                // history unless OpenCode still works on it: then its current turn is read
-                if !self.opencode_runs_in(&row.directory) {
+                // A real CLI in the folder proves that folder's session is open. OpenCode Desktop
+                // runs one server for every project, so the app alone is not per-project evidence:
+                // a desktop-written row must also be recent and written after the current desktop
+                // process started. A row left busy by an earlier process is history.
+                let cli_in_folder = self.opencode_runs_in(&row.directory);
+                let desktop_start = desktop_started_at_ms(ctx);
+                let desktop_open = desktop_start.is_some();
+                let desktop_row_fresh = desktop_start.is_some_and(|start| row.time_updated >= start);
+                let desktop_busy_fresh =
+                    desktop_start.is_some_and(|start| row.time_busy.is_some_and(|busy| busy >= start));
+                let recent = ctx.now_ms - row.time_updated < QUIET_END_MS;
+                if !cli_in_folder && !desktop_open {
+                    // no process or app can be working on it: history
                     s.updated_after = i64::MAX;
-                } else if row.busy() {
+                } else if row.busy() && (cli_in_folder || (desktop_row_fresh && desktop_busy_fresh && recent)) {
+                    // a running turn started by the process that is running now
                     s.updated_after = row.time_busy.unwrap_or(0) - 1;
-                } else if ctx.now_ms - row.time_updated < QUIET_END_MS && s.agent_id == MAIN_AGENT {
+                } else if recent && s.agent_id == MAIN_AGENT && (cli_in_folder || desktop_row_fresh) {
                     // open and idle: the agent restored from the last run is still right
                     s.live = true;
                     s.last_activity_ms = row.time_updated;
@@ -330,6 +356,8 @@ impl OpenCodeAdapter {
     }
 
     /// Root sessions quiet for 10 minutes with no OpenCode process working in their folder.
+    /// The desktop app is deliberately not used here: one global server cannot keep every
+    /// project's quiet session open, so a desktop session ends by quiet like a CLI session does.
     fn end_quiet(&mut self, ctx: &SourceCtx, out: &mut Vec<AgentEvent>) {
         let ended: Vec<String> = self
             .sessions
@@ -342,6 +370,25 @@ impl OpenCodeAdapter {
             self.end_session(&root, false, ctx, out);
         }
     }
+}
+
+/// The newest start time of the OpenCode Desktop processes, in ms; None when the app is closed.
+/// A row must be written after this to belong to the desktop window that is open now.
+fn desktop_started_at_ms(ctx: &SourceCtx) -> Option<i64> {
+    ctx.procs
+        .product_processes("opencode_desktop")
+        .iter()
+        .map(|p| p.start_unix_s * 1000)
+        .max()
+}
+
+/// Is this harness process one of the desktop app's top-level processes? Its cwd is the app's
+/// global working folder, never a project folder, so it must not enter the CLI cwd map.
+fn is_desktop_process(pid: u32, start_unix_s: i64, ctx: &SourceCtx) -> bool {
+    ctx.procs
+        .product_processes("opencode_desktop")
+        .iter()
+        .any(|p| p.pid == pid && (p.start_unix_s - start_unix_s).abs() <= 2)
 }
 
 /// Marks a session live and gives the event that starts its agent. A repeated start is harmless:
@@ -565,6 +612,12 @@ impl HarnessAdapter for OpenCodeAdapter {
 
     fn on_process(&mut self, diff: &ProcessDiff, ctx: &mut SourceCtx, out: &mut Vec<AgentEvent>) {
         for p in diff.started.iter().filter(|p| p.harness == Harness::OpenCode) {
+            // The desktop app is presence only. Its cwd is a global app folder, so it must not
+            // count as a CLI working in a project (nor keep that project's quiet session open).
+            if is_desktop_process(p.pid, p.start_unix_s, ctx) {
+                self.desktop.insert((p.pid, p.start_unix_s));
+                continue;
+            }
             self.procs.insert(p.pid, p.cwd.clone());
         }
         if diff.exited.iter().any(|p| p.harness == Harness::OpenCode) && self.procs.len() == diff.exited.iter().filter(|p| p.harness == Harness::OpenCode && self.procs.contains_key(&p.pid)).count() {
@@ -572,6 +625,10 @@ impl HarnessAdapter for OpenCodeAdapter {
             self.conn = None;
         }
         for p in diff.exited.iter().filter(|p| p.harness == Harness::OpenCode) {
+            // A desktop process leaving is not a project closing.
+            if self.desktop.remove(&(p.pid, p.start_unix_s)) {
+                continue;
+            }
             let Some(cwd) = self.procs.remove(&p.pid).flatten().or_else(|| p.cwd.clone()) else { continue };
             if self.procs.values().flatten().any(|other| same_folder(other, &cwd)) {
                 continue;
