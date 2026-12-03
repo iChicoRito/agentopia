@@ -6,6 +6,7 @@ import { hasChosenTheme, useLogoTheme } from "../store/logoTheme";
 import { useTitleScreen } from "../store/titleScreen";
 import { createButtonCanvas, type ButtonCore } from "./logo/buttonCore";
 import { createLogoCanvas, type LogoCore } from "./logo/logoCore";
+import { START_BURST_MS } from "./logo/startTransition";
 import { ThemeBackdrop } from "./logo/ThemeBackdrop";
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
@@ -15,9 +16,10 @@ const FILL_H = 0.42;
 
 /**
  * Full-viewport launch screen: the theme gradient, the animated Agentopia wordmark with its
- * particles, and the themed START button underneath. START plays a click and calls onStart.
+ * particles, and the themed START button underneath. START plays a click, shows its burst and
+ * hands the theme to onStart after a short wait.
  */
-export function TitleScreen({ onStart }: { onStart: () => void }) {
+export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
   const theme = useLogoTheme((s) => s.theme);
   const prefs = useTitleScreen((s) => s.prefs);
 
@@ -216,18 +218,17 @@ export function TitleScreen({ onStart }: { onStart: () => void }) {
   };
 
   const start = () => {
-    if (startTimer.current !== null) return;   // one START; a second click during the wait is ignored
+    if (startTimer.current !== null) return;   // one START; the guard stays set until the screen unmounts
     playUi("click");
     if (reduced.current) {
-      onStart();                               // no burst to watch under reduced motion
+      onStart(theme);                          // no burst to watch under reduced motion
       return;
     }
     const r = button.current?.getBoundingClientRect();
     if (r) burstAt(r.left + r.width / 2, r.top + r.height / 2, 60);
     startTimer.current = window.setTimeout(() => {
-      startTimer.current = null;
-      onStart();                               // let the burst show before leaving the screen
-    }, 300);
+      onStart(theme);                          // let the burst show before the shutter closes
+    }, START_BURST_MS);
   };
 
   const setPressed = (pressed: boolean) => {

@@ -10,6 +10,7 @@ use crate::events::time::now_ms;
 use crate::events::{AgentEvent, AgentState, AgentView, Harness, session_key};
 use crate::history::{self, ReplayFrame};
 use crate::layouts;
+use crate::integrations::catalog::{self, Install};
 use crate::integrations::installer::{self, HookAction, HookPreview, HookTarget};
 use crate::adapters::generic::{self, SIGNATURES_SETTING};
 use crate::monitor::runtime::{Control, MonitorStatus, RuntimeHandle, replace_hook_info};
@@ -83,6 +84,45 @@ pub async fn install_harness(rt: State<'_, RuntimeHandle>, harness: Harness) -> 
     let command = crate::integrations::install::command_for(harness, program_found, npm.is_some())?;
     // npm.cmd may be outside the app's PATH (frozen at start); the window gets its folder first.
     crate::integrations::install::spawn(command, crate::integrations::install::npm_dir(harness, npm.as_deref()))
+}
+
+/// Opens a catalog product's static installer command in a visible PowerShell window.
+/// Only IDs in the catalog reach this; the window never supplies a command.
+#[tauri::command]
+pub async fn install_product(rt: State<'_, RuntimeHandle>, product: String) -> Result<(), String> {
+    let spec = catalog::spec(&product).ok_or_else(|| format!("unknown product: {product}"))?;
+    let Install::Command { command, needs_npm } = spec.install else {
+        return Err(format!("{} is installed from its download page, not a command", spec.name));
+    };
+    let path_var = std::env::var_os("PATH");
+    let path_var = path_var.as_deref();
+    let dirs = crate::integrations::install_dirs(&rt.hook_paths.home, |k| std::env::var_os(k));
+    let installed = catalog::detect(&rt.hook_paths.home, path_var, &dirs, |k| std::env::var_os(k))
+        .into_iter()
+        .find(|d| d.id == spec.id)
+        .is_some_and(|d| d.installed);
+    if installed {
+        return Err(format!("{} is already installed on this computer", spec.name));
+    }
+    let npm = crate::integrations::find_npm(path_var);
+    if needs_npm && npm.is_none() {
+        return Err(format!(
+            "installing {} needs Node.js (npm); install it from https://nodejs.org and try again",
+            spec.name
+        ));
+    }
+    crate::integrations::install::spawn(command, npm.as_deref().and_then(|p| p.parent()))
+}
+
+/// Opens a catalog product's static official download page in the system browser.
+/// The URL is a catalog constant; the window cannot pass its own.
+#[tauri::command]
+pub async fn open_product_download(product: String) -> Result<(), String> {
+    let spec = catalog::spec(&product).ok_or_else(|| format!("unknown product: {product}"))?;
+    let Install::Download { url } = spec.install else {
+        return Err(format!("{} is installed with a command, not a download", spec.name));
+    };
+    std::process::Command::new(explorer_exe()).arg(url).spawn().map(drop).map_err(|e| e.to_string())
 }
 
 /// The Settings screen's program-name text: a long paste is refused before parsing.

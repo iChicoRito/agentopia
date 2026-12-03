@@ -6,6 +6,7 @@ import type { Harness } from "../types/agent";
 import { integrationRows } from "./integrationRows";
 import { IntegrationCard } from "./integrations/IntegrationCard";
 import { MissingCard } from "./integrations/MissingCard";
+import { ProductCatalog } from "./integrations/ProductCatalog";
 import { PageHeader } from "./Page";
 
 /** "N s ago" texts refresh this often. */
@@ -106,6 +107,7 @@ export function Integrations({
             </ul>
           </section>
         )}
+        <ProductCatalog products={status?.products ?? []} onChanged={onHooksChanged} />
       </div>
     </main>
   );

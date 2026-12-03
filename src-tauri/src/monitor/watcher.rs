@@ -11,10 +11,20 @@ use tokio::sync::mpsc;
 pub const DEBOUNCE_MS: u64 = 150;
 
 /// Files the adapters read: JSONL transcripts, subagent meta files, live session registry files,
-/// and OpenCode's database (each write lands in its `-wal` file first).
+/// and the SQLite databases of OpenCode and Hermes (their WAL and shared-memory sidecars too).
 pub fn is_watched_file(path: &Path) -> bool {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-    if name.ends_with(".jsonl") || name.ends_with(".meta.json") || name == "opencode.db" || name == "opencode.db-wal" {
+    if name.ends_with(".jsonl")
+        || name.ends_with(".meta.json")
+        || matches!(
+            name,
+            "opencode.db"
+                | "opencode.db-wal"
+                | "state.db"
+                | "state.db-wal"
+                | "state.db-shm"
+        )
+    {
         return true;
     }
     name.ends_with(".json") && path.parent().and_then(Path::file_name).is_some_and(|d| d == "sessions")
@@ -95,6 +105,15 @@ mod tests {
         assert!(is_watched_file(Path::new(r"C:\u\.local\share\opencode\opencode.db")));
         assert!(!is_watched_file(Path::new(r"C:\u\.local\share\opencode\opencode.db-shm")));
         assert!(!is_watched_file(Path::new(r"C:\u\.local\share\opencode\snapshot\x.db")));
+    }
+
+    #[test]
+    fn hermes_database_sidecars_are_watched() {
+        assert!(is_watched_file(Path::new(r"C:\u\AppData\Local\hermes\state.db")));
+        assert!(is_watched_file(Path::new(r"C:\u\AppData\Local\hermes\state.db-wal")));
+        assert!(is_watched_file(Path::new(r"C:\u\AppData\Local\hermes\state.db-shm")));
+        assert!(is_watched_file(Path::new(r"C:\u\AppData\Local\hermes\profiles\work\state.db-wal")));
+        assert!(!is_watched_file(Path::new(r"C:\u\AppData\Local\hermes\other.db")));
     }
 
     #[tokio::test]

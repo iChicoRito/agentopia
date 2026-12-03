@@ -10,7 +10,7 @@ use super::OpenCodeAdapter;
 use crate::adapters::claude::QUIET_END_MS;
 use crate::events::{AgentState, AgentView, EventKind, Harness};
 use crate::monitor::pipeline::Pipeline;
-use crate::monitor::process::{ProcInfo, ProcessDiff, ProcessQuery};
+use crate::monitor::process::{ProcInfo, ProcessDiff, ProcessQuery, ProductProcess};
 use crate::storage::Db;
 
 /// The app starts at this time in every test.
@@ -25,6 +25,28 @@ impl ProcessQuery for NoProcs {
     fn alive(&self, _pid: u32, _start_unix_s: Option<i64>) -> bool {
         false
     }
+}
+
+/// OpenCode Desktop is open. Its single server is presence only, never a project folder.
+struct DesktopProcs(Vec<ProductProcess>);
+
+impl ProcessQuery for DesktopProcs {
+    fn alive(&self, _pid: u32, _start_unix_s: Option<i64>) -> bool {
+        false
+    }
+
+    fn product_processes(&self, product: &str) -> &[ProductProcess] {
+        if product == "opencode_desktop" { &self.0 } else { &[] }
+    }
+}
+
+fn desktop(pid: u32, cwd: Option<&str>, start_s: i64) -> ProductProcess {
+    ProductProcess { pid, start_unix_s: start_s, cwd: cwd.map(PathBuf::from), config_dir: None }
+}
+
+/// The desktop app started 2 s before the app's first rescan.
+fn desktop_now(pid: u32) -> ProductProcess {
+    desktop(pid, None, (T - 2_000) / 1000)
 }
 
 /// Only the columns the adapter reads, with OpenCode's names and types.
@@ -172,6 +194,10 @@ fn changed(env: &Env, p: &mut Pipeline, now: i64) {
     p.on_paths(&[env.wal()], &NoProcs, now);
 }
 
+fn changed_with(env: &Env, p: &mut Pipeline, procs: &dyn ProcessQuery, now: i64) {
+    p.on_paths(&[env.wal()], procs, now);
+}
+
 fn agent(p: &Pipeline, key: &str) -> Option<AgentView> {
     p.manager().lock().unwrap().get(key).cloned()
 }
@@ -226,6 +252,120 @@ fn finished_history_at_startup_is_skipped() {
     p.rescan(&NoProcs, T);
     assert!(p.manager().lock().unwrap().snapshot().is_empty());
     assert!(stored(&env).is_empty());
+}
+
+#[test]
+fn desktop_app_makes_only_current_recent_sessions_live_at_startup() {
+    let env = Env::new();
+    // Written by the desktop process that is open now.
+    env.session(S1, None, "Current", "build", T - 1000, Some(T - 1500), None);
+    env.user("m1", S1, 1, T - 1500);
+    env.assistant("m2", S1, 2, T - 1200, T - 1000, vec![tool("t1", "shell", "running", json!({"command": "cargo test"}), T - 1000, None)]);
+    // Recent, but left busy by the desktop process that closed before this window opened.
+    env.session("ses_prior", None, "Prior", "build", T - 4000, Some(T - 4500), None);
+    env.user("p1", "ses_prior", 1, T - 4500);
+    env.assistant("p2", "ses_prior", 2, T - 4200, T - 4000, vec![tool("pt", "shell", "running", json!({"command": "cargo test"}), T - 4000, None)]);
+    // The new window touched the row, but the turn itself started before it: still history.
+    env.session("ses_touched", None, "Touched", "build", T - 1000, Some(T - 5000), None);
+    env.user("u1", "ses_touched", 1, T - 5000);
+    env.assistant("u2", "ses_touched", 2, T - 4500, T - 1000, vec![tool("ut", "shell", "running", json!({"command": "cargo test"}), T - 1000, None)]);
+    // Old history.
+    env.session("ses_old", None, "Old", "build", T - 3_600_000, Some(T - 3_700_000), Some(T - 3_600_000));
+    env.user("o1", "ses_old", 1, T - 3_700_000);
+    env.idle("o2", "ses_old", 2, T - 3_600_000);
+
+    let mut p = env.pipeline();
+    let desktop = DesktopProcs(vec![desktop_now(77)]);
+    p.rescan(&desktop, T);
+
+    assert_eq!(state(&p, &main_key()), AgentState::Testing, "the current process's running tool");
+    assert!(agent(&p, "open_code:ses_prior:main").is_none(), "a prior process's recent busy row is history");
+    assert!(agent(&p, "open_code:ses_touched:main").is_none(), "a touched row whose turn started before this window is history");
+    assert!(agent(&p, "open_code:ses_old:main").is_none(), "old history stays history");
+}
+
+#[test]
+fn desktop_sidecar_cwd_does_not_make_old_sessions_live() {
+    let env = Env::new();
+    env.session(S1, None, "Old idle", "build", T - 3_600_000, Some(T - 3_700_000), Some(T - 3_600_000));
+    env.user("m1", S1, 1, T - 3_700_000);
+    env.idle("m2", S1, 2, T - 3_600_000);
+    env.session("ses_old_busy", None, "Old busy", "build", T - 3_600_000, Some(T - 3_700_000), None);
+    env.user("b1", "ses_old_busy", 1, T - 3_700_000);
+    env.assistant("b2", "ses_old_busy", 2, T - 3_650_000, T - 3_600_000, vec![tool("bt", "read", "running", json!({"path": "a"}), T - 3_600_000, None)]);
+
+    // The desktop app's global cwd happens to equal the project folder. That is not evidence
+    // that a CLI works in that folder.
+    let desktop = DesktopProcs(vec![desktop(77, Some(DIR), (T - 2000) / 1000)]);
+    let mut p = env.pipeline();
+    p.rescan(&desktop, T);
+
+    assert!(agent(&p, &main_key()).is_none(), "an old idle row is not made live by a global cwd");
+    assert!(agent(&p, "open_code:ses_old_busy:main").is_none(), "an old busy row is not made live by a global cwd");
+}
+
+#[test]
+fn desktop_app_alone_does_not_keep_a_quiet_session_alive() {
+    let env = Env::new();
+    let desktop = DesktopProcs(vec![desktop_now(77)]);
+    let mut p = env.pipeline();
+    p.rescan(&desktop, T);
+
+    env.session(S1, None, "Fix login", "build", T + 1000, Some(T + 1000), None);
+    env.user("m1", S1, 1, T + 1000);
+    changed_with(&env, &mut p, &desktop, T + 1100);
+    assert_eq!(state(&p, &main_key()), AgentState::Processing);
+
+    // The desktop window is still open, but this project has been quiet for longer than the
+    // session window: the app's presence must not keep it live.
+    p.rescan(&desktop, T + 1100 + QUIET_END_MS + 1000);
+    assert_eq!(state(&p, &main_key()), AgentState::Disconnected);
+}
+
+#[test]
+fn desktop_and_cli_share_one_session_stream() {
+    let env = Env::new();
+    busy_at_startup(&env);
+    let desktop = DesktopProcs(vec![desktop_now(77)]);
+    let mut p = env.pipeline();
+    // A real CLI works in the folder, and the desktop app is open.
+    running(&mut p);
+    p.rescan(&desktop, T);
+    plugin(&mut p, T + 500, json!({"event": "session.status", "session_id": S1, "status": "busy"}));
+    changed_with(&env, &mut p, &desktop, T + 600);
+
+    assert_eq!(p.manager().lock().unwrap().snapshot().len(), 1, "one session, not one per source");
+    let starts = stored(&env).iter().filter(|e| e.kind == EventKind::SessionStarted).count();
+    assert_eq!(starts, 1, "the CLI, the desktop and the plugin must not start the same session twice");
+}
+
+#[test]
+fn desktop_app_restores_a_recent_idle_session_for_a_restored_agent() {
+    let env = Env::new();
+    env.session(S1, None, "Fix login", "build", T - 1000, Some(T - 9000), Some(T - 1000));
+    env.user("m1", S1, 1, T - 9000);
+    env.idle("m2", S1, 2, T - 1000);
+    // Same shape, but written before the desktop window that is open now: not restored.
+    env.session("ses_prior", None, "Prior", "build", T - 4000, Some(T - 9000), Some(T - 4000));
+    env.user("p1", "ses_prior", 1, T - 9000);
+    env.idle("p2", "ses_prior", 2, T - 4000);
+
+    let desktop = DesktopProcs(vec![desktop_now(77)]);
+    let mut adapter = OpenCodeAdapter::new(env.home.path());
+    let mut tailer = crate::monitor::tailer::Tailer::new(Default::default());
+    let restored: std::collections::HashSet<String> = [main_key()].into_iter().collect();
+    let mut ctx = crate::adapters::SourceCtx {
+        tailer: &mut tailer,
+        procs: &desktop,
+        now_ms: T,
+        restored_agents: &restored,
+        watcher_active: false,
+    };
+    let mut out = Vec::new();
+    crate::adapters::HarnessAdapter::rescan(&mut adapter, &mut ctx, &mut out);
+
+    let live = crate::adapters::HarnessAdapter::live_agents(&adapter);
+    assert_eq!(live, vec![(S1.to_string(), "main".to_string())], "only the current process's recent idle session");
 }
 
 #[test]
@@ -718,4 +858,38 @@ fn a_grandchild_session_nests_two_deep() {
         let g = agent(&p, &format!("open_code:{S1}:ses_grand{i}")).expect("a grandchild agent");
         assert_eq!((g.depth, g.parent_key.as_deref()), (2, Some(child_key().as_str())), "grandchild {i}");
     }
+}
+
+#[test]
+fn desktop_exit_releases_the_read_only_connection() {
+    let env = Env::new();
+    env.session(S1, None, "Fix login", "build", T - 1000, Some(T - 1500), None);
+    env.user("m1", S1, 1, T - 1500);
+
+    let mut adapter = OpenCodeAdapter::new(env.home.path());
+    let mut tailer = crate::monitor::tailer::Tailer::new(Default::default());
+    let restored: std::collections::HashSet<String> = Default::default();
+    let mut out = Vec::new();
+
+    let desktop = DesktopProcs(vec![desktop_now(77)]);
+    let mut ctx = crate::adapters::SourceCtx {
+        tailer: &mut tailer,
+        procs: &desktop,
+        now_ms: T,
+        restored_agents: &restored,
+        watcher_active: false,
+    };
+    crate::adapters::HarnessAdapter::rescan(&mut adapter, &mut ctx, &mut out);
+    assert!(adapter.conn.is_some(), "the desktop app keeps the database open");
+
+    let closed = DesktopProcs(vec![]);
+    let mut ctx = crate::adapters::SourceCtx {
+        tailer: &mut tailer,
+        procs: &closed,
+        now_ms: T + 1000,
+        restored_agents: &restored,
+        watcher_active: false,
+    };
+    crate::adapters::HarnessAdapter::rescan(&mut adapter, &mut ctx, &mut out);
+    assert!(adapter.conn.is_none(), "the read-only handle is dropped after the desktop app exits");
 }

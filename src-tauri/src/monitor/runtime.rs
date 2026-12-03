@@ -13,20 +13,24 @@ use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::mpsc;
 use tokio::time::{MissedTickBehavior, interval};
 
+use crate::adapters::antigravity::AntigravityAdapter;
 use crate::adapters::claude::ClaudeAdapter;
 use crate::adapters::codex::CodexAdapter;
+use crate::adapters::deepseek::DeepSeekAdapter;
 use crate::adapters::gemini::GeminiAdapter;
 use crate::adapters::generic::{self, GenericAdapter};
+use crate::adapters::hermes::HermesAdapter;
 use crate::adapters::opencode::OpenCodeAdapter;
+use crate::adapters::pi::PiAdapter;
 use crate::agents::AgentManager;
 use crate::desktop;
 use crate::events::time::now_ms;
 use crate::events::{AgentEvent, AgentView, Harness};
 use crate::integrations::installer::{self, HookInfo, HookPaths, HookState};
-use crate::integrations::{self, Integration, Monitoring};
+use crate::integrations::{self, catalog, Integration, Monitoring};
 use crate::monitor::pipe_server::{self, HookMessage, PIPE_NAME, READ_TIMEOUT};
 use crate::monitor::pipeline::{Output, Pipeline};
-use crate::monitor::process::ProcessScanner;
+use crate::monitor::process::{ProcessQuery, ProcessScanner};
 use crate::monitor::watcher;
 use crate::notify::{Notice, Notifier, NotifyPrefs};
 use crate::settings::{self, AppSettings};
@@ -51,6 +55,8 @@ pub struct MonitorStatus {
     pub live_processes: usize,
     /// Every known harness: found here or not, and how it is followed.
     pub integrations: Vec<Integration>,
+    /// Desktop apps and extra CLIs: installation and process presence only.
+    pub products: Vec<catalog::ProductStatus>,
     /// Newest last, at most MAX_ERRORS.
     pub errors: Vec<String>,
     pub started_at_ms: i64,
@@ -123,8 +129,23 @@ pub fn start(app: AppHandle, db: Db) -> anyhow::Result<RuntimeHandle> {
     let codex = CodexAdapter::new(&home, std::env::var_os("CODEX_HOME").map(PathBuf::from).as_deref());
     let opencode = OpenCodeAdapter::new(&home);
     let gemini = GeminiAdapter::new(&home);
-    let adapters: Vec<Box<dyn crate::adapters::HarnessAdapter>> =
-        vec![Box::new(claude), Box::new(codex), Box::new(opencode), Box::new(gemini), Box::new(GenericAdapter::new())];
+    let antigravity = AntigravityAdapter::new(&home);
+    let deepseek = DeepSeekAdapter::new(&home);
+    let command_code = crate::adapters::command_code::CommandCodeAdapter::new(&home);
+    let pi = PiAdapter::new(&home);
+    let hermes = HermesAdapter::new(&home);
+    let adapters: Vec<Box<dyn crate::adapters::HarnessAdapter>> = vec![
+        Box::new(claude),
+        Box::new(codex),
+        Box::new(opencode),
+        Box::new(gemini),
+        Box::new(antigravity),
+        Box::new(deepseek),
+        Box::new(command_code),
+        Box::new(pi),
+        Box::new(hermes),
+        Box::new(GenericAdapter::new()),
+    ];
     let pipeline = Pipeline::new(db.clone(), adapters)?;
     let (control, controls) = mpsc::unbounded_channel();
     let status = Arc::new(Mutex::new(MonitorStatus { started_at_ms: now_ms(), ..Default::default() }));
@@ -382,11 +403,30 @@ fn update_status(
             }
         })
         .collect();
+    let products = catalog::detect(&hook_paths.home, path_var, &dirs, |k| std::env::var_os(k))
+        .into_iter()
+        .filter_map(|d| {
+            let spec = catalog::spec(d.id)?;
+            let running = scanner.product_processes(spec.id).len();
+            Some(catalog::ProductStatus {
+                id: spec.id.to_string(),
+                name: spec.name.to_string(),
+                kind: spec.kind,
+                installed: d.installed || running > 0,
+                found: d.found,
+                program: d.program,
+                running,
+                install: Some(catalog::install_for(spec, npm)),
+                harness: spec.harness,
+            })
+        })
+        .collect();
     let mut s = status.lock().unwrap_or_else(|e| e.into_inner());
     s.config_dirs = config_dirs.iter().map(|p| p.display().to_string()).collect();
     s.watched_roots = pipeline.watch_roots().iter().map(|p| p.display().to_string()).collect();
     s.live_processes = processes.len();
     s.integrations = integrations;
+    s.products = products;
 }
 
 fn emit(app: &AppHandle, out: &Output) {

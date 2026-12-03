@@ -1,6 +1,7 @@
 //! Which coding harnesses are installed on this computer, and how Agentic Office follows each one.
 //! A missing harness offers its official installer command (see `install`).
 
+pub mod catalog;
 pub mod hooks_json;
 pub mod install;
 pub mod installer;

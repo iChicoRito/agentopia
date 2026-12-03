@@ -1,6 +1,7 @@
 import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, Square, Volume1, Volume2 } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "../../components/ui/button";
+import { Card } from "../../components/ui/card";
 import { TRACKS, useMusic } from "../../music/player";
 import { useSoundVolume } from "../../sound/volume";
 import { SectionCard } from "../Page";
@@ -11,7 +12,7 @@ import { TrackLibrary } from "./TrackLibrary";
 
 const LOOP_LABELS = { off: "Repeat off", all: "Repeat all", one: "Repeat one" } as const;
 
-/** The Audio tab: one Music card with the player and library side by side, then the levels. */
+/** The Audio tab: one Music card with the player and library side by side, the autoplay card, then the levels. */
 export function AudioSettings() {
   const current = useMusic((s) => s.current);
   const playing = useMusic((s) => s.playing);
@@ -97,19 +98,6 @@ export function AudioSettings() {
                 </Button>
               </span>
             </div>
-            <div className="w-full border-t border-border">
-              <SwitchRow
-                checked={autoplay}
-                onChange={setAutoplay}
-                label="Start music automatically"
-                hint={autoplay
-                  ? "After START, replays your saved pick, or a random Office track if none is saved."
-                  : "Music starts only when you choose it."}
-                switchClassName={AUDIO_FOCUS}
-                centered
-                hintClassName="text-xs font-medium"
-              />
-            </div>
           </div>
           <div className="flex min-w-0 flex-col">
             <h4 className="flex items-baseline gap-2 px-3 text-sm font-semibold text-foreground">
@@ -120,6 +108,19 @@ export function AudioSettings() {
           </div>
         </div>
       </SectionCard>
+      <Card className="rounded-lg py-0">
+        <SwitchRow
+          checked={autoplay}
+          onChange={setAutoplay}
+          label="Start music automatically"
+          hint={autoplay
+            ? "After START, replays your saved pick, or a random Office track if none is saved."
+            : "Music starts only when you choose it."}
+          switchClassName={AUDIO_FOCUS}
+          centered
+          hintClassName="text-xs font-medium"
+        />
+      </Card>
       <SectionCard
         title="Levels"
         description={<span className="font-medium">Music and interface sounds have independent levels.</span>}
