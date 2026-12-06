@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/readme/banner.png" alt="Agentopia: your AI agent office" width="100%">
+<img src="docs/images/readme/banner.webp" alt="Agentopia: your AI agent office" width="100%">
 
 **Watch your AI agents work in a pixel office you design.**
 
