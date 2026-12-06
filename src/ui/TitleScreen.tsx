@@ -6,6 +6,7 @@ import { hasChosenTheme, useLogoTheme } from "../store/logoTheme";
 import { useTitleScreen } from "../store/titleScreen";
 import { createButtonCanvas, type ButtonCore } from "./logo/buttonCore";
 import { createLogoCanvas, type LogoCore } from "./logo/logoCore";
+import { whenRoomPlates } from "./logo/roomPlates";
 import { START_BURST_MS } from "./logo/startTransition";
 import { ThemeBackdrop } from "./logo/ThemeBackdrop";
 
@@ -90,6 +91,9 @@ export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
     logo.current = createLogoCanvas({
       canvas: logoEl,
       theme,
+      scene: prefs.backdrop === "gradient" ? false : prefs.backdrop === "matched" ? "matched" : true,
+      sceneMotion: prefs.sceneMotion && motion,
+      sceneSpeed: prefs.sceneSpeed,
       bounce: prefs.bounce && motion,
       shine: prefs.shine && motion,
       particles: motion,
@@ -133,6 +137,18 @@ export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The hq, library and lounge room plates arrive after the app starts; repaint the one still frame or the loop.
+  useEffect(() => {
+    let alive = true;
+    void whenRoomPlates.then(() => {
+      if (alive && logo.current) syncLoop();
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Follow the OS reduced-motion setting while the screen is open.
   useEffect(() => {
     const mq = matchMedia(REDUCED_QUERY);
@@ -149,6 +165,9 @@ export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
     const core = logo.current;
     if (!core) return;
     const motion = !reduced.current;
+    core.state.scene = prefs.backdrop === "gradient" ? false : prefs.backdrop === "matched" ? "matched" : true;
+    core.state.sceneMotion = prefs.sceneMotion && motion;
+    core.state.sceneSpeed = prefs.sceneSpeed;
     core.state.bounce = prefs.bounce && motion;
     core.state.shine = prefs.shine && motion;
     core.state.particles = motion;
@@ -237,7 +256,7 @@ export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
 
   return (
     <div className="fixed inset-0 z-50 select-none overflow-hidden" onPointerDown={onScreenPointerDown}>
-      <ThemeBackdrop theme={theme} />
+      {prefs.backdrop === "gradient" && <ThemeBackdrop theme={theme} />}
       <canvas
         ref={logoCanvas}
         role="img"

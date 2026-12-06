@@ -1,0 +1,16 @@
+@import '@fontsource-variable/inter';
+
+.trailer-design {
+  position: absolute;
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  transform: scale(2);
+  transform-origin: top left;
+  font-family: 'Inter Variable', sans-serif;
+  image-rendering: pixelated;
+}
+
+.trailer-design :is(canvas, img, video) {
+  image-rendering: pixelated;
+}

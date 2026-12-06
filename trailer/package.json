@@ -1,0 +1,38 @@
+{
+  "name": "agentopia-trailer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "scripts": {
+    "assets": "node scripts/prepare-assets.mjs",
+    "audio": "python scripts/audio/prepare.py",
+    "prepare:media": "npm run assets && npm run audio",
+    "studio": "npm run prepare:media && remotion studio src/index.ts",
+    "still": "remotion still src/index.ts",
+    "storyboard": "node scripts/render-storyboard.mjs",
+    "prepreview": "npm run prepare:media",
+    "preview": "remotion render src/index.ts Main renders/main-preview.mp4 --props=data/preview-props.json",
+    "render:main": "remotion render src/index.ts Main renders/agentopia-main.mp4",
+    "render:60": "remotion render src/index.ts Cut60 renders/agentopia-60.mp4",
+    "render:15": "remotion render src/index.ts Cut15 renders/agentopia-15.mp4",
+    "check:final": "node scripts/check-final.mjs",
+    "render": "npm run check:final && npm run prepare:media && npm run render:main && npm run render:60 && npm run render:15 && npm run verify",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json --noEmit",
+    "verify": "npm run typecheck && node scripts/verify-exports.mjs"
+  },
+  "dependencies": {
+    "remotion": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "@fontsource-variable/inter": "5.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}

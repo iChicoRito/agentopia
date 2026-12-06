@@ -3,10 +3,11 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BGM_TRACKS } from "../../src/assets/bgm/manifest.ts";
-import { LOGO_THEMES, THEME_LABELS } from "../../src/ui/logo/logoCore.ts";
+import { LOGO_THEMES, THEME_GROUPS, THEME_LABELS } from "../../src/ui/logo/logoCore.ts";
 import { OUT_DIR, SOURCE_DIR, TITLE_ID, sourceNameForTheme } from "./build.ts";
 
-const themeIds = LOGO_THEMES.map((theme) => theme.id).filter((id) => id !== "halloween");
+/** Only the classic themes have BGM; the office themes play the title track (R8). */
+const themeIds = THEME_GROUPS.classic.filter((id) => id !== "halloween");
 const oggFiles = readdirSync(OUT_DIR).filter((file) => file.endsWith(".ogg")).sort();
 const sourceFileFor = (id: string): string =>
   id === TITLE_ID ? "default-title-screen.mp3" : sourceNameForTheme(id);

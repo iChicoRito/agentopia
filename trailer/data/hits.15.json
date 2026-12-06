@@ -1,0 +1,374 @@
+[
+  {
+    "event": "Scene 01 starts",
+    "audioSeconds": 0,
+    "anchor": {
+      "kind": "bar",
+      "bar": 61
+    },
+    "anchorLabel": "Bar 61",
+    "frame": 0,
+    "scene": "01"
+  },
+  {
+    "event": "START appears",
+    "audioSeconds": 0.4615416666666667,
+    "anchor": {
+      "kind": "barBeat",
+      "bar": 61,
+      "beatInBar": 2,
+      "half": false
+    },
+    "anchorLabel": "Bar 61, beat 2",
+    "frame": 14,
+    "scene": "01"
+  },
+  {
+    "event": "SFX: start-press",
+    "audioSeconds": 0.9230833333333334,
+    "anchor": {
+      "kind": "barBeat",
+      "bar": 61,
+      "beatInBar": 3,
+      "half": false
+    },
+    "anchorLabel": "Bar 61, beat 3",
+    "frame": 28
+  },
+  {
+    "event": "START press",
+    "audioSeconds": 0.9230833333333334,
+    "anchor": {
+      "kind": "barBeat",
+      "bar": 61,
+      "beatInBar": 3,
+      "half": false
+    },
+    "anchorLabel": "Bar 61, beat 3",
+    "frame": 28,
+    "scene": "01"
+  },
+  {
+    "event": "Drum hit (snare), confirm by ear: snare-05",
+    "audioSeconds": 1.384625,
+    "anchor": {
+      "kind": "hit",
+      "id": "snare-05"
+    },
+    "anchorLabel": "snare-05",
+    "frame": 42
+  },
+  {
+    "event": "lock-claude",
+    "audioSeconds": 1.8461458333333334,
+    "anchor": {
+      "kind": "beat",
+      "index": 244
+    },
+    "anchorLabel": "Bar 62, beat 1",
+    "frame": 55,
+    "scene": "03a"
+  },
+  {
+    "event": "Scene 03a starts",
+    "audioSeconds": 1.8461458333333334,
+    "anchor": {
+      "kind": "bar",
+      "bar": 62
+    },
+    "anchorLabel": "Bar 62",
+    "frame": 55,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-claude",
+    "audioSeconds": 1.8461458333333334,
+    "anchor": {
+      "kind": "beat",
+      "index": 244
+    },
+    "anchorLabel": "Bar 62, beat 1",
+    "frame": 55
+  },
+  {
+    "event": "lock-codex",
+    "audioSeconds": 2.3076875,
+    "anchor": {
+      "kind": "beat",
+      "index": 245
+    },
+    "anchorLabel": "Bar 62, beat 2",
+    "frame": 69,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-codex",
+    "audioSeconds": 2.3076875,
+    "anchor": {
+      "kind": "beat",
+      "index": 245
+    },
+    "anchorLabel": "Bar 62, beat 2",
+    "frame": 69
+  },
+  {
+    "event": "Drum hit (kick), confirm by ear: kick-04",
+    "audioSeconds": 2.769229166666667,
+    "anchor": {
+      "kind": "hit",
+      "id": "kick-04"
+    },
+    "anchorLabel": "kick-04",
+    "frame": 83
+  },
+  {
+    "event": "lock-gemini",
+    "audioSeconds": 2.769229166666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 246
+    },
+    "anchorLabel": "Bar 62, beat 3",
+    "frame": 83,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-gemini",
+    "audioSeconds": 2.769229166666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 246
+    },
+    "anchorLabel": "Bar 62, beat 3",
+    "frame": 83
+  },
+  {
+    "event": "Drum hit (crash), confirm by ear: crash-03",
+    "audioSeconds": 3.230770833333333,
+    "anchor": {
+      "kind": "hit",
+      "id": "crash-03"
+    },
+    "anchorLabel": "crash-03",
+    "frame": 97
+  },
+  {
+    "event": "lock-deepseek",
+    "audioSeconds": 3.230770833333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 247
+    },
+    "anchorLabel": "Bar 62, beat 4",
+    "frame": 97,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-deepseek",
+    "audioSeconds": 3.230770833333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 247
+    },
+    "anchorLabel": "Bar 62, beat 4",
+    "frame": 97
+  },
+  {
+    "event": "lock-more",
+    "audioSeconds": 3.6923125,
+    "anchor": {
+      "kind": "beat",
+      "index": 248
+    },
+    "anchorLabel": "Bar 63, beat 1",
+    "frame": 111,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-more",
+    "audioSeconds": 3.6923125,
+    "anchor": {
+      "kind": "beat",
+      "index": 248
+    },
+    "anchorLabel": "Bar 63, beat 1",
+    "frame": 111
+  },
+  {
+    "event": "robot-pair-1",
+    "audioSeconds": 4.153854166666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 249
+    },
+    "anchorLabel": "Bar 63, beat 2",
+    "frame": 125,
+    "scene": "03a"
+  },
+  {
+    "event": "robot-pair-2",
+    "audioSeconds": 4.615395833333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 250
+    },
+    "anchorLabel": "Bar 63, beat 3",
+    "frame": 138,
+    "scene": "03a"
+  },
+  {
+    "event": "ready",
+    "audioSeconds": 5.538458333333334,
+    "anchor": {
+      "kind": "beat",
+      "index": 252
+    },
+    "anchorLabel": "Bar 64, beat 1",
+    "frame": 166,
+    "scene": "03a"
+  },
+  {
+    "event": "Drum hit (snare), confirm by ear: snare-06",
+    "audioSeconds": 6,
+    "anchor": {
+      "kind": "hit",
+      "id": "snare-06"
+    },
+    "anchorLabel": "snare-06",
+    "frame": 180
+  },
+  {
+    "event": "Scene 04 starts",
+    "audioSeconds": 7.384625,
+    "anchor": {
+      "kind": "bar",
+      "bar": 65
+    },
+    "anchorLabel": "Bar 65",
+    "frame": 222,
+    "scene": "04"
+  },
+  {
+    "event": "Drum hit (snare), confirm by ear: snare-07",
+    "audioSeconds": 7.846145833333333,
+    "anchor": {
+      "kind": "hit",
+      "id": "snare-07"
+    },
+    "anchorLabel": "snare-07",
+    "frame": 235
+  },
+  {
+    "event": "Drum hit (kick), confirm by ear: kick-05",
+    "audioSeconds": 8.076916666666667,
+    "anchor": {
+      "kind": "hit",
+      "id": "kick-05"
+    },
+    "anchorLabel": "kick-05",
+    "frame": 242
+  },
+  {
+    "event": "Audio: theme-grid",
+    "audioSeconds": 9.240770833333332,
+    "anchor": {
+      "kind": "hit",
+      "id": "theme-grid"
+    },
+    "anchorLabel": "theme-grid",
+    "frame": 277
+  },
+  {
+    "event": "Scene 04b starts",
+    "audioSeconds": 9.230770833333333,
+    "anchor": {
+      "kind": "bar",
+      "bar": 66
+    },
+    "anchorLabel": "Bar 66",
+    "frame": 277,
+    "scene": "04b"
+  },
+  {
+    "event": "SFX: theme-whoosh",
+    "audioSeconds": 9.230770833333333,
+    "anchor": {
+      "kind": "bar",
+      "bar": 66
+    },
+    "anchorLabel": "Bar 66",
+    "frame": 277
+  },
+  {
+    "event": "Drum hit (crash), confirm by ear: crash-04",
+    "audioSeconds": 10.153854166666667,
+    "anchor": {
+      "kind": "hit",
+      "id": "crash-04"
+    },
+    "anchorLabel": "crash-04",
+    "frame": 305
+  },
+  {
+    "event": "Scene 08 starts",
+    "audioSeconds": 11.076916666666667,
+    "anchor": {
+      "kind": "bar",
+      "bar": 67
+    },
+    "anchorLabel": "Bar 67",
+    "frame": 332,
+    "scene": "08"
+  },
+  {
+    "event": "Audio: tagline-1",
+    "audioSeconds": 12.920770833333334,
+    "anchor": {
+      "kind": "hit",
+      "id": "tagline-1"
+    },
+    "anchorLabel": "tagline-1",
+    "frame": 388
+  },
+  {
+    "event": "Audio: tagline-2",
+    "audioSeconds": 13.380770833333333,
+    "anchor": {
+      "kind": "hit",
+      "id": "tagline-2"
+    },
+    "anchorLabel": "tagline-2",
+    "frame": 401
+  },
+  {
+    "event": "Audio: tagline-3",
+    "audioSeconds": 14.305770833333334,
+    "anchor": {
+      "kind": "hit",
+      "id": "tagline-3"
+    },
+    "anchorLabel": "tagline-3",
+    "frame": 429
+  },
+  {
+    "event": "End-card cadence pulse",
+    "audioSeconds": 14.305770833333334,
+    "anchor": {
+      "kind": "hit",
+      "id": "tagline-3"
+    },
+    "anchorLabel": "tagline-3",
+    "frame": 429,
+    "scene": "08"
+  },
+  {
+    "event": "SFX: cadence-level-up",
+    "audioSeconds": 14.305770833333334,
+    "anchor": {
+      "kind": "hit",
+      "id": "tagline-3"
+    },
+    "anchorLabel": "tagline-3",
+    "frame": 429
+  }
+]

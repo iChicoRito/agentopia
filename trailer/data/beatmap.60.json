@@ -1,0 +1,2063 @@
+{
+  "cut": "60",
+  "fps": 30,
+  "sampleRate": 48000,
+  "durationSamples": 2880000,
+  "durationFrames": 1800,
+  "tempoBpm": 130,
+  "meter": [
+    4,
+    4
+  ],
+  "beats": [
+    {
+      "sample": 0,
+      "seconds": 0.0,
+      "frame": 0,
+      "index": 16,
+      "bar": 5,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 11076,
+        "seconds": 0.23075,
+        "frame": 7
+      }
+    },
+    {
+      "sample": 22153,
+      "seconds": 0.4615208333333333,
+      "frame": 14,
+      "index": 17,
+      "bar": 5,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 33230,
+        "seconds": 0.6922916666666666,
+        "frame": 21
+      }
+    },
+    {
+      "sample": 44307,
+      "seconds": 0.9230625,
+      "frame": 28,
+      "index": 18,
+      "bar": 5,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 55384,
+        "seconds": 1.1538333333333333,
+        "frame": 35
+      }
+    },
+    {
+      "sample": 66461,
+      "seconds": 1.3846041666666666,
+      "frame": 42,
+      "index": 19,
+      "bar": 5,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 77538,
+        "seconds": 1.615375,
+        "frame": 48
+      }
+    },
+    {
+      "sample": 88615,
+      "seconds": 1.8461458333333334,
+      "frame": 55,
+      "index": 20,
+      "bar": 6,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 99692,
+        "seconds": 2.0769166666666665,
+        "frame": 62
+      }
+    },
+    {
+      "sample": 110769,
+      "seconds": 2.3076875,
+      "frame": 69,
+      "index": 21,
+      "bar": 6,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 121846,
+        "seconds": 2.5384583333333333,
+        "frame": 76
+      }
+    },
+    {
+      "sample": 132923,
+      "seconds": 2.769229166666667,
+      "frame": 83,
+      "index": 22,
+      "bar": 6,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 144000,
+        "seconds": 3.0,
+        "frame": 90
+      }
+    },
+    {
+      "sample": 155076,
+      "seconds": 3.23075,
+      "frame": 97,
+      "index": 23,
+      "bar": 6,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 166153,
+        "seconds": 3.461520833333333,
+        "frame": 104
+      }
+    },
+    {
+      "sample": 177230,
+      "seconds": 3.6922916666666667,
+      "frame": 111,
+      "index": 24,
+      "bar": 7,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 188307,
+        "seconds": 3.9230625,
+        "frame": 118
+      }
+    },
+    {
+      "sample": 199384,
+      "seconds": 4.153833333333333,
+      "frame": 125,
+      "index": 25,
+      "bar": 7,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 210461,
+        "seconds": 4.384604166666667,
+        "frame": 132
+      }
+    },
+    {
+      "sample": 221538,
+      "seconds": 4.615375,
+      "frame": 138,
+      "index": 26,
+      "bar": 7,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 232615,
+        "seconds": 4.846145833333333,
+        "frame": 145
+      }
+    },
+    {
+      "sample": 243692,
+      "seconds": 5.0769166666666665,
+      "frame": 152,
+      "index": 27,
+      "bar": 7,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 254769,
+        "seconds": 5.3076875,
+        "frame": 159
+      }
+    },
+    {
+      "sample": 265846,
+      "seconds": 5.538458333333334,
+      "frame": 166,
+      "index": 28,
+      "bar": 8,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 276923,
+        "seconds": 5.769229166666666,
+        "frame": 173
+      }
+    },
+    {
+      "sample": 288000,
+      "seconds": 6.0,
+      "frame": 180,
+      "index": 29,
+      "bar": 8,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 299076,
+        "seconds": 6.23075,
+        "frame": 187
+      }
+    },
+    {
+      "sample": 310153,
+      "seconds": 6.461520833333333,
+      "frame": 194,
+      "index": 30,
+      "bar": 8,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 321230,
+        "seconds": 6.692291666666667,
+        "frame": 201
+      }
+    },
+    {
+      "sample": 332307,
+      "seconds": 6.9230625,
+      "frame": 208,
+      "index": 31,
+      "bar": 8,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 343384,
+        "seconds": 7.153833333333333,
+        "frame": 215
+      }
+    },
+    {
+      "sample": 354461,
+      "seconds": 7.384604166666667,
+      "frame": 222,
+      "index": 32,
+      "bar": 9,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 365538,
+        "seconds": 7.615375,
+        "frame": 228
+      }
+    },
+    {
+      "sample": 376615,
+      "seconds": 7.846145833333333,
+      "frame": 235,
+      "index": 33,
+      "bar": 9,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 387692,
+        "seconds": 8.076916666666667,
+        "frame": 242
+      }
+    },
+    {
+      "sample": 398769,
+      "seconds": 8.3076875,
+      "frame": 249,
+      "index": 34,
+      "bar": 9,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 409846,
+        "seconds": 8.538458333333333,
+        "frame": 256
+      }
+    },
+    {
+      "sample": 420923,
+      "seconds": 8.769229166666667,
+      "frame": 263,
+      "index": 35,
+      "bar": 9,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 432000,
+        "seconds": 9.0,
+        "frame": 270
+      }
+    },
+    {
+      "sample": 443076,
+      "seconds": 9.23075,
+      "frame": 277,
+      "index": 36,
+      "bar": 10,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 454153,
+        "seconds": 9.461520833333333,
+        "frame": 284
+      }
+    },
+    {
+      "sample": 465230,
+      "seconds": 9.692291666666666,
+      "frame": 291,
+      "index": 37,
+      "bar": 10,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 476307,
+        "seconds": 9.9230625,
+        "frame": 298
+      }
+    },
+    {
+      "sample": 487384,
+      "seconds": 10.153833333333333,
+      "frame": 305,
+      "index": 38,
+      "bar": 10,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 498461,
+        "seconds": 10.384604166666668,
+        "frame": 312
+      }
+    },
+    {
+      "sample": 509538,
+      "seconds": 10.615375,
+      "frame": 318,
+      "index": 39,
+      "bar": 10,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 520615,
+        "seconds": 10.846145833333333,
+        "frame": 325
+      }
+    },
+    {
+      "sample": 531692,
+      "seconds": 11.076916666666667,
+      "frame": 332,
+      "index": 40,
+      "bar": 11,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 542769,
+        "seconds": 11.3076875,
+        "frame": 339
+      }
+    },
+    {
+      "sample": 553846,
+      "seconds": 11.538458333333333,
+      "frame": 346,
+      "index": 41,
+      "bar": 11,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 564923,
+        "seconds": 11.769229166666667,
+        "frame": 353
+      }
+    },
+    {
+      "sample": 576000,
+      "seconds": 12.0,
+      "frame": 360,
+      "index": 42,
+      "bar": 11,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 587076,
+        "seconds": 12.23075,
+        "frame": 367
+      }
+    },
+    {
+      "sample": 598153,
+      "seconds": 12.461520833333333,
+      "frame": 374,
+      "index": 43,
+      "bar": 11,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 609230,
+        "seconds": 12.692291666666666,
+        "frame": 381
+      }
+    },
+    {
+      "sample": 620307,
+      "seconds": 12.9230625,
+      "frame": 388,
+      "index": 44,
+      "bar": 12,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 631384,
+        "seconds": 13.153833333333333,
+        "frame": 395
+      }
+    },
+    {
+      "sample": 642461,
+      "seconds": 13.384604166666668,
+      "frame": 402,
+      "index": 45,
+      "bar": 12,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 653538,
+        "seconds": 13.615375,
+        "frame": 408
+      }
+    },
+    {
+      "sample": 664615,
+      "seconds": 13.846145833333333,
+      "frame": 415,
+      "index": 46,
+      "bar": 12,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 675692,
+        "seconds": 14.076916666666667,
+        "frame": 422
+      }
+    },
+    {
+      "sample": 686769,
+      "seconds": 14.3076875,
+      "frame": 429,
+      "index": 47,
+      "bar": 12,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 697846,
+        "seconds": 14.538458333333333,
+        "frame": 436
+      }
+    },
+    {
+      "sample": 708923,
+      "seconds": 14.769229166666667,
+      "frame": 443,
+      "index": 48,
+      "bar": 13,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 720000,
+        "seconds": 15.0,
+        "frame": 450
+      }
+    },
+    {
+      "sample": 731076,
+      "seconds": 15.23075,
+      "frame": 457,
+      "index": 49,
+      "bar": 13,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 742153,
+        "seconds": 15.461520833333333,
+        "frame": 464
+      }
+    },
+    {
+      "sample": 753230,
+      "seconds": 15.692291666666666,
+      "frame": 471,
+      "index": 50,
+      "bar": 13,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 764307,
+        "seconds": 15.9230625,
+        "frame": 478
+      }
+    },
+    {
+      "sample": 775384,
+      "seconds": 16.153833333333335,
+      "frame": 485,
+      "index": 51,
+      "bar": 13,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 786461,
+        "seconds": 16.384604166666666,
+        "frame": 492
+      }
+    },
+    {
+      "sample": 797538,
+      "seconds": 16.615375,
+      "frame": 498,
+      "index": 52,
+      "bar": 14,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 808615,
+        "seconds": 16.846145833333335,
+        "frame": 505
+      }
+    },
+    {
+      "sample": 819692,
+      "seconds": 17.076916666666666,
+      "frame": 512,
+      "index": 53,
+      "bar": 14,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 830769,
+        "seconds": 17.3076875,
+        "frame": 519
+      }
+    },
+    {
+      "sample": 841846,
+      "seconds": 17.538458333333335,
+      "frame": 526,
+      "index": 54,
+      "bar": 14,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 852923,
+        "seconds": 17.769229166666666,
+        "frame": 533
+      }
+    },
+    {
+      "sample": 864000,
+      "seconds": 18.0,
+      "frame": 540,
+      "index": 55,
+      "bar": 14,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 875076,
+        "seconds": 18.23075,
+        "frame": 547
+      }
+    },
+    {
+      "sample": 886153,
+      "seconds": 18.461520833333335,
+      "frame": 554,
+      "index": 56,
+      "bar": 15,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 897230,
+        "seconds": 18.692291666666666,
+        "frame": 561
+      }
+    },
+    {
+      "sample": 908307,
+      "seconds": 18.9230625,
+      "frame": 568,
+      "index": 57,
+      "bar": 15,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 919384,
+        "seconds": 19.153833333333335,
+        "frame": 575
+      }
+    },
+    {
+      "sample": 930461,
+      "seconds": 19.384604166666666,
+      "frame": 582,
+      "index": 58,
+      "bar": 15,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 941538,
+        "seconds": 19.615375,
+        "frame": 588
+      }
+    },
+    {
+      "sample": 952615,
+      "seconds": 19.846145833333335,
+      "frame": 595,
+      "index": 59,
+      "bar": 15,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 963692,
+        "seconds": 20.076916666666666,
+        "frame": 602
+      }
+    },
+    {
+      "sample": 974769,
+      "seconds": 20.3076875,
+      "frame": 609,
+      "index": 60,
+      "bar": 16,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 985846,
+        "seconds": 20.538458333333335,
+        "frame": 616
+      }
+    },
+    {
+      "sample": 996923,
+      "seconds": 20.769229166666666,
+      "frame": 623,
+      "index": 61,
+      "bar": 16,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1008000,
+        "seconds": 21.0,
+        "frame": 630
+      }
+    },
+    {
+      "sample": 1019076,
+      "seconds": 21.23075,
+      "frame": 637,
+      "index": 62,
+      "bar": 16,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1030153,
+        "seconds": 21.461520833333335,
+        "frame": 644
+      }
+    },
+    {
+      "sample": 1041230,
+      "seconds": 21.692291666666666,
+      "frame": 651,
+      "index": 63,
+      "bar": 16,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1052307,
+        "seconds": 21.9230625,
+        "frame": 658
+      }
+    },
+    {
+      "sample": 1063384,
+      "seconds": 22.153833333333335,
+      "frame": 665,
+      "index": 64,
+      "bar": 17,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1074461,
+        "seconds": 22.384604166666666,
+        "frame": 672
+      }
+    },
+    {
+      "sample": 1085538,
+      "seconds": 22.615375,
+      "frame": 678,
+      "index": 65,
+      "bar": 17,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1096615,
+        "seconds": 22.846145833333335,
+        "frame": 685
+      }
+    },
+    {
+      "sample": 1107692,
+      "seconds": 23.076916666666666,
+      "frame": 692,
+      "index": 66,
+      "bar": 17,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1118769,
+        "seconds": 23.3076875,
+        "frame": 699
+      }
+    },
+    {
+      "sample": 1129846,
+      "seconds": 23.538458333333335,
+      "frame": 706,
+      "index": 67,
+      "bar": 17,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1140923,
+        "seconds": 23.769229166666666,
+        "frame": 713
+      }
+    },
+    {
+      "sample": 1152000,
+      "seconds": 24.0,
+      "frame": 720,
+      "index": 68,
+      "bar": 18,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1163076,
+        "seconds": 24.23075,
+        "frame": 727
+      }
+    },
+    {
+      "sample": 1174153,
+      "seconds": 24.461520833333335,
+      "frame": 734,
+      "index": 69,
+      "bar": 18,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1185230,
+        "seconds": 24.692291666666666,
+        "frame": 741
+      }
+    },
+    {
+      "sample": 1196307,
+      "seconds": 24.9230625,
+      "frame": 748,
+      "index": 70,
+      "bar": 18,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1207384,
+        "seconds": 25.153833333333335,
+        "frame": 755
+      }
+    },
+    {
+      "sample": 1218461,
+      "seconds": 25.384604166666666,
+      "frame": 762,
+      "index": 71,
+      "bar": 18,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1229538,
+        "seconds": 25.615375,
+        "frame": 768
+      }
+    },
+    {
+      "sample": 1240615,
+      "seconds": 25.846145833333335,
+      "frame": 775,
+      "index": 72,
+      "bar": 19,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1251692,
+        "seconds": 26.076916666666666,
+        "frame": 782
+      }
+    },
+    {
+      "sample": 1262769,
+      "seconds": 26.3076875,
+      "frame": 789,
+      "index": 73,
+      "bar": 19,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1273846,
+        "seconds": 26.538458333333335,
+        "frame": 796
+      }
+    },
+    {
+      "sample": 1284923,
+      "seconds": 26.769229166666666,
+      "frame": 803,
+      "index": 74,
+      "bar": 19,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1296000,
+        "seconds": 27.0,
+        "frame": 810
+      }
+    },
+    {
+      "sample": 1307076,
+      "seconds": 27.23075,
+      "frame": 817,
+      "index": 75,
+      "bar": 19,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1318153,
+        "seconds": 27.461520833333335,
+        "frame": 824
+      }
+    },
+    {
+      "sample": 1329230,
+      "seconds": 27.692291666666666,
+      "frame": 831,
+      "index": 76,
+      "bar": 20,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1340307,
+        "seconds": 27.9230625,
+        "frame": 838
+      }
+    },
+    {
+      "sample": 1351384,
+      "seconds": 28.153833333333335,
+      "frame": 845,
+      "index": 77,
+      "bar": 20,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1362461,
+        "seconds": 28.384604166666666,
+        "frame": 852
+      }
+    },
+    {
+      "sample": 1373538,
+      "seconds": 28.615375,
+      "frame": 858,
+      "index": 78,
+      "bar": 20,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1384615,
+        "seconds": 28.846145833333335,
+        "frame": 865
+      }
+    },
+    {
+      "sample": 1395692,
+      "seconds": 29.076916666666666,
+      "frame": 872,
+      "index": 79,
+      "bar": 20,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1406769,
+        "seconds": 29.3076875,
+        "frame": 879
+      }
+    },
+    {
+      "sample": 1417846,
+      "seconds": 29.538458333333335,
+      "frame": 886,
+      "index": 80,
+      "bar": 21,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1428923,
+        "seconds": 29.769229166666666,
+        "frame": 893
+      }
+    },
+    {
+      "sample": 1440000,
+      "seconds": 30.0,
+      "frame": 900,
+      "index": 81,
+      "bar": 21,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1451076,
+        "seconds": 30.23075,
+        "frame": 907
+      }
+    },
+    {
+      "sample": 1462153,
+      "seconds": 30.461520833333335,
+      "frame": 914,
+      "index": 82,
+      "bar": 21,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1473230,
+        "seconds": 30.692291666666666,
+        "frame": 921
+      }
+    },
+    {
+      "sample": 1484307,
+      "seconds": 30.9230625,
+      "frame": 928,
+      "index": 83,
+      "bar": 21,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1495384,
+        "seconds": 31.153833333333335,
+        "frame": 935
+      }
+    },
+    {
+      "sample": 1506461,
+      "seconds": 31.384604166666666,
+      "frame": 942,
+      "index": 84,
+      "bar": 22,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1517538,
+        "seconds": 31.615375,
+        "frame": 948
+      }
+    },
+    {
+      "sample": 1528615,
+      "seconds": 31.846145833333335,
+      "frame": 955,
+      "index": 85,
+      "bar": 22,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1539692,
+        "seconds": 32.07691666666667,
+        "frame": 962
+      }
+    },
+    {
+      "sample": 1550769,
+      "seconds": 32.3076875,
+      "frame": 969,
+      "index": 86,
+      "bar": 22,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1561846,
+        "seconds": 32.53845833333333,
+        "frame": 976
+      }
+    },
+    {
+      "sample": 1572923,
+      "seconds": 32.76922916666667,
+      "frame": 983,
+      "index": 87,
+      "bar": 22,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1584000,
+        "seconds": 33.0,
+        "frame": 990
+      }
+    },
+    {
+      "sample": 1595076,
+      "seconds": 33.23075,
+      "frame": 997,
+      "index": 88,
+      "bar": 23,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1606153,
+        "seconds": 33.46152083333333,
+        "frame": 1004
+      }
+    },
+    {
+      "sample": 1617230,
+      "seconds": 33.69229166666667,
+      "frame": 1011,
+      "index": 89,
+      "bar": 23,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1628307,
+        "seconds": 33.9230625,
+        "frame": 1018
+      }
+    },
+    {
+      "sample": 1639384,
+      "seconds": 34.15383333333333,
+      "frame": 1025,
+      "index": 90,
+      "bar": 23,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1650461,
+        "seconds": 34.38460416666667,
+        "frame": 1032
+      }
+    },
+    {
+      "sample": 1661538,
+      "seconds": 34.615375,
+      "frame": 1038,
+      "index": 91,
+      "bar": 23,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1672615,
+        "seconds": 34.84614583333333,
+        "frame": 1045
+      }
+    },
+    {
+      "sample": 1683692,
+      "seconds": 35.07691666666667,
+      "frame": 1052,
+      "index": 92,
+      "bar": 24,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1694769,
+        "seconds": 35.3076875,
+        "frame": 1059
+      }
+    },
+    {
+      "sample": 1705846,
+      "seconds": 35.53845833333333,
+      "frame": 1066,
+      "index": 93,
+      "bar": 24,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1716923,
+        "seconds": 35.76922916666667,
+        "frame": 1073
+      }
+    },
+    {
+      "sample": 1728000,
+      "seconds": 36.0,
+      "frame": 1080,
+      "index": 94,
+      "bar": 24,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1739076,
+        "seconds": 36.23075,
+        "frame": 1087
+      }
+    },
+    {
+      "sample": 1750153,
+      "seconds": 36.46152083333333,
+      "frame": 1094,
+      "index": 95,
+      "bar": 24,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1761230,
+        "seconds": 36.69229166666667,
+        "frame": 1101
+      }
+    },
+    {
+      "sample": 1772307,
+      "seconds": 36.9230625,
+      "frame": 1108,
+      "index": 96,
+      "bar": 25,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1783384,
+        "seconds": 37.15383333333333,
+        "frame": 1115
+      }
+    },
+    {
+      "sample": 1794461,
+      "seconds": 37.38460416666667,
+      "frame": 1122,
+      "index": 97,
+      "bar": 25,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1805538,
+        "seconds": 37.615375,
+        "frame": 1128
+      }
+    },
+    {
+      "sample": 1816615,
+      "seconds": 37.84614583333333,
+      "frame": 1135,
+      "index": 98,
+      "bar": 25,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1827692,
+        "seconds": 38.07691666666667,
+        "frame": 1142
+      }
+    },
+    {
+      "sample": 1838769,
+      "seconds": 38.3076875,
+      "frame": 1149,
+      "index": 99,
+      "bar": 25,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1849846,
+        "seconds": 38.53845833333333,
+        "frame": 1156
+      }
+    },
+    {
+      "sample": 1860923,
+      "seconds": 38.76922916666667,
+      "frame": 1163,
+      "index": 100,
+      "bar": 26,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1872000,
+        "seconds": 39.0,
+        "frame": 1170
+      }
+    },
+    {
+      "sample": 1883076,
+      "seconds": 39.23075,
+      "frame": 1177,
+      "index": 101,
+      "bar": 26,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1894153,
+        "seconds": 39.46152083333333,
+        "frame": 1184
+      }
+    },
+    {
+      "sample": 1905230,
+      "seconds": 39.69229166666667,
+      "frame": 1191,
+      "index": 102,
+      "bar": 26,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1916307,
+        "seconds": 39.9230625,
+        "frame": 1198
+      }
+    },
+    {
+      "sample": 1927384,
+      "seconds": 40.15383333333333,
+      "frame": 1205,
+      "index": 103,
+      "bar": 26,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1938461,
+        "seconds": 40.38460416666667,
+        "frame": 1212
+      }
+    },
+    {
+      "sample": 1949538,
+      "seconds": 40.615375,
+      "frame": 1218,
+      "index": 104,
+      "bar": 27,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1960615,
+        "seconds": 40.84614583333333,
+        "frame": 1225
+      }
+    },
+    {
+      "sample": 1971692,
+      "seconds": 41.07691666666667,
+      "frame": 1232,
+      "index": 105,
+      "bar": 27,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 1982769,
+        "seconds": 41.3076875,
+        "frame": 1239
+      }
+    },
+    {
+      "sample": 1993846,
+      "seconds": 41.53845833333333,
+      "frame": 1246,
+      "index": 106,
+      "bar": 27,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2004923,
+        "seconds": 41.76922916666667,
+        "frame": 1253
+      }
+    },
+    {
+      "sample": 2016000,
+      "seconds": 42.0,
+      "frame": 1260,
+      "index": 107,
+      "bar": 27,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2027076,
+        "seconds": 42.23075,
+        "frame": 1267
+      }
+    },
+    {
+      "sample": 2038153,
+      "seconds": 42.46152083333333,
+      "frame": 1274,
+      "index": 108,
+      "bar": 28,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2049230,
+        "seconds": 42.69229166666667,
+        "frame": 1281
+      }
+    },
+    {
+      "sample": 2060307,
+      "seconds": 42.9230625,
+      "frame": 1288,
+      "index": 109,
+      "bar": 28,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2071384,
+        "seconds": 43.15383333333333,
+        "frame": 1295
+      }
+    },
+    {
+      "sample": 2082461,
+      "seconds": 43.38460416666667,
+      "frame": 1302,
+      "index": 110,
+      "bar": 28,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2093538,
+        "seconds": 43.615375,
+        "frame": 1308
+      }
+    },
+    {
+      "sample": 2104615,
+      "seconds": 43.84614583333333,
+      "frame": 1315,
+      "index": 111,
+      "bar": 28,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2115692,
+        "seconds": 44.07691666666667,
+        "frame": 1322
+      }
+    },
+    {
+      "sample": 2126769,
+      "seconds": 44.3076875,
+      "frame": 1329,
+      "index": 112,
+      "bar": 29,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2137846,
+        "seconds": 44.53845833333333,
+        "frame": 1336
+      }
+    },
+    {
+      "sample": 2148923,
+      "seconds": 44.76922916666667,
+      "frame": 1343,
+      "index": 113,
+      "bar": 29,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2160000,
+        "seconds": 45.0,
+        "frame": 1350
+      }
+    },
+    {
+      "sample": 2171076,
+      "seconds": 45.23075,
+      "frame": 1357,
+      "index": 114,
+      "bar": 29,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2182153,
+        "seconds": 45.46152083333333,
+        "frame": 1364
+      }
+    },
+    {
+      "sample": 2193230,
+      "seconds": 45.69229166666667,
+      "frame": 1371,
+      "index": 115,
+      "bar": 29,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2204307,
+        "seconds": 45.9230625,
+        "frame": 1378
+      }
+    },
+    {
+      "sample": 2215384,
+      "seconds": 46.15383333333333,
+      "frame": 1385,
+      "index": 116,
+      "bar": 30,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2226461,
+        "seconds": 46.38460416666667,
+        "frame": 1392
+      }
+    },
+    {
+      "sample": 2237538,
+      "seconds": 46.615375,
+      "frame": 1398,
+      "index": 117,
+      "bar": 30,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2248615,
+        "seconds": 46.84614583333333,
+        "frame": 1405
+      }
+    },
+    {
+      "sample": 2259692,
+      "seconds": 47.07691666666667,
+      "frame": 1412,
+      "index": 118,
+      "bar": 30,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2270769,
+        "seconds": 47.3076875,
+        "frame": 1419
+      }
+    },
+    {
+      "sample": 2281846,
+      "seconds": 47.53845833333333,
+      "frame": 1426,
+      "index": 119,
+      "bar": 30,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2292923,
+        "seconds": 47.76922916666667,
+        "frame": 1433
+      }
+    },
+    {
+      "sample": 2304000,
+      "seconds": 48.0,
+      "frame": 1440,
+      "index": 120,
+      "bar": 31,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2315076,
+        "seconds": 48.23075,
+        "frame": 1447
+      }
+    },
+    {
+      "sample": 2326153,
+      "seconds": 48.46152083333333,
+      "frame": 1454,
+      "index": 121,
+      "bar": 31,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2337230,
+        "seconds": 48.69229166666667,
+        "frame": 1461
+      }
+    },
+    {
+      "sample": 2348307,
+      "seconds": 48.9230625,
+      "frame": 1468,
+      "index": 122,
+      "bar": 31,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2359384,
+        "seconds": 49.15383333333333,
+        "frame": 1475
+      }
+    },
+    {
+      "sample": 2370461,
+      "seconds": 49.38460416666667,
+      "frame": 1482,
+      "index": 123,
+      "bar": 31,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2381538,
+        "seconds": 49.615375,
+        "frame": 1488
+      }
+    },
+    {
+      "sample": 2392615,
+      "seconds": 49.84614583333333,
+      "frame": 1495,
+      "index": 124,
+      "bar": 32,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2403692,
+        "seconds": 50.07691666666667,
+        "frame": 1502
+      }
+    },
+    {
+      "sample": 2414769,
+      "seconds": 50.3076875,
+      "frame": 1509,
+      "index": 125,
+      "bar": 32,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2425846,
+        "seconds": 50.53845833333333,
+        "frame": 1516
+      }
+    },
+    {
+      "sample": 2436923,
+      "seconds": 50.76922916666667,
+      "frame": 1523,
+      "index": 126,
+      "bar": 32,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2448000,
+        "seconds": 51.0,
+        "frame": 1530
+      }
+    },
+    {
+      "sample": 2459076,
+      "seconds": 51.23075,
+      "frame": 1537,
+      "index": 127,
+      "bar": 32,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2470153,
+        "seconds": 51.46152083333333,
+        "frame": 1544
+      }
+    },
+    {
+      "sample": 2481230,
+      "seconds": 51.69229166666667,
+      "frame": 1551,
+      "index": 128,
+      "bar": 33,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2492307,
+        "seconds": 51.9230625,
+        "frame": 1558
+      }
+    },
+    {
+      "sample": 2503384,
+      "seconds": 52.15383333333333,
+      "frame": 1565,
+      "index": 129,
+      "bar": 33,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2514461,
+        "seconds": 52.38460416666667,
+        "frame": 1572
+      }
+    },
+    {
+      "sample": 2525538,
+      "seconds": 52.615375,
+      "frame": 1578,
+      "index": 130,
+      "bar": 33,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2536615,
+        "seconds": 52.84614583333333,
+        "frame": 1585
+      }
+    },
+    {
+      "sample": 2547692,
+      "seconds": 53.07691666666667,
+      "frame": 1592,
+      "index": 131,
+      "bar": 33,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2558769,
+        "seconds": 53.3076875,
+        "frame": 1599
+      }
+    },
+    {
+      "sample": 2569846,
+      "seconds": 53.53845833333333,
+      "frame": 1606,
+      "index": 132,
+      "bar": 34,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2580923,
+        "seconds": 53.76922916666667,
+        "frame": 1613
+      }
+    },
+    {
+      "sample": 2592000,
+      "seconds": 54.0,
+      "frame": 1620,
+      "index": 133,
+      "bar": 34,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2603076,
+        "seconds": 54.23075,
+        "frame": 1627
+      }
+    },
+    {
+      "sample": 2614153,
+      "seconds": 54.46152083333333,
+      "frame": 1634,
+      "index": 134,
+      "bar": 34,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2625230,
+        "seconds": 54.69229166666667,
+        "frame": 1641
+      }
+    },
+    {
+      "sample": 2636307,
+      "seconds": 54.9230625,
+      "frame": 1648,
+      "index": 135,
+      "bar": 34,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2647384,
+        "seconds": 55.15383333333333,
+        "frame": 1655
+      }
+    },
+    {
+      "sample": 2658461,
+      "seconds": 55.38460416666667,
+      "frame": 1662,
+      "index": 136,
+      "bar": 35,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2669538,
+        "seconds": 55.615375,
+        "frame": 1668
+      }
+    },
+    {
+      "sample": 2680615,
+      "seconds": 55.84614583333333,
+      "frame": 1675,
+      "index": 137,
+      "bar": 35,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2691692,
+        "seconds": 56.07691666666667,
+        "frame": 1682
+      }
+    },
+    {
+      "sample": 2702769,
+      "seconds": 56.3076875,
+      "frame": 1689,
+      "index": 138,
+      "bar": 35,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2713846,
+        "seconds": 56.53845833333333,
+        "frame": 1696
+      }
+    },
+    {
+      "sample": 2724923,
+      "seconds": 56.76922916666667,
+      "frame": 1703,
+      "index": 139,
+      "bar": 35,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2736000,
+        "seconds": 57.0,
+        "frame": 1710
+      }
+    },
+    {
+      "sample": 2747076,
+      "seconds": 57.23075,
+      "frame": 1717,
+      "index": 140,
+      "bar": 36,
+      "beatInBar": 1,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2758153,
+        "seconds": 57.46152083333333,
+        "frame": 1724
+      }
+    },
+    {
+      "sample": 2769230,
+      "seconds": 57.69229166666667,
+      "frame": 1731,
+      "index": 141,
+      "bar": 36,
+      "beatInBar": 2,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2780307,
+        "seconds": 57.9230625,
+        "frame": 1738
+      }
+    },
+    {
+      "sample": 2791384,
+      "seconds": 58.15383333333333,
+      "frame": 1745,
+      "index": 142,
+      "bar": 36,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2802461,
+        "seconds": 58.38460416666667,
+        "frame": 1752
+      }
+    },
+    {
+      "sample": 2813538,
+      "seconds": 58.615375,
+      "frame": 1758,
+      "index": 143,
+      "bar": 36,
+      "beatInBar": 4,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2824615,
+        "seconds": 58.84614583333333,
+        "frame": 1765
+      }
+    },
+    {
+      "sample": 2857255,
+      "seconds": 59.52614583333333,
+      "frame": 1786,
+      "index": 318,
+      "bar": 80,
+      "beatInBar": 3,
+      "confidence": "high",
+      "halfBeat": {
+        "sample": 2868332,
+        "seconds": 59.75691666666667,
+        "frame": 1793
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "full-groove",
+      "start": {
+        "sample": 0,
+        "seconds": 0.0,
+        "frame": 0
+      },
+      "end": {
+        "sample": 1063384,
+        "seconds": 22.153833333333335,
+        "frame": 665
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "build",
+      "start": {
+        "sample": 1063384,
+        "seconds": 22.153833333333335,
+        "frame": 665
+      },
+      "end": {
+        "sample": 1417846,
+        "seconds": 29.538458333333335,
+        "frame": 886
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "first-peak",
+      "start": {
+        "sample": 1417846,
+        "seconds": 29.538458333333335,
+        "frame": 886
+      },
+      "end": {
+        "sample": 1949538,
+        "seconds": 40.615375,
+        "frame": 1218
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "break",
+      "start": {
+        "sample": 1949538,
+        "seconds": 40.615375,
+        "frame": 1218
+      },
+      "end": {
+        "sample": 2038153,
+        "seconds": 42.46152083333333,
+        "frame": 1274
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "second-drive",
+      "start": {
+        "sample": 2038153,
+        "seconds": 42.46152083333333,
+        "frame": 1274
+      },
+      "end": {
+        "sample": 2835692,
+        "seconds": 59.07691666666667,
+        "frame": 1772
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "end-card",
+      "start": {
+        "sample": 2835692,
+        "seconds": 59.07691666666667,
+        "frame": 1772
+      },
+      "end": {
+        "sample": 2880000,
+        "seconds": 60.0,
+        "frame": 1800
+      },
+      "confidence": "high"
+    }
+  ],
+  "hits": [
+    {
+      "sample": 18,
+      "seconds": 0.000375,
+      "frame": 0,
+      "id": "logo-slam",
+      "kind": "accent",
+      "confidence": "high"
+    },
+    {
+      "sample": 1950018,
+      "seconds": 40.625375,
+      "frame": 1219,
+      "id": "first-stop",
+      "kind": "stop",
+      "confidence": "high"
+    },
+    {
+      "sample": 2038818,
+      "seconds": 42.475375,
+      "frame": 1274,
+      "id": "first-restart",
+      "kind": "accent",
+      "confidence": "high"
+    },
+    {
+      "sample": 1030153,
+      "seconds": 21.461520833333335,
+      "frame": 644,
+      "id": "kick-01",
+      "kind": "kick",
+      "confidence": "high",
+      "beatIndex": 62
+    },
+    {
+      "sample": 1163076,
+      "seconds": 24.23075,
+      "frame": 727,
+      "id": "kick-02",
+      "kind": "kick",
+      "confidence": "high",
+      "beatIndex": 68
+    },
+    {
+      "sample": 1318153,
+      "seconds": 27.461520833333335,
+      "frame": 824,
+      "id": "kick-03",
+      "kind": "kick",
+      "confidence": "medium",
+      "beatIndex": 75
+    },
+    {
+      "sample": 243692,
+      "seconds": 5.0769166666666665,
+      "frame": 152,
+      "id": "snare-01",
+      "kind": "snare",
+      "confidence": "high",
+      "beatIndex": 27
+    },
+    {
+      "sample": 642461,
+      "seconds": 13.384604166666668,
+      "frame": 402,
+      "id": "snare-02",
+      "kind": "snare",
+      "confidence": "high",
+      "beatIndex": 45
+    },
+    {
+      "sample": 996923,
+      "seconds": 20.769229166666666,
+      "frame": 623,
+      "id": "snare-03",
+      "kind": "snare",
+      "confidence": "high",
+      "beatIndex": 61
+    },
+    {
+      "sample": 2680615,
+      "seconds": 55.84614583333333,
+      "frame": 1675,
+      "id": "snare-04",
+      "kind": "snare",
+      "confidence": "high",
+      "beatIndex": 137
+    },
+    {
+      "sample": 1019076,
+      "seconds": 21.23075,
+      "frame": 637,
+      "id": "crash-01",
+      "kind": "crash",
+      "confidence": "high",
+      "beatIndex": 62
+    },
+    {
+      "sample": 1993846,
+      "seconds": 41.53845833333333,
+      "frame": 1246,
+      "id": "crash-02",
+      "kind": "crash",
+      "confidence": "medium",
+      "beatIndex": 106
+    },
+    {
+      "sample": 2835692,
+      "seconds": 59.07691666666667,
+      "frame": 1772,
+      "id": "cadence",
+      "kind": "accent",
+      "confidence": "high"
+    }
+  ],
+  "pauses": [
+    {
+      "start": {
+        "sample": 1958658,
+        "seconds": 40.805375,
+        "frame": 1224
+      },
+      "end": {
+        "sample": 1965138,
+        "seconds": 40.940375,
+        "frame": 1228
+      }
+    },
+    {
+      "start": {
+        "sample": 2868092,
+        "seconds": 59.751916666666666,
+        "frame": 1793
+      },
+      "end": {
+        "sample": 2880000,
+        "seconds": 60.0,
+        "frame": 1800
+      }
+    }
+  ],
+  "audioSpans": [
+    {
+      "sourceStartSample": 380382,
+      "sourceEndSample": 3216074,
+      "editStartSample": 0,
+      "fadeInSamples": 48,
+      "fadeOutSamples": 384
+    },
+    {
+      "sourceStartSample": 7048896,
+      "sourceEndSample": 7093588,
+      "editStartSample": 2835308,
+      "fadeInSamples": 384,
+      "fadeOutSamples": 3840
+    }
+  ]
+}

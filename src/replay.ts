@@ -2,10 +2,11 @@ import type { AgentState, AgentView, Harness } from "./types/agent";
 
 /**
  * Dev-only REPLAY: a synthetic, clearly labelled agent script for checking the office without live
- * agents ("demo": one session and a subagent) or under load ("stress": 30 agents). Never real data.
- * Enabled only by the build-time variable VITE_OFFICE_REPLAY=demo|stress.
+ * agents ("demo": one session and a subagent), under load ("stress": 30 agents), or as a full
+ * department showcase ("crowd": 50 agents, each holding a job in one room). Never real data.
+ * Enabled only by the build-time variable VITE_OFFICE_REPLAY=demo|stress|crowd.
  */
-export type ReplayKind = "demo" | "stress";
+export type ReplayKind = "demo" | "stress" | "crowd";
 
 type Script = [number, AgentState][];
 
@@ -24,8 +25,27 @@ const WORK: AgentState[] = ["coding", "reading", "researching", "testing", "exec
 const MODELS: [Harness, string][] = [["claude_code", "claude-opus-5-5"], ["codex", "gpt-5.5-codex"], ["open_code", "deepseek-chat"], ["gemini_cli", "gemini-3-pro"], ["generic", "kimi-k2"]];
 const NAMES = ["Atlas", "Nova", "Orion", "Nexus", "Astra", "Cipher", "Axiom", "Vega", "Helix", "Titan", "Apollo", "Odin", "Loki", "Athena", "Hermes", "Iris", "Argo", "Cosmo", "Sirius", "Lyra", "Sol", "Luna", "Eclipse", "Pulse", "Orbit", "Echo", "Flux", "Neon", "Vortex", "Zenith"];
 
-const view = (key: string, name: string, state: AgentState, color: number, parentKey: string | null = null, harness: Harness = "claude_code", model = "claude-opus-5-5"): AgentView => ({
-  key, harness, sessionId: "replay", agentId: key, parentKey, depth: parentKey ? 1 : 0, name: `REPLAY ${name}`, title: "Synthetic demo task",
+/**
+ * The crowd demo's jobs: [department, states the agent works in, how many agents hold it]. The states come from the
+ * activity map, so each agent walks to its own room and stays there. Reception greets, Engineering builds, the
+ * Meeting room talks and hands off, the Library researches, the Lounge and Break room rest, and the four optional
+ * rooms take their own work (Planning, Architecture, Testing, Review). Together: 50 agents.
+ */
+const JOBS: [string, AgentState[], number][] = [
+  ["Reception", ["discovered"], 4],
+  ["Engineering", ["coding", "reading", "executing", "debugging", "refactoring"], 7],
+  ["Meeting room", ["delegating", "collaborating"], 6],
+  ["Library", ["researching"], 6],
+  ["Lounge", ["idle", "completed"], 9],
+  ["Planning", ["planning"], 3],
+  ["Architecture", ["architecting"], 3],
+  ["Testing", ["testing"], 3],
+  ["Review", ["reviewing"], 3],
+  ["Break room", ["idle"], 6],
+];
+
+const view = (key: string, name: string, state: AgentState, color: number, parentKey: string | null = null, harness: Harness = "claude_code", model = "claude-opus-5-5", title = "Synthetic demo task"): AgentView => ({
+  key, harness, sessionId: "replay", agentId: key, parentKey, depth: parentKey ? 1 : 0, name: `REPLAY ${name}`, title,
   agentType: null, model, workspace: null, state, evidence: state === "reviewing" ? "inferred" : "observed",
   toolName: null, target: null, color, startedAtMs: 0, updatedAtMs: 0,
 });
@@ -42,6 +62,19 @@ export function replayFrame(kind: ReplayKind, t: number): AgentView[] {
       const [harness, model] = MODELS[i % MODELS.length];
       return view(`replay:stress:${i}`, NAMES[i], t < 2000 ? "discovered" : WORK[(i * 7 + step * 5) % WORK.length], i % 16, null, harness, model);
     });
+  }
+  if (kind === "crowd") {
+    const out: AgentView[] = [];
+    let i = 0;
+    for (const [department, states, count] of JOBS)
+      for (let n = 0; n < count; n++, i++) {
+        // Each agent keeps one job: it steps through that department's states, offset so the room does not move in step.
+        const step = Math.floor((t + i * 1700) / 8000);
+        const [harness, model] = MODELS[i % MODELS.length];
+        const name = `${NAMES[i % NAMES.length]} ${Math.floor(i / NAMES.length) + 1}`;
+        out.push(view(`replay:crowd:${i}`, name, states[step % states.length], i % 16, null, harness, model, `${department} · demo job`));
+      }
+    return out;
   }
   const s = (t / 1000) % 100;
   const main = view("replay:demo:main", "Atlas", at(DEMO, s), 0);

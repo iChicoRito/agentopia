@@ -23,3 +23,10 @@ logs
 
 # Generated art browsing and export copies
 /art-library/
+
+# Generated trailer media and outputs
+/trailer/public/app/
+/trailer/public/audio/
+/trailer/public/media/recordings/
+/trailer/renders/
+/trailer/backups/

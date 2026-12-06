@@ -1,6 +1,6 @@
-// TypeScript port of the themed START button from the reference agentopia-logo.js
-// (createButtonCanvas, around lines 637-951). Same pixel grid and code style as logoCore.ts.
-// Each theme is a game object: its own shape, material, top decoration and emblem style.
+// TypeScript port of the themed START button from the vendored Agentopia logo kit
+// (createButtonCanvas). Same pixel grid and code style as logoCore.ts.
+// Each theme is a game object: its own shape, material, top decoration and emblem.
 
 import { FX, LOGO } from "./logoCore";
 
@@ -8,13 +8,17 @@ export interface ButtonCore {
   readonly canvas: HTMLCanvasElement;
   readonly width: number;
   readonly height: number;
-  state: { hover: boolean; pressed: boolean };
+  state: { hover: boolean; pressed: boolean; animate: boolean };
   draw: (t: number) => void;
   setTheme: (name: string) => void;
   setLabel: (label: string) => void;
+  /** The kit's `icon` option: prefix the label with ">". */
+  setIcon: (on: boolean) => void;
+  /** The clickable area in canvas pixels. */
+  face: () => { x: number; y: number; w: number; h: number };
 }
 
-/** Palette indices the button uses; the reference keeps them in LOGO.ui, which is not part of LogoData. */
+/** Palette indices the button uses (same values as the kit's LOGO.ui). */
 const UI = { outline: 3, hi: 4, primary: 17, extr: 23, second: 12 } as const;
 
 const M = 12;        // transparent margin around the button
@@ -38,28 +42,55 @@ const FONT: Record<string, string> = {
   '>':'#....##...###..####.###..##...#....',
 };
 
-/** [shape, material, decoration] per theme, copied from the reference. */
-type ButtonStyle = readonly [string, string, string];
+const ICONS: Record<string, string> = {
+  snow:'#..#..#.#.#.#...###..#######..###...#.#.#.#..#..#', flame:'...#.....##.....###...##o##..#ooo#..#ooo#...###..',
+  pumpkin:'...#....#####.##o#o###########ooo##.#####........', star:'...#......#...#######.#####...###...##.##..#...#.',
+  heart:'.##.##.###########.#####...###.....#.............', leaf:'....###..#####.####o#.###o##.#o####o####..#......',
+  flower:'...#....#.#.#...ooo..##ooo##..ooo...#.#.#....#...', drop:'...#......#.....###...##o##..#o###..#####...###..',
+  coin:'..###...#ooo#.#oo#oo##oo#oo##oo#oo#.#ooo#...###..', gem:'.#####.#o#o#o##########.#####...###.....#........',
+  bolt:'....##....##....##....#####....##....##....##....', sun:'#..#..#.#####..#ooo#.##ooo##.#ooo#..#####.#..#..#',
+  moon:'..###...##....##.....##.....##......##......###..', skull:'.#####.########oo#oo########.##o##..#####..#.#.#.',
+  crown:'.......#..#..###.#.##########o#o#o########.......', cursor:'.......#.......#.......#.....#.....#..###........',
+  fish:'........###..##o####.######..####.#..............', gear:'..#.#...#####.###o#####ooo#####o###.#####...#.#..',
+  play:'.#......##.....###....####...###....##.....#.....',
+};
+const ICON_COL: Record<string, [string, string]> = {
+  flame:['ffb020','fff3a0'], pumpkin:['ff8a1e','3a1205'], heart:['ff3d6e','ffd6e2'], leaf:['4caf50','a6e83a'], flower:['ffb7d5','ffe066'],
+  drop:['5ad8ff','e8fbff'], coin:['b8860b','ffd24a'], gem:['3ad88a','e8fff4'], bolt:['ffe600','ffffff'], sun:['ff9a2a','ffe066'], moon:['fff1a8','fff1a8'],
+  skull:['f4f4ec','1a1a1a'], crown:['ffd24a','ff3a5a'], cursor:['33ff77','33ff77'], fish:['ffb020','ffffff'], gear:['dfe9ff','1e5ec8'],
+  snow:['ffffff','bfeaff'], star:['ffe066','ffffff'], play:['ffffff','ffffff'],
+};
+
+/** [shape, material, decoration, emblem] per theme, copied from the kit. */
+type ButtonStyle = readonly [string, string, string, string];
 
 const BTN: Record<string, ButtonStyle> = {
-  golden:['round','gold','sparkles'], summer:['pill','water','bubbles'], winter:['round','ice','snowcap'],
-  halloween:['blob','slime','wings'], galaxy:['notch','space','stars'], christmas:['round','candy','snowcap'],
-  sakura:['pill','jelly','blossoms'], ocean:['pill','water','bubbles'], autumn:['round','wood','leaves'],
-  neon:['notch','neon','none'], desert:['block','stone','sparkles'], candy:['pill','candy','drips'],
-  jungle:['round','wood','vines'], volcano:['jagged','lava','flames'], aurora:['jagged','ice','icicles'],
-  valentine:['pill','jelly','hearts'], lunar:['block','lacquer','sparkles'], easter:['pill','candy','blossoms'],
-  newyear:['round','metal','confetti'], forest:['round','wood','vines'], matrix:['block','terminal','none'],
-  ice:['jagged','ice','icicles'], slime:['blob','slime','drips'], vaporwave:['notch','neon','stars'],
-  coral:['pill','water','bubbles'], starry:['round','space','stars'], rainy:['cloud','plain','drops'],
-  sunflower:['round','jelly','blossoms'], chocolate:['round','choco','drips'], tropical:['pill','jelly','vines'],
-  gameboy:['block','console','none'], pirate:['block','wood','nails'], noir:['block','film','none'],
-  rainbow:['pill','rainbow','hearts'], tokyo:['notch','neon','scan'], egypt:['block','gold','sparkles'],
-  abyss:['pill','water','bubbles'], sunrise:['cloud','plain','sparkles'], fire:['jagged','lava','flames'],
-  storm:['cloud','space','bolts'], stone:['jagged','stone','none'], blackhole:['notch','space','stars'],
-  strawberry:['pill','berry','leafcap'], lemonade:['pill','water','bubbles'], rosegold:['round','metal','sparkles'],
-  emerald:['block','gem','sparkles'], holo:['notch','gem','sparkles'], glitch:['notch','neon','glitch'],
-  blueprint:['block','grid','grid'], arcade:['block','arcade','scan'],
+  golden:['round','gold','sparkles','crown'], summer:['pill','water','bubbles','sun'], winter:['round','ice','snowcap','snow'],
+  halloween:['blob','slime','wings','pumpkin'], galaxy:['notch','space','stars','star'], christmas:['round','candy','snowcap','star'],
+  sakura:['pill','jelly','blossoms','flower'], ocean:['pill','water','bubbles','drop'], autumn:['round','wood','leaves','leaf'],
+  neon:['notch','neon','none','bolt'], desert:['block','stone','sparkles','sun'], candy:['pill','candy','drips','heart'],
+  jungle:['round','wood','vines','leaf'], volcano:['jagged','lava','flames','flame'], aurora:['jagged','ice','icicles','star'],
+  valentine:['pill','jelly','hearts','heart'], lunar:['block','lacquer','sparkles','coin'], easter:['pill','candy','blossoms','flower'],
+  newyear:['round','metal','confetti','star'], forest:['round','wood','vines','leaf'], matrix:['block','terminal','none','cursor'],
+  ice:['jagged','ice','icicles','snow'], slime:['blob','slime','drips','skull'], vaporwave:['notch','neon','stars','sun'],
+  coral:['pill','water','bubbles','fish'], starry:['round','space','stars','moon'], rainy:['cloud','plain','drops','drop'],
+  sunflower:['round','jelly','blossoms','sun'], chocolate:['round','choco','drips','heart'], tropical:['pill','jelly','vines','sun'],
+  gameboy:['block','console','none','play'], pirate:['block','wood','nails','skull'], noir:['block','film','none','star'],
+  rainbow:['pill','rainbow','hearts','heart'], tokyo:['notch','neon','scan','bolt'], egypt:['block','gold','sparkles','sun'],
+  abyss:['pill','water','bubbles','fish'], sunrise:['cloud','plain','sparkles','sun'], fire:['jagged','lava','flames','flame'],
+  storm:['cloud','space','bolts','bolt'], stone:['jagged','stone','none','gem'], blackhole:['notch','space','stars','moon'],
+  strawberry:['pill','berry','leafcap','heart'], lemonade:['pill','water','bubbles','drop'], rosegold:['round','metal','sparkles','gem'],
+  emerald:['block','gem','sparkles','gem'], holo:['notch','gem','sparkles','star'], glitch:['notch','neon','glitch','bolt'],
+  blueprint:['block','grid','grid','gear'], arcade:['block','arcade','scan','coin'],
+  corporate:['pill','metal','sparkles','star'], loft:['block','wood','nails','bolt'], nightshift:['notch','terminal','scan','moon'],
+  cowork:['round','choco','leaves','leaf'], command:['notch','neon','grid','star'], servers:['block','console','scan','bolt'],
+  circuit:['block','gold','sparkles','gear'], robots:['jagged','metal','bolts','gear'], diorama:['pill','jelly','sparkles','gem'],
+  retro90s:['block','plain','none','cursor'], kanban:['block','plain','nails','heart'], skycampus:['cloud','plain','sparkles','sun'],
+  hq:['round','plain','sparkles','star'], library:['block','wood','leaves','leaf'], lounge:['pill','jelly','sparkles','coin'],
 };
+
+/** Every theme's button style (the kit's export name). */
+export const BUTTON_STYLES = BTN;
 
 type RGB = [number, number, number];
 
@@ -68,14 +99,31 @@ interface Colours {
   light: number; mid: number; dark: number; gloss: number; deep: number;
   ext: number; extDark: number; white: number;
   text: number; textOut: number; shadow: number; glow: number; deco: number[];
+  /** Emblem badge (behind the icon): body, highlight, and two icon colours. */
+  badge: number; badgeHi: number; icon: number; icon2: number;
 }
 
-export function createButtonCanvas(opts: { theme: string; label?: string; canvas?: HTMLCanvasElement }): ButtonCore {
+export interface ButtonOptions {
+  theme: string;
+  label?: string;
+  canvas?: HTMLCanvasElement;
+  /** Bold glyphs (default true, today's look). */
+  bold?: boolean;
+  /** Emblem badge on the left edge (default false, today's look). */
+  badge?: boolean;
+  /** Play-arrow prefix: the label gains "> " (default false). */
+  icon?: boolean;
+  padX?: number;
+  animate?: boolean;
+}
+
+export function createButtonCanvas(opts: ButtonOptions): ButtonCore {
+  const BOLD = opts.bold ?? true, BADGE = opts.badge ?? false;
   let theme = LOGO.themes[opts.theme] ? opts.theme : "golden";
   let label = "START";
   let canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, img: ImageData, buf: Uint32Array;
   let W = 0, H = 0, w = 0, h = 0, textPx: number[] = [], padL = 0, padR = 0, topPad = 0, textEnd = 0;
-  const state = { hover: false, pressed: false };
+  const state = { hover: false, pressed: false, animate: opts.animate ?? true };
 
   const pack = (r: number, g: number, b: number) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;   // little-endian RGBA
   const rgb = (hx: string): RGB => {
@@ -125,11 +173,13 @@ export function createButtonCanvas(opts: { theme: string; label?: string; canvas
       text = theme === "egypt" ? [26, 60, 170] : mat === "lacquer" ? [255, 214, 90] : [120, 60, 10];
       textOut = mat === "lacquer" ? [70, 6, 10] : [255, 240, 190];
     }
+    const ic = ICON_COL[cfg()[3]] ?? ["ffffff", "ffffff"];
     C = {
       base, prim, sec, hi, out: P(out), outRGB: out,
       light: P(mix(base, WH, 0.25)), mid: P(base), dark: P(mix(base, BK, 0.16)), gloss: P(mix(base, WH, 0.6)), deep: P(mix(base, BK, 0.32)),
       ext: P(extr), extDark: P(mix(extr, BK, 0.35)), white: P(WH),
       text: P(text), textOut: P(textOut), shadow: P(mix(extr, BK, 0.2)),
+      badge: P(mix(extr, BK, 0.1)), badgeHi: P(mix(extr, WH, 0.3)), icon: P(rgb(ic[0])), icon2: P(rgb(ic[1])),
       glow: P(mix(prim, BK, 0.35)), deco: deco.map(P),
     };
   }
@@ -173,9 +223,10 @@ export function createButtonCanvas(opts: { theme: string; label?: string; canvas
 
   function layout() {
     const chars = [...label].map(ch => FONT[ch] ? ch : " ");
-    const adv = (ch: string) => (ch === " " ? 3 : 7) * FS;
+    const adv = (ch: string) => (ch === " " ? 3 : BOLD ? 7 : 6) * FS;
     const tw = chars.reduce((a, ch) => a + adv(ch), 0) - FS;
-    padL = PADX; padR = PADX;
+    const px = opts.padX ?? PADX;
+    padL = px + (BADGE ? 7 : 0); padR = px;
     topPad = cfg()[0] === "cloud" ? 5 : 0;
     w = tw + padL + padR; h = 7 * FS + PADY * 2 + topPad;
     W = w + M * 2; H = h + DEPTH + M * 2;
@@ -188,7 +239,7 @@ export function createButtonCanvas(opts: { theme: string; label?: string; canvas
     chars.forEach((ch, ci) => {
       const g = FONT[ch];
       for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) if (g[y * 5 + x] === "#")
-        for (let a = 0; a < FS + 1; a++) textPx.push(padL + pen + x * FS + a, topPad + PADY + y * FS, ci);   // bold: a second column
+        for (let a = 0; a < FS + (BOLD ? 1 : 0); a++) textPx.push(padL + pen + x * FS + a, topPad + PADY + y * FS, ci);   // bold: a second column
       pen += adv(ch);
     });
     textEnd = padL + tw;
@@ -258,11 +309,12 @@ export function createButtonCanvas(opts: { theme: string; label?: string; canvas
 
   function draw(t = 0) {
     const s = t / 1000; buf.fill(0);
-    const mat = cfg()[1], deco = cfg()[2], dc = C.deco;
+    const [, mat, deco, emblem] = cfg(), dc = C.deco;
     const press = state.pressed ? DEPTH - 1 : (state.hover ? -1 : 0);
     // idle animation: the button bobs, and the label waves every few seconds (constantly while hovered)
-    const bob = !state.pressed ? Math.round(Math.sin(s * 2.6)) : 0;
-    const waveOn = state.hover || (s % 3) < 1.1;
+    const anim = state.animate !== false;
+    const bob = anim && !state.pressed ? Math.round(Math.sin(s * 2.6)) : 0;
+    const waveOn = anim && (state.hover || (s % 3) < 1.1);
     const wave = (ci: number) => waveOn && !state.pressed ? Math.round(Math.sin(s * (state.hover ? 10 : 8) - ci * 0.7) * (state.hover ? 1.4 : 1)) : 0;
     const fx0 = M, fy = M + Math.max(0, press) + Math.min(0, press) + bob;
     const fyb = M + Math.max(0, press) + bob;
@@ -309,6 +361,15 @@ export function createButtonCanvas(opts: { theme: string; label?: string; canvas
     if (!glowText) for (let i = 0; i < textPx.length; i += 3) put(fx0 + textPx[i], fy + textPx[i + 1] + 1 + wave(textPx[i + 2]), C.shadow);
     for (let i = 0; i < textPx.length; i += 3) put(fx0 + textPx[i], fy + textPx[i + 1] + wave(textPx[i + 2]), C.text);
     if (mat === "terminal" && Math.sin(s * 6) > 0) for (let y = 0; y < 7; y++) for (let x = 0; x < 4; x++) put(fx0 + textEnd + 3 + x, fy + topPad + PADY + y, C.text);   // blinking cursor
+    // emblem badge on the left edge
+    if (BADGE && ICONS[emblem]) {
+      const bx = fx0 + 1, by = fy + topPad + Math.floor((h - topPad) / 2), r = 7;
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = x * x + y * y; if (d <= r * r) put(bx + x, by + y, d >= (r - 1) * (r - 1) ? C.deep : (y < -1 ? C.badgeHi : C.badge)); }
+      for (let x = -r + 2; x <= r - 2; x++) put(bx + x, by + r + 1, C.extDark);
+      const g = ICONS[emblem];
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const ch = g[y * 7 + x]; if (ch === '#') put(bx - 3 + x, by - 3 + y, C.icon); else if (ch === 'o') put(bx - 3 + x, by - 3 + y, C.icon2); }
+      put(bx - 4, by - 5, C.white);
+    }
     // outline around everything drawn so far
     const filled = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) filled[i] = buf[i] ? 1 : 0;
@@ -385,6 +446,7 @@ export function createButtonCanvas(opts: { theme: string; label?: string; canvas
 
   function setLabel(l: string) {
     label = (String(l || "START").toUpperCase().replace(/[^A-Z0-9 !?\-]/g, "").slice(0, 14) || "START");
+    if (opts.icon) label = ">" + " " + label;
     layout();
     draw(0);
   }
@@ -405,5 +467,7 @@ export function createButtonCanvas(opts: { theme: string; label?: string; canvas
       draw(0);
     },
     setLabel(l: string) { setLabel(l); },
+    setIcon(on: boolean) { opts.icon = on; setLabel(label.replace(/^> /, "")); },
+    face: () => ({ x: M - (BADGE ? 8 : 0), y: M - 1, w: w + (BADGE ? 8 : 0), h: h + DEPTH + 2 }),
   };
 }

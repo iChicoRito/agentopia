@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { activityFor } from "./office/activityMap";
 import { characterFor } from "./office/characters/identity";
 import { replayFrame } from "./replay";
 
@@ -47,4 +48,34 @@ test("the demo shows every character and helpers handing work back and forth", (
 
 test("stress replay mixes every character", () => {
   expect(new Set(replayFrame("stress", 5000).map((v) => characterFor(v.model, v.harness))).size).toBe(5);
+});
+
+test("crowd replay summons 50 agents, each holding a job in its own room", () => {
+  const at = (t: number) => replayFrame("crowd", t);
+  const f = at(0);
+  expect(f).toHaveLength(50);
+  expect(new Set(f.map((v) => v.key)).size).toBe(50);
+  // Every job's states send its agent to that department (activityMap), so the rooms fill and stay filled.
+  const dests = new Set(f.map((v) => activityFor(v.state).dest));
+  for (const d of ["entrance", "engineering", "conference", "research", "lounge", "planning", "architecture", "testing", "review"])
+    expect([...dests], d).toContain(d);
+  const jobs = new Map<string, number>();
+  for (const v of f) jobs.set(v.title ?? "", (jobs.get(v.title ?? "") ?? 0) + 1);
+  expect(jobs.get("Reception · demo job")).toBe(4);
+  expect(jobs.get("Engineering · demo job")).toBe(7);
+  expect(jobs.get("Lounge · demo job")).toBe(9);
+  expect(jobs.get("Break room · demo job")).toBe(6);
+  // Agents keep their job over time: each state still sends them to the room on their badge.
+  const room: Record<string, string> = {
+    "Reception · demo job": "entrance", "Engineering · demo job": "engineering", "Meeting room · demo job": "conference",
+    "Library · demo job": "research", "Lounge · demo job": "lounge", "Planning · demo job": "planning",
+    "Architecture · demo job": "architecture", "Testing · demo job": "testing", "Review · demo job": "review",
+  };
+  for (const t of [20_000, 60_000, 200_000])
+    for (const v of at(t)) {
+      expect(STATES.has(v.state), v.state).toBe(true);
+      // Idle agents rest in the Lounge or the Break room (activity alts); every other job stays in one room.
+      if (v.title === "Break room · demo job") expect(v.state).toBe("idle");
+      else expect(activityFor(v.state).dest, v.title ?? undefined).toBe(room[v.title ?? ""]);
+    }
 });

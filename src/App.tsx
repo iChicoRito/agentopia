@@ -23,7 +23,8 @@ import { CompactIcon, ExpandIcon } from "./ui/icons";
 import { Integrations } from "./ui/Integrations";
 import { NavRail, type View } from "./ui/NavRail";
 import { SettingsView, reconcileIconAtBoot, type Theme } from "./ui/SettingsView";
-import { StartShutter } from "./ui/logo/StartShutter";
+import { loadRoomPlates } from "./ui/logo/roomPlates";
+import { cancelThemeStinger, playThemeStinger, stingerDuration } from "./ui/logo/stingers";
 import { REDUCED_MOTION_QUERY } from "./ui/logo/startTransition";
 import { TitleScreen } from "./ui/TitleScreen";
 import { useAppTheme } from "./ui/theme/useAppTheme";
@@ -232,6 +233,11 @@ function App() {
     reconcileIconAtBoot();
   }, []);
 
+  // Decode the room plates once, before the title's START can play.
+  useEffect(() => {
+    void loadRoomPlates();
+  }, []);
+
   // The player is app-wide: it keeps playing while MyOfficeView mounts and unmounts.
   useEffect(() => {
     useMusic.getState().setRoute(compact ? "office" : view);
@@ -321,6 +327,54 @@ function App() {
     setStartFx({ theme: logoTheme, id: startSeq.current });
   };
 
+  // The START stinger: its cut unmounts the title and its end clears startFx. A safety timeout, a hide
+  // or reduced motion finishes it, so a throttled RAF can never leave a covered screen.
+  useEffect(() => {
+    if (!startFx) return;
+    let live = true;
+    let finished = false;
+    const finish = () => {
+      if (!live || finished) return;
+      finished = true;
+      setTitleOpen(false);
+      setStartFx(null);
+    };
+    const reduced = matchMedia(REDUCED_MOTION_QUERY);
+    if (reduced.matches || document.hidden) {
+      finish();
+      return;
+    }
+    const theme = startFx.theme;
+    const timer = window.setTimeout(() => {
+      cancelThemeStinger("screen");
+      finish();
+    }, stingerDuration(theme) + 90 + 1500); // duration + hold + 1500 ms, so a cold 16 MB sprite decode is not cut short
+    const onHide = () => {
+      cancelThemeStinger("screen");
+      finish();
+    };
+    const onVisibility = () => {
+      if (document.hidden) onHide();
+    };
+    const onReduced = () => {
+      if (reduced.matches) onHide();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    reduced.addEventListener("change", onReduced);
+    const offVisible = onWindowVisible((visible) => {
+      if (!visible) onHide();
+    }).catch(() => () => {});
+    void playThemeStinger("screen", theme, () => setTitleOpen(false)).then(finish, finish);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      reduced.removeEventListener("change", onReduced);
+      void offVisible.then((off) => off(), () => {});
+      cancelThemeStinger("screen");
+    };
+  }, [startFx, setTitleOpen]);
+
   return (
     <ShownStore.Provider value={replay ? useReplayAgents : useAgents}>
       <TooltipProvider delay={300}>
@@ -365,14 +419,10 @@ function App() {
             {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
           </div>
         </div>
-        {titleShown && <TitleScreen onStart={startTitle} />}
-        {startFx && (
-          <StartShutter
-            key={startFx.id}
-            theme={startFx.theme}
-            onCovered={() => setTitleOpen(false)}   // unmount the title while fully covered
-            onDone={() => setStartFx(null)}
-          />
+        {titleShown && (
+          <div inert={startFx !== null}>
+            <TitleScreen onStart={startTitle} />
+          </div>
         )}
       </TooltipProvider>
     </ShownStore.Provider>

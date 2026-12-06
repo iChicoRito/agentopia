@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createButtonCanvas } from "./buttonCore";
+import { THEMES } from "./logoCore";
 
 /** The 2D context calls the button painter makes; putImageData keeps the frame so a test can count painted pixels. */
 let context: {
@@ -83,5 +84,37 @@ describe("createButtonCanvas", () => {
 
     button.setTheme("bogus");
     expect(button.height).toBe(goldenHeight);
+  });
+});
+
+describe("kit options", () => {
+  it("keeps today's look by default", () => {
+    const button = createButtonCanvas({ theme: "golden", canvas: fakeCanvas() });
+    expect(button.state.animate).toBe(true);
+    expect(button.face()).toEqual({ x: 12, y: 11, w: expect.any(Number), h: expect.any(Number) });
+  });
+
+  it("builds all 65 themes", () => {
+    for (const theme of THEMES) {
+      const button = createButtonCanvas({ theme, canvas: fakeCanvas() });
+      expect(button.width, theme).toBeGreaterThan(0);
+      button.draw(0);
+      expect(painted(), theme).toBeGreaterThan(0);
+    }
+  });
+
+  it("the badge widens the clickable area and draws", () => {
+    const button = createButtonCanvas({ theme: "golden", canvas: fakeCanvas(), badge: true });
+    expect(button.face().x).toBe(4);
+    button.draw(0);
+    expect(painted()).toBeGreaterThan(0);
+  });
+
+  it("the icon prefixes '> ' and setIcon removes it", () => {
+    const plain = createButtonCanvas({ theme: "golden", canvas: fakeCanvas() });
+    const button = createButtonCanvas({ theme: "golden", canvas: fakeCanvas(), icon: true });
+    expect(button.width).toBeGreaterThan(plain.width);
+    button.setIcon(false);
+    expect(button.width).toBe(plain.width);
   });
 });

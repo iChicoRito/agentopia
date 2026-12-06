@@ -23,6 +23,7 @@ Map of all project docs. One line per doc. Add a line when you add a doc.
 - [Testing](guides/testing.md): run and write tests
 - [Deploy](guides/deploy.md): release steps
 - [Audio build](../tools/audio/README.md): rebuild the background music from the theme masters
+- [Trailer](guides/trailer.md): the Remotion launch trailer, storyboard, footage and render steps
 
 ## Plans
 - [Plan](../.claude/plan/agentic-office-plan.md): milestones 1-7, detailed tasks for the current milestone

@@ -34,7 +34,7 @@ export function AppIconPreview({ theme, size = 160 }: { theme: string; size?: nu
     });
     logoRef.current = logo;
     const dpr = window.devicePixelRatio || 1;
-    const box = logoSize(size, dpr, logo.width, logo.height, { maxCssWidth: size, maxCssHeight: size });
+    const box = logoSize(size, dpr, logo.width, logo.height, { fill: true });
     canvas.style.width = `${box.cssWidth}px`;
     canvas.style.height = `${box.cssHeight}px`;
     canvas.style.imageRendering = box.crisp ? "pixelated" : "auto";

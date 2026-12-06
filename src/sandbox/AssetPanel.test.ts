@@ -1,10 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { isSwatchActive, isVariantActive, slotTool, variantTool, wallGroupOf, wallGroupsOf } from "./AssetPanel";
+import { isSwatchActive, isVariantActive, logoThemeGroups, slotTool, variantTool, wallGroupOf, wallGroupsOf } from "./AssetPanel";
 import { ASSETS, WALL_THEMES, assetById } from "./catalog";
+import { THEME_GROUPS } from "../ui/logo/logoCore";
 import type { CatalogAsset, Tool } from "./types";
 
 const place: Tool = { kind: "place", asset: "workstation_oak", facing: "se" };
 const paint: Tool = { kind: "paint", asset: "workstation_oak" };
+
+describe("the asset panel's logo theme groups", () => {
+  it("shows Classic then Agentopia Office, each theme exactly once", () => {
+    const groups = logoThemeGroups();
+    expect(groups.map((g) => g.label)).toEqual(["Classic", "Agentopia Office"]);
+    expect(groups.map((g) => g.themes.length)).toEqual([50, 15]);
+    const ids = groups.flatMap((g) => g.themes.map((t) => t.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain("hq");
+    expect(ids).toContain("golden");
+  });
+
+  it("keeps the kit's group order and shows every theme's name", () => {
+    const groups = logoThemeGroups();
+    expect(groups.map((g) => g.themes.map((t) => t.id))).toEqual([THEME_GROUPS.classic, THEME_GROUPS.office]);
+    for (const group of groups) for (const theme of group.themes) expect(theme.label).not.toBe(theme.id);
+  });
+});
 
 describe("the asset panel's paint strip", () => {
   it("keeps_placing_when_a_variant_is_clicked_mid_placement", () => {

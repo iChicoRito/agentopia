@@ -448,12 +448,13 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         was.tint === background.tint &&
         was.motion === background.motion &&
         was.theme === background.theme &&
-        was.particles === background.particles;
+        was.particles === background.particles &&
+        (was.variant ?? "gradient") === (background.variant ?? "gradient");
       if (!s.office || same) return;
       const label = patternById(background.pattern)?.label ?? (background.pattern === AGENTOPIA_PATTERN ? "Agentopia" : "none");
       set({ office: withOffice(s.office, { background }), dirty: true, status: "Background: " + label });
       // A particle-slider step changes only the amount; it must stay silent while it is dragged.
-      if (was?.pattern !== background.pattern || was.tint !== background.tint || was.motion !== background.motion || was.theme !== background.theme) {
+      if (was?.pattern !== background.pattern || was.tint !== background.tint || was.motion !== background.motion || was.theme !== background.theme || (was.variant ?? "gradient") !== (background.variant ?? "gradient")) {
         playSandbox("background");
       }
     },

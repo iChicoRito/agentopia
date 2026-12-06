@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { THEMES } from "../../src/ui/logo/logoCore.ts";
+import { THEME_GROUPS } from "../../src/ui/logo/logoCore.ts";
 import {
   TITLE_ID,
   classifySource,
@@ -8,13 +8,15 @@ import {
   sourceNameForTheme,
 } from "./build.ts";
 
-const themeSources = THEMES.filter((id) => id !== "halloween").map(sourceNameForTheme);
+/** Only the classic themes have BGM; the office themes play the title track (R8). */
+const AUDIO_THEMES = THEME_GROUPS.classic;
+const themeSources = AUDIO_THEMES.filter((id) => id !== "halloween").map(sourceNameForTheme);
 const sources = ["default-title-screen.mp3", ...themeSources];
 const sameAudio = () => "MD5=identical";
 
 describe("source mapping", () => {
   it("maps every theme source label to its id", () => {
-    for (const id of THEMES) {
+    for (const id of AUDIO_THEMES) {
       if (id === "halloween") continue;
       expect(classifySource(sourceNameForTheme(id))).toEqual({ kind: "theme", id, duplicate: false });
     }
@@ -50,7 +52,7 @@ describe("planTracks", () => {
     expect(tracks).toHaveLength(50);
     expect(tracks[0]).toMatchObject({ id: TITLE_ID, theme: null });
     expect(tracks.some((track) => track.id === "halloween")).toBe(false);
-    expect(tracks.slice(1).map((track) => track.id)).toEqual(THEMES.filter((id) => id !== "halloween"));
+    expect(tracks.slice(1).map((track) => track.id)).toEqual(AUDIO_THEMES.filter((id) => id !== "halloween"));
     expect(tracks.find((track) => track.id === "desert")?.title).toBe("Desert");
   });
 

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Captures of the trailer offices and the Office Builder in the app's own UI (Vite dev server, headless Chromium). Run npm install here once.",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

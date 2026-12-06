@@ -1,0 +1,701 @@
+[
+  {
+    "event": "Audio: logo-slam",
+    "audioSeconds": 0.000375,
+    "anchor": {
+      "kind": "hit",
+      "id": "logo-slam"
+    },
+    "anchorLabel": "logo-slam",
+    "frame": 0
+  },
+  {
+    "event": "Scene 01 starts",
+    "audioSeconds": 0,
+    "anchor": {
+      "kind": "bar",
+      "bar": 5
+    },
+    "anchorLabel": "Bar 5",
+    "frame": 0,
+    "scene": "01"
+  },
+  {
+    "event": "START appears",
+    "audioSeconds": 0.4615208333333333,
+    "anchor": {
+      "kind": "barBeat",
+      "bar": 5,
+      "beatInBar": 2,
+      "half": false
+    },
+    "anchorLabel": "Bar 5, beat 2",
+    "frame": 14,
+    "scene": "01"
+  },
+  {
+    "event": "SFX: start-press",
+    "audioSeconds": 0.9230625,
+    "anchor": {
+      "kind": "barBeat",
+      "bar": 5,
+      "beatInBar": 3,
+      "half": false
+    },
+    "anchorLabel": "Bar 5, beat 3",
+    "frame": 28
+  },
+  {
+    "event": "START press",
+    "audioSeconds": 0.9230625,
+    "anchor": {
+      "kind": "barBeat",
+      "bar": 5,
+      "beatInBar": 3,
+      "half": false
+    },
+    "anchorLabel": "Bar 5, beat 3",
+    "frame": 28,
+    "scene": "01"
+  },
+  {
+    "event": "Scene 02 starts",
+    "audioSeconds": 3.6922916666666667,
+    "anchor": {
+      "kind": "bar",
+      "bar": 7
+    },
+    "anchorLabel": "Bar 7",
+    "frame": 111,
+    "scene": "02"
+  },
+  {
+    "event": "Drum hit (snare), confirm by ear: snare-01",
+    "audioSeconds": 5.0769166666666665,
+    "anchor": {
+      "kind": "hit",
+      "id": "snare-01"
+    },
+    "anchorLabel": "snare-01",
+    "frame": 152
+  },
+  {
+    "event": "lock-claude",
+    "audioSeconds": 9.23075,
+    "anchor": {
+      "kind": "beat",
+      "index": 36
+    },
+    "anchorLabel": "Bar 10, beat 1",
+    "frame": 277,
+    "scene": "03a"
+  },
+  {
+    "event": "Scene 03a starts",
+    "audioSeconds": 9.23075,
+    "anchor": {
+      "kind": "bar",
+      "bar": 10
+    },
+    "anchorLabel": "Bar 10",
+    "frame": 277,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-claude",
+    "audioSeconds": 9.23075,
+    "anchor": {
+      "kind": "beat",
+      "index": 36
+    },
+    "anchorLabel": "Bar 10, beat 1",
+    "frame": 277
+  },
+  {
+    "event": "lock-codex",
+    "audioSeconds": 9.692291666666666,
+    "anchor": {
+      "kind": "beat",
+      "index": 37
+    },
+    "anchorLabel": "Bar 10, beat 2",
+    "frame": 291,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-codex",
+    "audioSeconds": 9.692291666666666,
+    "anchor": {
+      "kind": "beat",
+      "index": 37
+    },
+    "anchorLabel": "Bar 10, beat 2",
+    "frame": 291
+  },
+  {
+    "event": "lock-gemini",
+    "audioSeconds": 10.153833333333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 38
+    },
+    "anchorLabel": "Bar 10, beat 3",
+    "frame": 305,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-gemini",
+    "audioSeconds": 10.153833333333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 38
+    },
+    "anchorLabel": "Bar 10, beat 3",
+    "frame": 305
+  },
+  {
+    "event": "lock-deepseek",
+    "audioSeconds": 10.615375,
+    "anchor": {
+      "kind": "beat",
+      "index": 39
+    },
+    "anchorLabel": "Bar 10, beat 4",
+    "frame": 318,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-deepseek",
+    "audioSeconds": 10.615375,
+    "anchor": {
+      "kind": "beat",
+      "index": 39
+    },
+    "anchorLabel": "Bar 10, beat 4",
+    "frame": 318
+  },
+  {
+    "event": "lock-more",
+    "audioSeconds": 11.076916666666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 40
+    },
+    "anchorLabel": "Bar 11, beat 1",
+    "frame": 332,
+    "scene": "03a"
+  },
+  {
+    "event": "SFX: lock-more",
+    "audioSeconds": 11.076916666666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 40
+    },
+    "anchorLabel": "Bar 11, beat 1",
+    "frame": 332
+  },
+  {
+    "event": "robot-pair-1",
+    "audioSeconds": 11.538458333333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 41
+    },
+    "anchorLabel": "Bar 11, beat 2",
+    "frame": 346,
+    "scene": "03a"
+  },
+  {
+    "event": "robot-pair-2",
+    "audioSeconds": 12,
+    "anchor": {
+      "kind": "beat",
+      "index": 42
+    },
+    "anchorLabel": "Bar 11, beat 3",
+    "frame": 360,
+    "scene": "03a"
+  },
+  {
+    "event": "ready",
+    "audioSeconds": 12.9230625,
+    "anchor": {
+      "kind": "beat",
+      "index": 44
+    },
+    "anchorLabel": "Bar 12, beat 1",
+    "frame": 388,
+    "scene": "03a"
+  },
+  {
+    "event": "Drum hit (snare), confirm by ear: snare-02",
+    "audioSeconds": 13.384604166666668,
+    "anchor": {
+      "kind": "hit",
+      "id": "snare-02"
+    },
+    "anchorLabel": "snare-02",
+    "frame": 402
+  },
+  {
+    "event": "Scene 03b starts",
+    "audioSeconds": 14.769229166666667,
+    "anchor": {
+      "kind": "bar",
+      "bar": 13
+    },
+    "anchorLabel": "Bar 13",
+    "frame": 443,
+    "scene": "03b"
+  },
+  {
+    "event": "Drum hit (snare), confirm by ear: snare-03",
+    "audioSeconds": 20.769229166666666,
+    "anchor": {
+      "kind": "hit",
+      "id": "snare-03"
+    },
+    "anchorLabel": "snare-03",
+    "frame": 623
+  },
+  {
+    "event": "Drum hit (crash), confirm by ear: crash-01",
+    "audioSeconds": 21.23075,
+    "anchor": {
+      "kind": "hit",
+      "id": "crash-01"
+    },
+    "anchorLabel": "crash-01",
+    "frame": 637
+  },
+  {
+    "event": "Drum hit (kick), confirm by ear: kick-01",
+    "audioSeconds": 21.461520833333335,
+    "anchor": {
+      "kind": "hit",
+      "id": "kick-01"
+    },
+    "anchorLabel": "kick-01",
+    "frame": 644
+  },
+  {
+    "event": "Scene 04 starts",
+    "audioSeconds": 22.153833333333335,
+    "anchor": {
+      "kind": "bar",
+      "bar": 17
+    },
+    "anchorLabel": "Bar 17",
+    "frame": 665,
+    "scene": "04"
+  },
+  {
+    "event": "Drum hit (kick), confirm by ear: kick-02",
+    "audioSeconds": 24.23075,
+    "anchor": {
+      "kind": "hit",
+      "id": "kick-02"
+    },
+    "anchorLabel": "kick-02",
+    "frame": 727
+  },
+  {
+    "event": "Drum hit (kick), confirm by ear: kick-03",
+    "audioSeconds": 27.461520833333335,
+    "anchor": {
+      "kind": "hit",
+      "id": "kick-03"
+    },
+    "anchorLabel": "kick-03",
+    "frame": 824
+  },
+  {
+    "event": "Scene 04b starts",
+    "audioSeconds": 29.538458333333335,
+    "anchor": {
+      "kind": "bar",
+      "bar": 21
+    },
+    "anchorLabel": "Bar 21",
+    "frame": 886,
+    "scene": "04b"
+  },
+  {
+    "event": "Audio: first-stop",
+    "audioSeconds": 40.625375,
+    "anchor": {
+      "kind": "hit",
+      "id": "first-stop"
+    },
+    "anchorLabel": "first-stop",
+    "frame": 1219
+  },
+  {
+    "event": "Break stinger cut",
+    "audioSeconds": 40.625375,
+    "anchor": {
+      "kind": "hit",
+      "id": "first-stop"
+    },
+    "anchorLabel": "first-stop",
+    "frame": 1219
+  },
+  {
+    "event": "SFX: break-whoosh",
+    "audioSeconds": 40.625375,
+    "anchor": {
+      "kind": "hit",
+      "id": "first-stop"
+    },
+    "anchorLabel": "first-stop",
+    "frame": 1219
+  },
+  {
+    "event": "Drum hit (crash), confirm by ear: crash-02",
+    "audioSeconds": 41.53845833333333,
+    "anchor": {
+      "kind": "hit",
+      "id": "crash-02"
+    },
+    "anchorLabel": "crash-02",
+    "frame": 1246
+  },
+  {
+    "event": "Audio: first-restart",
+    "audioSeconds": 42.475375,
+    "anchor": {
+      "kind": "hit",
+      "id": "first-restart"
+    },
+    "anchorLabel": "first-restart",
+    "frame": 1274
+  },
+  {
+    "event": "Scene 06 starts",
+    "audioSeconds": 42.46152083333333,
+    "anchor": {
+      "kind": "bar",
+      "bar": 28
+    },
+    "anchorLabel": "Bar 28",
+    "frame": 1274,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Golden",
+    "audioSeconds": 42.46152083333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 108
+    },
+    "anchorLabel": "Bar 28, beat 1",
+    "frame": 1274,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Corporate HQ",
+    "audioSeconds": 42.9230625,
+    "anchor": {
+      "kind": "beat",
+      "index": 109
+    },
+    "anchorLabel": "Bar 28, beat 2",
+    "frame": 1288,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Neon",
+    "audioSeconds": 43.38460416666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 110
+    },
+    "anchorLabel": "Bar 28, beat 3",
+    "frame": 1302,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Startup loft",
+    "audioSeconds": 43.84614583333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 111
+    },
+    "anchorLabel": "Bar 28, beat 4",
+    "frame": 1315,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Agent command center",
+    "audioSeconds": 44.3076875,
+    "anchor": {
+      "kind": "beat",
+      "index": 112
+    },
+    "anchorLabel": "Bar 29, beat 1",
+    "frame": 1329,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Server room",
+    "audioSeconds": 44.76922916666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 113
+    },
+    "anchorLabel": "Bar 29, beat 2",
+    "frame": 1343,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Sakura",
+    "audioSeconds": 45.23075,
+    "anchor": {
+      "kind": "beat",
+      "index": 114
+    },
+    "anchorLabel": "Bar 29, beat 3",
+    "frame": 1357,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Night shift",
+    "audioSeconds": 45.69229166666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 115
+    },
+    "anchorLabel": "Bar 29, beat 4",
+    "frame": 1371,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Agentopia HQ",
+    "audioSeconds": 46.15383333333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 116
+    },
+    "anchorLabel": "Bar 30, beat 1",
+    "frame": 1385,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Circuit board",
+    "audioSeconds": 46.615375,
+    "anchor": {
+      "kind": "beat",
+      "index": 117
+    },
+    "anchorLabel": "Bar 30, beat 2",
+    "frame": 1398,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Robot workforce",
+    "audioSeconds": 47.07691666666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 118
+    },
+    "anchorLabel": "Bar 30, beat 3",
+    "frame": 1412,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Cozy coworking",
+    "audioSeconds": 47.53845833333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 119
+    },
+    "anchorLabel": "Bar 30, beat 4",
+    "frame": 1426,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Isometric diorama",
+    "audioSeconds": 48,
+    "anchor": {
+      "kind": "beat",
+      "index": 120
+    },
+    "anchorLabel": "Bar 31, beat 1",
+    "frame": 1440,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Sticky-note board",
+    "audioSeconds": 48.46152083333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 121
+    },
+    "anchorLabel": "Bar 31, beat 2",
+    "frame": 1454,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Sky campus",
+    "audioSeconds": 48.9230625,
+    "anchor": {
+      "kind": "beat",
+      "index": 122
+    },
+    "anchorLabel": "Bar 31, beat 3",
+    "frame": 1468,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Library nook",
+    "audioSeconds": 49.38460416666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 123
+    },
+    "anchorLabel": "Bar 31, beat 4",
+    "frame": 1482,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Teal lounge",
+    "audioSeconds": 49.84614583333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 124
+    },
+    "anchorLabel": "Bar 32, beat 1",
+    "frame": 1495,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Retro 90s office",
+    "audioSeconds": 50.3076875,
+    "anchor": {
+      "kind": "beat",
+      "index": 125
+    },
+    "anchorLabel": "Bar 32, beat 2",
+    "frame": 1509,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Ice crystal",
+    "audioSeconds": 50.76922916666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 126
+    },
+    "anchorLabel": "Bar 32, beat 3",
+    "frame": 1523,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Halloween",
+    "audioSeconds": 51.23075,
+    "anchor": {
+      "kind": "beat",
+      "index": 127
+    },
+    "anchorLabel": "Bar 32, beat 4",
+    "frame": 1537,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Matrix",
+    "audioSeconds": 51.69229166666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 128
+    },
+    "anchorLabel": "Bar 33, beat 1",
+    "frame": 1551,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Volcano lava",
+    "audioSeconds": 52.15383333333333,
+    "anchor": {
+      "kind": "beat",
+      "index": 129
+    },
+    "anchorLabel": "Bar 33, beat 2",
+    "frame": 1565,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Ocean",
+    "audioSeconds": 52.615375,
+    "anchor": {
+      "kind": "beat",
+      "index": 130
+    },
+    "anchorLabel": "Bar 33, beat 3",
+    "frame": 1578,
+    "scene": "06"
+  },
+  {
+    "event": "Theme: Desert",
+    "audioSeconds": 53.07691666666667,
+    "anchor": {
+      "kind": "beat",
+      "index": 131
+    },
+    "anchorLabel": "Bar 33, beat 4",
+    "frame": 1592,
+    "scene": "06"
+  },
+  {
+    "event": "Scene 08 starts",
+    "audioSeconds": 53.53845833333333,
+    "anchor": {
+      "kind": "bar",
+      "bar": 34
+    },
+    "anchorLabel": "Bar 34",
+    "frame": 1606,
+    "scene": "08"
+  },
+  {
+    "event": "Drum hit (snare), confirm by ear: snare-04",
+    "audioSeconds": 55.84614583333333,
+    "anchor": {
+      "kind": "hit",
+      "id": "snare-04"
+    },
+    "anchorLabel": "snare-04",
+    "frame": 1675
+  },
+  {
+    "event": "Audio: cadence",
+    "audioSeconds": 59.07691666666667,
+    "anchor": {
+      "kind": "hit",
+      "id": "cadence"
+    },
+    "anchorLabel": "cadence",
+    "frame": 1772
+  },
+  {
+    "event": "End-card cadence pulse",
+    "audioSeconds": 59.07691666666667,
+    "anchor": {
+      "kind": "hit",
+      "id": "cadence"
+    },
+    "anchorLabel": "cadence",
+    "frame": 1772,
+    "scene": "08"
+  },
+  {
+    "event": "SFX: cadence-level-up",
+    "audioSeconds": 59.07691666666667,
+    "anchor": {
+      "kind": "hit",
+      "id": "cadence"
+    },
+    "anchorLabel": "cadence",
+    "frame": 1772
+  }
+]

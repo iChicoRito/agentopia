@@ -446,6 +446,31 @@ describe("the background", () => {
     expect(state().office?.background?.particles).toBe(0);
     expect(state().dirty).toBe(true);
   });
+
+  it("applies a variant-only change", () => {
+    open();
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active" });
+    useSandbox.setState({ dirty: false });
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active", variant: "scene" });
+    expect(state().office?.background?.variant).toBe("scene");
+    expect(state().dirty).toBe(true);
+  });
+
+  it("treats the same variant picked again as no change", () => {
+    open();
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active", variant: "scene" });
+    useSandbox.setState({ dirty: false });
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active", variant: "scene" });
+    expect(state().dirty).toBe(false);
+  });
+
+  it("treats undefined and gradient as the same variant", () => {
+    open();
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active" });
+    useSandbox.setState({ dirty: false });
+    state().setBackground({ pattern: AGENTOPIA_PATTERN, tint: "night", motion: "slow", theme: "active", variant: "gradient" });
+    expect(state().dirty).toBe(false);
+  });
 });
 
 describe("moving a lifted asset with a click", () => {
