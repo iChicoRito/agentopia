@@ -1,10 +1,12 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "cn";
 import { CloudOff, Hourglass, ShieldAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "../../../src/components/ui/alert";
 import { Badge } from "../../../src/components/ui/badge";
 import { buttonVariants } from "../../../src/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from "../../../src/components/ui/empty";
-import { formatSize, LATEST_URL, PLATFORMS, RELEASES_URL, REPO_URL, type Release, type Visitor } from "../release";
+import icons from "../assets/agent-icons.webp";
+import { formatSize, LATEST_URL, PLATFORMS, type Release, type Visitor } from "../release";
 
 /** The note for unsigned installers: what Windows SmartScreen shows the first time, and the way past it. */
 function SmartScreenNote() {
@@ -20,8 +22,8 @@ function SmartScreenNote() {
   );
 }
 
-/** No file to offer: a calm panel with the one useful link. */
-function Notice({ icon: Icon, title, text, href, action }: { icon: typeof Hourglass; title: string; text: string; href: string; action: string }) {
+/** No file to show: a calm panel, with the installer link when there may be one. */
+function Notice({ icon: Icon, title, text, href, action }: { icon: typeof Hourglass; title: string; text: string; href?: string; action?: string }) {
   return (
     <Empty className="rounded-xl border bg-card">
       <EmptyHeader>
@@ -31,13 +33,39 @@ function Notice({ icon: Icon, title, text, href, action }: { icon: typeof Hourgl
         <p className="text-lg font-medium">{title}</p>
         <EmptyDescription>{text}</EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <a href={href} className={buttonVariants({ variant: "outline" })}>
-          {action}
-        </a>
-      </EmptyContent>
+      {href && (
+        <EmptyContent>
+          <a href={href} className={buttonVariants()}>
+            {action}
+          </a>
+        </EmptyContent>
+      )}
     </Empty>
   );
+}
+
+/** The Agentopia "A" in all 65 themes, one every half second, golden first. Loads when the section nears the screen. */
+const ICON_COUNT = 65;
+const ICON_SIZE = 138;
+function IconLoop() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "400px" });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const style = {
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    backgroundImage: near ? `url(${icons})` : undefined,
+    backgroundSize: `${ICON_SIZE * ICON_COUNT}px ${ICON_SIZE}px`,
+    "--x0": "0px",
+    "--cell": `${ICON_SIZE}px`,
+    "--frames": ICON_COUNT,
+    "--ms": 500,
+  } as CSSProperties;
+  return <span ref={ref} aria-hidden className="sprite mx-auto mb-6 block rounded-3xl" style={style} />;
 }
 
 export function Download({ release, visitor }: { release: Release; visitor: Visitor }) {
@@ -45,6 +73,7 @@ export function Download({ release, visitor }: { release: Release; visitor: Visi
     <section id="download" aria-labelledby="download-title" className="border-t py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <div className="text-center">
+          <IconLoop />
           <h2 id="download-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">Download Agentopia</h2>
           <p className="mt-3 text-muted-foreground" aria-live="polite">
             {release.state === "ready" ? `Version ${release.version} · Free` : release.state === "loading" ? "Checking for the newest version…" : "Free"}
@@ -53,16 +82,16 @@ export function Download({ release, visitor }: { release: Release; visitor: Visi
 
         <div className="mx-auto mt-10 grid max-w-4xl gap-4">
           {release.state === "none" && (
-            <Notice icon={Hourglass} title="The first version is on its way" text="Check the GitHub page for news." href={RELEASES_URL} action="Open the GitHub page" />
+            <Notice icon={Hourglass} title="The first version is on its way" text="Come back soon to download it." />
           )}
 
           {release.state === "offline" && (
             <Notice
               icon={CloudOff}
               title="The newest version could not be checked"
-              text="You can still get it from GitHub."
+              text="You can still download it for Windows."
               href={LATEST_URL}
-              action="Open the download page"
+              action="Download for Windows"
             />
           )}
 
@@ -98,11 +127,6 @@ export function Download({ release, visitor }: { release: Release; visitor: Visi
           )}
 
           {(release.state === "offline" || (release.state === "ready" && release.downloads.windows)) && <SmartScreenNote />}
-
-          <p className="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-            <a href={RELEASES_URL} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">All versions on GitHub</a>
-            <a href={REPO_URL} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">The code on GitHub</a>
-          </p>
         </div>
       </div>
     </section>

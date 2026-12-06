@@ -11,6 +11,7 @@ import { Faq } from "./sections/Faq";
 import { Hero } from "./sections/Hero";
 import { HowItWorks } from "./sections/HowItWorks";
 import { Themes } from "./sections/Themes";
+import { Trailer } from "./sections/Trailer";
 import { WhatItIs } from "./sections/WhatItIs";
 import { WorksWith } from "./sections/WorksWith";
 import { currentVisitor, useRelease } from "./release";
@@ -29,6 +30,7 @@ function Page() {
       <main id="main">
         <div id="top" />
         <Hero release={release} visitor={visitor} />
+        <Trailer />
         <WhatItIs />
         <HowItWorks />
         <BuilderDemo release={release} visitor={visitor} />

@@ -1,9 +1,11 @@
 // The page's top bar and footer.
 import { cn } from "cn";
 import { buttonVariants } from "../../../src/components/ui/button";
-import { mainDownload, RELEASES_URL, REPO_URL, type Release, type Visitor } from "../release";
+import title from "../assets/title.png";
+import { mainDownload, type Release, type Visitor } from "../release";
 
 const LINKS = [
+  { href: "#trailer", label: "Trailer" },
   { href: "#what", label: "What it is" },
   { href: "#how", label: "How it works" },
   { href: "#builder", label: "Builder" },
@@ -12,8 +14,8 @@ const LINKS = [
 
 function Mark() {
   return (
-    <a href="#top" className="text-lg font-semibold tracking-tight">
-      Agentopia
+    <a href="#top" className="shrink-0">
+      <img src={title} alt="Agentopia" width={824} height={204} className="h-9 w-auto" />
     </a>
   );
 }
@@ -46,8 +48,6 @@ export function Footer({ release, visitor }: { release: Release; visitor: Visito
   const links = [
     { href: main.href, label: "Download" },
     { href: "#builder", label: "Try the builder" },
-    { href: REPO_URL, label: "Code on GitHub" },
-    { href: RELEASES_URL, label: "All versions" },
   ];
   return (
     <footer className="border-t py-12">

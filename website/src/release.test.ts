@@ -39,7 +39,7 @@ describe("detectVisitor", () => {
 });
 
 describe("mainDownload", () => {
-  const ready: Release = { state: "ready", version: "0.1.0", url: "https://example.test/r", downloads: { windows: { name: "a-setup.exe", url: "https://example.test/a-setup.exe", size: 1 } } };
+  const ready: Release = { state: "ready", version: "0.1.0", downloads: { windows: { name: "a-setup.exe", url: "https://example.test/a-setup.exe", size: 1 } } };
 
   it("gives Windows visitors the installer", () => {
     expect(mainDownload(ready, "windows")).toEqual({ href: "https://example.test/a-setup.exe", label: "Download for Windows" });
@@ -53,6 +53,6 @@ describe("mainDownload", () => {
     expect(mainDownload(ready, "mac").href).toBe("#download");
     expect(mainDownload(ready, "phone").href).toBe("#download");
     expect(mainDownload({ state: "none" }, "windows").href).toBe("#download");
-    expect(mainDownload({ state: "ready", version: "0.2.0", url: "", downloads: {} }, "windows").href).toBe("#download");
+    expect(mainDownload({ state: "ready", version: "0.2.0", downloads: {} }, "windows").href).toBe("#download");
   });
 });

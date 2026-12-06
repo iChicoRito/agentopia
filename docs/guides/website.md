@@ -1,6 +1,6 @@
 # Website
 
-The public landing page for Agentopia, in `website/`. It explains the app to people who have never coded, runs the real Office Builder in the browser, and links to the download on GitHub Releases. It is hosted on Vercel.
+The public landing page for Agentopia, in `website/`. It explains the app to people who have never coded, runs the real Office Builder in the browser, and downloads the installer straight from the newest GitHub release. The page has no links to the code pages. It is hosted on Vercel.
 
 ## Run, build, check
 
@@ -23,6 +23,9 @@ npm run build          # type-checks website/src with the app
 - "What it is" shows every agent acting out one state at a time (`website/src/sections/AgentShowcase.tsx`): walking, arriving, writing code, reading, planning, running tests, messaging, handing off work, waiting, waiting on helpers, needing approval, an error, done and idle. The labels are the app's own (`src/ui/labels.ts`), and so are the marks and chat bubbles above the head (`src/office/bubbles.ts`): "!" for approval, the error cross, waiting dots, the done tick, and the talk, hand-off, ask and done bubbles. The states sit in a sidebar on the card, grouped as Moving, Working, Talking, Waiting and Finished; on phones they become one row to swipe sideways. It plays through the states every 2.8 s while on screen, until a visitor picks one. The Helpers slot shows the 12 helper robots in turn, a new one every 0.5 s.
 - Some states start with a burst from the app's effects sheet (`src/assets/sprites/effects.png`): smoke when agents arrive, "POP!" on a hand-off, dark smoke on an error, sparks when done. Clicking an agent pokes it with sparks, and a click anywhere else on the page plays the same sparks at the pointer (`website/src/ClickSparks.tsx`). The app's office does not draw these around agents (its builder uses them), so the page makes no claim about them. Reduced motion stops the animations and hides the effects.
 - The animations come from `website/src/assets/agent-sprites.png` (about 50 KB) and its layout file `agent-sprites.json`, cut from the app's sprite sheets (about 610 KB). When the sprites change, remake both from the repository root (needs ImageMagick): `node website/scripts/agent-sprites.mjs`. The script stops if a character's frame count or speed differs from the others.
+- The Trailer section (right after the hero) plays `website/public/trailer.mp4`: a web copy of `trailer/renders/agentopia-final-trailer.mp4` (the 99 MB original is too big for GitHub's 100 MB file limit). Remake it from the repository root: `ffmpeg -i trailer/renders/agentopia-final-trailer.mp4 -c:v libx264 -preset slow -crf 29 -pix_fmt yuv420p -vf scale=1600:-2 -movflags +faststart -c:a aac -b:a 96k website/public/trailer.mp4` (22 MB). The poster `trailer-poster.webp` is the frame at 25 s. The video loads only when Play is pressed. It has no captions.
+- The top bar and footer show the real golden Agentopia title (`website/src/assets/title.png`, transparent, 4x the logo's 206 x 51 pixels), drawn once by the app's logo code (`renderPNG` in `src/ui/logo/logoCore.ts`: golden theme, word mode, scale 4, transparent backdrop, no particles) and trimmed.
+- The Download section opens with the Agentopia "A" icon, swapping through all 65 theme icons every 0.5 s (golden first, looping; reduced motion keeps golden). `website/src/assets/agent-icons.webp` is a 138 px strip of the 65 `agentopia-A-<theme>-matched-32x.png` icons, shrunk with nearest-neighbour (about 200 KB). It loads only when the section is near the screen.
 - The logos of the AI apps come from Lobe Icons (lobehub.com/icons, MIT), as one-colour SVG files from the `@lobehub/icons-static-svg` package. It has no OMP logo, so OMP is named in text. The `@lobehub/icons` React package is not used: it needs the `@lobehub/ui` component library.
 - The website is silent. The Vite config turns `src/sound/play.ts` into a function that does nothing, so the ReUI buttons and the builder play no sounds.
 - Tailwind scans from the `website/` folder. Each stylesheet names the app folders it uses with `@source`: `website/src/site.css` names `src/components/ui`, and `website/src/builder/builder.css` names `src`.
@@ -39,8 +42,16 @@ npm run build          # type-checks website/src with the app
 - The visitor's system comes from `navigator.userAgentData`, then the user agent. Android and iPhone count as phones. A "Mac" with a touch screen counts as an iPad.
 - Windows visitors get the installer directly from every Download button. Everyone else goes to the Download section.
 - GitHub answers 404: no release is published yet (drafts and pre-releases do not count). The page then says the first version is on its way.
-- The lookup fails (offline or rate limit): buttons link to `https://github.com/iChicoRito/agentopia/releases/latest`, without a version number.
+- The lookup fails (offline or rate limit): the Windows buttons link to `https://github.com/iChicoRito/agentopia/releases/latest/download/Agentopia-Setup.exe`, without a version number. So every release must upload its installer under the name `Agentopia-Setup.exe` (see "Publish a release" below).
 - The SmartScreen note shows while the app is not code-signed (`docs/guides/deploy.md`). Remove it from `website/src/sections/Download.tsx` and the FAQ once releases are signed.
+
+
+### Publish a release
+
+1. Build the installer: `npm run tauri build` ([Deploy](deploy.md)).
+2. Copy `src-tauri/target/release/bundle/nsis/Agentopia_<version>_x64-setup.exe` to `Agentopia-Setup.exe`.
+3. Publish it as a full release (not a draft or pre-release), tagged `v<version>`:
+   `gh release create v<version> Agentopia-Setup.exe --title "Agentopia <version>" --notes "..."`
 
 ## Office Builder demo
 

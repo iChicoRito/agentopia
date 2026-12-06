@@ -1,10 +1,11 @@
 /** The latest Agentopia release on GitHub, read in the visitor's browser, and the visitor's kind of computer. */
 import { useEffect, useState } from "react";
 
-export const REPO_URL = "https://github.com/iChicoRito/agentopia";
-export const RELEASES_URL = `${REPO_URL}/releases`;
-/** GitHub sends this to the newest release page, so it stays right even when the version lookup fails. */
-export const LATEST_URL = `${RELEASES_URL}/latest`;
+/**
+ * The newest installer itself. Every release uploads it under this one name, so GitHub serves the newest file here and
+ * the link works even when the version lookup fails. Visitors never need the code pages.
+ */
+export const LATEST_URL = "https://github.com/iChicoRito/agentopia/releases/latest/download/Agentopia-Setup.exe";
 const API_URL = "https://api.github.com/repos/iChicoRito/agentopia/releases/latest";
 
 export type Platform = "windows" | "mac" | "linux";
@@ -24,7 +25,7 @@ export interface Download {
 
 export type Release =
   | { state: "loading" }
-  | { state: "ready"; version: string; url: string; downloads: Partial<Record<Platform, Download>> }
+  | { state: "ready"; version: string; downloads: Partial<Record<Platform, Download>> }
   /** Nothing published yet (GitHub answers 404). */
   | { state: "none" }
   /** GitHub could not be asked (offline, rate limit): link to the latest release page without a version. */
@@ -78,7 +79,7 @@ export function currentVisitor(): Visitor {
 }
 
 /**
- * Where the page's main Download button goes. Windows visitors get the installer itself (or GitHub's download page when
+ * Where the page's main Download button goes. Windows visitors get the installer itself (the newest one by its fixed name when
  * the lookup failed); everyone else, and everyone before the first release, goes to the Download section.
  */
 export function mainDownload(release: Release, visitor: Visitor): { href: string; label: string } {
@@ -97,11 +98,10 @@ export async function fetchRelease(): Promise<Release> {
     const res = await fetch(API_URL, { headers: { Accept: "application/vnd.github+json" } });
     if (res.status === 404) return { state: "none" };
     if (!res.ok) return { state: "offline" };
-    const body = (await res.json()) as { tag_name?: string; html_url?: string; assets?: Asset[] };
+    const body = (await res.json()) as { tag_name?: string; assets?: Asset[] };
     return {
       state: "ready",
       version: String(body.tag_name ?? "").replace(/^v/i, ""),
-      url: body.html_url ?? LATEST_URL,
       downloads: pickDownloads(body.assets ?? []),
     };
   } catch {
