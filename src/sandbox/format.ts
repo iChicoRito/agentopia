@@ -118,8 +118,8 @@ export function toTmj(doc: OfficeDoc): string {
     properties: [
       { name: "officeType", type: "string", value: doc.officeType },
       { name: "formatVersion", type: "int", value: FORMAT_VERSION },
-      // Optional decoration (prompt-10, prompt-13): an older app ignores these and shows the plain backdrop, so the
-      // version stays. The tint and speed are kept for the Agentopia background too, so switching back keeps them.
+      // Optional decoration (prompt-10, prompt-13, prompt-20): an older app ignores these and shows the plain backdrop,
+      // so the version stays. The tint and speed are kept for the Agentopia background too, so switching back keeps them.
       ...(doc.background && doc.background.pattern !== "none"
         ? [
             str("background", doc.background.pattern),
@@ -129,6 +129,7 @@ export function toTmj(doc: OfficeDoc): string {
               ? [
                   str("backgroundTheme", doc.background.theme ?? ACTIVE_LOGO_THEME),
                   { name: "backgroundParticles", type: "float", value: doc.background.particles ?? PARTICLES_DEFAULT },
+                  str("backgroundVariant", doc.background.variant ?? "gradient"),
                 ]
               : []),
           ]
@@ -267,7 +268,7 @@ export function fromTmj(text: string): { doc: OfficeDoc } | { errors: string[] }
       areas: rooms,
     };
     // Never an error: a background the app does not know is the plain backdrop.
-    const background = readBackground(props.background, props.backgroundTint, props.backgroundMotion, props.backgroundTheme, props.backgroundParticles);
+    const background = readBackground(props.background, props.backgroundTint, props.backgroundMotion, props.backgroundTheme, props.backgroundParticles, props.backgroundVariant);
     if (background) doc.background = background;
     return { doc };
   } catch (e) {

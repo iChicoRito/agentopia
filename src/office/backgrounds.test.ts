@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ACTIVE_LOGO_THEME,
   AGENTOPIA_PATTERN,
+  BACKGROUND_VARIANTS,
   DEFAULT_BACKGROUND,
   fieldAction,
   MOTIONS,
@@ -10,6 +11,7 @@ import {
   PARTICLES_MIN,
   PATTERNS,
   readBackground,
+  sceneBackdropSize,
   tileRgba,
   TINTS,
 } from "./backgrounds";
@@ -103,6 +105,7 @@ describe("backgrounds", () => {
       motion: "normal",
       theme: "winter",
       particles: PARTICLES_DEFAULT,
+      variant: "gradient",
     });
     expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal", ACTIVE_LOGO_THEME)?.theme).toBe(ACTIVE_LOGO_THEME);
     expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal", "lava")?.theme, "an unknown theme is the active one").toBe(ACTIVE_LOGO_THEME);
@@ -130,5 +133,38 @@ describe("backgrounds", () => {
     expect(amount(Number.NaN), "not a number").toBe(PARTICLES_DEFAULT);
     // Only the Agentopia background carries an amount.
     expect(readBackground("stars", "ember", "normal", "winter", 0.5)).toEqual({ pattern: "stars", tint: "ember", motion: "normal" });
+  });
+
+  it("offers Scene, Matched and Gradient in that order, with Gradient the default", () => {
+    expect(BACKGROUND_VARIANTS.map((v) => [v.id, v.label])).toEqual([
+      ["scene", "Scene"],
+      ["matched", "Matched"],
+      ["gradient", "Gradient"],
+    ]);
+    expect(readBackground(AGENTOPIA_PATTERN, "plum", "normal", "winter", 1)?.variant).toBe("gradient");
+  });
+
+  it("reads the Agentopia backdrop variant leniently", () => {
+    const variant = (value: unknown) => readBackground(AGENTOPIA_PATTERN, "plum", "normal", "winter", 1, value)?.variant;
+    expect(variant("scene")).toBe("scene");
+    expect(variant("matched")).toBe("matched");
+    expect(variant("gradient")).toBe("gradient");
+    expect(variant("poster"), "an unknown variant is the default").toBe("gradient");
+    expect(variant(undefined), "a file without the property is the default").toBe("gradient");
+    expect(variant(42), "not a string").toBe("gradient");
+    expect(variant(null)).toBe("gradient");
+  });
+
+  it("only the Agentopia background carries a variant", () => {
+    expect(readBackground("stars", "ember", "normal", "winter", 1, "scene")).toEqual({ pattern: "stars", tint: "ember", motion: "normal" });
+  });
+
+  it("sizes a scene backdrop to at most 400 px with whole art-pixel scaling", () => {
+    // A small office fits at k = 1, one scene pixel per art pixel.
+    expect(sceneBackdropSize(320, 180, 2)).toEqual({ k: 1, artWidth: 160, artHeight: 90, width: 160, height: 90 });
+    // A larger one steps up to the first whole k that keeps the longest side at most 400.
+    expect(sceneBackdropSize(1920, 1080, 2)).toEqual({ k: 3, artWidth: 960, artHeight: 540, width: 320, height: 180 });
+    // Rounding up keeps the drawn size covering the office.
+    expect(sceneBackdropSize(1001, 601, 3)).toEqual({ k: 1, artWidth: 334, artHeight: 201, width: 334, height: 201 });
   });
 });

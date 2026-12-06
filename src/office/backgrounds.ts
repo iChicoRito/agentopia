@@ -42,6 +42,14 @@ export type Motion = "still" | "slow" | "normal";
 
 /** A background kind outside PATTERNS (prompt-13): an Agentopia logo theme's gradient, particles and click sparkles. */
 export const AGENTOPIA_PATTERN = "agentopia";
+/** How an Agentopia background paints behind the office: the theme's scene, that scene in the gradient's colours, or the gradient. */
+export type BackgroundVariant = "gradient" | "scene" | "matched";
+/** The variant choices in panel order; missing or unknown is `gradient`, so older offices look unchanged. */
+export const BACKGROUND_VARIANTS: readonly { id: BackgroundVariant; label: string }[] = [
+  { id: "scene", label: "Scene" },
+  { id: "matched", label: "Matched" },
+  { id: "gradient", label: "Gradient" },
+];
 /** `Background.theme`: follow the logo theme chosen in Settings → Logo theme. */
 export const ACTIVE_LOGO_THEME = "active";
 /** The particle amount for `agentopia`: 0 is off (clicks still sparkle), 1 is 100%, 2 is 200%. */
@@ -58,6 +66,8 @@ export interface Background {
   theme?: string;
   /** Only for `agentopia`: the ambient particle amount, `PARTICLES_MIN` to `PARTICLES_MAX` (1 is 100%). */
   particles?: number;
+  /** Only for `agentopia`: the backdrop painting; missing or unknown is `gradient`. */
+  variant?: BackgroundVariant;
 }
 
 export const DEFAULT_BACKGROUND: Background = { pattern: "none", tint: "night", motion: "slow" };
@@ -807,6 +817,17 @@ export function fieldAction(current: { width: number; height: number } | null, w
   return current.width === width && current.height === height ? "keep" : "defer";
 }
 
+/**
+ * The scene backdrop's size in scene pixels. One scene pixel covers `k` whole office art pixels, so the longest side
+ * stays at most `maxSide` and the backdrop upscales with nearest-neighbour without smoothing.
+ */
+export function sceneBackdropSize(cssWidth: number, cssHeight: number, art: number, maxSide = 400) {
+  const artWidth = Math.max(1, Math.ceil(cssWidth / art));
+  const artHeight = Math.max(1, Math.ceil(cssHeight / art));
+  const k = Math.max(1, Math.ceil(Math.max(artWidth, artHeight) / maxSide));
+  return { k, artWidth, artHeight, width: Math.ceil(artWidth / k), height: Math.ceil(artHeight / k) };
+}
+
 /** One frame of a pattern as RGBA bytes in a tint, for a canvas. */
 export function tileRgba(pattern: Pattern, tint: Tint, frame: number): Uint8ClampedArray<ArrayBuffer> {
   const colors = tint.colors.map(rgb);
@@ -827,10 +848,10 @@ export function tileCanvas(pattern: Pattern, tint: Tint, frame: number): HTMLCan
 
 /**
  * The background stored in a saved office's map properties, or undefined for the plain backdrop. Lenient: an unknown
- * pattern (a newer app's) is the plain backdrop and an unknown tint, speed, logo theme or particle amount the default,
- * never an error, because a background is decoration and must not stop an office from opening.
+ * pattern (a newer app's) is the plain backdrop and an unknown tint, speed, logo theme, particle amount or variant the
+ * default, never an error, because a background is decoration and must not stop an office from opening.
  */
-export function readBackground(pattern: unknown, tint: unknown, motion: unknown, theme?: unknown, particles?: unknown): Background | undefined {
+export function readBackground(pattern: unknown, tint: unknown, motion: unknown, theme?: unknown, particles?: unknown, variant?: unknown): Background | undefined {
   if (pattern !== AGENTOPIA_PATTERN && (typeof pattern !== "string" || !patternById(pattern))) return undefined;
   const background: Background = {
     pattern: pattern as Background["pattern"],
@@ -843,6 +864,7 @@ export function readBackground(pattern: unknown, tint: unknown, motion: unknown,
       typeof particles === "number" && Number.isFinite(particles)
         ? Math.min(PARTICLES_MAX, Math.max(PARTICLES_MIN, Math.round(particles * 10) / 10))
         : PARTICLES_DEFAULT;
+    background.variant = variant === "scene" || variant === "matched" ? variant : "gradient";
   }
   return background;
 }

@@ -31,7 +31,7 @@ Read the doc a task needs before changing that area. Full map: `docs/README.md`.
 - Decisions (ADRs): `docs/architecture/decisions/`. Do not undo a decision without a new ADR.
 - API: `docs/api/README.md` (Tauri IPC commands and events; there is no HTTP API)
 - Database: `docs/database/schema.md`
-- Guides: `docs/guides/` (setup, testing, deploy)
+- Guides: `docs/guides/` (setup, testing, deploy, trailer)
 - Glossary: `docs/glossary.md`
 
 When code changes behavior, update the matching doc in the same change.
@@ -47,6 +47,7 @@ prompts/           # Product spec
 references/        # Office art reference images (all art follows them)
 tools/pixel-art/   # Art as code: draws every tile, sprite, the office map and the app icon (docs/art/style-guide.md)
 tools/soak/        # Soak test: 30 synthetic agents through the hook pipe, plus a CPU and memory sampler
+trailer/           # Remotion launch trailer (own package; scenes, beat maps, storyboard; docs/guides/trailer.md)
 .claude/plan/      # Implementation plan (milestones, tasks) and progress ledger (rulings, results)
 .claude/rules/     # Rules all agents follow (one topic per file)
 .claude/skills/    # Project-only skills for Claude Code only

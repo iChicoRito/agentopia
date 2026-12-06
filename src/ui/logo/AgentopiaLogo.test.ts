@@ -3,7 +3,7 @@ import { LOGO_THEMES as PUBLIC_THEMES } from "./AgentopiaLogo";
 import { BACKGROUNDS, backgroundCSS, edgeFade, FX, LOGO, LOGO_THEMES, THEMES, logoSize, resolveLogoTheme } from "./logoCore";
 
 describe("LOGO_THEMES", () => {
-  it("lists all 50 themes in source order with their labels", () => {
+  it("lists all 65 themes in source order with their labels", () => {
     expect(LOGO_THEMES).toEqual([
       { id: "golden", label: "Golden" },
       { id: "summer", label: "Summer beach" },
@@ -55,6 +55,21 @@ describe("LOGO_THEMES", () => {
       { id: "glitch", label: "Glitch" },
       { id: "blueprint", label: "Blueprint" },
       { id: "arcade", label: "Arcade CRT" },
+      { id: "corporate", label: "Corporate HQ" },
+      { id: "loft", label: "Startup loft" },
+      { id: "nightshift", label: "Night shift" },
+      { id: "cowork", label: "Cozy coworking" },
+      { id: "command", label: "Agent command center" },
+      { id: "servers", label: "Server room" },
+      { id: "circuit", label: "Circuit board" },
+      { id: "robots", label: "Robot workforce" },
+      { id: "diorama", label: "Isometric diorama" },
+      { id: "retro90s", label: "Retro 90s office" },
+      { id: "kanban", label: "Sticky-note board" },
+      { id: "skycampus", label: "Sky campus" },
+      { id: "hq", label: "Agentopia HQ" },
+      { id: "library", label: "Library nook" },
+      { id: "lounge", label: "Teal lounge" },
     ]);
     expect(THEMES).toEqual(LOGO_THEMES.map((t) => t.id));
   });
@@ -71,8 +86,8 @@ describe("LOGO_THEMES", () => {
 });
 
 describe("theme wiring", () => {
-  it("wires all 50 themes through palette, FX, background and label", () => {
-    expect(THEMES).toHaveLength(50);
+  it("wires all 65 themes through palette, FX, background and label", () => {
+    expect(THEMES).toHaveLength(65);
     for (const id of THEMES) {
       expect(LOGO.themes[id], id).toHaveLength(37);
       expect(FX[id], id).toBeDefined();

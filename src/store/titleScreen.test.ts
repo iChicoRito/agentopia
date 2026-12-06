@@ -98,6 +98,39 @@ describe("title screen preferences store", () => {
     expect(store.getState().prefs.amount).toBe(200);
   });
 
+  test("the backdrop defaults to Scene", () => {
+    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("scene");
+  });
+
+  test("a saved backdrop is restored and a bad one falls back to Scene", () => {
+    for (const backdrop of ["matched", "gradient"] as const) {
+      stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, backdrop }));
+      expect(createTitleScreenStore().getState().prefs.backdrop).toBe(backdrop);
+    }
+    stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, backdrop: "poster" }));
+    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("scene");
+    stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, backdrop: 7 }));
+    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("scene");
+  });
+
+  test("the moving background is off at Normal speed by default, and a saved choice is restored", () => {
+    const fresh = createTitleScreenStore().getState().prefs;
+    expect([fresh.sceneMotion, fresh.sceneSpeed]).toEqual([false, 1]);
+    stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, sceneMotion: true, sceneSpeed: 2.5 }));
+    const saved = createTitleScreenStore().getState().prefs;
+    expect([saved.sceneMotion, saved.sceneSpeed]).toEqual([true, 2.5]);
+    stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, sceneMotion: "yes", sceneSpeed: 3 }));
+    const bad = createTitleScreenStore().getState().prefs;
+    expect([bad.sceneMotion, bad.sceneSpeed]).toEqual([false, 1]);
+  });
+
+  test("resetParticles keeps the backdrop", () => {
+    const store = createTitleScreenStore();
+    store.getState().setPrefs({ backdrop: "matched" });
+    store.getState().resetParticles();
+    expect(store.getState().prefs.backdrop).toBe("matched");
+  });
+
   test("windLabel names the direction", () => {
     expect(windLabel(0)).toBe("None");
     expect(windLabel(-6)).toBe("← 6");

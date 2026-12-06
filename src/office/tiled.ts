@@ -128,7 +128,7 @@ export function loadOffice(tmj: unknown, tsj: unknown): OfficeMap {
   const inside = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < width && ty < height;
   // Decoration only: an unknown pattern is the plain backdrop, never a reason to refuse the map.
   const mapProps = props(m);
-  const background = readBackground(mapProps.background, mapProps.backgroundTint, mapProps.backgroundMotion, mapProps.backgroundTheme, mapProps.backgroundParticles);
+  const background = readBackground(mapProps.background, mapProps.backgroundTint, mapProps.backgroundMotion, mapProps.backgroundTheme, mapProps.backgroundParticles, mapProps.backgroundVariant);
   const map: OfficeMap = {
     ...(background ? { background } : {}),
     width, height, floor, walls, furniture, areas, interactions, tiles,

@@ -1,35 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
-import tilesUrl from "../assets/office/tiles.png";
 import { drawList, type Drawable } from "./picture";
-
-/** The atlas, decoded once for every picture. */
-let atlas: Promise<HTMLImageElement> | null = null;
-const loadAtlas = () =>
-  (atlas ??= (async () => {
-    const img = new Image();
-    img.src = tilesUrl;
-    await img.decode();
-    return img;
-  })());
-
-/** Each office drawn once at art scale, keyed by its draw list; a card that re-renders reuses it. */
-const pictures = new WeakMap<ReturnType<typeof drawList>, Promise<HTMLCanvasElement>>();
-function pictureOf(pic: ReturnType<typeof drawList>): Promise<HTMLCanvasElement> {
-  let p = pictures.get(pic);
-  if (!p) {
-    p = loadAtlas().then((img) => {
-      const art = document.createElement("canvas");
-      art.width = pic.bounds.w;
-      art.height = pic.bounds.h;
-      const ctx = art.getContext("2d")!;
-      for (const d of pic.draws) ctx.drawImage(img, d.sx, d.sy, d.w, d.h, d.x, d.y, d.w, d.h);
-      return art;
-    });
-    pictures.set(pic, p);
-  }
-  return p;
-}
+import { pictureOf } from "./pictureImage";
 
 type Props = {
   map: Drawable;

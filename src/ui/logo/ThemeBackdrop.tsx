@@ -1,10 +1,65 @@
-import { useEffect, useRef, useState } from "react";
-import { backgroundCSS } from "./logoCore";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { TitleBackdrop } from "../../store/titleScreen";
+import { backgroundCSS, paintScene, paintSceneMatched, sceneFrame } from "./logoCore";
+import { whenRoomPlates } from "./roomPlates";
 
 const FADE_MS = 450;
 
-/** The theme's gradient behind the Settings preview, crossfading between two layers like the original demo. */
-export function ThemeBackdrop({ theme }: { theme: string }) {
+/** `moving`: the scene scrolls in parallax layers at `speed` (1 = normal); off under reduced motion. */
+export function ThemeBackdrop({ theme, variant = "gradient", moving = false, speed = 1 }: { theme: string; variant?: TitleBackdrop; moving?: boolean; speed?: number }) {
+  return variant === "gradient"
+    ? <GradientBackdrop theme={theme} />
+    : <SceneBackdrop theme={theme} variant={variant} moving={moving} speed={speed} />;
+}
+
+function SceneBackdrop({ theme, variant, moving, speed }: { theme: string; variant: Exclude<TitleBackdrop, "gradient">; moving: boolean; speed: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    const animate = moving && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const render = (t = performance.now()) => {
+      // Paint pixel art at roughly two CSS pixels per scene pixel.
+      const width = Math.max(8, Math.round(canvas.clientWidth / 2));
+      const height = Math.max(8, Math.round(canvas.clientHeight / 2));
+      const pixels = context.createImageData(width, height);
+      new Uint32Array(pixels.data.buffer).set(
+        animate
+          ? sceneFrame(theme, width, height, t, variant === "matched", speed)
+          : (variant === "matched" ? paintSceneMatched : paintScene)(theme, width, height),
+      );
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      context.putImageData(pixels, 0, 0);
+    };
+    const loop = (t: number) => {
+      render(t);
+      raf = requestAnimationFrame(loop);
+    };
+    if (animate) raf = requestAnimationFrame(loop);
+    render();
+    const resize = new ResizeObserver(() => render());
+    resize.observe(canvas);
+    let active = true;
+    void whenRoomPlates.then(() => {
+      if (active) render();
+    });
+    return () => {
+      active = false;
+      cancelAnimationFrame(raf);
+      resize.disconnect();
+    };
+  }, [theme, variant, moving, speed]);
+
+  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full [image-rendering:pixelated]" />;
+}
+
+/** Crossfade the theme gradient when the logo theme changes. */
+function GradientBackdrop({ theme }: { theme: string }) {
   const [base, setBase] = useState(theme);
   const [over, setOver] = useState<string | null>(null);
   const overRef = useRef<HTMLDivElement>(null);

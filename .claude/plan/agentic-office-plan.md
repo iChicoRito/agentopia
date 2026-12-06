@@ -1353,3 +1353,33 @@ The user's brief (`prompts/prompt-17.md`): a full-window title screen at launch 
 - Orca may regenerate its settings files. Mitigation: status checks plus repair.
 - Art quality depends on the references. Mitigation: the style sample check early in M3.
 - M3 is the largest milestone and may be split into M3a (engine) and M3b (art) at the check-in.
+
+## Prompt-20: logo kit scenes, room plates and stingers
+
+- Scope: bring the newest logo kit into the app (65 themes in Classic and Agentopia Office groups, scenes and matched scenes, 65 stingers, 11 new particle types, 4-tuple button styles) and rebuild the hq, library and lounge themes with the repo's real office art.
+- Shared interface: W1 vendors `src/ui/logo/kit/` with its `.d.ts` and one app patch, then re-exports `THEME_GROUPS`, `paintScene`, `paintSceneMatched`, `sceneRamp` from `logoCore.ts`; W2 adds `src/sandbox/pictureImage.ts`, `src/ui/logo/roomPlates.ts` (`loadRoomPlates`, `whenRoomPlates`) and the three `src/assets/office/scenes/*.tmj` rooms; W3 adds `src/ui/logo/stingers.ts` (`playThemeStinger`, `cancelThemeStinger`, `loadStingerSprites`), the real-asset draws and the START flow; W4 adds persistence, the Background/Settings/Title UI and docs.
+- Rulings R1-R14 (see `.claude/plan/agentic-office-progress.md`): room contents; room scale `s = H >= 200 ? 2 : 1` on 10×10 rooms; native-size stinger content; pending-pick helper; the `summer`/`desert` artifact defect; the 50-track audio scope; W1/W2/W3/W4 ownership; one atlas decode; and the eraser rasterized with `react-dom/client`.
+- Saved format: `backgroundVariant` (`scene`, `matched`, `gradient`; default gradient) on an Agentopia background, read leniently; `FORMAT_VERSION` stays 1. The title screen's `backdrop` option (default scene) lives in `appearance.titleScreen`.
+
+## Prompt-22: trailer enhancement and Office Builder showcase (planned 2026-12-05)
+
+- Spec: `prompts/prompt-22.md`. Run: one Claude session, inline, auto mode. Orca orchestration only when Claude's 5-hour usage reaches 85% (user rule); a background check watches `orca account list --json`.
+- Gates (from the spec): the user approves the 10 offices before any trailer scene uses them; the user approves the pre-render review before the final renders.
+- Office Builder is the app's My Office builder (`src/sandbox/`). Native format: the `.tmj` that `toTmj(officeToDoc(office))` writes (`src/sandbox/format.ts`, ADR-0017); the live office accepts it through `parseLayout`.
+
+### Work packages
+
+1. Review (Phase 1): `trailer/storyboard/review-22.md` lists default-office reuse, dead scenes, placeholders, animation and noclip faults, sub-agent gaps, builder tools and how the app can be driven and recorded.
+2. Offices (Phase 2, gate): `tools/trailer-offices/offices.test.ts` builds 10 offices with the app's own code (`newOffice`, `grid.check`, `officeToDoc`, `toTmj`), checks each one (every asset passes `check`, `parseLayout` accepts it, required rooms, every seat reachable from Reception) and keeps the files in `trailer/offices/` as file snapshots (`-u` rewrites them). Screenshots: the app's UI (Vite) in Playwright Chromium at 1920×1080 with an IPC stub outside the repo that serves the office, and `VITE_OFFICE_REPLAY` agents (leads and robot sub-agents). `trailer/offices/README.md`: one line per office.
+3. Music and beat map: main = first 147.000 s, an end accent found by analysis, a synthetic reverb tail and fade that end at 147.000 s, no offset; re-run the analysis into `data/beatmap.main.json` (4,410 frames) and the hit lists. Frames = `round(seconds × 30)`.
+4. Camera: one frame-driven camera (keyframes on cues, eased position and zoom, integer zoom at rest, whole-pixel snap, overshoot only on punch-ins, shake as a separate layer); screen text stays outside the camera.
+5. Characters and stingers: one roster grid (same card size and sprite scale), lead agents and robot sub-agents, beat-synced reveals and P1 cursor, "YOUR AGENT IS READY" and "FEATURING OFFICE BUILDER" stingers, pixel VFX.
+6. Animation and noclip: walk paths from the map's blocked cells and edges, the app's frame timing and facings, depth by `mascotDepth`; tests per scene path.
+7. Theme showcase: scenes 05 and 06 become one run of 65 complete title screens with eased acceleration, ending on the grid hit.
+8. End card: "YOUR AI AGENTS OFFICE" under the title; no placeholder text; download and release lines only with real details from the user.
+9. After the offices gate: builder footage (Playwright-driven app at 1920×1080, real clicks, the app's own cursor art drawn at the pointer), offices in scenes 02/03b/04/07/07b, storyboard and stills, hit map, beat-marker preview. Then the pre-render review (gate).
+10. After that gate: the 60 s and 15 s cuts, final renders, `npm run verify`.
+
+### Timeline (to confirm against the new map)
+
+Cold open f0–293; Offices Come Alive f293–902; AI model selection f902–1456; "YOUR AGENT IS READY" at the break; Agents at Work f1512 to bar 34; Office Builder from bar 34 to the drop lead-in (longest section; Part B montage in the rebuild); theme showcase from the lead-in to the grid hit f3617; taglines on f3727/3741/3768; recap; end card on the end accent until f4410.

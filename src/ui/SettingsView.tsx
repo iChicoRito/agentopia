@@ -3,20 +3,20 @@ import { cn } from "cn";
 import { Alert } from "../components/ui/alert";
 import { Button } from "../components/ui/button";
 import { Checkbox } from "../components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { Switch } from "../components/ui/switch";
+import { Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { loadSettings, saveSettings, setAppIcon, type AppSettings } from "../ipc/backend";
 import { useUiSound } from "../sound/scope";
 import { playUi } from "../sound/ui";
 import { useLogoTheme } from "../store/logoTheme";
 import { useTitleScreen, windLabel } from "../store/titleScreen";
-import { BellIcon, DatabaseIcon, PaletteIcon, PowerIcon } from "./icons";
+import { BellIcon, DatabaseIcon, PowerIcon } from "./icons";
 import { AgentopiaLogo, LOGO_THEMES } from "./logo/AgentopiaLogo";
-import { EFFECT_LABELS, themeEffects } from "./logo/logoCore";
+import { EFFECT_LABELS, THEME_GROUPS, themeEffects } from "./logo/logoCore";
 import { renderAppIconPNG } from "./logo/appIcon";
 import { AppIconPreview } from "./logo/AppIconPreview";
 import { createThemeSync, iconNeedsApply } from "./logo/iconSync";
+import { playThemeStinger } from "./logo/stingers";
 import { ThemeBackdrop } from "./logo/ThemeBackdrop";
 import { PageHeader, SectionCard, SettingRow } from "./Page";
 import { AudioSettings } from "./settings/MusicPlayer";
@@ -40,6 +40,23 @@ const TITLE_LAYERS = [
   { id: "both", label: "Both" },
   { id: "front", label: "In front" },
 ] as const;
+
+/** What the title screen paints behind the logo. */
+const TITLE_BACKDROPS = [
+  { id: "scene", label: "Scene" },
+  { id: "matched", label: "Matched" },
+  { id: "gradient", label: "Gradient" },
+] as const;
+
+/** How fast the moving scene scrolls. */
+const SCENE_SPEED_OPTIONS = [
+  { id: 0.5, label: "Slow" },
+  { id: 1, label: "Normal" },
+  { id: 2.5, label: "Fast" },
+] as const;
+
+/** The theme ids of one Select group, with their on-screen names. */
+const themeItems = (ids: readonly string[]) => ids.map((id) => ({ id, label: LOGO_THEMES.find((t) => t.id === id)?.label ?? id }));
 
 /** The logo theme whose icon is applied on this device. The icon itself is the PNG the backend saved. */
 const APP_ICON_KEY = "appearance.appIcon";
@@ -114,6 +131,9 @@ export function SettingsView({ theme, onThemeChange }: {
   const setLogoTheme = useLogoTheme((s) => s.setTheme);
   const logoThemeApp = useLogoTheme((s) => s.applyToApp);
   const setLogoThemeApp = useLogoTheme((s) => s.setApplyToApp);
+  const titleBackdrop = useTitleScreen((s) => s.prefs.backdrop);
+  const sceneMotion = useTitleScreen((s) => s.prefs.sceneMotion);
+  const sceneSpeed = useTitleScreen((s) => s.prefs.sceneSpeed);
   const [iconError, setIconError] = useState(false);
   useEffect(() => {
     loadSettings().then(setSettings, (e) => setError(String(e)));
@@ -149,12 +169,11 @@ export function SettingsView({ theme, onThemeChange }: {
     <main className="min-h-0 min-w-0 overflow-y-auto px-6 py-5" aria-label="Settings">
       <PageHeader title="Settings" description="Each change is saved at once." />
       <Tabs defaultValue="general">
-        <TabsList activateOnFocus>
+        <TabsList activateOnFocus className="max-w-full flex-wrap">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="data">Data &amp; History</TabsTrigger>
-          <TabsTrigger value="title">Title Screen</TabsTrigger>
           <TabsTrigger value="audio">Audio</TabsTrigger>
         </TabsList>
         {error && (
@@ -176,72 +195,88 @@ export function SettingsView({ theme, onThemeChange }: {
             !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
           )}
         </TabsContent>
-        <TabsContent value="appearance">
-          <SectionCard icon={PaletteIcon} title="Appearance" description="How Agentopia looks on this computer.">
-            <fieldset className="px-4 py-4">
-              <legend className="sr-only">Color theme</legend>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {THEMES.map((t) => (
-                  <ThemeCard
-                    key={t.id}
-                    theme={t.id}
-                    label={t.label}
-                    checked={theme === t.id}
-                    onSelect={() => {
-                      onThemeChange(t.id);
-                      sound("click");
-                    }}
-                  />
-                ))}
-              </div>
-            </fieldset>
-            <div className="border-t border-border px-4 py-4 md:grid md:grid-cols-2 md:items-start md:gap-6">
-              <div className="min-w-0">
-                <label htmlFor="logo-theme" className="text-sm font-medium text-foreground">Logo theme</label>
-                <p className="mt-0.5 text-sm text-muted-foreground">The Agentopia logo, shown live below. It can also color the whole app.</p>
-                <div className="relative mt-3 grid h-52 place-items-center overflow-hidden rounded-xl border border-border" aria-hidden>
-                  <ThemeBackdrop theme={logoTheme} />
-                  <AgentopiaLogo theme={logoTheme} size="preview" className="relative z-10" />
+        <TabsContent value="appearance" className="@container max-w-5xl">
+          <div className="grid gap-4 @min-[54rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <SectionCard title="System Theme" className="[&>div:last-child]:grid [&>div:last-child]:grow [&>div:last-child]:grid-rows-[1fr_auto]">
+              <fieldset className="min-w-0 px-4 py-4">
+                <legend className="sr-only">Color theme</legend>
+                <div className="grid gap-3 @min-[25rem]:grid-cols-3">
+                  {THEMES.map((t) => (
+                    <ThemeCard
+                      key={t.id}
+                      theme={t.id}
+                      label={t.label}
+                      checked={theme === t.id}
+                      onSelect={() => {
+                        onThemeChange(t.id);
+                        sound("click");
+                      }}
+                    />
+                  ))}
                 </div>
-                <div className="mt-2">
-                  <Select
-                    value={logoTheme}
-                    items={LOGO_THEMES.map((t) => ({ value: t.id, label: t.label }))}
-                    onValueChange={(id) => id !== null && setLogoTheme(id)}
-                  >
-                    <SelectTrigger id="logo-theme" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LOGO_THEMES.map((t) => (
+              </fieldset>
+              <SwitchRow
+                checked={logoThemeApp}
+                onChange={setLogoThemeApp}
+                label="Use logo theme for app colors"
+                hint="Match the app colors to the selected logo theme."
+              />
+            </SectionCard>
+            <SectionCard title="Logo and app icon">
+              <SettingRow label="Logo theme" htmlFor="logo-theme">
+                <Select
+                  value={logoTheme}
+                  items={LOGO_THEMES.map((t) => ({ value: t.id, label: t.label }))}
+                  onValueChange={(id) => {
+                    // The stinger previews the pick and applies it at the cut, so the preview and icon follow then.
+                    if (id === null || id === logoTheme) return;
+                    void playThemeStinger("screen", id, () => setLogoTheme(id));
+                  }}
+                >
+                  <SelectTrigger id="logo-theme" className="w-48">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectGroupLabel>Classic</SelectGroupLabel>
+                      {themeItems(THEME_GROUPS.classic).map((t) => (
                         <SelectItem key={t.id} value={t.id}>
                           {t.label}
                         </SelectItem>
                       ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="mt-4 flex items-start justify-between gap-6">
-                  <div className="min-w-0">
-                    <label htmlFor="logo-theme-app" className="text-sm font-medium text-foreground">Use logo theme for app colors</label>
-                    <p id="logo-theme-app-help" className="mt-0.5 text-sm text-muted-foreground">Colors the whole app to match the logo theme. Off keeps the default Light and Dark colors.</p>
+                    </SelectGroup>
+                    <SelectGroup>
+                      <SelectGroupLabel>Agentopia Office</SelectGroupLabel>
+                      {themeItems(THEME_GROUPS.office).map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </SettingRow>
+              <div className="grid gap-4 px-4 py-4 @min-[32rem]:grid-cols-[minmax(0,1fr)_9rem]">
+                <figure className="min-w-0">
+                  <figcaption className="mb-2 text-sm font-medium">Logo preview</figcaption>
+                  <div className="relative grid h-36 place-items-center overflow-hidden rounded-[26px]" aria-hidden>
+                    <ThemeBackdrop theme={logoTheme} variant={titleBackdrop} moving={sceneMotion} speed={sceneSpeed} />
+                    <AgentopiaLogo theme={logoTheme} size="preview" className="relative" />
                   </div>
-                  <Switch id="logo-theme-app" checked={logoThemeApp} onCheckedChange={setLogoThemeApp} aria-describedby="logo-theme-app-help" />
-                </div>
+                </figure>
+                <figure className="min-w-0">
+                  <figcaption className="mb-2 text-sm font-medium">App icon preview</figcaption>
+                  <div className="grid h-36 place-items-center">
+                    <AppIconPreview theme={logoTheme} size={144} />
+                  </div>
+                  {iconError && (
+                    <p role="status" className="mt-1 text-xs text-muted-foreground">Couldn't update the app icon</p>
+                  )}
+                </figure>
               </div>
-              <div className="mt-6 min-w-0 md:mt-0">
-                <div className="text-sm font-medium text-foreground">App icon</div>
-                <p className="mt-0.5 text-sm text-muted-foreground">The Agentopia icon on the taskbar, title bar and tray.</p>
-                <div className="mt-3 grid h-52 place-items-center overflow-hidden rounded-xl border border-border">
-                  <AppIconPreview theme={logoTheme} />
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">Follows your logo theme. Applied to the taskbar, title bar and tray.</p>
-                {iconError && (
-                  <p role="status" className="mt-1 text-xs text-muted-foreground">Couldn't update the app icon</p>
-                )}
-              </div>
-            </div>
-          </SectionCard>
+            </SectionCard>
+            <TitleScreenSettings />
+          </div>
         </TabsContent>
         <TabsContent value="notifications">
           {settings ? (
@@ -284,9 +319,6 @@ export function SettingsView({ theme, onThemeChange }: {
             !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
           )}
         </TabsContent>
-        <TabsContent value="title">
-          <TitleScreenSettings />
-        </TabsContent>
         <TabsContent value="audio">
           <AudioSettings />
         </TabsContent>
@@ -295,7 +327,7 @@ export function SettingsView({ theme, onThemeChange }: {
   );
 }
 
-/** The Title Screen tab: motion, the theme's effects and the particle controls the screen reads live. */
+/** The launch screen controls in Appearance. */
 function TitleScreenSettings() {
   const prefs = useTitleScreen((s) => s.prefs);
   const setPrefs = useTitleScreen((s) => s.setPrefs);
@@ -309,80 +341,134 @@ function TitleScreenSettings() {
   };
 
   return (
-    <div className="grid gap-4">
+    <SectionCard
+      title="Title screen"
+      className="col-span-full"
+      action={<Button type="button" size="sm" onClick={() => setOpen(true)}>Preview title screen</Button>}
+    >
       {reducedMotion && (
-        <p className="text-sm text-muted-foreground">Your computer asks for reduced motion: the title screen keeps its motion and particles off.</p>
+        <p className="px-4 py-3 text-sm text-muted-foreground">Windows has reduced motion enabled. Title screen animations and particles are off.</p>
       )}
-      <SectionCard title="Motion">
-        <SwitchRow checked={prefs.bounce} onChange={(bounce) => setPrefs({ bounce })} label="Letter bounce" hint="Letters hop in a wave." />
-        <SwitchRow checked={prefs.shine} onChange={(shine) => setPrefs({ shine })} label="Shine sweep" hint="A light pass every few seconds." />
-      </SectionCard>
-      <SectionCard title="Particles and effects">
-        <div className="px-4 py-3">
-          <span id="title-effects-label" className="text-sm font-medium text-foreground">Effects in this theme</span>
-          <p className="mt-0.5 text-sm text-muted-foreground">The effects the current logo theme uses on the title screen.</p>
+      <div className="grid divide-y @min-[46rem]:grid-cols-2 @min-[46rem]:divide-x @min-[46rem]:divide-y-0">
+        <div className="min-w-0 divide-y">
+          <section aria-labelledby="title-motion-heading">
+            <h4 id="title-motion-heading" className="px-4 pt-4 text-sm font-semibold">Backdrop and motion</h4>
+            <div className="grid gap-2 px-4 py-3">
+              <span id="title-backdrop-label" className="text-sm font-medium">Backdrop</span>
+              <div role="group" aria-labelledby="title-backdrop-label" className="grid w-fit grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+                {TITLE_BACKDROPS.map((backdrop) => {
+                  const on = prefs.backdrop === backdrop.id;
+                  return (
+                    <button
+                      key={backdrop.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setPrefs({ backdrop: backdrop.id })}
+                      className={cn(
+                        "h-7 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                        on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {backdrop.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            {prefs.backdrop !== "gradient" && (
+              <SwitchRow checked={prefs.sceneMotion} onChange={(sceneMotion) => setPrefs({ sceneMotion })} label="Moving background" hint="The scene scrolls sideways in parallax layers." />
+            )}
+            {prefs.backdrop !== "gradient" && prefs.sceneMotion && (
+              <div className="grid gap-2 px-4 py-3">
+                <span id="title-scene-speed-label" className="text-sm font-medium">Moving speed</span>
+                <div role="group" aria-labelledby="title-scene-speed-label" className="grid w-fit grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+                  {SCENE_SPEED_OPTIONS.map((speed) => {
+                    const on = prefs.sceneSpeed === speed.id;
+                    return (
+                      <button
+                        key={speed.id}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setPrefs({ sceneSpeed: speed.id })}
+                        className={cn(
+                          "h-7 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                          on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {speed.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            <SwitchRow checked={prefs.bounce} onChange={(bounce) => setPrefs({ bounce })} label="Letter bounce" hint="Letters hop in a wave." />
+            <SwitchRow checked={prefs.shine} onChange={(shine) => setPrefs({ shine })} label="Shine sweep" hint="A light pass every few seconds." />
+          </section>
+          <section aria-labelledby="title-effects-heading" className="px-4 py-4">
+            <h4 id="title-effects-heading" className="text-sm font-semibold">Theme effects</h4>
+            {effects.length > 0 ? (
+              <div className="mt-1 flex flex-wrap gap-x-5">
+                {effects.map((type) => (
+                  <label key={type} htmlFor={`title-effect-${type}`} className="flex min-h-9 cursor-pointer items-center gap-2">
+                    <Checkbox id={`title-effect-${type}`} checked={!prefs.off.includes(type)} onCheckedChange={(on) => toggleEffect(type, on)} />
+                    <span className="text-sm font-medium text-foreground">{EFFECT_LABELS[type] ?? type}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">This logo theme has no particles.</p>
+            )}
+          </section>
         </div>
-        {effects.length > 0 ? (
-          effects.map((type) => (
-            <label key={type} htmlFor={`title-effect-${type}`} className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
-              <Checkbox id={`title-effect-${type}`} checked={!prefs.off.includes(type)} onCheckedChange={(on) => toggleEffect(type, on)} aria-describedby="title-effects-label" />
-              <span className="text-sm font-medium text-foreground">{EFFECT_LABELS[type] ?? type}</span>
-            </label>
-          ))
-        ) : (
-          <p className="px-4 py-3 text-sm text-muted-foreground">This logo theme has no particles.</p>
-        )}
-        <RangeRow id="title-amount" label="Amount" value={prefs.amount} min={0} max={300} step={10} display={`${prefs.amount}%`} onChange={(amount) => setPrefs({ amount })} />
-        <RangeRow id="title-speed" label="Speed" value={prefs.speed} min={25} max={300} step={5} display={`${prefs.speed}%`} onChange={(speed) => setPrefs({ speed })} />
-        <RangeRow id="title-wind" label="Wind" value={prefs.wind} min={-40} max={40} step={2} display={windLabel(prefs.wind)} onChange={(wind) => setPrefs({ wind })} />
-        <RangeRow id="title-burst" label="Click burst size" value={prefs.burstSize} min={0} max={150} step={2} display={String(prefs.burstSize)} onChange={(burstSize) => setPrefs({ burstSize })} />
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-          <div className="min-w-0 flex-1 basis-64">
-            <span id="title-layer-label" className="text-sm font-medium text-foreground">Layer</span>
-            <p className="mt-0.5 text-sm text-muted-foreground">Where particles draw against the letters.</p>
+        <section aria-labelledby="title-particles-heading" className="min-w-0">
+          <h4 id="title-particles-heading" className="px-4 pt-4 text-sm font-semibold">Particle controls</h4>
+          <div className="grid @min-[30rem]:grid-cols-2">
+            <RangeRow id="title-amount" label="Amount" value={prefs.amount} min={0} max={300} step={10} display={`${prefs.amount}%`} onChange={(amount) => setPrefs({ amount })} />
+            <RangeRow id="title-speed" label="Speed" value={prefs.speed} min={25} max={300} step={5} display={`${prefs.speed}%`} onChange={(speed) => setPrefs({ speed })} />
+            <RangeRow id="title-wind" label="Wind" value={prefs.wind} min={-40} max={40} step={2} display={windLabel(prefs.wind)} onChange={(wind) => setPrefs({ wind })} />
+            <RangeRow id="title-burst" label="Click burst size" value={prefs.burstSize} min={0} max={150} step={2} display={String(prefs.burstSize)} onChange={(burstSize) => setPrefs({ burstSize })} />
           </div>
-          <div role="group" aria-labelledby="title-layer-label" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
-            {TITLE_LAYERS.map((layer) => {
-              const on = prefs.layer === layer.id;
-              return (
-                <button
-                  key={layer.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setPrefs({ layer: layer.id })}
-                  className={cn(
-                    "h-7 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                    on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {layer.label}
-                </button>
-              );
-            })}
+          <div className="grid gap-2 px-4 py-3">
+            <span id="title-layer-label" className="text-sm font-medium">Particle layer</span>
+            <div role="group" aria-labelledby="title-layer-label" className="grid w-fit grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+              {TITLE_LAYERS.map((layer) => {
+                const on = prefs.layer === layer.id;
+                return (
+                  <button
+                    key={layer.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setPrefs({ layer: layer.id })}
+                    className={cn(
+                      "h-7 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                      on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {layer.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-        <SwitchRow checked={prefs.clickBurst} onChange={(clickBurst) => setPrefs({ clickBurst })} label="Click bursts" hint="Sparkles where you click the title screen." />
-        <div className="px-4 py-3">
-          <Button type="button" variant="outline" onClick={resetParticles}>Reset particles</Button>
-        </div>
-      </SectionCard>
-      <SectionCard title="Preview">
-        <div className="px-4 py-3">
-          <Button type="button" onClick={() => setOpen(true)}>Preview title screen</Button>
-        </div>
-      </SectionCard>
-    </div>
+          <SwitchRow checked={prefs.clickBurst} onChange={(clickBurst) => setPrefs({ clickBurst })} label="Click bursts" hint="Sparkles where you click the title screen." />
+        </section>
+      </div>
+      <div className="flex justify-end px-4 py-3">
+        <Button type="button" size="sm" variant="outline" onClick={resetParticles}>Reset particles</Button>
+      </div>
+    </SectionCard>
   );
 }
 
 /** A small drawing of a window in one theme: three text lines and an accent button. Fixed colours, so each card shows its own theme in either mode. */
 function ThemePreview({ dark, className }: { dark: boolean; className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-2 p-3", dark ? "bg-[#1c1c1e]" : "bg-white", className)}>
+    <div className={cn("flex flex-col gap-1.5 p-2.5", dark ? "bg-[#1c1c1e]" : "bg-white", className)}>
       <span className={cn("h-2 w-1/2 rounded-full", dark ? "bg-[#4a4a50]" : "bg-[#d4d4d8]")} />
       <span className={cn("h-2 w-4/5 rounded-full", dark ? "bg-[#3f3f46]" : "bg-[#e4e4e7]")} />
       <span className={cn("h-2 w-2/3 rounded-full", dark ? "bg-[#3f3f46]" : "bg-[#e4e4e7]")} />
-      <span className={cn("mt-1 h-3 w-10 rounded-full", dark ? "bg-[#e5e5e5]" : "bg-[#262626]")} />
+      <span className={cn("mt-1 h-3 w-2/5 max-w-10 rounded-full", dark ? "bg-[#e5e5e5]" : "bg-[#262626]")} />
     </div>
   );
 }

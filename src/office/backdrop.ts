@@ -1,8 +1,9 @@
 import { Container, Sprite, Texture, TilingSprite } from "pixi.js";
 import { useLogoTheme } from "../store/logoTheme";
-import { LOGO_THEMES, paintBackground } from "../ui/logo/logoCore";
+import { LOGO_THEMES, paintBackground, paintScene, paintSceneMatched } from "../ui/logo/logoCore";
 import { createParticleField, type ParticleField } from "../ui/logo/particleField";
-import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, fieldAction, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, patternById, tileCanvas, tintById, type Background, type Pattern } from "./backgrounds";
+import { whenRoomPlates } from "../ui/logo/roomPlates";
+import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, fieldAction, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, patternById, sceneBackdropSize, tileCanvas, tintById, type Background, type BackgroundVariant, type Pattern } from "./backgrounds";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -47,10 +48,14 @@ export class Backdrop {
   private width = 0;
   private height = 0;
   private dpr = window.devicePixelRatio || 1;
-  /** The Agentopia background: whether it is shown, its theme, its particle amount, and what it draws with. */
+  /** The Agentopia background: whether it is shown, its theme, its variant, its particle amount, and what it draws with. */
   private agentopia = false;
   private theme = "";
+  private variant: BackgroundVariant = "gradient";
   private amount = PARTICLES_DEFAULT;
+  /** The painted scene: what it is keyed by, and the scene size its texture holds. */
+  private sceneAt = "";
+  private sceneSize: { k: number; width: number; height: number } | null = null;
   private gradientTexture: Texture | null = null;
   private field: ParticleField | null = null;
   private fieldTexture: Texture | null = null;
@@ -72,10 +77,11 @@ export class Backdrop {
     const agentopia = bg?.pattern === AGENTOPIA_PATTERN;
     const pattern = bg && !agentopia ? (patternById(bg.pattern) ?? null) : null;
     const theme = agentopia ? logoTheme(bg.theme) : "";
-    const key = agentopia ? `${AGENTOPIA_PATTERN}:${theme}` : pattern && bg ? `${pattern.id}:${bg.tint}` : "";
+    const variant: BackgroundVariant = agentopia ? (bg.variant ?? "gradient") : "gradient";
+    const key = agentopia ? `${AGENTOPIA_PATTERN}:${theme}:${variant}` : pattern && bg ? `${pattern.id}:${bg.tint}` : "";
     if (key !== this.key) {
       this.clear();
-      if (agentopia) this.buildAgentopia(theme);
+      if (agentopia) this.buildAgentopia(theme, variant, key);
       else if (pattern && bg) {
         const tint = tintById(bg.tint);
         this.frames = Array.from({ length: pattern.frames }, (_, f) => Texture.from(tileCanvas(pattern, tint, f)));
@@ -159,9 +165,10 @@ export class Backdrop {
     this.clear();
   }
 
-  /** Start the Agentopia background: the gradient at once, the particle field once the size is known. */
-  private buildAgentopia(themeChoice: string): void {
+  /** Start the Agentopia background: the backdrop at once, the particle field once the size is known. */
+  private buildAgentopia(themeChoice: string, variant: BackgroundVariant, key: string): void {
     this.agentopia = true;
+    this.variant = variant;
     this.gradient.visible = true;
     if (themeChoice === ACTIVE_LOGO_THEME) {
       this.applyTheme(useLogoTheme.getState().theme);
@@ -171,13 +178,28 @@ export class Backdrop {
     } else {
       this.applyTheme(themeChoice);
     }
+    // The hq, library and lounge plates arrive after the app starts: repaint those scenes, and only while this
+    // background is still the one shown (clear() resets the key).
+    void whenRoomPlates.then(() => {
+      if (this.key === key && this.agentopia && this.variant !== "gradient") {
+        this.sceneAt = ""; // force a repaint: the plate load cleared the kit's cache, not this texture
+        this.paintBackdrop(this.theme);
+      }
+    });
   }
 
-  /** One theme's gradient and particles. A theme change swaps both. */
+  /** One theme's backdrop and particles. A theme change swaps both. */
   private applyTheme(theme: string): void {
     this.theme = theme;
-    this.paintGradient(theme);
+    this.paintBackdrop(theme);
     this.field?.setTheme(theme);
+  }
+
+  /** The chosen variant: the theme gradient, or its pixel-art scene (normal or matched), then sized for the office. */
+  private paintBackdrop(theme: string): void {
+    if (this.variant === "gradient") this.paintGradient(theme);
+    else this.paintSceneBackdrop(theme);
+    this.sizeBackdrop();
   }
 
   /** The theme gradient in a small canvas, stretched smoothly to the screen. */
@@ -188,12 +210,48 @@ export class Backdrop {
     paintBackground(canvas.getContext("2d")!, theme, GRADIENT_SIZE, GRADIENT_SIZE);
     const texture = Texture.from(canvas);
     texture.source.scaleMode = "linear";
+    this.setBackdropTexture(texture);
+  }
+
+  /** The theme's scene at most 400 px on its longest side, drawn with nearest-neighbour at whole art-pixel scale. */
+  private paintSceneBackdrop(theme: string): void {
+    if (this.width <= 0 || this.height <= 0) return;
+    const size = sceneBackdropSize(this.width, this.height, this.artSize());
+    const key = `${theme}:${this.variant}:${size.k}:${size.width}x${size.height}`;
+    this.sceneSize = size;
+    if (key === this.sceneAt) return;
+    const src = this.variant === "matched" ? paintSceneMatched(theme, size.width, size.height) : paintScene(theme, size.width, size.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const ctx = canvas.getContext("2d")!;
+    const img = ctx.createImageData(size.width, size.height);
+    new Uint32Array(img.data.buffer).set(src);
+    ctx.putImageData(img, 0, 0);
+    const texture = Texture.from(canvas);
+    texture.source.scaleMode = "nearest";
+    this.setBackdropTexture(texture);
+    this.sceneAt = key;
+  }
+
+  private setBackdropTexture(texture: Texture): void {
     this.gradient.texture = Texture.EMPTY;
     this.gradientTexture?.destroy(true);
     this.gradientTexture = texture;
     this.gradient.texture = texture;
-    this.gradient.width = this.width;
-    this.gradient.height = this.height;
+  }
+
+  /** One scene pixel covers k art pixels; the gradient fills the office. */
+  private sizeBackdrop(): void {
+    if (this.variant === "gradient") {
+      this.gradient.width = this.width;
+      this.gradient.height = this.height;
+      return;
+    }
+    if (!this.sceneSize) return;
+    const { k } = this.sceneSize;
+    this.gradient.width = this.sceneSize.width * k * this.artSize();
+    this.gradient.height = this.sceneSize.height * k * this.artSize();
   }
 
   /** One office art pixel in CSS pixels; the particle field uses the same size, so it stays as crisp as the office. */
@@ -205,9 +263,12 @@ export class Backdrop {
   private layout(): void {
     this.tiles.width = this.width;
     this.tiles.height = this.height;
-    this.gradient.width = this.width;
-    this.gradient.height = this.height;
-    if (!this.agentopia || this.width <= 0 || this.height <= 0) return;
+    if (!this.agentopia || this.width <= 0 || this.height <= 0) {
+      this.sizeBackdrop();
+      return;
+    }
+    if (this.variant !== "gradient") this.paintSceneBackdrop(this.theme);
+    this.sizeBackdrop();
     const art = this.artSize();
     const width = Math.max(1, Math.ceil(this.width / art));
     const height = Math.max(1, Math.ceil(this.height / art));
@@ -268,6 +329,9 @@ export class Backdrop {
     this.fieldPending = null;
     this.fieldDueAt = 0;
     this.theme = "";
+    this.variant = "gradient";
+    this.sceneAt = "";
+    this.sceneSize = null;
     this.key = "";
   }
 }

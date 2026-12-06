@@ -38,7 +38,7 @@ code,pre,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monosp
 .title p{color:var(--mfg);margin:6px 0 0;font-size:15px;max-width:68ch}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;margin-top:22px;align-items:start}
 .col{display:flex;flex-direction:column;gap:20px}
-.side{position:sticky;top:76px}
+.side{position:static}
 .card{border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 1px 2px rgb(0 0 0/.04)}
 .ch{padding:18px 20px 0;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .ct{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.3}
@@ -69,8 +69,10 @@ button:focus-visible,input:focus-visible,[role=option]:focus-visible{outline:2px
 #pixi canvas{display:block;width:100%;height:100%}
 .search{position:relative;margin-bottom:10px}
 .search svg{position:absolute;left:10px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--mfg)}
+.txt{width:100%;height:36px;border:1px solid var(--input);border-radius:var(--r);background:transparent;color:var(--fg);font:inherit;font-size:14px;padding:0 10px;text-transform:uppercase}
+.txt::placeholder{text-transform:none;color:var(--mfg)}
 .search input{width:100%;height:36px;border:1px solid var(--input);border-radius:var(--r);background:transparent;color:var(--fg);font:inherit;font-size:14px;padding:0 10px 0 32px}
-.list{max-height:min(56vh,520px);overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
+.list{max-height:min(46vh,430px);overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
 .opt{display:grid;grid-template-columns:28px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:6px;background:transparent;text-align:left;cursor:pointer}
 .opt:hover{background:var(--accent)}
 .opt[aria-selected=true]{background:var(--muted)}
@@ -91,6 +93,24 @@ button:focus-visible,input:focus-visible,[role=option]:focus-visible{outline:2px
 .sw-t::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.25);transition:transform .15s}
 .sw-t[aria-checked=true]{background:var(--primary)}
 .sw-t[aria-checked=true]::after{transform:translateX(16px);background:var(--pfg)}
+.lab{display:block;font-weight:500;font-size:14px;margin-bottom:8px}
+.checks{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.ck-row{display:flex;align-items:center;gap:10px;padding:5px 2px;cursor:pointer;font-size:14px}
+.ck-row input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid var(--primary);border-radius:4px;margin:0;display:grid;place-items:center;flex:none;cursor:pointer}
+.ck-row input:checked{background:var(--primary)}
+.ck-row input:checked::after{content:"";width:8px;height:4px;border-left:2px solid var(--pfg);border-bottom:2px solid var(--pfg);transform:rotate(-45deg) translate(1px,-1px)}
+.ck-row input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.ck-row small{color:var(--mfg);font-size:13px;margin-left:auto}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:12px}
+.rng label{font-weight:500;font-size:14px}
+.rng output{color:var(--mfg);font-size:13px;font-variant-numeric:tabular-nums}
+.rng input{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;--v:33%}
+.rng input::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--primary) var(--v),var(--muted) var(--v))}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--primary);margin-top:-5px;box-shadow:0 1px 2px rgb(0 0 0/.2)}
+.rng input::-moz-range-track{height:6px;border-radius:99px;background:var(--muted)}
+.rng input::-moz-range-progress{height:6px;border-radius:99px;background:var(--primary)}
+.rng input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--primary)}
+.rng input:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:99px}
 .xg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}
 .field{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;margin-bottom:12px}
 .field label,.field>span{font-weight:500;font-size:14px}
@@ -112,25 +132,79 @@ td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
 tr:last-child td{border-bottom:0}
 td code{font-size:13px;white-space:nowrap}
 .hint{font-size:13px;color:var(--mfg)}
+.nav{display:flex;gap:2px;margin-left:10px}
+.nav a{display:inline-flex;align-items:center;height:32px;padding:0 11px;border-radius:var(--r);color:var(--mfg);text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.nav a:hover{color:var(--fg);background:var(--accent)}
+.nav a[aria-current=page]{color:var(--fg);background:var(--muted)}
+.nav a:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.sel{width:100%;height:36px;border:1px solid var(--input);border-radius:var(--r);background:var(--bg);color:var(--fg);font:inherit;font-size:14px;padding:0 8px}
+.deck{background:#0b0b10}
+.deck canvas{position:absolute;image-rendering:pixelated}
+#deckLogo{left:50%;top:50%;transform:translate(-50%,-50%)}
+#deckBtn{left:50%;transform:translateX(-50%);z-index:3}
+.dk-tag{position:absolute;left:10px;top:10px;z-index:4;font-size:12px;padding:3px 8px;border-radius:6px;background:rgb(0 0 0/.55);color:#fafafa;letter-spacing:.02em}
+.ld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:.6em;font-family:"Geist Mono",monospace;font-weight:500;letter-spacing:.24em}
+.ld[hidden]{display:none}
+.ld-bar{width:12em;height:1.2em;border:.22em solid;padding:.18em;display:flex;gap:.12em}
+.ld-bar i{flex:1;height:100%;opacity:.16}
+.ld-bar i.on{opacity:1}
+.tl{margin-top:14px}
+.tl-track{position:relative;height:8px;border-radius:99px;background:var(--muted);overflow:hidden}
+.tl-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--primary)}
+.tl-cut{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#ef4444;transform:translateX(-1px)}
+.tl-lab{display:flex;justify-content:space-between;color:var(--mfg);font-size:12.5px;margin-top:6px}
+.tl-lab span:nth-child(2){color:#ef4444}
+.dots{display:flex;gap:6px}
+.dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--input);cursor:pointer}
+.dots button[aria-current=true]{background:var(--primary)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.strip figure{margin:0}
+.strip canvas,.gi canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border-radius:6px;background:#111}
+.strip figcaption{font-size:12px;color:var(--mfg);margin-top:4px;text-align:center}
+.strip figcaption.cut{color:#ef4444;font-weight:500}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.gi{display:block;width:100%;padding:6px;border:1px solid var(--border);border-radius:10px;background:transparent;text-align:left;cursor:pointer}
+.gi:hover{background:var(--accent)}
+.gi[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.gi b{display:block;font-weight:500;font-size:13.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi small{display:block;color:var(--mfg);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.full{margin-top:20px}
+.sect{display:flex;width:100%;margin-bottom:10px}.sect button{flex:1}.sect .n{color:var(--mfg);font-weight:400;margin-left:2px}
+.gh{grid-column:1/-1;margin:6px 0 -4px;font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:8px}.gh:first-child{margin-top:0}.gh small{color:var(--mfg);font-weight:400;font-size:13px}
+.mgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.mi{display:block;width:100%;padding:6px;border:1px solid var(--border);border-radius:10px;background:transparent;text-align:left;cursor:pointer}
+.mi:hover{background:var(--accent)}
+.mi[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.mi canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border-radius:6px;background:#111}
+.mi .mr{display:flex;align-items:center;gap:8px;margin-top:6px}
+.mi b{flex:1;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex:none}
+.chips i{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15);margin-left:-3px}
+.chips i:first-child{margin-left:0}
+.mgrad{display:block;height:6px;border-radius:99px;margin-top:6px}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}.side{order:-1}.list{max-height:300px}}
-@media(max-width:980px){.col.main{display:contents}#cardPreview{order:-2}}
-@media(max-width:720px){.stage{aspect-ratio:4/3}.xg{grid-template-columns:minmax(0,1fr)}.xg>div:last-child{order:-1}.search input{font-size:16px}}
-@media(max-width:480px){.field{grid-template-columns:minmax(0,1fr)}.title h1{font-size:26px}.hdr .badge.hide{display:none}}
+@media(max-width:980px){.col.main{display:contents}#cardPreview,#cardDeck{order:-2}}
+@media(max-width:720px){.stage{aspect-ratio:4/3}.xg{grid-template-columns:minmax(0,1fr)}.xg>div:last-child{order:-1}.txt{width:100%;height:36px;border:1px solid var(--input);border-radius:var(--r);background:transparent;color:var(--fg);font:inherit;font-size:14px;padding:0 10px;text-transform:uppercase}
+.txt::placeholder{text-transform:none;color:var(--mfg)}
+.search input{font-size:16px}}
+@media(max-width:480px){.field{grid-template-columns:minmax(0,1fr)}.title h1{font-size:26px}.hdr .badge.hide{display:none}.brand span{display:none}.nav{margin-left:0}.nav a{padding:0 8px}#rend{display:none}}
+@media(max-width:720px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.strip figure:nth-child(n+5){display:none}.gal{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 @media(prefers-reduced-motion:reduce){.bgl,.sw-t::after{transition:none}}
 </style>
 </head>
 <body>
 <header class="hdr"><div class="hdr-in">
   <div class="brand"><canvas id="brandA" aria-hidden="true"></canvas>Agentopia <span>Logo kit</span></div>
+  <nav class="nav" aria-label="Pages"><a href="#kit" data-page="kit" aria-current="page">Logo kit</a><a href="#stingers" data-page="stingers">Stingers</a></nav>
   <div class="sp"></div>
-  <span class="badge hide">50 themes</span>
+  <span class="badge hide">65 themes</span>
   <span class="badge" id="rend"><i class="dot off"></i>Loading</span>
 </div></header>
 
-<main class="wrap">
+<main class="wrap" id="pageKit">
   <div class="title">
     <h1>Logo kit</h1>
-    <p>The AGENTOPIA logo as true pixel art, drawn live with PixiJS. Pick a theme, check it on any background, and export sharp PNGs.</p>
+    <p>The AGENTOPIA logo as true pixel art, drawn live with PixiJS. Every theme has its own pixel-art scene and stinger transition: the classic 50, plus the 15-theme Agentopia Office pack. Pick a theme, check it on any background, and export sharp PNGs.</p>
   </div>
 
   <div class="grid">
@@ -144,7 +218,9 @@ td code{font-size:13px;white-space:nowrap}
               <button data-mode="A" aria-pressed="false">Letter A</button>
             </div>
             <div class="tg" role="group" aria-label="Stage background">
-              <button data-bg="theme" aria-pressed="true">Theme</button>
+              <button data-bg="scene" aria-pressed="true">Scene</button>
+              <button data-bg="matched" aria-pressed="false" title="The scene in the gradient's colours">Matched</button>
+              <button data-bg="theme" aria-pressed="false">Gradient</button>
               <button data-bg="light" aria-pressed="false">White</button>
               <button data-bg="check" aria-pressed="false">Transparent</button>
             </div>
@@ -163,16 +239,17 @@ td code{font-size:13px;white-space:nowrap}
             <div class="field"><span>Logo</span><div class="tg" role="group" aria-label="Export logo">
               <button data-xm="word" aria-pressed="true">Full word</button><button data-xm="A" aria-pressed="false">Letter A</button></div></div>
             <div class="field"><span>Background</span><div class="tg" role="group" aria-label="Export background">
-              <button data-xb="theme" aria-pressed="true">Theme</button><button data-xb="dark" aria-pressed="false">Dark</button><button data-xb="light" aria-pressed="false">Light</button><button data-xb="transparent" aria-pressed="false">None</button></div></div>
+              <button data-xb="scene" aria-pressed="true">Scene</button><button data-xb="matched" aria-pressed="false" title="The scene in the gradient's colours">Matched</button><button data-xb="theme" aria-pressed="false">Gradient</button><button data-xb="dark" aria-pressed="false">Dark</button><button data-xb="light" aria-pressed="false">Light</button><button data-xb="transparent" aria-pressed="false">None</button></div></div>
             <div class="field"><span>Framing</span><div class="tg" role="group" aria-label="Framing">
               <button data-xf="tight" aria-pressed="true" id="xfTight">Tight</button><button data-xf="wide" aria-pressed="false">16:9</button></div></div>
             <div class="field"><span>Size</span><div><div class="tg" role="group" aria-label="Size">
               <button data-xs="4" aria-pressed="false">4×</button><button data-xs="8" aria-pressed="true">8×</button><button data-xs="16" aria-pressed="false">16×</button><button data-xs="32" aria-pressed="false">32×</button></div>
               <div class="px mono" id="xpx"></div></div></div>
+            <div class="field"><label for="xbtn">Button</label><div><button class="sw-t" id="xbtn" role="switch" aria-checked="false" aria-label="Include button"></button></div></div>
             <div class="field"><label for="xp">Particles</label><div><button class="sw-t" id="xp" role="switch" aria-checked="true" aria-label="Include particles"></button></div></div>
             <div class="acts">
               <button class="btn btn-p" id="xgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Export PNG</button>
-              <button class="btn btn-o" id="xall">All 50 themes (.zip)</button>
+              <button class="btn btn-o" id="xall">All 50 classic themes (.zip)</button>
             </div>
           </div>
           <div>
@@ -183,7 +260,7 @@ td code{font-size:13px;white-space:nowrap}
       </section>
 
       <section class="card" aria-labelledby="uT">
-        <div class="ch"><div><h2 class="ct" id="uT">Use it in your project</h2><p class="cd">One ES module, about 85 KB, no image files. Works with PixiJS v8.</p></div></div>
+        <div class="ch"><div><h2 class="ct" id="uT">Use it in your project</h2><p class="cd">Two ES modules, no image files: the logo kit (about 200 KB) and the stingers (about 70 KB). Works with PixiJS v8.</p></div></div>
         <div class="cc">
           <div class="tg tabs" role="tablist" aria-label="Code">
             <button role="tab" id="tabQ" aria-pressed="true" aria-selected="true" aria-controls="panQ">Quick start</button>
@@ -191,7 +268,7 @@ td code{font-size:13px;white-space:nowrap}
           </div>
           <div id="panQ" role="tabpanel" aria-labelledby="tabQ">
             <div class="code"><div class="code-h"><span class="mono">main.js</span><button class="btn btn-o btn-sm" id="copyBtn">Copy</button></div><pre id="snippet">import * as PIXI from 'pixi.js';
-import { createAgentopiaLogo, createBackground } from './agentopia-logo.js';
+import { createAgentopiaLogo, createBackground, createAgentopiaButton } from './agentopia-logo.js';
 
 const app = new PIXI.Application();
 await app.init({ resizeTo: window, antialias: false });
@@ -211,8 +288,21 @@ fit();
 app.renderer.on('resize', fit);
 app.ticker.add(() => logo.update(performance.now()));
 
-// logo.setTheme('neon'); bg.setTheme('neon');
-// logo.setMode('A'); fit();</pre></div>
+// themed START button under the logo
+const btn = createAgentopiaButton(PIXI, { theme: 'golden', label: 'START', onPress: () => startGame() });
+app.stage.addChild(btn.sprite);
+// in fit(): logo.setOffsetY(btn.height / 2); btn.sprite.scale.set(5);
+//           btn.sprite.position.set(w / 2, h / 2 + logo.logoHeight / 2 * 5);
+// in the ticker: btn.update(performance.now());
+
+// logo.setTheme('neon'); bg.setTheme('neon'); btn.setTheme('neon');
+// logo.setMode('A'); fit();
+// logo.state.scene = true;              // the theme's pixel-art scene behind the logo
+
+// theme stinger: covers the screen, swap your page at the cut, then it plays out
+import { createStingerPlayer } from './agentopia-stingers.js';
+const stinger = createStingerPlayer('screen');      // or an element, e.g. the game container
+stinger.play('golden', { onCut: () => showNextScreen() });</pre></div>
           </div>
           <div id="panA" role="tabpanel" aria-labelledby="tabA" hidden>
             <div class="tbl"><table>
@@ -222,11 +312,18 @@ app.ticker.add(() => logo.update(performance.now()));
                 <tr><td><code>logo.resize(w, h, scale)</code></td><td>Fills w × h with particles and draws the logo at a whole-number scale. Call again on window resize.</td></tr>
                 <tr><td><code>logo.setTheme(name)</code></td><td>Swaps colours and particles. Pass an array of 37 hex colours for a custom theme.</td></tr>
                 <tr><td><code>logo.setMode('A')</code></td><td>Shows only the letter A, or <code>'word'</code> for the full logo. Re-run <code>resize</code> after.</td></tr>
-                <tr><td><code>logo.state</code></td><td>Live switches: <code>bounce</code>, <code>shine</code>, <code>particles</code>, <code>density</code>, <code>speed</code>.</td></tr>
+                <tr><td><code>logo.state</code></td><td>Live switches: <code>bounce</code>, <code>shine</code>, <code>particles</code>, <code>speed</code>, <code>scene</code> (<code>true</code> for the theme's full-bleed pixel-art scene, <code>'matched'</code> for that scene in the gradient's colours), <code>showLogo</code> (false = scene and particles only).</td></tr>
+                <tr><td>Particle controls</td><td>On <code>logo.state</code>: <code>density</code> (amount, 1 = normal), <code>pspeed</code>, <code>wind</code> (logo pixels per second, negative blows left), <code>layer</code> ('back', 'both', 'front'), <code>off</code> (a Set of types to hide, e.g. <code>off.add('glint')</code>), <code>burstSize</code>, <code>clickBurst</code>. <code>logo.emitters</code> lists the current theme's types.</td></tr>
                 <tr><td><code>logo.burst(x, y)</code></td><td>Sparkle burst at a point in logo pixels.</td></tr>
                 <tr><td><code>createBackground(PIXI, theme, w, h)</code></td><td>Soft theme gradient sprite with <code>setTheme</code> and <code>resize</code>. <code>backgroundCSS(theme)</code> gives the same as CSS.</td></tr>
-                <tr><td><code>renderPNG(opts)</code></td><td>Still PNG as a Blob. <code>backdrop</code>: 'theme', 'dark', 'light' or 'transparent'; <code>framing</code>: 'tight' or 'wide'; <code>scale</code>; <code>mode</code>; <code>particles</code>.</td></tr>
-                <tr><td><code>THEMES</code></td><td>The 50 theme names.</td></tr>
+                <tr><td><code>renderPNG(opts)</code></td><td>Still PNG as a Blob. <code>backdrop</code>: 'scene', 'matched', 'theme' (gradient), 'dark', 'light' or 'transparent'; <code>framing</code>: 'tight' or 'wide'; <code>scale</code>; <code>mode</code>; <code>particles</code>.</td></tr>
+                <tr><td><code>createAgentopiaButton(PIXI, opts)</code></td><td>Themed pixel button. Options: <code>theme</code>, <code>label</code> ('START', 'PLAY' or your text), <code>icon</code> (play arrow), <code>onPress</code>. Has <code>setTheme</code>, <code>setLabel</code>, <code>update(t)</code>; scale it like the logo.</td></tr>
+                <tr><td><code>logo.setOffsetY(n)</code></td><td>Moves the logo up n logo pixels, to make room for the button under it.</td></tr>
+                <tr><td><code>paintScene(theme, w, h)</code></td><td>The theme's pixel-art scene as RGBA pixels (a <code>Uint32Array</code>, cached).</td></tr>
+                <tr><td><code>paintSceneMatched(theme, w, h)</code></td><td>The same scene repainted in the theme's gradient colours. <code>sceneRamp(theme)</code> gives its 9-colour palette.</td></tr>
+                <tr><td><code>createStingerPlayer(host)</code></td><td>From <code>agentopia-stingers.js</code>. Lays a pixel canvas over an element, or <code>'screen'</code>. <code>play(theme, { onCut, onDone, speed, hold })</code> covers, calls <code>onCut</code> when fully covered, then reveals. Also <code>playing</code>, <code>cancel()</code>.</td></tr>
+                <tr><td><code>renderStinger(theme, p, w, h)</code></td><td>One stinger frame at progress <code>p</code> (0 to 1, cut at 0.5) as RGBA pixels. <code>STINGERS[theme]</code> has its <code>name</code>, <code>desc</code> and <code>dur</code>.</td></tr>
+                <tr><td><code>THEMES</code>, <code>THEME_GROUPS</code></td><td>All 65 theme names. <code>THEME_GROUPS.classic</code> has the original 50 and <code>THEME_GROUPS.office</code> the 15 Agentopia Office themes.</td></tr>
               </tbody>
             </table></div>
           </div>
@@ -236,8 +333,9 @@ app.ticker.add(() => logo.update(performance.now()));
 
     <aside class="col side">
       <section class="card" aria-labelledby="thT">
-        <div class="ch"><div><h2 class="ct" id="thT">Theme</h2><p class="cd">Colours, particles and background change together.</p></div></div>
+        <div class="ch"><div><h2 class="ct" id="thT">Theme</h2><p class="cd">Colours, particles, scene and stinger change together.</p></div></div>
         <div class="cc">
+          <div class="tg sect" role="group" aria-label="Theme section"><button data-sec="classic" aria-pressed="true">Classic <span class="n">50</span></button><button data-sec="office" aria-pressed="false">Agentopia Office <span class="n">15</span></button></div>
           <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="q" type="search" placeholder="Search 50 themes" autocomplete="off" aria-label="Search themes" aria-controls="list"></div>
           <div class="list" id="list" role="listbox" aria-label="Themes" tabindex="-1"></div>
@@ -248,28 +346,119 @@ app.ticker.add(() => logo.update(performance.now()));
         <div class="cc">
           <div class="row"><div><b>Letter bounce</b><small>Letters hop in a wave</small></div><button class="sw-t" role="switch" data-k="bounce" aria-checked="true" aria-label="Letter bounce"></button></div>
           <div class="row"><div><b>Shine sweep</b><small>A light pass every few seconds</small></div><button class="sw-t" role="switch" data-k="shine" aria-checked="true" aria-label="Shine sweep"></button></div>
-          <div class="row"><div><b>Particles</b><small id="pdesc">Embers and sparkles</small></div><button class="sw-t" role="switch" data-k="particles" aria-checked="true" aria-label="Particles"></button></div>
+          <div class="row"><div><b>Stinger on theme change</b><small>Plays the new theme's transition wipe</small></div><button class="sw-t" role="switch" id="stgOn" aria-checked="true" aria-label="Stinger on theme change"></button></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="pT">
+        <div class="ch"><div style="flex:1"><h2 class="ct" id="pT">Particles</h2><p class="cd" id="pdesc">Embers and sparkles</p></div><button class="sw-t" role="switch" data-k="particles" aria-checked="true" aria-label="Particles on or off" style="margin-top:4px"></button></div>
+        <div class="cc">
+          <span class="lab">Effects in this theme</span>
+          <div class="checks" id="ptypes"></div>
+          <div class="rng"><label for="pAmt">Amount</label><output id="pAmtV">100%</output><input type="range" id="pAmt" min="0" max="300" step="10" value="100"></div>
+          <div class="rng"><label for="pSpd">Speed</label><output id="pSpdV">100%</output><input type="range" id="pSpd" min="25" max="300" step="5" value="100"></div>
+          <div class="rng"><label for="pWind">Wind</label><output id="pWindV">None</output><input type="range" id="pWind" min="-40" max="40" step="2" value="0"></div>
+          <div class="rng"><label for="pBurst">Click burst size</label><output id="pBurstV">24</output><input type="range" id="pBurst" min="0" max="150" step="2" value="24"></div>
+          <span class="lab" style="margin-top:14px">Layer</span>
+          <div class="tg" role="group" aria-label="Particle layer">
+            <button data-pl="back" aria-pressed="false">Behind</button><button data-pl="both" aria-pressed="true">Both</button><button data-pl="front" aria-pressed="false">In front</button>
+          </div>
+          <div class="row" style="margin-top:12px"><div><b>Click bursts</b><small>Sparkles where you click the stage</small></div><button class="sw-t" role="switch" id="pClick" aria-checked="true" aria-label="Click bursts"></button></div>
+          <button class="btn btn-o btn-sm" id="pReset" style="margin-top:6px">Reset particles</button>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="bT">
+        <div class="ch"><div><h2 class="ct" id="bT">Button</h2><p class="cd">Styled to match the theme. Try hovering and pressing it on the stage.</p></div></div>
+        <div class="cc">
+          <div class="tg" role="group" aria-label="Button label" style="margin-bottom:10px">
+            <button data-bl="START" aria-pressed="true">Start</button>
+            <button data-bl="PLAY" aria-pressed="false">Play</button>
+            <button data-bl="PLAY" data-icon="1" aria-pressed="false">&#9654; Play</button>
+          </div>
+          <input class="txt" id="btnText" maxlength="12" placeholder="Custom text, e.g. CONTINUE" aria-label="Custom button text" autocomplete="off">
+          <div class="row" style="margin-top:12px"><div><b>Show on stage</b><small>Below the logo, like a title screen</small></div><button class="sw-t" role="switch" id="btnShow" aria-checked="true" aria-label="Show button on stage"></button></div>
         </div>
       </section>
     </aside>
   </div>
+  <section class="card full" aria-labelledby="mbT">
+    <div class="ch"><div><h2 class="ct" id="mbT">Matched backgrounds</h2><p class="cd">Each theme's pixel-art scene repainted in only its gradient's colours: top, bottom and glow. It sits beside the original scene and the gradient, which stay as they were. Click one to put it on the stage.</p></div></div>
+    <div class="cc"><div class="mgal" id="mgal"></div></div>
+  </section>
+</main>
+
+<main class="wrap" id="pageStingers" hidden>
+  <div class="title">
+    <h1>Stingers</h1>
+    <p>Each theme has its own pixel-art stinger: a full-screen wipe that covers the screen, swaps the page at the cut, then plays back out. Step through the slides to watch the current theme's stinger.</p>
+  </div>
+  <div class="grid">
+    <div class="col main">
+      <section class="card" id="cardDeck" aria-labelledby="dkT">
+        <div class="ch">
+          <div><h2 class="ct" id="dkT">Stinger</h2><p class="cd" id="dkD"></p></div>
+          <div class="tb"><span class="badge mono" id="dkDur"></span></div>
+        </div>
+        <div class="cc">
+          <div class="stage deck" id="deck" tabindex="-1" aria-label="Demo slides">
+            <canvas id="deckLogo"></canvas><canvas id="deckBtn"></canvas>
+            <div class="ld" id="deckLd" hidden><span id="ldT">LOADING</span><div class="ld-bar" id="ldBar"></div></div>
+            <span class="dk-tag mono" id="dkTag" aria-live="polite"></span>
+          </div>
+          <div class="tl" aria-hidden="true"><div class="tl-track"><i class="tl-fill" id="tlFill"></i><i class="tl-cut"></i></div>
+            <div class="tl-lab"><span>Covers</span><span>Cut: slide swaps</span><span>Reveals</span></div></div>
+        </div>
+        <div class="cf">
+          <button class="btn btn-o btn-sm" id="dkPrev" aria-label="Previous slide">&larr; Prev</button>
+          <div class="dots" id="dkDots" role="group" aria-label="Slides"></div>
+          <span class="sp"></span>
+          <button class="btn btn-p" id="dkNext">Next slide &rarr;</button>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="fbT">
+        <div class="ch"><div><h2 class="ct" id="fbT">Frame by frame</h2><p class="cd">The current stinger at seven points. The page swaps at the cut, when the screen is fully covered.</p></div></div>
+        <div class="cc"><div class="strip" id="strip"></div></div>
+      </section>
+    </div>
+    <aside class="col side">
+      <section class="card" aria-labelledby="dcT">
+        <div class="ch"><div><h2 class="ct" id="dcT">Transition</h2><p class="cd">The theme applies to the deck, the logo kit and page changes.</p></div></div>
+        <div class="cc">
+          <div class="field"><label for="dkTheme">Theme</label><select id="dkTheme" class="sel"></select></div>
+          <div class="field"><span>Speed</span><div class="tg" role="group" aria-label="Speed"><button data-ds="0.5" aria-pressed="false">0.5&times;</button><button data-ds="1" aria-pressed="true">1&times;</button><button data-ds="2" aria-pressed="false">2&times;</button></div></div>
+          <div class="field"><span>Hold at cut</span><div class="tg" role="group" aria-label="Hold at cut"><button data-dh="0" aria-pressed="false">None</button><button data-dh="90" aria-pressed="true">Short</button><button data-dh="700" aria-pressed="false">Long</button></div></div>
+          <div class="row" style="margin-top:4px"><div><b>Auto-advance</b><small>Next slide every 2.5 seconds</small></div><button class="sw-t" role="switch" id="dkAuto" aria-checked="false" aria-label="Auto-advance"></button></div>
+          <div class="acts"><button class="btn btn-o" id="dkReplay">Replay transition</button></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="dnT">
+        <div class="ch"><div><h2 class="ct" id="dnT">Using it</h2></div></div>
+        <div class="cc"><p class="hint" style="margin:0">Arrow keys move between slides. Switching pages in the header plays the stinger full screen. Turn the kit's stinger off under Motion.</p></div>
+      </section>
+    </aside>
+  </div>
+  <section class="card full" aria-labelledby="gT">
+    <div class="ch"><div><h2 class="ct" id="gT">All 65 stingers</h2><p class="cd">Hover or focus to preview. Click to switch theme and play it on the deck.</p></div></div>
+    <div class="cc"><div class="gal" id="gal"></div></div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.14.0/dist/pixi.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script type="module">
-import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS, paintBackground, renderPNG, BACKDROPS, LOGO, THEMES } from './agentopia-logo.js';
+import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS, paintBackground, paintScene, paintSceneMatched, BACKGROUNDS, renderPNG, createAgentopiaButton, createButtonCanvas, BACKDROPS, LOGO, THEMES, THEME_GROUPS } from './agentopia-logo.js';
+import { createStingerPlayer, renderStinger, STINGERS } from './agentopia-stingers.js';
 {
-  const NAMES = {golden:'Golden',summer:'Summer beach',winter:'Winter',halloween:'Halloween',galaxy:'Galaxy',christmas:'Christmas',sakura:'Sakura',ocean:'Ocean',autumn:'Autumn',neon:'Neon',desert:'Desert',candy:'Candy',jungle:'Rainforest jungle',volcano:'Volcano lava',aurora:'Arctic aurora',valentine:'Valentine',lunar:'Lunar New Year',easter:'Easter pastel',newyear:'New Year fireworks',forest:'Enchanted forest',matrix:'Matrix',ice:'Ice crystal',slime:'Toxic slime',vaporwave:'Vaporwave',coral:'Coral reef',starry:'Starry night',rainy:'Rainy day',sunflower:'Sunflower field',chocolate:'Chocolate caramel',tropical:'Tropical fruit',gameboy:'Gameboy classic',pirate:'Pirate treasure',noir:'Monochrome noir',rainbow:'Rainbow pride',tokyo:'Neon Tokyo',egypt:'Egyptian gold',abyss:'Underwater abyss',sunrise:'Mountain sunrise',fire:'Fire blaze',storm:'Electric storm',stone:'Earth & stone',blackhole:'Black hole',strawberry:'Kawaii strawberry',lemonade:'Lemonade summer',rosegold:'Rose gold luxe',emerald:'Emerald royalty',holo:'Holographic',glitch:'Glitch',blueprint:'Blueprint',arcade:'Arcade CRT'};
-  const DESC = {golden:'Embers and sparkles',summer:'Bubbles and sparkles',winter:'Snowfall',halloween:'Bats, wisps and stars',galaxy:'Starfield',christmas:'Snow and gold sparkles',sakura:'Drifting petals',ocean:'Rising bubbles',autumn:'Tumbling leaves',neon:'Light streaks',desert:'Blowing dust',candy:'Confetti',jungle:'Fireflies and leaves',volcano:'Lava embers and ash',aurora:'Aurora shimmer and stars',valentine:'Floating hearts',lunar:'Gold coins and fireworks',easter:'Eggs and blossoms',newyear:'Fireworks and confetti',forest:'Fireflies and fairy dust',matrix:'Code rain',ice:'Ice shards and snow',slime:'Drips and bubbles',vaporwave:'Stars and glowing orbs',coral:'Fish and bubbles',starry:'Shooting stars',rainy:'Rain with splashes',sunflower:'Bees and pollen',chocolate:'Sprinkles and chips',tropical:'Fruit slices',gameboy:'Blinking pixels',pirate:'Coins and gems',noir:'Film grain and scratches',rainbow:'Rainbow hearts',tokyo:'Neon rain',egypt:'Sand and gold glints',abyss:'Jellyfish glow',sunrise:'Mist and birds',fire:'Flames and embers',storm:'Lightning and rain',stone:'Pebbles and dust',blackhole:'Spiralling inflow',strawberry:'Strawberries and hearts',lemonade:'Fizz and lemon slices',rosegold:'Rose-gold glitter',emerald:'Emeralds and gold',holo:'Prism sparkles',glitch:'Torn streaks and RGB split',blueprint:'Registration marks on a grid',arcade:'Coins and scanline roll'};
+  const NAMES = {golden:'Golden',summer:'Summer beach',winter:'Winter',halloween:'Halloween',galaxy:'Galaxy',christmas:'Christmas',sakura:'Sakura',ocean:'Ocean',autumn:'Autumn',neon:'Neon',desert:'Desert',candy:'Candy',jungle:'Rainforest jungle',volcano:'Volcano lava',aurora:'Arctic aurora',valentine:'Valentine',lunar:'Lunar New Year',easter:'Easter pastel',newyear:'New Year fireworks',forest:'Enchanted forest',matrix:'Matrix',ice:'Ice crystal',slime:'Toxic slime',vaporwave:'Vaporwave',coral:'Coral reef',starry:'Starry night',rainy:'Rainy day',sunflower:'Sunflower field',chocolate:'Chocolate caramel',tropical:'Tropical fruit',gameboy:'Gameboy classic',pirate:'Pirate treasure',noir:'Monochrome noir',rainbow:'Rainbow pride',tokyo:'Neon Tokyo',egypt:'Egyptian gold',abyss:'Underwater abyss',sunrise:'Mountain sunrise',fire:'Fire blaze',storm:'Electric storm',stone:'Earth & stone',blackhole:'Black hole',strawberry:'Kawaii strawberry',lemonade:'Lemonade summer',rosegold:'Rose gold luxe',emerald:'Emerald royalty',holo:'Holographic',glitch:'Glitch',blueprint:'Blueprint',arcade:'Arcade CRT',corporate:'Corporate HQ',loft:'Startup loft',nightshift:'Night shift',cowork:'Cozy coworking',command:'Agent command center',servers:'Server room',circuit:'Circuit board',robots:'Robot workforce',diorama:'Isometric diorama',retro90s:'Retro 90s office',kanban:'Sticky-note board',skycampus:'Sky campus',hq:'Agentopia HQ',library:'Library nook',lounge:'Teal lounge'};
+  const DESC = {golden:'Embers and sparkles',summer:'Bubbles and sparkles',winter:'Snowfall',halloween:'Bats, wisps and stars',galaxy:'Starfield',christmas:'Snow and gold sparkles',sakura:'Drifting petals',ocean:'Rising bubbles',autumn:'Tumbling leaves',neon:'Light streaks',desert:'Blowing dust',candy:'Confetti',jungle:'Fireflies and leaves',volcano:'Lava embers and ash',aurora:'Aurora shimmer and stars',valentine:'Floating hearts',lunar:'Gold coins and fireworks',easter:'Eggs and blossoms',newyear:'Fireworks and confetti',forest:'Fireflies and fairy dust',matrix:'Code rain',ice:'Ice shards and snow',slime:'Drips and bubbles',vaporwave:'Stars and glowing orbs',coral:'Fish and bubbles',starry:'Shooting stars',rainy:'Rain with splashes',sunflower:'Bees and pollen',chocolate:'Sprinkles and chips',tropical:'Fruit slices',gameboy:'Blinking pixels',pirate:'Coins and gems',noir:'Film grain and scratches',rainbow:'Rainbow hearts',tokyo:'Neon rain',egypt:'Sand and gold glints',abyss:'Jellyfish glow',sunrise:'Mist and birds',fire:'Flames and embers',storm:'Lightning and rain',stone:'Pebbles and dust',blackhole:'Spiralling inflow',strawberry:'Strawberries and hearts',lemonade:'Fizz and lemon slices',rosegold:'Rose-gold glitter',emerald:'Emeralds and gold',holo:'Prism sparkles',glitch:'Torn streaks and RGB split',blueprint:'Registration marks on a grid',arcade:'Coins and scanline roll',corporate:'Chat pings and sparkles',loft:'Sticky notes and coffee steam',nightshift:'Monitor LEDs, steam and stars',cowork:'Coffee steam and leaves',command:'Data packets and alerts',servers:'Blinking LEDs and packets',circuit:'Electrons along the traces',robots:'Nuts, bolts and welding sparks',diorama:'Floating pastel cubes',retro90s:'Cursors and floppy disks',kanban:'Falling sticky notes',skycampus:'Clouds and paper planes',hq:'Status pings and gold sparkles',library:'Drifting pages and dust motes',lounge:'Tea steam and lamp glow'};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (id) => document.getElementById(id);
   const host = $('pixi'), stage = $('stage'), tag = $('scaleTag');
-  const opts = { theme: 'golden', bounce: !reduce, shine: !reduce, particles: !reduce };
-  const cur = { theme: opts.theme, mode: 'word' };
-  let logo, place, setBg, onTheme = () => {};
+  const opts = { theme: 'golden', bounce: !reduce, shine: !reduce, particles: !reduce, scene: true };
+  const cur = { theme: opts.theme, mode: 'word', label: 'START', icon: false, showBtn: true };
+  let logo, place, setBg, onTheme = () => {}, btn, btnApi, pressFx = () => {}, kitResize = () => {}, kitPause = () => {};
   const R = Math.max(1, Math.round(devicePixelRatio || 1));
   const press = (sel, b) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
+  let page = 'kit';
 
   // ---------- stage ----------
   if (window.PIXI) {
@@ -290,31 +479,58 @@ import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS,
     logo = createAgentopiaLogo(PIXI, opts);
     logo.showBg = (on) => bgs.forEach(b => b.sprite.visible = on);
     app.stage.addChild(logo.sprite);
+    let S = 1;
+    btn = createAgentopiaButton(PIXI, { theme: opts.theme, label: cur.label, onPress: () => pressFx() });
+    app.stage.addChild(btn.sprite);
+    btnApi = { setTheme: (t) => btn.setTheme(t), setLabel: (l, ic) => { btn.setIcon(ic); btn.setLabel(l); place(); }, show: (on) => { btn.sprite.visible = on; place(); } };
+    pressFx = () => { const b = btn.sprite; logo.burst(logo.width / 2 + (b.x - app.screen.width / 2) / S, logo.height / 2 + (b.y - app.screen.height / 2) / S, 60); };
     place = () => {
       const W = app.screen.width, H = app.screen.height;
       bgs.forEach(b => b.resize(W, H));
-      const sd = Math.max(1, Math.floor(Math.min(W * R * 0.9 / (logo.logoWidth + 8), H * R * 0.8 / (logo.logoHeight + 12))));
-      logo.resize(W, H, sd / R);                    // whole device pixels per logo pixel
+      const bw = cur.showBtn ? btn.width : 0, bh = cur.showBtn ? btn.height : 0;
+      const sd = Math.max(1, Math.floor(Math.min(W * R * 0.9 / (Math.max(logo.logoWidth, bw) + 8), H * R * 0.82 / (logo.logoHeight + bh + 12))));
+      S = sd / R;
+      logo.resize(W, H, S);                         // whole device pixels per logo pixel
+      logo.setOffsetY(bh / 2);
       logo.sprite.position.set(Math.round(W / 2), Math.round(H / 2));
+      btn.sprite.scale.set(S);
+      btn.sprite.position.set(Math.round(W / 2), Math.round(H / 2 + logo.logoHeight / 2 * S));   // right under the logo
       tag.textContent = '×' + sd;
     };
     app.renderer.on('resize', place);
-    app.ticker.add(() => logo.update(performance.now()));
+    kitResize = () => app.resize();
+    kitPause = (on) => on ? app.ticker.stop() : app.ticker.start();
+    app.ticker.add(() => { const t = performance.now(); logo.update(t); if (btn.sprite.visible) btn.update(t); });
     $('rend').innerHTML = '<i class="dot"></i>PixiJS ' + (PIXI.VERSION || '8');
   } else {
     const c = document.createElement('canvas');
     const core = createLogoCanvas({ ...opts, canvas: c });
     c.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;cursor:pointer';
     host.appendChild(c);
-    logo = { setTheme: (n) => core.setTheme(n), setMode: (m) => core.setMode(m), state: core.state, showBg: () => {} };
-    c.addEventListener('pointerdown', (e) => { const r = c.getBoundingClientRect(); core.burst((e.clientX - r.left) / r.width * core.width, (e.clientY - r.top) / r.height * core.height); });
+    logo = { setTheme: (n) => core.setTheme(n), setMode: (m) => core.setMode(m), state: core.state, showBg: () => {}, get emitters() { return core.emitters; }, removeParticles: (t) => core.removeType(t) };
+    const bc = document.createElement('canvas');
+    const bcore = createButtonCanvas({ theme: opts.theme, label: cur.label, canvas: bc });
+    bc.style.cssText = 'position:absolute;left:50%;image-rendering:pixelated;cursor:pointer;z-index:3;transform:translateX(-50%)';
+    host.appendChild(bc);
+    let FS = 1;
+    btnApi = { setTheme: (t) => bcore.setTheme(t), setLabel: (l, ic) => { bcore.setIcon(ic); bcore.setLabel(l); place(); }, show: (on) => { bc.style.display = on ? '' : 'none'; place(); } };
+    bc.addEventListener('pointerenter', () => bcore.state.hover = true);
+    bc.addEventListener('pointerleave', () => { bcore.state.hover = false; bcore.state.pressed = false; });
+    bc.addEventListener('pointerdown', (e) => { e.stopPropagation(); bcore.state.pressed = true; });
+    bc.addEventListener('pointerup', () => { if (bcore.state.pressed) { const r = bc.getBoundingClientRect(), cr = c.getBoundingClientRect(); core.burst((r.left + r.width / 2 - cr.left) / FS, (r.top + r.height / 2 - cr.top) / FS, 60); } bcore.state.pressed = false; });
+    c.addEventListener('pointerdown', (e) => { if (!core.state.clickBurst) return; const r = c.getBoundingClientRect(); core.burst((e.clientX - r.left) / r.width * core.width, (e.clientY - r.top) / r.height * core.height); });
     place = () => {
       const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return;
-      const sd = Math.max(1, Math.floor(Math.min(W * R * 0.9 / (core.glyphWidth + 8), H * R * 0.8 / (core.glyphHeight + 12)))), s = sd / R;
+      const bw = cur.showBtn ? bcore.width : 0, bh = cur.showBtn ? bcore.height : 0;
+      const sd = Math.max(1, Math.floor(Math.min(W * R * 0.9 / (Math.max(core.glyphWidth, bw) + 8), H * R * 0.82 / (core.glyphHeight + bh + 12)))), s = sd / R;
+      FS = s;
       core.resize(Math.ceil(W / s) + 2, Math.ceil(H / s) + 2);
+      core.state.offsetY = bh / 2;
       c.style.width = core.width * s + 'px'; c.style.height = core.height * s + 'px'; tag.textContent = '×' + sd;
+      bc.style.width = bcore.width * s + 'px'; bc.style.height = bcore.height * s + 'px';
+      bc.style.top = (H / 2 + ((core.glyphHeight + bh) / 2 - bh) * s) + 'px';
     };
-    const loop = (t) => { core.draw(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    const loop = (t) => { if (page === 'kit') { core.draw(t); if (cur.showBtn) bcore.draw(t); } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     const layers = [$('bgA'), $('bgB')]; let front = 0;
     layers[0].style.background = backgroundCSS(opts.theme); layers[0].style.opacity = 1;
     setBg = (name) => { const nb = layers[1 - front], old = layers[front]; nb.style.background = backgroundCSS(name); nb.style.zIndex = 1; old.style.zIndex = 0; nb.style.opacity = 1; front = 1 - front; setTimeout(() => { if (old !== layers[front]) old.style.opacity = 0; }, 460); };
@@ -332,18 +548,46 @@ import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS,
   const swatch = (n) => LOGO.swatch.slice(0, 3).map((i, k) => `<i style="background:#${LOGO.themes[n][i]};left:${3 + k * 8}px"></i>`).join('');
   function renderList() {
     const f = q.value.trim().toLowerCase();
-    const items = THEMES.filter(n => !f || (NAMES[n] + ' ' + DESC[n]).toLowerCase().includes(f));
-    list.innerHTML = items.length ? items.map(n => `<button class="opt" role="option" id="o-${n}" data-t="${n}" aria-selected="${n === cur.theme}" tabindex="${n === cur.theme ? 0 : -1}"><span class="sw" style="background:${backgroundCSS(n)}">${swatch(n)}</span><span><b>${NAMES[n]}</b><small>${DESC[n]}</small></span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>`).join('') : '<div class="empty">No theme matches that search.</div>';
+    const items = THEME_GROUPS[SEC.cur].filter(n => !f || (NAMES[n] + ' ' + DESC[n] + ' ' + STINGERS[n].name).toLowerCase().includes(f)), sel = TX.pending || cur.theme;
+    list.innerHTML = items.length ? items.map(n => `<button class="opt" role="option" id="o-${n}" data-t="${n}" aria-selected="${n === sel}" tabindex="${n === sel ? 0 : -1}"><span class="sw" style="background:${backgroundCSS(n)}">${swatch(n)}</span><span><b>${NAMES[n]}</b><small>${DESC[n]}</small></span><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>`).join('') : '<div class="empty">No theme matches that search.</div>';
   }
-  function applyTheme(t, focus) {
+  // The stinger covers the stage, the theme swaps at the cut, then the stinger plays out.
+  const TX = { on: !reduce, pending: null };
+  const kitStinger = createStingerPlayer(stage, { zIndex: 5 });
+  const committed = [];
+  function commitTheme(t) {
     if (t === cur.theme) return;
-    cur.theme = t; logo.setTheme(t); setBg(t); onTheme(t);
+    cur.theme = t; logo.setTheme(t); setBg(t); onTheme(t); btnApi.setTheme(t); pbtn.setTheme(t); if (cur.showBtn) place(); if (X.button) rebuild(); renderTypes(); applyP();
     brand.setTheme(t); brand.draw(0);
     $('pvD').textContent = NAMES[t]; $('pdesc').textContent = DESC[t];
+    committed.forEach(fn => fn(t));
+  }
+  // theme sections: Classic (the original 50) and Agentopia Office
+  const SEC = { cur: 'classic' };
+  const secOf = (t) => THEME_GROUPS.office.includes(t) ? 'office' : 'classic';
+  function showSection(sec) {
+    if (SEC.cur === sec) return; SEC.cur = sec;
+    press('[data-sec]', document.querySelector(`[data-sec="${sec}"]`));
+    q.placeholder = sec === 'office' ? 'Search 15 office themes' : 'Search 50 themes';
+    $('xall').textContent = sec === 'office' ? 'All 15 office themes (.zip)' : 'All 50 classic themes (.zip)';
+    renderList();
+  }
+  function markList(t, focus) {
+    if (secOf(t) !== SEC.cur) { q.value = ''; showSection(secOf(t)); }
     list.querySelectorAll('.opt').forEach(o => { const on = o.dataset.t === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; if (on && focus) { o.focus({ preventScroll: true }); o.scrollIntoView({ block: 'nearest' }); } });
+  }
+  function applyTheme(t, focus, player) {
+    if (t === (TX.pending || cur.theme)) return;
+    markList(t, focus);
+    const pl = player || kitStinger;
+    if (!player && (!TX.on || page !== 'kit')) { if (TX.pending) kitStinger.cancel(); TX.pending = null; commitTheme(t); return; }
+    TX.pending = t;
+    if (pl.playing && !pl.cutDone) return;                 // the running stinger applies the newest pick at its cut
+    pl.play(t, { onCut: () => { const n = TX.pending; TX.pending = null; if (n) commitTheme(n); } });
   }
   renderList();
   q.addEventListener('input', renderList);
+  document.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => showSection(b.dataset.sec)));
   list.addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (o) applyTheme(o.dataset.t, true); });
   list.addEventListener('keydown', (e) => {
     const opts_ = [...list.querySelectorAll('.opt')]; if (!opts_.length) return;
@@ -359,40 +603,68 @@ import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS,
     cur.mode = b.dataset.mode; logo.setMode(cur.mode); place(); press('[data-mode]', b);
   }));
   document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
-    stage.classList.remove('light', 'check'); if (b.dataset.bg !== 'theme') stage.classList.add(b.dataset.bg);
-    logo.showBg(b.dataset.bg === 'theme'); press('[data-bg]', b);
+    const v = b.dataset.bg;
+    stage.classList.remove('light', 'check'); if (v === 'light' || v === 'check') stage.classList.add(v);
+    logo.state.scene = v === 'scene' ? true : v === 'matched' ? 'matched' : false; logo.showBg(v === 'theme' || v === 'scene' || v === 'matched'); press('[data-bg]', b);
   }));
+  $('stgOn').setAttribute('aria-checked', TX.on);
+  $('stgOn').addEventListener('click', (e) => { TX.on = !TX.on; e.currentTarget.setAttribute('aria-checked', TX.on); });
   document.querySelectorAll('.sw-t[data-k]').forEach(b => {
     b.setAttribute('aria-checked', !!logo.state[b.dataset.k]);
     b.addEventListener('click', () => { const k = b.dataset.k; logo.state[k] = !logo.state[k]; b.setAttribute('aria-checked', logo.state[k]); });
   });
 
+  // ---------- button controls ----------
+  const applyLabel = () => { btnApi.setLabel(cur.label, cur.icon); pbtn.setIcon(cur.icon); pbtn.setLabel(cur.label); if (X.button) rebuild(); };
+  document.querySelectorAll('[data-bl]').forEach(b => b.addEventListener('click', () => {
+    cur.label = b.dataset.bl; cur.icon = !!b.dataset.icon; $('btnText').value = ''; press('[data-bl]', b); applyLabel();
+  }));
+  $('btnText').addEventListener('input', (e) => {
+    const v = e.target.value.toUpperCase().replace(/[^A-Z0-9 !?\-]/g, '');
+    if (v.trim()) { cur.label = v; document.querySelectorAll('[data-bl]').forEach(x => x.setAttribute('aria-pressed', false)); }
+    else { cur.label = 'START'; cur.icon = false; press('[data-bl]', document.querySelector('[data-bl]')); }
+    applyLabel();
+  });
+  $('btnShow').addEventListener('click', (e) => { cur.showBtn = !cur.showBtn; e.currentTarget.setAttribute('aria-checked', cur.showBtn); btnApi.show(cur.showBtn); });
+
   // ---------- export: live preview, and export saves that exact frame ----------
-  const X = { mode: 'word', backdrop: 'theme', framing: 'tight', scale: 8, particles: true };
+  const X = { mode: 'word', backdrop: 'scene', framing: 'tight', scale: 8, particles: true, button: false };
+  var pbtn = createButtonCanvas({ theme: cur.theme, label: cur.label });
   const msg = $('xmsg'), pv = $('pv'), pvc = $('pvc'), pctx = pvc.getContext('2d');
   let info = '';
   const say = (t) => { msg.textContent = info ? info + ' · ' + t : t; };
   const frameSize = (gw, gh) => {
     if (X.framing === 'wide') { let fh = Math.round(gh * 2.4); const fw = Math.max(Math.round(fh * 16 / 9), Math.round(gw * 1.35)); fh = Math.round(fw * 9 / 16); return [fw, fh]; }
-    const pad = Math.round(gh * 0.3);
+    const pad = Math.round(pcore.glyphHeight * 0.3);
     if (X.mode === 'A') { const side = Math.max(gw, gh) + pad * 2; return [side, side]; }   // the A exports square
     return [gw + pad * 2, gh + pad * 2];
   };
-  const pcore = createLogoCanvas({ theme: cur.theme, mode: X.mode, bounce: false, shine: false, particles: X.particles });
+  const pcore = createLogoCanvas({ theme: cur.theme, mode: X.mode, bounce: false, shine: false, particles: X.particles, scene: X.backdrop === 'scene' });
   function updPx() {
     $('xpx').textContent = `${pcore.width * X.scale} × ${pcore.height * X.scale} px`;
     pv.classList.toggle('solid', X.backdrop !== 'transparent');
   }
-  function rebuild() { pcore.setMode(X.mode); const [fw, fh] = frameSize(pcore.glyphWidth, pcore.glyphHeight); pcore.resize(fw, fh); updPx(); }
+  function rebuild() {
+    pcore.setMode(X.mode);
+    const bw = X.button ? pbtn.width : 0, bh = X.button ? pbtn.height : 0;
+    const [fw, fh] = frameSize(Math.max(pcore.glyphWidth, bw), pcore.glyphHeight + bh);
+    pcore.resize(fw, fh); pcore.state.offsetY = bh / 2; updPx();
+  }
   function paintFrame(ctx, w, h) {
     ctx.clearRect(0, 0, w, h);
     if (X.backdrop === 'theme') paintBackground(ctx, cur.theme, w, h);
     else if (BACKDROPS[X.backdrop]) { ctx.fillStyle = BACKDROPS[X.backdrop]; ctx.fillRect(0, 0, w, h); }
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pcore.canvas, 0, 0, w, h);
+    if (X.button) {
+      const k = w / pcore.width, bw = pbtn.width, bh = pbtn.height;
+      const bx = Math.round((pcore.width - bw) / 2), by = Math.round(pcore.height / 2 - (pcore.glyphHeight + bh) / 2 + pcore.glyphHeight);
+      ctx.drawImage(pbtn.canvas, bx * k, by * k, bw * k, bh * k);
+    }
   }
   function previewLoop(t) {
-    pcore.draw(t);
+    if (page !== 'kit') { requestAnimationFrame(previewLoop); return; }
+    pcore.draw(t); if (X.button) pbtn.draw(t);
     const fitW = Math.min(pv.clientWidth - 2, 300 * pcore.width / pcore.height);
     const s = Math.max(2, Math.ceil(fitW * (devicePixelRatio || 1) / pcore.width));
     const w = pcore.width * s, h = pcore.height * s;
@@ -410,12 +682,13 @@ import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS,
   seg('data-xm', 'mode', null, () => { $('xfTight').textContent = X.mode === 'A' ? '1:1' : 'Tight'; rebuild(); });
   seg('data-xf', 'framing', null, rebuild);
   seg('data-xs', 'scale', Number);
-  seg('data-xb', 'backdrop', null, () => setParticles(X.backdrop !== 'transparent'));
+  seg('data-xb', 'backdrop', null, () => { pcore.state.scene = X.backdrop === 'scene' ? true : X.backdrop === 'matched' ? 'matched' : false; setParticles(X.backdrop !== 'transparent'); });
   $('xp').addEventListener('click', () => setParticles(!X.particles));
+  $('xbtn').addEventListener('click', (e) => { X.button = !X.button; e.currentTarget.setAttribute('aria-checked', X.button); rebuild(); });
 
   let downloads = null;
   if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
-  const fname = (t) => `agentopia-${X.mode === 'A' ? 'A' : 'word'}-${t}-${X.backdrop}-${X.scale}x`;
+  const fname = (t) => `agentopia-${X.mode === 'A' ? 'A' : 'word'}${X.button ? '-button' : ''}-${t}-${X.backdrop}-${X.scale}x`;
   async function save(filename, data) {
     if (!downloads) { say('Saving isn’t available in this view.'); return; }
     try { await downloads.save({ filename, data }); say('Saved ' + filename); }
@@ -442,19 +715,229 @@ import { createAgentopiaLogo, createLogoCanvas, createBackground, backgroundCSS,
     const b = e.currentTarget; b.disabled = true;
     try {
       const zip = new JSZip();
-      for (let i = 0; i < THEMES.length; i++) {
-        const t = THEMES[i]; say(`Rendering ${i + 1} of ${THEMES.length}: ${NAMES[t]}…`);
-        const r = await renderPNG({ theme: t, mode: X.mode, backdrop: X.backdrop, framing: X.framing, scale: X.scale, particles: X.particles });
+      const LIST = THEME_GROUPS[SEC.cur];
+      for (let i = 0; i < LIST.length; i++) {
+        const t = LIST[i]; say(`Rendering ${i + 1} of ${LIST.length}: ${NAMES[t]}…`);
+        const r = await renderPNG({ theme: t, mode: X.mode, backdrop: X.backdrop, framing: X.framing, scale: X.scale, particles: X.particles, button: X.button ? cur.label : null, icon: cur.icon });
         zip.file(fname(t) + '.png', r.blob);
         await new Promise(r => setTimeout(r, 0));
       }
       say('Packing zip…');
       const blob = await zip.generateAsync({ type: 'blob' });
-      info = `${THEMES.length} PNGs, ${(blob.size / 1048576).toFixed(1)} MB`; say('Saving…');
-      await save(`agentopia-${X.mode === 'A' ? 'A' : 'word'}-all-themes-${X.backdrop}-${X.scale}x.zip`, blob);
+      info = `${LIST.length} PNGs, ${(blob.size / 1048576).toFixed(1)} MB`; say('Saving…');
+      await save(`agentopia-${X.mode === 'A' ? 'A' : 'word'}-${SEC.cur}-themes-${X.backdrop}-${X.scale}x.zip`, blob);
     } catch (err) { info = ''; say('Export failed: ' + (err && err.message || err)); }
     b.disabled = false;
   });
+
+
+  // ---------- particles controller ----------
+  const TYPE_NAMES = { ember:'Embers', sparkle:'Sparkles', glint:'Glints on the letters', bubble:'Bubbles', snow:'Snow', bat:'Bats', star:'Twinkling stars', petal:'Petals', leaf:'Leaves', spark:'Light streaks', dust:'Dust', confetti:'Confetti', firefly:'Fireflies', aurora:'Aurora shimmer', heart:'Hearts', coin:'Coins', rocket:'Fireworks', egg:'Eggs', fairy:'Fairy dust', code:'Code rain', shard:'Ice shards', drip:'Drips', fish:'Fish', meteor:'Shooting stars', rain:'Rain', bee:'Bees', chip:'Chocolate chips', slice:'Fruit slices', gem:'Gems', grain:'Film grain', scratch:'Film scratches', jelly:'Jellyfish', mist:'Mist', bird:'Birds', flame:'Flames', lightning:'Lightning', pebble:'Pebbles', spiral:'Spiral inflow', berry:'Strawberries', fizz:'Fizz', prism:'Prism sparkles', streak:'Glitch streaks', block:'Glitch blocks', cross:'Registration marks', scanline:'Scanline roll', ping:'Chat pings', note:'Sticky notes', steam:'Coffee steam', packet:'Data packets', led:'Blinking LEDs', nut:'Nuts and bolts', cube:'Floating cubes', cursor:'Cursors', floppy:'Floppy disks', cloud:'Clouds', plane:'Paper planes' };
+  const PDEF = { density: 1, pspeed: 1, wind: 0, burstSize: 24, layer: 'both', clickBurst: true };
+  const P = { ...PDEF, off: new Set() };
+  const targets = () => [logo.state, pcore.state];
+  function applyP() {
+    for (const st of targets()) { st.density = P.density; st.pspeed = P.pspeed; st.wind = P.wind; st.layer = P.layer; st.off = P.off; }
+    logo.state.burstSize = P.burstSize; logo.state.clickBurst = P.clickBurst;
+  }
+  const fill = (el) => el.style.setProperty('--v', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+  const sliders = [['pAmt', 'density', v => v / 100, v => v + '%'], ['pSpd', 'pspeed', v => v / 100, v => v + '%'],
+    ['pWind', 'wind', v => +v, v => +v === 0 ? 'None' : (v < 0 ? '← ' : '→ ') + Math.abs(v)], ['pBurst', 'burstSize', v => +v, v => v + '']];
+  sliders.forEach(([id, key, conv, fmt]) => { const el = $(id); fill(el); el.addEventListener('input', () => { P[key] = conv(el.value); $(id + 'V').textContent = fmt(el.value); fill(el); applyP(); }); });
+  function renderTypes() {
+    const types = (logo.emitters || pcore.emitters || []).filter((t, i, a) => a.indexOf(t) === i);
+    $('ptypes').innerHTML = types.map(t => `<label class="ck-row"><input type="checkbox" data-pt="${t}" ${P.off.has(t) ? '' : 'checked'}>${TYPE_NAMES[t] || t}</label>`).join('');
+  }
+  $('ptypes').addEventListener('change', (e) => { const t = e.target.dataset.pt; if (!t) return; if (e.target.checked) P.off.delete(t); else { P.off.add(t); logo.removeParticles(t); pcore.removeType(t); } applyP(); });
+  document.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', () => { P.layer = b.dataset.pl; press('[data-pl]', b); applyP(); }));
+  $('pClick').addEventListener('click', (e) => { P.clickBurst = !P.clickBurst; e.currentTarget.setAttribute('aria-checked', P.clickBurst); applyP(); });
+  $('pReset').addEventListener('click', () => {
+    Object.assign(P, PDEF); P.off = new Set();
+    const vals = { pAmt: 100, pSpd: 100, pWind: 0, pBurst: 24 };
+    sliders.forEach(([id, , , fmt]) => { $(id).value = vals[id]; $(id + 'V').textContent = fmt(vals[id]); fill($(id)); });
+    press('[data-pl]', document.querySelector('[data-pl="both"]')); $('pClick').setAttribute('aria-checked', true);
+    renderTypes(); applyP();
+  });
+
+  renderTypes(); applyP();
+
+
+
+  // ---------- matched backgrounds gallery ----------
+  {
+    const mg = $('mgal'), MW = 128, MH = 72;
+    const GH = (k) => k === 'office' ? '<h3 class="gh">Agentopia Office <small>15 themes</small></h3>' : '<h3 class="gh">Classic <small>50 themes</small></h3>';
+    mg.innerHTML = ['classic', 'office'].map(sec => GH(sec) + THEME_GROUPS[sec].map(t => { const [a, b2, g] = BACKGROUNDS[t]; return `<button class="mi" data-t="${t}" aria-pressed="false"><canvas width="${MW}" height="${MH}" aria-hidden="true"></canvas><span class="mr"><b>${NAMES[t]}</b><span class="chips" title="Gradient colours"><i style="background:${a}"></i><i style="background:${g}"></i><i style="background:${b2}"></i></span></span><span class="mgrad" style="background:linear-gradient(90deg,${a},${g},${b2})"></span></button>`; }).join('')).join('');
+    const tiles = [...mg.querySelectorAll('.mi')]; let k = 0;
+    const paint = () => {
+      for (let n = 0; n < 3 && k < tiles.length; n++, k++) {
+        const c = tiles[k].firstChild, ctx = c.getContext('2d'), im = ctx.createImageData(MW, MH);
+        new Uint32Array(im.data.buffer).set(paintSceneMatched(tiles[k].dataset.t, MW, MH)); ctx.putImageData(im, 0, 0);
+      }
+      if (k < tiles.length) requestAnimationFrame(paint);
+    };
+    const io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); requestAnimationFrame(paint); } });
+    io.observe(mg);
+    const mark = () => { const on = logo.state.scene === 'matched'; tiles.forEach(x => x.setAttribute('aria-pressed', on && x.dataset.t === (TX.pending || cur.theme))); };
+    mg.addEventListener('click', (e) => {
+      const tile = e.target.closest('.mi'); if (!tile) return;
+      if (logo.state.scene !== 'matched') document.querySelector('[data-bg="matched"]').click();
+      applyTheme(tile.dataset.t, false); mark();
+      stage.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    });
+    document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => setTimeout(mark)));
+    committed.push(mark);
+  }
+
+  // ---------- stinger demo page ----------
+  const hex = (t, role) => '#' + LOGO.themes[t][LOGO.ui[role]];
+  const deck = (() => {
+    const el = $('deck'), lc = $('deckLogo'), bc = $('deckBtn'), ld = $('deckLd'), ldBar = $('ldBar');
+    const core = createLogoCanvas({ theme: cur.theme, canvas: lc, scene: true, bounce: !reduce, shine: !reduce, particles: !reduce });
+    const bcore = createButtonCanvas({ theme: cur.theme, label: 'START', canvas: bc });
+    const player = createStingerPlayer(el, { zIndex: 6 });
+    const SLIDES = [
+      { name: 'Title screen', mode: 'word', logo: true, btn: 'START' },
+      { name: 'Main menu', mode: 'A', logo: true, btn: 'NEW GAME' },
+      { name: 'Loading', logo: false, loading: true },
+      { name: 'Stage clear', mode: 'word', logo: true, btn: 'STAGE CLEAR' },
+    ];
+    const D = { idx: 0, speed: 1, hold: 90, auto: false, active: false, autoT: 0, queued: null, loadT0: 0, theme: cur.theme };
+    ldBar.innerHTML = '<i></i>'.repeat(10);
+    const bars = [...ldBar.children];
+    $('dkDots').innerHTML = SLIDES.map((sl, i) => `<button aria-label="Slide ${i + 1}: ${sl.name}"></button>`).join('');
+    const dots = [...$('dkDots').children];
+    let FS = 1;
+    function fit() {
+      const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+      const sl = SLIDES[D.idx], bw = sl.btn ? bcore.width : 0, bh = sl.btn ? bcore.height : 0;
+      const gw = sl.logo ? core.glyphWidth : 150, gh = sl.logo ? core.glyphHeight : 40;
+      const sd = Math.max(1, Math.floor(Math.min(W * R * 0.86 / (Math.max(gw, bw) + 8), H * R * 0.74 / (gh + bh + 12)))), sc = sd / R;
+      FS = sc;
+      core.resize(Math.ceil(W / sc) + 2, Math.ceil(H / sc) + 2); core.state.offsetY = bh / 2;
+      lc.style.width = core.width * sc + 'px'; lc.style.height = core.height * sc + 'px';
+      bc.style.width = bcore.width * sc + 'px'; bc.style.height = bcore.height * sc + 'px';
+      bc.style.top = (H / 2 + ((core.glyphHeight + bh) / 2 - bh) * sc) + 'px';
+      ld.style.fontSize = Math.max(11, Math.round(W / 34)) + 'px';
+    }
+    function paintUi() {
+      const t = D.theme;
+      ld.style.color = hex(t, 'hi'); ld.style.textShadow = `0 .12em 0 ${hex(t, 'outline')}`;
+      ldBar.style.borderColor = hex(t, 'outline'); ldBar.style.background = 'rgb(0 0 0/.35)';
+      bars.forEach(b => b.style.background = hex(t, 'primary'));
+    }
+    function info() {
+      const st = STINGERS[D.theme];
+      $('dkT').textContent = st.name; $('dkD').textContent = NAMES[D.theme] + ': ' + st.desc; $('dkDur').textContent = Math.round(st.dur / D.speed) + ' ms';
+      $('dkTheme').value = D.theme;
+    }
+    function showSlide(i) {
+      D.idx = (i + SLIDES.length) % SLIDES.length; const sl = SLIDES[D.idx];
+      core.state.showLogo = !!sl.logo; if (sl.mode) core.setMode(sl.mode);
+      bc.style.display = sl.btn ? '' : 'none'; if (sl.btn) bcore.setLabel(sl.btn);
+      ld.hidden = !sl.loading; D.loadT0 = performance.now();
+      $('dkTag').textContent = `${D.idx + 1} / ${SLIDES.length} · ${sl.name}`;
+      dots.forEach((d, k) => d.setAttribute('aria-current', k === D.idx));
+      fit();
+    }
+    const tl = (p) => { $('tlFill').style.width = (p * 100).toFixed(1) + '%'; };
+    function scheduleAuto() { clearTimeout(D.autoT); if (D.auto && D.active) D.autoT = setTimeout(() => go(D.idx + 1), 2500); }
+    function go(i, themeTo) {
+      clearTimeout(D.autoT);
+      if (player.playing && !player.cutDone) { D.queued = i; return; }
+      D.queued = i;
+      player.play(themeTo || D.theme, { speed: D.speed, hold: D.hold, onFrame: tl,
+        onCut: () => { if (themeTo) commitTheme(themeTo); const n = D.queued; D.queued = null; if (n != null) showSlide(n); },
+        onDone: () => { setTimeout(() => { if (!player.playing) tl(0); }, 350); scheduleAuto(); } });
+    }
+    function setTheme(t) { D.theme = t; core.setTheme(t); bcore.setTheme(t); fit(); paintUi(); info(); strip(); gallerySel(); }
+    function loop(now) {
+      if (!D.active) return;
+      core.draw(now); if (SLIDES[D.idx].btn) bcore.draw(now);
+      if (SLIDES[D.idx].loading) { const k = ((now - D.loadT0) % 2600) / 2600, n = Math.min(10, Math.floor(k * 12)); bars.forEach((b, j) => b.classList.toggle('on', j < n)); $('ldT').textContent = 'LOADING ' + String(Math.min(100, n * 10)).padStart(3, ' ') + '%'; }
+      requestAnimationFrame(loop);
+    }
+    // frame-by-frame strip: before the cut over the scene, after it over the mirrored scene
+    const SP = [0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88], SW = 128, SH = 72;
+    $('strip').innerHTML = SP.map(p => `<figure><canvas width="${SW}" height="${SH}"></canvas><figcaption class="mono${p === 0.5 ? ' cut' : ''}">${p === 0.5 ? 'cut' : 'p ' + p.toFixed(2)}</figcaption></figure>`).join('');
+    const stripC = [...$('strip').querySelectorAll('canvas')];
+    function comp(t, p, w, h, scene, mirror) {
+      const st = renderStinger(t, p, w, h), out = new Uint32Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; out[i] = st[i] || scene[y * w + (mirror ? w - 1 - x : x)]; }
+      return out;
+    }
+    const put = (c, px, w, h) => { const ctx = c.getContext('2d'), im = ctx.createImageData(w, h); new Uint32Array(im.data.buffer).set(px); ctx.putImageData(im, 0, 0); };
+    function strip() { const sc = paintScene(D.theme, SW, SH).slice(); SP.forEach((p, k) => put(stripC[k], comp(D.theme, p, SW, SH, sc, p > 0.5), SW, SH)); }
+    // gallery of all 50
+    const gal = $('gal'), GW = 128, GH = 72, scenes = {};
+    gal.innerHTML = ['classic', 'office'].map(sec => (sec === 'office' ? '<h3 class="gh">Agentopia Office <small>15 stingers</small></h3>' : '<h3 class="gh">Classic <small>50 stingers</small></h3>') + THEME_GROUPS[sec].map(t => `<button class="gi" data-t="${t}" aria-pressed="false"><canvas width="${GW}" height="${GH}"></canvas><b>${STINGERS[t].name}</b><small>${NAMES[t]} · ${STINGERS[t].dur} ms</small></button>`).join('')).join('');
+    const gis = [...gal.querySelectorAll('.gi')];
+    function gallerySel() { gis.forEach(g => g.setAttribute('aria-pressed', g.dataset.t === D.theme)); }
+    let gq = 0;
+    function galleryPaint() {
+      for (let n = 0; n < 4 && gq < gis.length; n++, gq++) { const t = gis[gq].dataset.t; scenes[t] = paintScene(t, GW, GH).slice(); put(gis[gq].firstChild, comp(t, 0.3, GW, GH, scenes[t], false), GW, GH); }
+      if (gq < gis.length) requestAnimationFrame(galleryPaint);
+    }
+    let hov = null;
+    function hoverLoop(g, t0) {
+      if (hov !== g) return; const t = g.dataset.t, d = STINGERS[t].dur, k = ((performance.now() - t0) % (d + 500)) / d;
+      if (scenes[t]) put(g.firstChild, comp(t, Math.min(1, k), GW, GH, scenes[t], k > 0.5 && k < 1.2), GW, GH);
+      requestAnimationFrame(() => hoverLoop(g, t0));
+    }
+    const hoverOn = (g) => { if (reduce || hov === g) return; hov = g; hoverLoop(g, performance.now()); };
+    const hoverOff = (g) => { if (hov !== g) return; hov = null; const t = g.dataset.t; if (scenes[t]) put(g.firstChild, comp(t, 0.3, GW, GH, scenes[t], false), GW, GH); };
+    gal.addEventListener('pointerover', (e) => { const g = e.target.closest('.gi'); if (g) hoverOn(g); });
+    gal.addEventListener('pointerout', (e) => { const g = e.target.closest('.gi'); if (g && !g.contains(e.relatedTarget)) hoverOff(g); });
+    gal.addEventListener('focusin', (e) => { const g = e.target.closest('.gi'); if (g) hoverOn(g); });
+    gal.addEventListener('focusout', (e) => { const g = e.target.closest('.gi'); if (g) hoverOff(g); });
+    gal.addEventListener('click', (e) => { const g = e.target.closest('.gi'); if (!g) return; pickTheme(g.dataset.t); el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); });
+    // controls
+    $('dkTheme').innerHTML = [['classic', 'Classic'], ['office', 'Agentopia Office']].map(([sec, lab]) => `<optgroup label="${lab}">` + THEME_GROUPS[sec].map(t => `<option value="${t}">${NAMES[t]} · ${STINGERS[t].name}</option>`).join('') + '</optgroup>').join('');
+    function pickTheme(t) {
+      if (t === D.theme && !player.playing) { go(D.idx); return; }
+      markList(t, false); TX.pending = null; go(D.idx, t);
+    }
+    $('dkTheme').addEventListener('change', (e) => pickTheme(e.target.value));
+    $('dkNext').addEventListener('click', () => go(D.idx + 1));
+    $('dkPrev').addEventListener('click', () => go(D.idx - 1));
+    $('dkReplay').addEventListener('click', () => go(D.idx));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+    document.querySelectorAll('[data-ds]').forEach(b => b.addEventListener('click', () => { D.speed = +b.dataset.ds; press('[data-ds]', b); info(); }));
+    document.querySelectorAll('[data-dh]').forEach(b => b.addEventListener('click', () => { D.hold = +b.dataset.dh; press('[data-dh]', b); }));
+    $('dkAuto').addEventListener('click', (e) => { D.auto = !D.auto; e.currentTarget.setAttribute('aria-checked', D.auto); if (D.auto && !player.playing) scheduleAuto(); else if (!D.auto) clearTimeout(D.autoT); });
+    document.addEventListener('keydown', (e) => {
+      if (page !== 'stingers' || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(D.idx + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(D.idx - 1); }
+    });
+    new ResizeObserver(fit).observe(el);
+    showSlide(0); paintUi(); info();
+    let painted = false;
+    return {
+      setTheme,
+      enter() { D.active = true; fit(); if (!painted) { painted = true; strip(); galleryPaint(); gallerySel(); } requestAnimationFrame(loop); scheduleAuto(); },
+      leave() { D.active = false; clearTimeout(D.autoT); player.cancel(); },
+    };
+  })();
+  committed.push((t) => deck.setTheme(t));
+
+  // ---------- pages: the header nav plays the current theme's stinger full screen ----------
+  const pages = { kit: $('pageKit'), stingers: $('pageStingers') };
+  const screenStinger = createStingerPlayer('screen');
+  const pageFromHash = () => location.hash === '#stingers' ? 'stingers' : 'kit';
+  function swapPage(name) {
+    pages[page].hidden = true; pages[name].hidden = false; page = name;
+    document.querySelectorAll('.nav a').forEach(a => a.dataset.page === name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    document.title = name === 'stingers' ? 'Stingers · Agentopia Logo Kit' : 'Agentopia Logo Kit';
+    window.scrollTo(0, 0);
+    if (name === 'stingers') { kitPause(true); deck.enter(); } else { deck.leave(); kitPause(false); kitResize(); place(); }
+  }
+  function goPage(name, animate) {
+    if (name === page) return;
+    if (TX.pending) { kitStinger.cancel(); }
+    if (animate && !reduce) screenStinger.play(cur.theme, { onCut: () => swapPage(name) }); else swapPage(name);
+  }
+  window.addEventListener('hashchange', () => goPage(pageFromHash(), true));
+  if (pageFromHash() === 'stingers') swapPage('stingers');
 
   // ---------- code tabs + copy ----------
   const tabs = [[$('tabQ'), $('panQ')], [$('tabA'), $('panA')]];

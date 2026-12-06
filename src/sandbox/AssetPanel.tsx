@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Armchair, BrickWall, Check, ChevronDown, Flower2, Grid2x2, LampDesk, Monitor, Wallpaper, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 import { Switch } from "../components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
-import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, DEFAULT_BACKGROUND, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, PATTERNS, tileRgba, tintById, TINTS, type Background, type Pattern, type Tint } from "../office/backgrounds";
+import { ACTIVE_LOGO_THEME, AGENTOPIA_PATTERN, BACKGROUND_VARIANTS, DEFAULT_BACKGROUND, MOTIONS, PARTICLES_DEFAULT, PARTICLES_MAX, PARTICLES_MIN, PATTERNS, tileRgba, tintById, TINTS, type Background, type Pattern, type Tint } from "../office/backgrounds";
 import { playSandbox } from "../sound/sandbox";
 import { useLogoTheme } from "../store/logoTheme";
-import { LOGO_THEMES } from "../ui/logo/logoCore";
+import { LOGO_THEMES, THEME_GROUPS } from "../ui/logo/logoCore";
 import { logoMarkURL } from "../ui/logo/logoMark";
+import { playThemeStinger } from "../ui/logo/stingers";
 import { ASSETS, FLOORS, WALL_THEMES, assetById, floorById, wallPieces } from "./catalog";
 import { TAB_KEYS, TOOL_KEYS } from "./keys";
 import { RoomsPanel } from "./RoomsPanel";
@@ -531,6 +532,16 @@ const BACKGROUND_SECTIONS = [
 ] as const;
 type BackgroundSection = (typeof BACKGROUND_SECTIONS)[number]["id"];
 
+/** The logo themes in panel order as two captioned groups (Classic, Agentopia Office); an unknown id is dropped. */
+export function logoThemeGroups(): { label: string; themes: { id: string; label: string }[] }[] {
+  const labelOf = new Map(LOGO_THEMES.map((t) => [t.id, t.label]));
+  const group = (label: string, ids: readonly string[]) => ({
+    label,
+    themes: ids.flatMap((id) => (labelOf.has(id) ? [{ id, label: labelOf.get(id)! }] : [])),
+  });
+  return [group("Classic", THEME_GROUPS.classic), group("Agentopia Office", THEME_GROUPS.office)];
+}
+
 /**
  * The Background tab (prompt-10): the animated pattern around the office, its colour and its speed, or an Agentopia
  * logo-theme gradient with its particles. Each pick changes the office, so it saves with it; the section switch is only
@@ -549,6 +560,10 @@ function BackgroundPicker() {
   const particles = current.particles ?? PARTICLES_DEFAULT;
   const themeMarks = useMemo(() => new Map(LOGO_THEMES.map((t) => [t.id, logoMarkURL(t.id, 56, 40)])), []);
   const activeMark = useMemo(() => logoMarkURL(activeLogoTheme, 56, 40), [activeLogoTheme]);
+  const groups = useMemo(() => logoThemeGroups(), []);
+  const flatThemes = useMemo(() => groups.flatMap((g) => g.themes), [groups]);
+  const themeIndex = useMemo(() => new Map(flatThemes.map((t, i) => [t.id, i])), [flatThemes]);
+  const variant = current.variant ?? "gradient";
   const themeRowClass = (on: boolean) =>
     cn(
       "flex w-full items-center gap-2.5 rounded-lg border px-2 py-2 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -564,6 +579,12 @@ function BackgroundPicker() {
     const next = rows[(index + step + rows.length) % rows.length];
     next.focus();
     next.click();
+  };
+  /** Plays the theme's stinger over the editor canvas only; the pick is applied at its cut. */
+  const pickTheme = (theme: string, commit: () => void) => {
+    const host = document.querySelector<HTMLElement>('[data-tour="canvas"]');
+    if (!host) return commit();
+    void playThemeStinger(host, theme, commit);
   };
   const [section, setSection] = useState<BackgroundSection>(agentopia ? "themes" : "patterns");
   const shownAgentopia = useRef(agentopia);
@@ -704,7 +725,10 @@ function BackgroundPicker() {
                 role="radio"
                 aria-checked={activeThemeOn}
                 tabIndex={activeThemeOn || !agentopia ? 0 : -1}
-                onClick={() => pick({ pattern: AGENTOPIA_PATTERN, theme: ACTIVE_LOGO_THEME })}
+                onClick={() => {
+                  if (activeThemeOn) return;
+                  pickTheme(activeLogoTheme, () => pick({ pattern: AGENTOPIA_PATTERN, theme: ACTIVE_LOGO_THEME }));
+                }}
                 onKeyDown={(e) => moveTheme(e, 0)}
                 className={themeRowClass(activeThemeOn)}
               >
@@ -715,27 +739,69 @@ function BackgroundPicker() {
                 </span>
                 {activeThemeOn && <Check aria-hidden className="size-4 shrink-0 text-primary" />}
               </button>
-              {LOGO_THEMES.map((t, i) => {
-                const on = agentopia && current.theme === t.id;
+              {groups.map((group) => (
+                <Fragment key={group.label}>
+                  <span className="px-0.5 pt-1 text-xs font-medium text-muted-foreground">{group.label}</span>
+                  {group.themes.map((t) => {
+                    const on = agentopia && current.theme === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        tabIndex={on ? 0 : -1}
+                        onClick={() => {
+                          if (on) return;
+                          pickTheme(t.id, () => pick({ pattern: AGENTOPIA_PATTERN, theme: t.id }));
+                        }}
+                        onKeyDown={(e) => moveTheme(e, (themeIndex.get(t.id) ?? 0) + 1)}
+                        className={themeRowClass(on)}
+                      >
+                        <img src={themeMarks.get(t.id)} alt="" width={56} height={40} className="h-10 w-14 shrink-0 rounded-md" />
+                        <span className={cn("min-w-0 flex-1 text-xs leading-snug", on && "font-semibold")}>{t.label}</span>
+                        {on && <Check aria-hidden className="size-4 shrink-0 text-primary" />}
+                      </button>
+                    );
+                  })}
+                </Fragment>
+              ))}
+            </div>
+          </div>
+
+          <Field label="Backdrop">
+            <div role="radiogroup" aria-label="Backdrop" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+              {BACKGROUND_VARIANTS.map((v) => {
+                const on = variant === v.id;
                 return (
                   <button
-                    key={t.id}
+                    key={v.id}
                     type="button"
                     role="radio"
                     aria-checked={on}
                     tabIndex={on ? 0 : -1}
-                    onClick={() => pick({ pattern: AGENTOPIA_PATTERN, theme: t.id })}
-                    onKeyDown={(e) => moveTheme(e, i + 1)}
-                    className={themeRowClass(on)}
+                    data-variant={v.id}
+                    disabled={!agentopia}
+                    onClick={() => pick({ variant: v.id })}
+                    onKeyDown={(e) => {
+                      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                      e.preventDefault();
+                      const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+                      const next = BACKGROUND_VARIANTS[(BACKGROUND_VARIANTS.findIndex((x) => x.id === variant) + step + BACKGROUND_VARIANTS.length) % BACKGROUND_VARIANTS.length];
+                      pick({ variant: next.id });
+                      e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-variant="${next.id}"]`)?.focus();
+                    }}
+                    className={cn(
+                      "flex h-8 items-center justify-center rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+                      on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
+                    )}
                   >
-                    <img src={themeMarks.get(t.id)} alt="" width={56} height={40} className="h-10 w-14 shrink-0 rounded-md" />
-                    <span className={cn("min-w-0 flex-1 text-xs leading-snug", on && "font-semibold")}>{t.label}</span>
-                    {on && <Check aria-hidden className="size-4 shrink-0 text-primary" />}
+                    {v.label}
                   </button>
                 );
               })}
             </div>
-          </div>
+          </Field>
 
           <label className="grid gap-1">
             <span className="flex items-center justify-between px-0.5 text-xs font-medium text-muted-foreground">
@@ -758,7 +824,7 @@ function BackgroundPicker() {
           {!agentopia && <p className="text-xs leading-snug text-muted-foreground">Pick a logo theme first</p>}
 
           <p className="text-xs leading-snug text-muted-foreground">
-            The logo theme's gradient, its floating particles, and a sparkle where you click. It fills the space around the office, never the floor.
+            The logo theme's gradient or scene, its floating particles, and a sparkle where you click. It fills the space around the office, never the floor.
           </p>
         </>
       )}
