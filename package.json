@@ -10,12 +10,14 @@
     "tauri": "tauri",
     "test": "vitest run",
     "art": "node tools/pixel-art/build.ts",
-    "audio": "node tools/audio/build.ts"
+    "audio": "node tools/audio/build.ts",
+    "site": "vite --config website/vite.config.ts",
+    "site:build": "vite build --config website/vite.config.ts",
+    "site:preview": "vite preview --config website/vite.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@fontsource-variable/inter": "5.3.0",
-    "@lobehub/icons-static-svg": "1.106.0",
     "@tauri-apps/api": "^2",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
@@ -27,6 +29,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@lobehub/icons-static-svg": "^1.107.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2",
     "@types/react": "^19.1.8",

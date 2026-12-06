@@ -32,6 +32,6 @@ export default defineConfig(() => ({
     },
   },
   test: {
-    include: ["src/**/*.test.ts", "tools/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "tools/**/*.test.ts", "website/**/*.test.ts"],
   },
 }));

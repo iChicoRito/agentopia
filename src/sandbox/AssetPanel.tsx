@@ -217,7 +217,7 @@ function WallAccordion({ groups }: { groups: readonly WallAccordionGroup[] }) {
 }
 
 /** The right-hand column: floors, walls and every placeable asset in uniform cards, the background, or the Rooms view. */
-export function AssetPanel({ onUseLive, live }: { onUseLive(): void; live: boolean }) {
+export function AssetPanel({ onUseLive, live }: { onUseLive?: () => void; live: boolean }) {
   const tool = useSandbox((s) => s.tool);
   const setTool = useSandbox((s) => s.setTool);
   const office = useSandbox((s) => s.office);

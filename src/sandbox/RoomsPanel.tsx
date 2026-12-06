@@ -21,8 +21,9 @@ function statusText({ kind, room, spots }: RoomStatus): string {
 /**
  * The Rooms view: which rooms are marked, how many spots each gives, and whether agents can work in this office yet.
  * Clicking a room arms its tool (again: puts it down); the live office runs the same check (`asLayout`).
+ * Without onUseLive (the website's demo, which has no live office) the footer is left out.
  */
-export function RoomsPanel({ onUseLive, live }: { onUseLive(): void; live: boolean }) {
+export function RoomsPanel({ onUseLive, live }: { onUseLive?: () => void; live: boolean }) {
   const office = useSandbox((s) => s.office);
   const tool = useSandbox((s) => s.tool);
   const setTool = useSandbox((s) => s.setTool);
@@ -96,7 +97,7 @@ export function RoomsPanel({ onUseLive, live }: { onUseLive(): void; live: boole
           </ul>
         )}
       </div>
-      <footer className="border-t border-border p-2">
+      {onUseLive && <footer className="border-t border-border p-2">
         {live ? (
           <p className="px-1 py-1 text-xs text-positive">Agents work in this office now.</p>
         ) : (
@@ -108,7 +109,7 @@ export function RoomsPanel({ onUseLive, live }: { onUseLive(): void; live: boole
             {!ready && <p className="mt-1.5 px-1 text-xs text-muted-foreground">Mark the five rooms first.</p>}
           </>
         )}
-      </footer>
+      </footer>}
     </div>
   );
 }

@@ -48,6 +48,7 @@ references/        # Office art reference images (all art follows them)
 tools/pixel-art/   # Art as code: draws every tile, sprite, the office map and the app icon (docs/art/style-guide.md)
 tools/soak/        # Soak test: 30 synthetic agents through the hook pipe, plus a CPU and memory sampler
 trailer/           # Remotion launch trailer (own package; scenes, beat maps, storyboard; docs/guides/trailer.md)
+website/           # Landing page + Office Builder demo for Vercel, built from src/ (docs/guides/website.md)
 .claude/plan/      # Implementation plan (milestones, tasks) and progress ledger (rulings, results)
 .claude/rules/     # Rules all agents follow (one topic per file)
 .claude/skills/    # Project-only skills for Claude Code only
