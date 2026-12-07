@@ -1,0 +1,70 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build
+
+      - name: Collect installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis/Agentopia_*_x64-setup.exe" |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $installer) { throw "No NSIS installer was produced." }
+          Copy-Item $installer.FullName "release/Agentopia-Setup.exe" -Force
+          $hash = (Get-FileHash "release/Agentopia-Setup.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Agentopia-Setup.exe" | Out-File "release/SHA256SUMS.txt" -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentopia-unsigned-installer
+          path: |
+            release/Agentopia-Setup.exe
+            release/SHA256SUMS.txt
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agentopia-unsigned-installer
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            release/Agentopia-Setup.exe release/SHA256SUMS.txt \
+            --title "Agentopia ${GITHUB_REF_NAME}" \
+            --notes "Unsigned Windows installer for ${GITHUB_REF_NAME}."
