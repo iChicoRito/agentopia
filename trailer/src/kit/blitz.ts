@@ -1,4 +1,6 @@
-import type { BlitzSlot } from "./types.ts";
+import { mainSceneStarts, overlayCues } from "../effects/cues.ts";
+import { cueFrame, getBeatMap } from "../timing/map.ts";
+import type { BlitzSlot, ThemeLayer } from "./types.ts";
 import { themeLabel } from "./themeLabels.ts";
 
 // All 65 themes. Keep the office artwork in the longer slots while alternating palettes where possible.
@@ -84,6 +86,18 @@ export const SHOWCASE_THEMES = [
 export const GRID_THEMES: readonly string[] = [
   ...SHOWCASE_THEMES, ...THEMES_IN_ORDER.filter((theme) => !(SHOWCASE_THEMES as readonly string[]).includes(theme)),
 ];
+
+/** The showcase's backdrop (prompt-27, ruling 9): the moving scene in each theme's own gradient colours. */
+export const SHOWCASE_BACKDROP: ThemeLayer = "moving-matched";
+
+/**
+ * The showcase's local frame where the grid takes over. The grid's first tile is painted at this frame, so the
+ * zoom-out opens on the same background phase as the blitz's last frame and the cut does not jump.
+ */
+export function showcaseHandoffFrame(): number {
+  const map = getBeatMap("main");
+  return cueFrame(map, overlayCues.gridStart) - cueFrame(map, mainSceneStarts["06"]);
+}
 
 // Bars 33-39 of the v2 track (prompt-24): the "CHOOSE YOUR THEMES" card holds bar 32, then two themes a bar from
 // the pickup and three in the last bar (a three-theme bar has one gap of a single beat, so only one gets three).

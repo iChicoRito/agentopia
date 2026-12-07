@@ -9,6 +9,9 @@ import { drawParticles, seededAmbient } from "./seededParticles.ts";
 import { drawThemeLayer, themeEmitterColors } from "./themeFrame.ts";
 import type { ThemeLayer } from "./types.ts";
 
+/** The "Choose your themes" backdrop. It is defined in `blitz.ts`, where tests can load it, and re-exported here. */
+export { SHOWCASE_BACKDROP } from "./blitz.ts";
+
 const fixed = new Set(["corporate", "hq", "library", "lounge", "blueprint", "noir"]);
 const matched = new Set(["neon", "command", "circuit", "robots", "matrix", "ice", "holo", "slime"]);
 
@@ -39,10 +42,9 @@ export const titleLayer = (theme: string): ThemeLayer =>
   fixed.has(theme) ? "scene" : matched.has(theme) ? "matched" : "moving";
 
 /** One complete composition shared between the full screen and the collection thumbnails. */
-export function titlePainter(theme: string, scale: 1 | 2) {
+export function titlePainter(theme: string, scale: 1 | 2, layer: ThemeLayer = titleLayer(theme)) {
   const width = 480 * scale;
   const height = 270 * scale;
-  const layer = titleLayer(theme);
   const logo = createLogoCanvas({ theme, particles: false, bounce: true, shine: true });
   const button = createButtonCanvas({ theme, label: "START" });
   const colors = themeEmitterColors(theme);

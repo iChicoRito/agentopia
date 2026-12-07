@@ -8,7 +8,7 @@ import type { ThemeLayer } from "../../kit/types.ts";
 const CARDS = {
   "YOUR AGENT IS READY": { theme: "arcade", layer: "moving", dim: 0.75, color: "#ffd34d", width: 704, bursts: [185, 775] },
   "FEATURING OFFICE BUILDER": { theme: "command", layer: "matched", dim: 0.1, color: "#74ebdc", width: 792, bursts: [144, 816] },
-  "CHOOSE YOUR THEMES": { theme: "rainbow", layer: "moving", dim: 0.35, color: "#ffd34d", width: 704, bursts: [185, 775] },
+  "CHOOSE YOUR THEMES": { theme: "rainbow", layer: "moving-matched", dim: 0.35, color: "#ffd34d", width: 704, bursts: [185, 775] },
 } satisfies Record<string, { theme: string; layer: ThemeLayer; dim: number; color: string; width: number; bursts: number[] }>;
 
 type Announcement = keyof typeof CARDS;

@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ParticleBurst } from "../effects";
 import { PixelFlash } from "../effects/pixelVfx.tsx";
-import { GRID_THEMES, SHOWCASE_THEMES } from "../kit/blitz.ts";
+import { GRID_THEMES, SHOWCASE_BACKDROP, SHOWCASE_THEMES, showcaseHandoffFrame } from "../kit/blitz.ts";
 import { CUES_06_GRID } from "../kit/cues.ts";
 import { Label } from "../kit/Label.tsx";
 import { cueFrameOf } from "../kit/sceneTiming.ts";
@@ -23,6 +23,8 @@ const LEFT = Math.floor((960 - (COLS * TILE_W + (COLS - 1) * GAP_X)) / 2);
 const TOP = Math.floor((540 - (ROWS * TILE_H + (ROWS - 1) * GAP_Y)) / 2);
 /** Frames the blur and dim take to settle once the label lands. */
 const BLUR_IN = 6;
+/** The tile the zoom starts on: the last showcase theme (the grid begins with the showcase order). */
+const HANDOFF_TILE = SHOWCASE_THEMES.length - 1;
 const tileAt = (index: number) => ({
   x: LEFT + (index % COLS) * (TILE_W + GAP_X),
   y: TOP + Math.floor(index / COLS) * (TILE_H + GAP_Y),
@@ -30,7 +32,7 @@ const tileAt = (index: number) => ({
 
 /** The zoom-out: from the last showcase theme filling the frame to every theme at once, landing on the label. */
 export function gridCameraKeys(land: number): CameraKey[] {
-  const last = tileAt(SHOWCASE_THEMES.length - 1);
+  const last = tileAt(HANDOFF_TILE);
   const zoom = 540 / TILE_H;
   const start = { zoom, x: 480 - (last.x + TILE_W / 2) * zoom, y: 270 - (last.y + TILE_H / 2) * zoom };
   return [{ at: 0, camera: start }, { at: land, camera: { zoom: 1, x: 0, y: 0 }, move: land }];
@@ -49,17 +51,21 @@ export default function ThemeGrid({ style }: { style?: CSSProperties }) {
   const land = cueFrameOf(map, labelCue) - cueFrameOf(map, zoomCue);
   const keys = useMemo(() => gridCameraKeys(land), [land]);
   const ready = useTitleRoomPlates();
+  const handoff = showcaseHandoffFrame();
   const [tiles, setTiles] = useState<HTMLCanvasElement[] | null>(null);
   useLayoutEffect(() => {
     if (!ready) return;
-    setTiles(Array.from({ length: COLS * ROWS }, (_, index) => GRID_THEMES[index % GRID_THEMES.length]).map((theme) => {
+    setTiles(Array.from({ length: COLS * ROWS }, (_, index) => GRID_THEMES[index % GRID_THEMES.length]).map((theme, index) => {
       const tile = document.createElement("canvas");
       tile.width = 480;
       tile.height = 270;
-      titlePainter(theme, 1)(tile.getContext("2d")!, 24);
+      // The zoom opens on the tile that was live when the blitz ended; paint it at the handoff frame so the
+      // moving matched background continues instead of jumping.
+      const tileFrame = index === HANDOFF_TILE ? handoff : 24;
+      titlePainter(theme, 1, SHOWCASE_BACKDROP)(tile.getContext("2d")!, tileFrame);
       return tile;
     }));
-  }, [ready]);
+  }, [ready, handoff]);
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx || !tiles) return;

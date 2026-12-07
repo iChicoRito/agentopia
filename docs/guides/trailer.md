@@ -29,7 +29,9 @@ a bar and beat (`barBeat`) and the map looks the beat up, so no code counts four
   The size follows how hard the beat hits: `npm run audio` measures each main beat's 30–150 Hz energy
   (`scripts/audio/edit.py`, `beat_strength`) into `data/beat-strength.main.json`, and `src/effects/heartbeat.ts`
   squares it, so the quiet intro, the lead-in at the music change and the ring-out barely move. The Office
-  Builder (04a) keeps a third of the pulse (`BUILDER_PULSE` in `src/Trailer.tsx`).
+  Builder (04a) keeps a third of the pulse (`BUILDER_PULSE` in `src/Trailer.tsx`). The golden end-card accent
+  (frame 2606) adds its own fixed two-pulse heartbeat (`src/scenes/08/plan.ts`): 1.05 → 1 over 7 frames, then
+  1.03 → 1 seven frames later, because the measured strength there is only 0.54.
 - **01:** `agentopia` is typed one key per beat; after Enter on bar 3 beat 4 the app prints its real startup log
   (`lib.rs`, `monitor/runtime.rs`, the Claude and Codex adapters), one line per beat, left-aligned and wrapped like
   a shell. On `logo-slam` (224) the Corporate HQ title screen lands: wordmark, the "YOUR AI AGENT OFFICE" subtitle
@@ -46,14 +48,21 @@ a bar and beat (`barBeat`) and the map looks the beat up, so no code counts four
   around 0:50. Four harness cards pop in with their logos and Follow switches, then the page scrolls through the
   desktop apps and additional tools. The product cards mark Command Code Desktop as presence only.
 - **06** opens with "CHOOSE YOUR THEMES" for bar 32. The 15-theme sequence starts on bar 33 and leaves the visuals
-  clear of captions. A wall of all 65 themes fills the frame and blurs slightly when "50+ more themes" lands in the centre.
+  clear of captions. Every title room, the card and all 65 grid tiles use the kit's moving matched backdrop: the
+  moving scene in that theme's own gradient colours at normal speed. A wall of all 65 themes fills the frame and
+  blurs slightly when "50+ more themes" lands in the centre; its first tile is painted at the handoff frame, so the
+  zoom-out continues the last showcase theme's background instead of jumping.
 - **07b** opens on Research Library. Eight offices pop into a spaced isometric grid with pixel particles as the
   camera accelerates outward. The top and bottom spaces reuse Corner Cafe and Garage Startup. Each office shows its
   own floor. The moving background changes pattern on each arrival.
 - **Taglines (07) and "Works with …" were removed.** The recap flashes one trailer moment per half-beat, each
-  scene mounted live so it keeps its own particles. The end card starts at 1:24 and flips through all 65 themes.
-  It lands on golden at `end-accent` (frame 2606) with the **DOWNLOAD NOW** button and a smaller trademark line.
-  The button and moving background continue to 1:35 after the music ends.
+  scene mounted live so it keeps its own particles. The end card starts at 1:24 and flips through the theme
+  order; from 1:25.5 (`frameOfTime(85.5)`, frame 2565) the flip steps: the last nine themes hold 3–8 frames
+  each (41 frames, 1.37 s) so they visibly linger. Every flip frame paints the showcase's moving matched
+  backdrop (`SHOWCASE_BACKDROP`), so the outro and the theme showcase share one backdrop. It lands on golden
+  at `end-accent` (frame 2606) with a white flash (0.9, 5 frames) and the two-pulse heartbeat, the
+  **DOWNLOAD NOW** button and a smaller trademark line. The button and moving
+  background continue to 1:35 after the music ends.
 
 ## Social cuts
 
@@ -184,6 +193,10 @@ each one uses; `npm run storyboard` renders each list entry as a Main frame and 
   `Math.random` in `trailer/src`. Every visual is a pure function of `useCurrentFrame()`.
 - Full-screen artwork uses a 960×540 layer scaled ×2. Raster positions snap to whole pixels and camera moves
   interpolate zoom. Canvas smoothing is off. The theme gallery applies a slight blur behind its centred label.
+- The theme showcase's backdrop is `SHOWCASE_BACKDROP` (`moving-matched`, speed 1), not a per-theme exception:
+  `titlePainter` derives the palette from the theme's own gradient, so every theme shows its own matched scene.
+  The grid's first tile uses the same layer, painted at `showcaseHandoffFrame()`, the frame the blitz would have
+  painted next; keep that derivation (do not type 444 into the scene).
 - The office composer reads the same map and sprite JSON as the app and uses the app's own frame
   durations, so the characters look like the app.
 

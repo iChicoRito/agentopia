@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { PixelFlash, SparkShower } from "../effects/pixelVfx.tsx";
-import { BLITZ_SLOTS, CUT_THEMES } from "../kit/blitz.ts";
+import { BLITZ_SLOTS, CUT_THEMES, SHOWCASE_BACKDROP } from "../kit/blitz.ts";
 import { CUES_06_LEADIN } from "../kit/cues.ts";
 import { KitStinger } from "../kit/KitStinger.tsx";
 import { cueFrameOf, resolveCues, cueById } from "../kit/sceneTiming.ts";
@@ -34,7 +34,7 @@ export default function ThemeBlitz({ cut, startFrame, durationInFrames }: SceneP
   const paint = useRef<ReturnType<typeof titlePainter> | null>(null);
   const ready = useTitleRoomPlates();
   useLayoutEffect(() => {
-    if (ready) paint.current = titlePainter(slot.theme, 2);
+    if (ready) paint.current = titlePainter(slot.theme, 2, SHOWCASE_BACKDROP);
   }, [ready, slot.theme]);
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext("2d");
