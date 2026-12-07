@@ -1,0 +1,89 @@
+{
+  "cell": 32,
+  "characters": [
+    "claude",
+    "codex",
+    "gemini",
+    "deepseek",
+    "robot",
+    "orange",
+    "antenna",
+    "cat",
+    "sprout",
+    "headphones",
+    "hard-hat",
+    "glasses",
+    "wizard",
+    "astronaut",
+    "bow-tie",
+    "goggles",
+    "terminal"
+  ],
+  "states": [
+    {
+      "name": "walk",
+      "frames": 4,
+      "ms": 110
+    },
+    {
+      "name": "spawn",
+      "frames": 8,
+      "ms": 90
+    },
+    {
+      "name": "coding",
+      "frames": 4,
+      "ms": 110
+    },
+    {
+      "name": "reading",
+      "frames": 2,
+      "ms": 480
+    },
+    {
+      "name": "planning",
+      "frames": 4,
+      "ms": 380
+    },
+    {
+      "name": "testing",
+      "frames": 4,
+      "ms": 160
+    },
+    {
+      "name": "collaborating",
+      "frames": 4,
+      "ms": 280
+    },
+    {
+      "name": "delegating",
+      "frames": 4,
+      "ms": 230
+    },
+    {
+      "name": "waiting",
+      "frames": 4,
+      "ms": 420
+    },
+    {
+      "name": "permission",
+      "frames": 4,
+      "ms": 120
+    },
+    {
+      "name": "error",
+      "frames": 6,
+      "ms": 70
+    },
+    {
+      "name": "completed",
+      "frames": 4,
+      "ms": 160
+    },
+    {
+      "name": "resting",
+      "frames": 2,
+      "ms": 700
+    }
+  ]
+}

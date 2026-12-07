@@ -15,7 +15,8 @@
 | Cursor | How far a transcript file has been read: the end of its last complete line. |
 | Live registry | Claude Code's `sessions/<pid>.json` files. They exist only while a session runs. |
 | Waiting reason | The registry's `waitingFor`: why a waiting session waits (`permission prompt`, `dialog open`, `input needed`, ...). |
-| Integration | How Agentopia follows one harness: passive (its own files and processes, no setup) or, from milestone 4, hooks and plugins. The Integrations screen lists each harness found on this computer. |
+| Integration | How Agentopia follows one harness: passive (its own files and processes, no setup) or, from milestone 4, hooks and plugins. The Integrations screen lists the CLI/TUI harnesses and desktop applications it checks, with their detection status and any vendor installation guidance. |
+| Detection status | One of **Detected** (an executable, an installed package or a registered AppX package proves an install), **Files found only** (config folders or leftover data, without a program that proves one) or **Not detected**. A running process is counted separately and never proves an install. |
 | OpenCode plugin | `~/.config/opencode/plugins/agentic-office.js`, installed only after the user sees it. It sends OpenCode's permission prompts, questions and busy/idle to the app through the relay (ids and names only). |
 | Other tools | The generic adapter: unified events any tool sends with `agentic-office-hook generic`, and presence agents. |
 | Presence agent | An Other tools agent for a running program whose name the user listed. It shows only that the program runs (processing, inferred). |

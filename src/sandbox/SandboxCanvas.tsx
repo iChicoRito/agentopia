@@ -94,7 +94,7 @@ export function SandboxCanvas() {
     const offVisible = onWindowVisible((visible) => {
       winVisible = visible;
       apply();
-    });
+    }).catch(() => () => {});   // no app window to listen to (the website's demo): nothing to do
     // Pixi resizeTo follows window resizes only; panels opening or closing change the host too.
     const resize = new ResizeObserver(() => ready && el.clientWidth > 0 && s.app.resize());
     resize.observe(el);

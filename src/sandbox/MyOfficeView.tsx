@@ -5,7 +5,7 @@ import { SoundScope } from "../sound/scope";
 import { AssetPanel } from "./AssetPanel";
 import { actionForKey, ownedElsewhere } from "./keys";
 import { NewOfficeDialog } from "./NewOfficeDialog";
-import { useOfficeFiles, type OfficeFiles } from "./OfficeFiles";
+import { useOfficeFiles } from "./OfficeFiles";
 import { SandboxCanvas } from "./SandboxCanvas";
 import { StartScreen } from "./StartScreen";
 import { useSandbox } from "./store";
@@ -16,11 +16,11 @@ import "./cursors.css";
 
 /**
  * The builder's window-wide keys (keys.ts): tools, asset tabs, rotate, put down, remove, save and the tour. Zoom keys
- * are SandboxCanvas's, which owns the camera. Off while no office is open or the tour runs.
+ * are SandboxCanvas's, which owns the camera. Off while no office is open or the tour runs. Also used by the website's demo.
  */
-function useBuilderKeys(files: OfficeFiles, openTour: () => void, on: boolean) {
-  const latest = useRef({ files, openTour });
-  latest.current = { files, openTour };
+export function useBuilderKeys(save: () => void, openTour: () => void, on: boolean) {
+  const latest = useRef({ save, openTour });
+  latest.current = { save, openTour };
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
@@ -50,7 +50,7 @@ function useBuilderKeys(files: OfficeFiles, openTour: () => void, on: boolean) {
           s.remove();
           break;
         case "save":
-          latest.current.files.save();
+          latest.current.save();
           break;
         case "tour":
           latest.current.openTour();
@@ -80,7 +80,7 @@ export function MyOfficeView({ liveLayout, layoutError, onLayoutChange }: { live
   }, [open]);
   // Opened by the user: the toolbar's click is its sound; the tour that starts by itself stays silent.
   const openTour = () => setTour(true);
-  useBuilderKeys(files, openTour, open && !tour);
+  useBuilderKeys(files.save, openTour, open && !tour);
 
   return (
     // Shared controls inside the builder (Button, Tabs, dialogs) play the sandbox's SoundCN sounds, not the general UI's.

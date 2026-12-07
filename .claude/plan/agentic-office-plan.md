@@ -1383,3 +1383,121 @@ The user's brief (`prompts/prompt-17.md`): a full-window title screen at launch 
 ### Timeline (to confirm against the new map)
 
 Cold open f0–293; Offices Come Alive f293–902; AI model selection f902–1456; "YOUR AGENT IS READY" at the break; Agents at Work f1512 to bar 34; Office Builder from bar 34 to the drop lead-in (longest section; Part B montage in the rebuild); theme showcase from the lead-in to the grid hit f3617; taglines on f3727/3741/3768; recap; end card on the end accent until f4410.
+
+## Milestone 19 — prompt-26: Integrations page (planned 2026-12-07)
+
+The user's brief (`prompts/prompt-26.md`) calls for **CLI-Based Harnesses** and **Desktop Applications**, copyable commands for terminal tools, official download links for desktop apps, and help finding existing installs. Rulings and results go in the [progress ledger](agentic-office-progress.md#milestone-19-prompt-26-integrations-page-planned-2026-12-07). Proposed decision record: [ADR-0030](../../docs/architecture/decisions/0030-integrations-copy-and-download.md).
+
+**Architecture.** Rust supplies typed Windows detection evidence and read-only installation information. React renders the two sections and the actions available for each row. The existing desktop-download IPC opens a browser using a catalog ID.
+
+### Global Constraints
+
+- Agentopia never runs a harness installation command or opens a terminal to install a harness. CLI and TUI rows only offer Copy for approved command text. A desktop row's installation action only opens its official download page.
+- Keep the existing 18 product and harness identities, mappings from products to harnesses, and monitoring, Follow, processes, live agents, last event, found paths, live-update and plugin behavior. Existing hook setup and repair remain available. Keep detection evidence Windows-specific and keep monitoring independent of the installation badge.
+- Publish exact vendor text for documented Windows and macOS methods with explicit shell or platform labels. Use the project's own maintainer as the authority for a community integration and identify it as community. An unsupported or unverified platform gets guidance without an installation action.
+- The backend selects the desktop URL from static HTTPS entries. The UI sends a product ID and, for a macOS reference download, the fixed platform enum. Keep the ID-only Windows call compatible. Reject unknown IDs, CLI/TUI IDs and absent platform entries without launching a process.
+- Build fixtures without using live harness data. The implementation tasks start after the coordinator reviews this plan. Do not release the intermediate Rust contract before the updated UI and documentation are ready.
+
+### Planning rulings
+
+1. **Gemini CLI stays with no public Copy action.** Keep its detection and monitoring for eligible users and link Google’s setup documentation. The npm package is public, but account access changed for the free tier and personal subscriptions. [Gemini CLI installation](https://geminicli.com/docs/get-started/installation/) · [Google’s transition notice](https://github.com/google-gemini/gemini-cli/discussions/27274)
+2. **Show verified macOS options in a collapsed “On a Mac” disclosure on applicable Windows rows.** This covers the in-page Windows and macOS requirement while keeping Mac reference commands, download links and locator steps separate from local Windows evidence. Use “Agentopia runs on Windows and cannot detect macOS installs. These are reference instructions for your Mac.”
+3. **Keep Other tools within CLI-Based Harnesses after the named tools.** Its existing monitoring card and Programs editor manage custom terminal programs and carry no product type, install status or install action. Exclude the card from the 11 named CLI/TUI items.
+4. **Delete both install IPC commands and their UI buttons.** Removing the Rust registration, spawn helpers and TypeScript wrappers takes away the execution path. The hook and plugin controls use separate IPC.
+5. **A detected harness hides its install commands.** A config-only card keeps Follow, stats and details, and offers locator help and a supported Copy option because its executable is still unconfirmed.
+6. **Show Download only without confirmed desktop installation evidence.** Files found only and running-only states still get locator guidance and a verified Download where available. A running process stays visible in its own field.
+
+### Task 1: Per-OS contract, detection evidence and installer command removal
+
+**Goal.** Land the Rust contract and remove harness installation execution. **Depends on** plan approval.
+
+**Files:** `src-tauri/src/integrations.rs`, `src-tauri/src/integrations/install.rs`, `src-tauri/src/integrations/catalog.rs`, `src-tauri/src/monitor/runtime.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`. Rust tests live in their owning modules.
+
+**Interfaces and work:**
+
+- [ ] Share the display-only install types in `integrations/install.rs`. Keep `ProductKind` and reuse it on named harness rows. The wire fields shared by named harnesses and products are `status: "detected" | "files_found_only" | "not_detected"`, `evidence: { path, kind: "program" | "config" | "data" | "package" | "appx" }[]`, `lookedIn: string[]`, `commands: { os: "windows" | "macos", shell: "powershell" | "cmd" | "terminal", command, needs, sourceUrl }[]`, and `guideUrl: string | null`. Derive `lookedIn` from the existing lookup inputs for the row, including applicable PATH, known locations and package registration checks. Keep `program` and the existing `found` path list for compatibility. On Other tools, `kind` and `status` are null, `found` remains the signature names, and the evidence and action lists are empty. Each desktop row also carries `downloads: { os, url, requirements }[]`. Add a short verified note only for entries that need an access, community, launch-only or platform explanation.
+- [ ] Tag each path at its existing detection site. An executable, usable package or registered AppX family gives **Detected**. Config and residual data alone give **Files found only**. A process alone leaves **Not detected** and retains the running count. Keep current lookup order and add the documented Codex standalone directory only to the Codex executable lookup. Retain the Gemini-specific session-directory check and the distinction between packaged and CLI Claude executables. [Codex Windows deployment guide](https://learn.chatgpt.com/docs/enterprise/windows-deployment)
+- [ ] Remove `install_harness`, `install_product`, the PowerShell spawn path and install-only npm probing. Keep `open_product_download` and its system-browser launch. Resolve the optional Windows/macOS argument against the static catalog, with Windows as the default. Use the existing `sysinfo` Windows build value for the Hermes Windows 11 22H2 floor and omit the Windows action if the build is older or unknown. Use the same lookup guard in status and direct IPC. macOS links are reference destinations with visible architecture requirements and are never selected as a result of Windows detection. [Hermes platform support](https://hermes-agent.nousresearch.com/docs/getting-started/platform-support)
+- [ ] The structural pass removes old action strings from the execution contract. Leave data slots empty pending Task 2 where necessary. Do not duplicate old presets into the new table.
+
+**Tests and acceptance:** Tests 4–7 cover the Codex off-PATH launcher, typed evidence, status precedence and the static ID/platform browser path. `cargo test --manifest-path src-tauri/Cargo.toml --lib` must pass. A source search must find no installer registration or install-only spawn helper.
+
+### Task 2: Populate the verified catalog
+
+**Goal.** Enter current catalog values into the new shape, omitting unresolved values. **Depends on** Task 1. Tasks 1 and 2 share Rust files and run in order.
+
+**Files:** `src-tauri/src/integrations/install.rs` and `src-tauri/src/integrations/catalog.rs`, including the per-platform and exact-value tests.
+
+- [ ] Copy each approved source entry below character-for-character. Use one command per supported OS unless the source explicitly requires multiple steps. Windows npm and npx instructions use **Command Prompt** to run the literal vendor command without a PowerShell shim rewrite. macOS **Terminal** examples retain the vendor's explicit interpreter where one is part of the command. Label dependencies separately from the copied text and keep Copy usable even when a prerequisite is absent locally.
+- [ ] For OpenCode on Windows, show setup guidance linking to the vendor's documented standalone CLI route. Keep its action as guidance without a Copy command or a desktop Download button. For DeepSeek Harness CLI, label the official `npx` text “Run with Node.js” and explain that it may leave no permanent command on PATH. For DeepSeek TUI, use the community maintainer's copyable commands for both Windows and macOS, with the documented Node.js 24.9+ and pnpm 10+ prerequisites. For Gemini CLI, link Google's instructions for eligible users without a public Copy action, using the repository status and eligibility section as the guide link.
+- [ ] Prefer vendor download pages or a vendor-linked Store listing. Use DeepSeek's public Harness download page for the Windows x64 and Apple Silicon options. The live Intel DMG mentioned in the report has no confirmed current public download listing, so exclude Intel from this deliverable. Use the current Hermes Store route for Windows and list the Apple Silicon requirement with the Mac download guidance.
+
+**Terminal catalog decisions.** Source evidence from `ctx_7319707a3fd3` and `ctx_a78ffd8d35a1`, 2026-12-07. A dash means an action slot is empty.
+
+| Integration | Windows | macOS | Source |
+|---|---|---|---|
+| Claude Code | PowerShell: `irm https://claude.ai/install.ps1 \| iex` | Terminal: `curl -fsSL https://claude.ai/install.sh \| bash` | [Claude Code setup](https://code.claude.com/docs/en/setup) |
+| Codex | PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 \| iex"` | Terminal: `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` | [OpenAI Codex README](https://github.com/openai/codex) |
+| OpenCode | —. Refer to the standalone CLI section. | Terminal: `curl -fsSL https://opencode.ai/v2/install \| bash` | [OpenCode docs](https://opencode.ai/docs/) |
+| Gemini CLI | —. Eligible accounts use Google’s setup documentation. | —. Same guidance. | [Gemini CLI status and eligibility](https://github.com/google-gemini/gemini-cli#gemini-cli) · [Gemini CLI installation](https://geminicli.com/docs/get-started/installation/) |
+| Antigravity CLI | PowerShell: `irm https://antigravity.google/cli/install.ps1 \| iex` | Terminal: `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | [Antigravity quickstart](https://antigravity.google/docs/getting-started/) |
+| DeepSeek Harness CLI | Command Prompt: `npx @deepseek-ai/dsh web`, Node.js required, launch only | Terminal: same vendor quickstart and Node.js prerequisite, launch only | [DeepSeek Harness README](https://github.com/deepseek-ai/deepseek-harness) |
+| DeepSeek TUI (dsh-tui) | Command Prompt: `npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui`, with maintainers’ Node.js 24.9+ and pnpm 10+ prerequisites | Terminal: same global command and prerequisites | [dsh-tui getting started](https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/getting-started.en.md) |
+| Command Code | Command Prompt: `npm i -g command-code@latest`, Node.js 22+ | Terminal: same command and prerequisite | [Command Code quickstart](https://commandcode.ai/docs/quickstart) |
+| Pi | PowerShell: `powershell -c "irm https://pi.dev/install.ps1 \| iex"` | Terminal: `curl -fsSL https://pi.dev/install.sh \| sh` | [Pi setup](https://pi.dev) |
+| OMP | PowerShell: `irm https://omp.sh/install.ps1 \| iex` | Terminal: `curl -fsSL https://omp.sh/install \| sh` | [OMP install](https://omp.sh/docs/install) |
+| Hermes Agent | PowerShell: `iex (irm https://hermes-agent.nousresearch.com/install.ps1)` | Terminal: `curl -fsSL https://hermes-agent.nousresearch.com/install.sh \| bash` | [Hermes installation](https://hermes-agent.nousresearch.com/docs/getting-started/installation) |
+
+**Desktop catalog decisions.**
+
+| Integration | Windows Download | macOS reference Download |
+|---|---|---|
+| Antigravity | [Google Antigravity download](https://antigravity.google/download/) | [Google Antigravity download](https://antigravity.google/download/) |
+| Claude Desktop | [Claude download](https://claude.com/download) | [Claude download](https://claude.com/download) |
+| ChatGPT Desktop | [ChatGPT in the Microsoft Store](https://apps.microsoft.com/detail/9plm9xgg6vks) | [ChatGPT download](https://chatgpt.com/download/) |
+| OpenCode Desktop | [OpenCode Desktop](https://opencode.ai/product) | [OpenCode Desktop](https://opencode.ai/product) |
+| DeepSeek Harness Desktop | Windows x64, [DeepSeek Harness download](https://deepseek.com/harness/) | Apple Silicon, [DeepSeek Harness download](https://deepseek.com/harness/) |
+| Command Code Desktop | [Command Code Desktop docs and downloads](https://commandcode.ai/docs/desktop) | [Command Code Desktop docs and downloads](https://commandcode.ai/docs/desktop) |
+| Hermes Desktop | Windows 11 22H2+, [Hermes in the Microsoft Store](https://apps.microsoft.com/detail/9PMXK8CZC7KR) | macOS 13+, Apple Silicon, [Hermes desktop download](https://hermes-agent.nousresearch.com/#downloads) · [platform support](https://hermes-agent.nousresearch.com/docs/getting-started/platform-support) |
+
+**Tests and acceptance:** Tests 1–3 and 17 cover every stable ID, exact commands and URLs, empty action slots, and vendor evidence. `cargo test --manifest-path src-tauri/Cargo.toml --lib` must pass. Before implementation signs off, reopen each source and check final URL, provider and platform support without executing installers. For vendor material that changed since exploration, record the replacement evidence or omit the affected action.
+
+### Task 3: Integrations sections, actions and guidance
+
+**Goal.** Use the new status contract in the page and keep existing monitoring controls accessible in every state they support. **Depends on** Tasks 1 and 2. Can run in parallel with Task 4.
+
+**Files:** `src/ipc/backend.ts`, `src/ipc/backend.test.ts`, `src/ui/Integrations.tsx`, `src/ui/integrationRows.ts`, `src/ui/integrationRows.test.ts`, `src/ui/integrations/IntegrationCard.tsx`, `src/ui/integrations/MissingCard.tsx`, `src/ui/integrations/InstallBlock.tsx`, `src/ui/integrations/ProductCatalog.tsx`, `src/ui/integrations/pieces.tsx`, `src/ui/integrations/productRows.ts`, `src/ui/integrations/productRows.test.ts`. Create `src/ui/integrations/Integrations.test.ts` for markup.
+
+- [ ] Mirror Task 1 types in `backend.ts` and delete both install wrappers. Partition named harness cards and catalog rows with the existing row models. The top-level headings are **CLI-Based Harnesses** and **Desktop Applications**. Keep CLI, TUI and Desktop labels, stable order within each group and the existing responsive card/list styling. Place Other tools after the named terminal entries. Keep Follow status separate from installation status, retain the full monitoring card for config-only harnesses, and preserve the existing conditions for enabling hook and plugin controls.
+- [ ] Reuse `InstallBlock` for both kinds of terminal rows. Keep the Windows Copy option visible on an eligible undetected row. Copy the literal string with the existing clipboard behavior and announce success or failure. Wrap long commands and label each OS/shell block. Keep Mac reference options behind the disclosure and local locator help within Details. The Download control is desktop-only and sends the product ID and selected reference platform. Give evidence labels and actions readable names, keyboard focus and enough space at narrow widths.
+- [ ] Expose locator help in the expanded details of every undetected or files-only row. For CLI use its specific executable or alias in the Windows PowerShell command lookup and point to verified default folders or vendor instructions when applicable. Name the locations Agentopia actually checks as search locations. For an off-PATH executable, explain that adding its directory to user PATH requires restarting Agentopia. On Mac, tell users to find the named CLI in Terminal and use documented folders where verified. Desktop rows point to Installed apps, the Start menu or Task Manager for a running app, and Finder → Applications in the Mac reference area. For Store installations use Installed apps. Keep executable, package and config/data evidence visibly separate. Never publish guessed default folders. Preserve product exceptions from the detection report, including Codex’s standalone path, OpenCode’s portable ZIP, the Gemini-specific data scope, the Antigravity `agy` alias, DSH’s on-demand launch, Command Code’s native Windows alias `cmdc`, Pi/OMP’s separate roots, Hermes’ platform floor, and desktop app versus CLI identity.
+
+**Tests and acceptance:** Tests 8–15 cover grouping, actions, rendered controls, clipboard and IPC behavior, OS labels, guidance and existing Follow/hook/status behavior. Run `npx vitest run src/ui/integrations src/ui/integrationRows.test.ts src/ipc/backend.test.ts` and `npm run build`. Use `renderToStaticMarkup` in the existing `.test.ts` pattern. Use mocks or the live smoke where a click needs runtime evidence.
+
+### Task 4: Documentation and decision index
+
+**Goal.** Bring active project documentation into agreement with prompt-26 and ADR-0030. **Depends on** Tasks 1 and 2. Can run in parallel with Task 3.
+
+**Files:** `README.md`, `docs/api/README.md`, `docs/architecture/overview.md`, `docs/architecture/data-flow.md`, `docs/architecture/decisions/README.md`, `docs/architecture/decisions/0030-integrations-copy-and-download.md`, `docs/guides/setup.md`, `docs/guides/testing.md`, `docs/glossary.md`.
+
+- [ ] After plan approval, update the ADR status and index, recording that ADR-0030 replaces only ADR-0019's installer action. Update the IPC, network, discovery, first-run and testing docs. Cross-reference the verified Windows/macOS source table. Keep the historic ADR file intact.
+- [ ] Run `git diff --check -- README.md docs/api/README.md docs/architecture/overview.md docs/architecture/data-flow.md docs/architecture/decisions/README.md docs/architecture/decisions/0030-integrations-copy-and-download.md docs/guides/setup.md docs/guides/testing.md docs/glossary.md`. Search the touched docs for obsolete installer IPC or action claims. Old test instructions must be explicitly marked as historical or replaced.
+
+**Acceptance:** The docs match the merged contract and screen behavior. Each caveat or unsupported platform is traceable to the same implementation evidence as its row.
+
+### Acceptance and final gates
+
+| Criterion in prompt-26 | Proof from the detection worker’s numbered test plan |
+|---|---|
+| AC1. Dedicated sections | **1** catalog kinds and stable IDs, **8** correct section membership (11 CLI/TUI, 7 desktop, Other tools outside the count), **10** exact rendered headings, **16** Windows smoke |
+| AC2. Copy for undetected CLI/TUI | **2** exact text, **7** installer IPC absent, **9** state/action matrix and exceptions, **10** Copy markup and no Install control, **11** clipboard text and feedback, **15** IPC contract, **16** live clipboard |
+| AC3. Official Download for undetected desktop | **1** download entries, **7** desktop-only ID lookup, **9** Download eligibility, **10** rendered control, **11** ID/OS dispatch, **15** IPC contract, **16** browser handoff |
+| AC4. Appropriate Windows and macOS instructions | **2** exact commands, **3** unsupported/action gaps, **12** Windows section and explicit Mac reference, **16** display smoke, **17** source review |
+| AC5. Find an existing install | **4** Codex off-PATH fixture, **5** typed evidence, **6** status matrix, **9** files-only and running-only behavior, **13** per-product locator guidance, **14** preserve existing details, **16** live/synthetic checks |
+| AC6. Official source verification | **1** source per shipped action, **2** literal catalog assertions, **3** OS limits, **17** reopen source and check destination for every row |
+| AC7. Consistent layout and status | **5** evidence labels, **6** status precedence, **8** sections/counts, **10** markup, **14** Follow and live data regression, **16** responsive and keyboard checks |
+
+- [ ] Run the 12 minimum automated checks **1–3 and 5–13**, plus focused checks **4, 14, 15**, the Windows smoke **16** and source review **17**. Adapt checks 9 and 12 from exploration to the rulings above: running-only still has undetected guidance, and verified Mac options live inside the disclosure.
+- [ ] After Tasks 3 and 4, review the complete diff against AC1–AC7 before testing. Run `npm test` (51 s), `npm run build` (22 s), `cargo test --manifest-path src-tauri/Cargo.toml` (2 m 12 s) and `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` (59 s). These are Phase 1 baseline timings, about 4.5 min serial on a warm checkout. Record actual implementation results in the ledger.
+- [ ] Run `npm run tauri dev` on Windows and cover missing, files-only, detected and running-only states using live evidence where available and synthetic fixtures for the rest. Compare pasted text with the catalog without running it. Confirm Download opens the expected browser page and no installer window. Exercise Follow, existing live/plugin status, keyboard focus, long paths, both themes and 900×600 / 1440×900 at common display scales. Verify no write to harness data from Copy or Download. Record which checks used fixtures and which ran live.
+- [ ] Run `graphify update .` after source changes, then report verified results and open gaps to the coordinator.

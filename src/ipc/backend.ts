@@ -8,11 +8,58 @@ import type { AgentEvent, AgentView, Harness } from "../types/agent";
 /** One notification sound per kind per 10 s: a busy stream must not become noise. */
 const NOTIFY_GAP_MS = 10_000;
 
+/** How sure the installation evidence is. Mirror of install.rs InstallStatus. */
+export type InstallStatus = "detected" | "files_found_only" | "not_detected";
+
+/** What one piece of detection evidence is. Mirror of install.rs EvidenceKind. */
+export type EvidenceKind = "program" | "config" | "data" | "package" | "appx";
+
+/** One path or package registration that detection found. */
+export interface Evidence {
+  path: string;
+  kind: EvidenceKind;
+}
+
+/** The operating system a command or download is for. macOS entries are reference only. */
+export type InstallOs = "windows" | "macos";
+
+/** The shell a command is written for, so the screen can say where to paste it. */
+export type InstallShell = "powershell" | "cmd" | "terminal";
+
+/** One vendor command, shown to copy. Agentopia never runs it. */
+export interface InstallCommand {
+  os: InstallOs;
+  shell: InstallShell;
+  /** The literal vendor text, kept character for character. */
+  command: string;
+  /** What to install first, when the vendor states it (e.g. "Node.js 22+"). */
+  needs: string | null;
+  /** The vendor page the text was verified against; shown as text, never opened. */
+  sourceUrl: string;
+}
+
 /** Mirror of src-tauri/src/integrations.rs Integration. */
 export interface Integration {
   harness: Harness;
+  /** The row's product kind: every named harness is a CLI. Null for Other tools. */
+  kind: ProductKind | null;
+  /** Installation evidence: detected, files found only, or not detected. Null for Other tools. */
+  status: InstallStatus | null;
+  evidence: Evidence[];
+  /** Every location the program lookup checked. Empty for Other tools. */
+  lookedIn: string[];
+  /** The executable and alias names the harness is invoked as. Empty for Other tools. */
+  programs: string[];
+  /** Vendor commands shown to copy. Empty for Other tools. */
+  commands: InstallCommand[];
+  /** The vendor page for installing or finding the harness. */
+  guideUrl: string | null;
+  /** A short verified explanation, when the entry needs one. */
+  note: string | null;
   /** Program and config folders found; empty when the harness is not installed. */
   found: string[];
+  /** The CLI's program path when it was found; null when it is not installed. */
+  program: string | null;
   monitoring: "passive" | "not_supported";
   /** Harness processes running now. */
   running: number;
@@ -20,20 +67,8 @@ export interface Integration {
   lastEventMs: number | null;
   /** Our hook entries; only for a harness that gets hooks (Codex) and is installed. */
   hooks: HookInfo | null;
-  /** The CLI's program path when it was found; null when it is not installed. */
-  program: string | null;
-  /** How to install it; only when the CLI is not found, and never for "generic". */
-  install: InstallInfo | null;
   /** False when the user turned this harness off. */
   enabled: boolean;
-}
-
-/** How to install a harness that is not on this computer. */
-export interface InstallInfo {
-  /** The official install command, shown to the user before it runs. */
-  command: string;
-  /** What must be installed first (e.g. "npm"), or null when the command runs as it is. */
-  needs: string | null;
 }
 
 export type HookState = "not_installed" | "installed" | "partial" | "unreadable";
@@ -63,23 +98,35 @@ export interface HookPreview {
 
 export type ProductKind = "cli" | "desktop" | "tui";
 
-/** A product's one install method: a copy-ready command, or an official download page. */
-export type ProductInstall =
-  | { kind: "command"; command: string; needs: string | null }
-  | { kind: "download"; url: string };
+/** One official desktop download, or a macOS reference destination. */
+export interface DownloadEntry {
+  os: InstallOs;
+  url: string;
+  /** A visible platform requirement, e.g. "Windows 11 22H2+" or "Apple Silicon". */
+  requirements: string | null;
+}
 
-/** Mirror of src-tauri/src/integrations/catalog.rs ProductStatus. */
+/** Mirror of src-tauri/src/integrations/catalog.rs ProductStatus. The screen reads `status`, not the legacy `installed` boolean the Rust row still serializes. */
 export interface ProductStatus {
   /** One of the stable catalog IDs. */
   id: string;
   name: string;
   kind: ProductKind;
-  installed: boolean;
+  status: InstallStatus;
+  evidence: Evidence[];
+  /** Every location and package registration the lookup checked. */
+  lookedIn: string[];
+  /** The executable and alias names the product is invoked as. */
+  programs: string[];
+  commands: InstallCommand[];
+  /** Official downloads for the platforms whose requirements this computer meets. */
+  downloads: DownloadEntry[];
+  guideUrl: string | null;
+  note: string | null;
   found: string[];
   program: string | null;
   /** Top-level processes now. Presence only, never an agent count. */
   running: number;
-  install: ProductInstall | null;
   /** The existing card that owns agent evidence for this product, when there is one. */
   harness: Harness | null;
 }
@@ -110,14 +157,9 @@ export const setGenericSignatures = (text: string) => invoke<string[]>("set_gene
 /** Turns following one harness on or off (saved; off ends its live agents). */
 export const setIntegrationEnabled = (harness: Harness, enabled: boolean) => invoke<void>("set_integration_enabled", { harness, enabled });
 
-/** Opens a visible terminal window running the harness's official install command. */
-export const installHarness = (harness: Harness) => invoke<void>("install_harness", { harness });
-
-/** Runs one catalog product's static installer command in a visible PowerShell window. */
-export const installProduct = (product: string) => invoke<void>("install_product", { product });
-
-/** Opens one catalog product's static official download page in the system browser. */
-export const openProductDownload = (product: string) => invoke<void>("open_product_download", { product });
+/** Opens one catalog product's official download page in the system browser. Windows when no platform is given. */
+export const openProductDownload = (product: string, platform: InstallOs | null = null) =>
+  invoke<void>("open_product_download", { product, platform });
 
 /** Mirror of src-tauri/src/commands.rs SessionSummary: one session for the History screen. */
 export interface SessionSummary {

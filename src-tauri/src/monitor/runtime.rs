@@ -26,6 +26,7 @@ use crate::agents::AgentManager;
 use crate::desktop;
 use crate::events::time::now_ms;
 use crate::events::{AgentEvent, AgentView, Harness};
+use crate::integrations::install::{self, InstallStatus};
 use crate::integrations::installer::{self, HookInfo, HookPaths, HookState};
 use crate::integrations::{self, catalog, Integration, Monitoring};
 use crate::monitor::pipe_server::{self, HookMessage, PIPE_NAME, READ_TIMEOUT};
@@ -375,23 +376,40 @@ fn update_status(
     let claude_dirs = pipeline.config_dirs_of(Harness::ClaudeCode);
     let path_var = std::env::var_os("PATH");
     let path_var = path_var.as_deref();
-    let dirs = integrations::install_dirs(&hook_paths.home, |k| std::env::var_os(k));
-    let npm = integrations::find_npm(path_var).is_some();
-    let mut found = integrations::detect(&hook_paths.home, path_var, &dirs, &claude_dirs);
+    let env = |key: &str| std::env::var_os(key);
+    let dirs = integrations::install_dirs(&hook_paths.home, env);
+    let codex_standalone = integrations::codex_standalone_dir(env);
+    let mut found = integrations::detect(&hook_paths.home, path_var, &dirs, &claude_dirs, codex_standalone.as_deref());
     // other tools: "found" lists the user's program names
-    found.push(integrations::Detected { harness: Harness::Generic, program: None, dirs: signatures.iter().map(PathBuf::from).collect() });
+    found.push(integrations::Detected {
+        harness: Harness::Generic,
+        program: None,
+        dirs: signatures.iter().map(PathBuf::from).collect(),
+        evidence: Vec::new(),
+        looked_in: Vec::new(),
+    });
     let integrations = found
         .into_iter()
         .map(|d| {
             let found: Vec<String> = d.program.iter().chain(d.dirs.iter()).map(|p| p.display().to_string()).collect();
+            let help = install::harness_install(d.harness);
+            let named = d.harness != Harness::Generic;
             Integration {
                 harness: d.harness,
+                // a named harness row is a CLI; Other tools has no product type
+                kind: named.then_some(catalog::ProductKind::Cli),
+                status: named.then(|| install::status_of(&d.evidence)),
+                programs: help.map(|h| h.programs).unwrap_or(&[]),
+                commands: help.map(|h| h.commands).unwrap_or(&[]),
+                guide_url: help.and_then(|h| h.guide_url),
+                note: help.and_then(|h| h.note),
                 // hooks are offered only for a harness that is installed here
                 hooks: installer::target_for(d.harness, hook_paths)
                     .filter(|_| !found.is_empty())
                     .map(|t| installer::hook_info(&t, &hook_paths.relay_dst, last_hook.get(&d.harness).copied())),
                 program: d.program.as_ref().map(|p| p.display().to_string()),
-                install: integrations::install::option(d.harness, d.program.is_some(), npm),
+                evidence: d.evidence,
+                looked_in: d.looked_in,
                 found,
                 monitoring: if monitored.contains(&d.harness.as_str()) { Monitoring::Passive } else { Monitoring::NotSupported },
                 running: processes.iter().filter(|p| p.harness == d.harness).count(),
@@ -403,22 +421,13 @@ fn update_status(
             }
         })
         .collect();
+    let build = catalog::windows_build();
     let products = catalog::detect(&hook_paths.home, path_var, &dirs, |k| std::env::var_os(k))
         .into_iter()
         .filter_map(|d| {
             let spec = catalog::spec(d.id)?;
             let running = scanner.product_processes(spec.id).len();
-            Some(catalog::ProductStatus {
-                id: spec.id.to_string(),
-                name: spec.name.to_string(),
-                kind: spec.kind,
-                installed: d.installed || running > 0,
-                found: d.found,
-                program: d.program,
-                running,
-                install: Some(catalog::install_for(spec, npm)),
-                harness: spec.harness,
-            })
+            Some(product_status(spec, d, running, build))
         })
         .collect();
     let mut s = status.lock().unwrap_or_else(|e| e.into_inner());
@@ -427,6 +436,30 @@ fn update_status(
     s.live_processes = processes.len();
     s.integrations = integrations;
     s.products = products;
+}
+
+/// One product row: the detection verdict and its evidence, with process presence kept apart.
+fn product_status(spec: &catalog::ProductSpec, detected: catalog::DetectedProduct, running: usize, build: Option<u64>) -> catalog::ProductStatus {
+    let status = detected.status;
+    catalog::ProductStatus {
+        id: spec.id.to_string(),
+        name: spec.name.to_string(),
+        kind: spec.kind,
+        status,
+        evidence: detected.evidence,
+        looked_in: detected.looked_in,
+        programs: spec.programs,
+        commands: spec.commands,
+        downloads: catalog::downloads_for(spec, build),
+        guide_url: spec.guide_url,
+        note: spec.note,
+        // installation evidence only: a running process is its own field, never detection
+        installed: status == InstallStatus::Detected,
+        found: detected.found,
+        program: detected.program,
+        running,
+        harness: spec.harness,
+    }
 }
 
 fn emit(app: &AppHandle, out: &Output) {
@@ -466,9 +499,30 @@ mod tests {
         HookInfo { file: "h.json".into(), state, missing: Vec::new(), relay_present: true, last_hook_ms }
     }
 
+    fn row(harness: Harness, hooks: Option<HookInfo>) -> Integration {
+        let named = harness != Harness::Generic;
+        Integration {
+            harness,
+            kind: named.then_some(catalog::ProductKind::Cli),
+            status: named.then_some(InstallStatus::NotDetected),
+            evidence: Vec::new(),
+            looked_in: Vec::new(),
+            programs: install::harness_install(harness).map(|h| h.programs).unwrap_or(&[]),
+            commands: &[],
+            guide_url: None,
+            note: None,
+            found: Vec::new(),
+            program: None,
+            monitoring: Monitoring::Passive,
+            running: 0,
+            last_event_ms: None,
+            hooks,
+            enabled: true,
+        }
+    }
+
     #[test]
     fn applied_hook_change_shows_at_once_and_keeps_the_last_hook_time() {
-        let row = |harness, hooks| Integration { harness, found: vec!["x".into()], program: None, monitoring: Monitoring::Passive, running: 0, last_event_ms: None, hooks, install: None, enabled: true };
         let status = Mutex::new(MonitorStatus {
             integrations: vec![row(Harness::ClaudeCode, None), row(Harness::Codex, Some(hooks(HookState::NotInstalled, Some(7))))],
             ..Default::default()
@@ -481,12 +535,76 @@ mod tests {
 
     #[test]
     fn a_follow_change_shows_at_once() {
-        let row = |harness| Integration { harness, found: vec![], program: None, monitoring: Monitoring::Passive, running: 0, last_event_ms: None, hooks: None, install: None, enabled: true };
-        let status = Mutex::new(MonitorStatus { integrations: vec![row(Harness::Codex), row(Harness::OpenCode)], ..Default::default() });
+        let status = Mutex::new(MonitorStatus {
+            integrations: vec![row(Harness::Codex, None), row(Harness::OpenCode, None)],
+            ..Default::default()
+        });
         replace_enabled(&status, Harness::OpenCode, false);
         let s = status.lock().unwrap();
         assert!(!s.integrations[1].enabled);
         assert!(s.integrations[0].enabled, "another harness's row changed");
+    }
+
+    #[test]
+    fn an_integration_row_serializes_with_the_documented_shape() {
+        let value = serde_json::to_value(row(Harness::Codex, None)).unwrap();
+        assert_eq!(value["harness"], "codex");
+        assert_eq!(value["kind"], "cli");
+        assert_eq!(value["status"], "not_detected");
+        assert_eq!(value["evidence"], serde_json::json!([]));
+        assert_eq!(value["lookedIn"], serde_json::json!([]));
+        assert_eq!(value["programs"], serde_json::json!(["codex"]), "the names the row is invoked as");
+        assert_eq!(value["commands"], serde_json::json!([]));
+        assert_eq!(value["guideUrl"], serde_json::Value::Null);
+        assert_eq!(value["note"], serde_json::Value::Null);
+        assert_eq!(value["monitoring"], "passive");
+        assert_eq!(value["hooks"], serde_json::Value::Null);
+        assert_eq!(value["enabled"], true);
+
+        let other = serde_json::to_value(row(Harness::Generic, None)).unwrap();
+        assert_eq!(other["kind"], serde_json::Value::Null, "Other tools has no product type");
+        assert_eq!(other["status"], serde_json::Value::Null, "Other tools has no install status");
+        assert_eq!(other["evidence"], serde_json::json!([]));
+        assert_eq!(other["programs"], serde_json::json!([]), "Other tools names no executable");
+        assert_eq!(other["commands"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn a_running_process_alone_is_not_detection_and_keeps_its_count() {
+        let spec = catalog::spec("dsh").expect("catalog product");
+        let detected = catalog::DetectedProduct {
+            id: "dsh",
+            status: InstallStatus::NotDetected,
+            evidence: Vec::new(),
+            looked_in: vec!["PATH".into()],
+            found: Vec::new(),
+            program: None,
+        };
+        let product = product_status(spec, detected, 2, None);
+        assert_eq!(product.status, InstallStatus::NotDetected);
+        assert!(!product.installed, "a running process is not installation evidence");
+        assert_eq!(product.running, 2);
+        assert!(product.downloads.is_empty(), "a CLI row carries no download");
+    }
+
+    #[test]
+    fn files_found_only_is_its_own_verdict() {
+        let spec = catalog::spec("claude_desktop").expect("catalog product");
+        let detected = catalog::DetectedProduct {
+            id: "claude_desktop",
+            status: InstallStatus::FilesFoundOnly,
+            evidence: vec![crate::integrations::install::Evidence {
+                path: "C:\\Users\\u\\.claude".into(),
+                kind: crate::integrations::install::EvidenceKind::Config,
+            }],
+            looked_in: Vec::new(),
+            found: vec!["C:\\Users\\u\\.claude".into()],
+            program: None,
+        };
+        let product = product_status(spec, detected, 0, Some(22631));
+        assert_eq!(product.status, InstallStatus::FilesFoundOnly);
+        assert!(!product.installed);
+        assert_eq!(product.evidence.len(), 1);
     }
 
     #[test]

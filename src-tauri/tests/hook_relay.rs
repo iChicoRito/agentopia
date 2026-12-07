@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
 use tokio::net::windows::named_pipe::{ClientOptions, NamedPipeServer, ServerOptions};
 
-const RELAY: &str = env!("CARGO_BIN_EXE_agentic-office-hook");
+const RELAY: &str = env!("CARGO_BIN_EXE_agentopia-hook");
 
 /// A pipe name no other test (or running app) uses.
 fn pipe_name(test: &str) -> String {

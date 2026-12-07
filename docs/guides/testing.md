@@ -50,23 +50,38 @@ Run `npm run tauri dev` with real sessions:
 - A run with parallel subagents.
 - A permission prompt (approve and reject) and a dialog such as `/model`.
 - Closing a session, and restarting the app.
-- The Integrations screen against what is installed, with 2 columns at 900×600 and 3 at 1440×900; Details expands paths, install and live updates in place; check Follow and the OpenCode "Plugin" wording.
+- The Integrations screen against what is installed, with 2 columns at 900×600 and 3 at 1440×900; Details expands paths, detection evidence, vendor guidance and live updates in place; check Follow and the OpenCode "Plugin" wording.
 - OpenCode (milestone 4b): a headless turn in a temp folder (`opencode run --standalone`, add `--auto` to approve) with a shell command, a file read and a subagent; with the plugin installed, a permission prompt shows on the asking agent; several harnesses at once; Follow off drops events, on brings them back; Other tools: an event through `agentic-office-hook generic`, and a program name on the Integrations screen.
 - `cargo test --manifest-path src-tauri/Cargo.toml parses_the_real_database_read_only -- --ignored --nocapture` reads the newest 100 sessions of the real OpenCode database read-only. Run it while OpenCode has its WAL file open. `print_opencode_plugin_preview` prints the plugin install diff (read-only).
 - Codex (milestone 4): a session alone with a subagent and an approval prompt; hook events within 1 s; with the app closed, Codex runs a task with no hook errors; Orca still works; remove restores `hooks.json` byte for byte.
 
-## Prompt-19 product catalog (Windows)
+## Milestone 19 Integrations page (Windows)
+
+Use the running debug app or `npm run tauri dev`. The page has two headings, in this order: **CLI-Based Harnesses** and **Desktop Applications**.
+
+- CLI-Based Harnesses holds the four named harness cards, then the CLI/TUI catalog rows, then the **Other tools** card. Desktop Applications holds the seven desktop product rows. Counts are 11 CLI/TUI entries and 7 desktop entries.
+- Each named harness and product row shows one of **Detected**, **Files found only** or **Not detected**; Other tools has no status. A running process stays in its own count (`N running`) and never changes the status.
+- Details shows the evidence grouped as Program, Package, Package registration, Config folders and Store data. A files-only or not-detected row adds **Find an existing install** with the locations Agentopia checked; a detected row hides the vendor command and the Download action.
+- When a CLI/TUI row has a catalog command, it shows the command with its OS and shell (`Windows · PowerShell`, `Windows · Command Prompt`, or `macOS · Terminal`), its prerequisite when the vendor states one, its source address as selectable text, and a Copy button that changes to Copied briefly. Copying opens no terminal. There is no Install control and no PowerShell window, and the source address is not a clickable link.
+- A macOS command sits behind **On a Mac**, with the text "Agentopia runs on Windows and cannot detect macOS installs. These are reference instructions for your Mac."
+- Intentional action gaps: Gemini CLI has no Copy action, only Google's setup address as selectable text and a note; OpenCode has no Windows command, only its standalone-CLI note and a macOS command behind **On a Mac**; DeepSeek Harness CLI has a launch-only command and a note that it may leave no permanent `dsh` on PATH; DeepSeek TUI carries a community-maintained note. An absent action here is the vendor's documented limit, not a missing feature.
+- When a desktop row has a catalog download and is not detected, **Download** opens the vendor's official page once in the system browser and no terminal opens. A macOS download sits behind **On a Mac** and shows its requirement. A detected desktop row shows no Download.
+- The empty `%LOCALAPPDATA%\Programs\antigravity` folder on this PC must stay Not detected.
+
+## Prompt-19 product catalog (Windows) — historical
 
 Use the Vite preview to check the title screen and Settings at 900×600 and 1440×900. To check Integrations in a browser, supply synthetic responses for Tauri IPC. Use the running debug app or `npm run tauri dev` to check actual Windows detection.
 
+Milestone 19 removed the install action this walkthrough was written for. The steps below describe the old controls and are kept only as history; do not run them. The detection, running/active and layout checks still apply.
+
 In the Tauri app:
 
-- The four harness cards (Claude Code, Codex, OpenCode, Gemini CLI) are unchanged. The 14 catalog products sit in their own "Desktop apps and more tools" list, each marked Found or Not installed; a missing product shows exactly one copy-ready command or one Download action, while an installed product keeps its Found and running evidence and shows no install action. The empty `%LOCALAPPDATA%\Programs\antigravity` folder on this PC must stay Not installed.
-- Copy a command: press Copy (it changes to Copied briefly), paste into PowerShell, and compare it character for character with the shown text (for example `npm.cmd install -g @deepseek-ai/dsh`); a long command wraps in full inside the non-editable code block, and copying opens no terminal. Run Install on a missing command product: a PowerShell window opens, the button then reads Install again, and the row says it is installing in a separate window until the status changes.
-- Download: use the download action for a missing desktop product and check the system browser opens the catalog's official page once, with no PowerShell window. A product ID that is not in the catalog is refused.
+- Historical: the four harness cards (Claude Code, Codex, OpenCode, Gemini CLI) were unchanged. The 14 catalog products sat in their own "Desktop apps and more tools" list, each marked Found or Not installed; a missing product showed exactly one copy-ready command or one Download action, while an installed product kept its Found and running evidence and showed no install action. The empty `%LOCALAPPDATA%\Programs\antigravity` folder on this PC must stay Not installed.
+- Historical: Copy a command (it changed to Copied briefly) and compare it character for character with the shown text; a long command wrapped in full inside the non-editable code block, and copying opened no terminal. Historical: Install on a missing command product opened a PowerShell window, the button then read Install again, and the row said it was installing in a separate window. The Install control has been removed.
+- Historical: the Download action opened a catalog product's official page once in the system browser, with no PowerShell window. The download control described here belonged to the old catalog contract.
 - Running vs active: launch Claude Desktop, ChatGPT Desktop or OpenCode Desktop with no session. The product's Running count rises, the harness cards' Live agents stays 0 and no mascot appears. Start a real Code/Codex/OpenCode session: exactly one live agent appears; close the session or the app and it ends. An installed executable, an open desktop app or a stale config folder never creates an agent.
 - Open one local Code, Codex or OpenCode session through a desktop app and its CLI. Confirm that each shared session produces one agent. Restart Agentopia and check for duplicate sessions or events. Antigravity, DeepSeek, Pi, OMP and Hermes sessions appear under Other tools. For Command Code CLI, complete a turn and check for one session under Other tools. Login, help and version commands leave that count alone. Check Command Code Desktop in the product catalog.
-- Layout: the four harness cards keep 3 columns at 1440×900 and 1–2 at 900×600; the product catalog is one list row per product, with the name/status on the left, the command or action on the right, and the same layout stacked in one column on a narrow window. Long found paths wrap, long commands wrap in full inside the code block, and Details, Follow and the install controls stay usable at 100%, 125% and 150% scaling.
+- Layout: the four harness cards keep 3 columns at 1440×900 and 1–2 at 900×600; the product catalog is one list row per product, with the name/status on the left, the command or action on the right, and the same layout stacked in one column on a narrow window. Long found paths wrap, long commands wrap in full inside the code block, and Details, Follow and the detection controls stay usable at 100%, 125% and 150% scaling.
 
 Prompt-19 audio placement: in Settings → Audio at lg and below, the headerless Start music automatically card sits between the Music and Levels cards with exactly one switch; toggling it and pressing START behaves and persists exactly as in the prompt-18 audio checks above.
 

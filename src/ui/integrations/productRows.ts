@@ -1,4 +1,4 @@
-import type { ProductStatus } from "../../ipc/backend";
+import type { DownloadEntry, InstallOs, ProductStatus } from "../../ipc/backend";
 import { HARNESS_LABELS } from "../palette";
 
 /** Where this product's agents appear, if anywhere. A product row never owns an agent count. */
@@ -8,14 +8,12 @@ export function productSource(product: ProductStatus): string {
     : "Presence only, no agent stream";
 }
 
-/** The one action a catalog row offers: a copy-ready command install, or a download page. */
-export function productAction(product: ProductStatus): "install" | "download" | null {
-  if (product.install?.kind === "command") return "install";
-  if (product.install?.kind === "download") return "download";
-  return null;
+/** The verified download for one platform, or null when the catalog has none for it. */
+export function downloadFor(product: ProductStatus, os: InstallOs): DownloadEntry | null {
+  return product.downloads.find((download) => download.os === os) ?? null;
 }
 
-/** A command install is offered only while missing and with its prerequisite present. */
-export function productCanInstall(product: ProductStatus): boolean {
-  return productAction(product) === "install" && !product.installed && product.install?.kind === "command" && product.install.needs === null;
+/** Download is offered only for a desktop row whose installation is not proven, and only where a Windows entry exists. */
+export function canDownload(product: ProductStatus): boolean {
+  return product.kind === "desktop" && product.status !== "detected" && downloadFor(product, "windows") !== null;
 }

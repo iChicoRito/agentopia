@@ -1,56 +1,190 @@
 import { describe, expect, test } from "vitest";
-import type { HookInfo, Integration } from "../ipc/backend";
+import type { HookInfo, InstallCommand, Integration, ProductStatus } from "../ipc/backend";
 import { event, view } from "../test/fixtures";
-import { diffLines, hookRow, hookSummary, integrationRows } from "./integrationRows";
+import { diffLines, foundCount, hookRow, hookSummary, integrationRows, integrationSections } from "./integrationRows";
 
-const claude: Integration = { harness: "claude_code", found: ["C:\\Users\\u\\.claude"], monitoring: "passive", running: 2, lastEventMs: 1_000, hooks: null, program: "C:\\Users\\u\\.claude\\local\\claude.exe", install: null, enabled: true };
-const codex: Integration = { harness: "codex", found: ["C:\\Users\\u\\.codex"], monitoring: "not_supported", running: 0, lastEventMs: null, hooks: null, program: null, install: null, enabled: true };
-const gemini: Integration = { harness: "gemini_cli", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, program: null, install: { command: "npm install -g @google/gemini-cli", needs: "npm" }, enabled: true };
+const command = (over: Partial<InstallCommand> = {}): InstallCommand => ({
+  os: "windows",
+  shell: "powershell",
+  command: "irm https://example.com/install.ps1 | iex",
+  needs: null,
+  sourceUrl: "https://example.com/docs",
+  ...over,
+});
+
+const claude: Integration = {
+  harness: "claude_code",
+  kind: "cli",
+  status: "detected",
+  evidence: [
+    { path: "C:\\Users\\u\\.local\\bin\\claude.exe", kind: "program" },
+    { path: "C:\\Users\\u\\.claude", kind: "config" },
+  ],
+  lookedIn: ["PATH", "C:\\Users\\u\\.local\\bin"],
+  programs: ["claude"],
+  commands: [],
+  guideUrl: null,
+  note: null,
+  found: ["C:\\Users\\u\\.claude"],
+  program: "C:\\Users\\u\\.local\\bin\\claude.exe",
+  monitoring: "passive",
+  running: 2,
+  lastEventMs: 1_000,
+  hooks: null,
+  enabled: true,
+};
+const codex: Integration = {
+  harness: "codex",
+  kind: "cli",
+  status: "files_found_only",
+  evidence: [{ path: "C:\\Users\\u\\.codex", kind: "config" }],
+  lookedIn: ["PATH", "C:\\Users\\u\\AppData\\Roaming\\npm"],
+  programs: ["codex"],
+  commands: [command()],
+  guideUrl: "https://example.com/codex",
+  note: null,
+  found: ["C:\\Users\\u\\.codex"],
+  program: null,
+  monitoring: "not_supported",
+  running: 0,
+  lastEventMs: null,
+  hooks: null,
+  enabled: true,
+};
+const gemini: Integration = {
+  harness: "gemini_cli",
+  kind: "cli",
+  status: "not_detected",
+  evidence: [],
+  lookedIn: ["PATH"],
+  programs: ["gemini"],
+  commands: [],
+  guideUrl: "https://geminicli.com/docs/get-started/installation/",
+  note: null,
+  found: [],
+  program: null,
+  monitoring: "passive",
+  running: 0,
+  lastEventMs: null,
+  hooks: null,
+  enabled: true,
+};
+const other: Integration = {
+  harness: "generic",
+  kind: null,
+  status: null,
+  evidence: [],
+  lookedIn: [],
+  programs: [],
+  commands: [],
+  guideUrl: null,
+  note: null,
+  found: [],
+  program: null,
+  monitoring: "passive",
+  running: 0,
+  lastEventMs: null,
+  hooks: null,
+  enabled: true,
+};
+
+const product = (over: Partial<ProductStatus>): ProductStatus => ({
+  id: "dsh",
+  name: "DeepSeek Harness CLI",
+  kind: "cli",
+  status: "not_detected",
+  evidence: [],
+  lookedIn: ["PATH"],
+  programs: [],
+  commands: [],
+  downloads: [],
+  guideUrl: null,
+  note: null,
+  found: [],
+  program: null,
+  running: 0,
+  harness: "generic",
+  ...over,
+});
 
 describe("integration rows", () => {
-  test("rows list every harness with its monitoring", () => {
+  test("rows list every harness with its installation status and monitoring", () => {
     const agents = [view("a", { state: "coding" }), view("b", { state: "disconnected" })];
     const rows = integrationRows([claude, codex, gemini], agents, []);
-    expect(rows.map((r) => [r.name, r.installed, r.monitoring, r.liveAgents])).toEqual([
-      ["Claude Code", true, "Reads its files: sessions, transcripts and running programs", 1],
-      ["Codex", true, "Installed, not followed yet", 0],
-      ["Gemini CLI", false, "Not installed", 0],
+    expect(rows.map((r) => [r.name, r.status, r.monitoring, r.liveAgents])).toEqual([
+      ["Claude Code", "detected", "Reads its files: sessions, transcripts and running programs", 1],
+      ["Codex", "files_found_only", "Not followed yet", 0],
+      ["Gemini CLI", "not_detected", "Not detected on this computer", 0],
     ]);
     expect(rows[0].running).toBe(2);
   });
 
-  test("other tools: the watched program names, or how to send events", () => {
-    const other: Integration = { harness: "generic", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, program: null, install: null, enabled: true };
+  test("other tools: no kind, no status, and the watched program names", () => {
     const none = integrationRows([other], [], [])[0];
-    expect([none.name, none.installed, none.monitoring]).toEqual(["Other tools", true, "Updates sent through Agentopia's helper program. No programs watched."]);
+    expect([none.name, none.kind, none.status]).toEqual(["Other tools", null, null]);
+    expect([none.evidence, none.commands, none.lookedIn]).toEqual([[], [], []]);
+    expect(none.monitoring).toBe("Updates sent through Agentopia's helper program. No programs watched.");
     const some = integrationRows([{ ...other, found: ["aider", "goose"], running: 1 }], [], [])[0];
     expect(some.monitoring).toBe("Updates sent through Agentopia's helper program. Seen running (estimated): aider, goose");
   });
 
-  test("a missing harness exposes its install info", () => {
+  test("a missing harness keeps its copyable command and guide", () => {
     const row = integrationRows([gemini], [], [])[0];
-    expect(row.installed).toBe(false);
+    expect(row.status).toBe("not_detected");
     expect(row.program).toBeNull();
-    expect(row.install).toEqual({ command: "npm install -g @google/gemini-cli", needs: "npm" });
+    expect(row.commands).toEqual([]);
+    expect(row.guideUrl).toBe("https://geminicli.com/docs/get-started/installation/");
+    const configOnly = integrationRows([codex], [], [])[0];
+    expect(configOnly.commands).toEqual([command()]);
   });
 
-  test("a program path counts as installed even with no folders found", () => {
-    const row = integrationRows([{ ...claude, found: [], program: "C:\\Users\\u\\.claude\\local\\claude.exe" }], [], [])[0];
-    expect(row.installed).toBe(true);
-    expect(row.monitoring).toBe("Reads its files: sessions, transcripts and running programs");
-  });
-
-  test("other tools stays installed with no install info", () => {
-    const other: Integration = { harness: "generic", found: [], monitoring: "passive", running: 0, lastEventMs: null, hooks: null, program: null, install: null, enabled: true };
-    const row = integrationRows([other], [], [])[0];
-    expect(row.installed).toBe(true);
-    expect(row.install).toBeNull();
+  test("evidence and search locations pass through untouched", () => {
+    const row = integrationRows([claude], [], [])[0];
+    expect(row.evidence).toEqual(claude.evidence);
+    expect(row.lookedIn).toEqual(["PATH", "C:\\Users\\u\\.local\\bin"]);
+    expect(row.program).toBe("C:\\Users\\u\\.local\\bin\\claude.exe");
+    expect(row.programs).toEqual(["claude"]);
   });
 
   test("last seen uses the newer of status and feed", () => {
     expect(integrationRows([claude], [], [event(5_000), event(3_000)])[0].lastSeenMs).toBe(5_000);
     expect(integrationRows([{ ...claude, lastEventMs: 9_000 }], [], [event(5_000)])[0].lastSeenMs).toBe(9_000);
     expect(integrationRows([codex], [], [event(5_000)])[0].lastSeenMs).toBeNull();
+  });
+});
+
+describe("page sections", () => {
+  test("the found count includes detected catalog products, not only harness cards", () => {
+    const rows = integrationRows([claude, codex, gemini, other], [], []);
+    const products = [
+      product({ id: "dsh_tui", name: "DeepSeek TUI (dsh-tui)", kind: "tui", status: "detected" }),
+      product({ id: "antigravity", name: "Antigravity", kind: "desktop" }),
+      product({ id: "hermes_desktop", name: "Hermes Desktop", kind: "desktop" }),
+    ];
+    const detectedHarnesses = rows.filter((row) => row.status !== "not_detected" && row.harness !== "generic").length;
+    expect(products.filter((p) => p.status !== "not_detected")).toHaveLength(1);
+    expect(foundCount(rows, products)).toBe(detectedHarnesses + 1);
+    expect(foundCount(rows, products)).toBeGreaterThan(detectedHarnesses);
+  });
+
+  test("named harnesses keep their order, Other tools is split out, TUI stays with CLI", () => {
+    const rows = integrationRows([claude, codex, gemini, other], [], []);
+    const products = [
+      product({ id: "antigravity", name: "Antigravity", kind: "desktop" }),
+      product({ id: "dsh_tui", name: "DeepSeek TUI (dsh-tui)", kind: "tui" }),
+      product({ id: "dsh", name: "DeepSeek Harness CLI", kind: "cli" }),
+      product({ id: "claude_desktop", name: "Claude Desktop", kind: "desktop" }),
+    ];
+    const sections = integrationSections(rows, products);
+    expect(sections.namedHarnesses.map((row) => row.harness)).toEqual(["claude_code", "codex", "gemini_cli"]);
+    expect(sections.otherTools?.harness).toBe("generic");
+    expect(sections.cliProducts.map((p) => p.id)).toEqual(["dsh_tui", "dsh"]);
+    expect(sections.desktopProducts.map((p) => p.id)).toEqual(["antigravity", "claude_desktop"]);
+  });
+
+  test("empty inputs stay empty", () => {
+    const sections = integrationSections([], []);
+    expect(sections).toEqual({ namedHarnesses: [], otherTools: null, cliProducts: [], desktopProducts: [] });
   });
 });
 

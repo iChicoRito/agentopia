@@ -1,5 +1,5 @@
 param([int]$Minutes = 60, [string]$Out = "soak-samples.csv", [int]$EverySeconds = 30)
-# Soak sampler: every $EverySeconds, the CPU seconds and working set of agentic-office.exe and of its
+# Soak sampler: every $EverySeconds, the CPU seconds and working set of Agentopia and of its
 # WebView2 processes (their command line names our data folder). At the end, per 5-minute window:
 # CPU in % of one core and the average working set, for the app and for WebView2.
 function Get-Usage([object[]]$ids) {
@@ -10,7 +10,7 @@ function Get-Usage([object[]]$ids) {
 "t_s,app_cpu_s,app_ws_mb,webview_cpu_s,webview_ws_mb,webview_procs" | Set-Content -Encoding utf8 $Out
 $start = Get-Date
 while (((Get-Date) - $start).TotalMinutes -lt $Minutes) {
-  $app = @(Get-CimInstance Win32_Process -Filter "Name='agentic-office.exe'")
+  $app = @(Get-CimInstance Win32_Process -Filter "Name='agentopia.exe' OR Name='agentic-office.exe'")
   $wv = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -like "*com.agenticoffice.desktop*" })
   $a = Get-Usage $app.ProcessId; $w = Get-Usage $wv.ProcessId
   "{0:F0},{1:F2},{2:F1},{3:F2},{4:F1},{5}" -f ((Get-Date) - $start).TotalSeconds, $a[0], ($a[1] / 1MB), $w[0], ($w[1] / 1MB), $wv.Count | Add-Content -Encoding utf8 $Out

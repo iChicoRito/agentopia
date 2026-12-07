@@ -7,6 +7,10 @@ edition = "2024"
 # src/bin/agentic-office-hook.rs is the hook relay; `cargo run` / `tauri dev` start the app
 default-run = "agentic-office"
 
+[[bin]]
+name = "agentopia-hook"
+path = "src/bin/agentic-office-hook.rs"
+
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]

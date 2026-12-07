@@ -290,10 +290,34 @@ fn read_icon_file(dir: &Path) -> std::io::Result<Option<Vec<u8>>> {
     }
 }
 
+#[cfg(windows)]
+fn sync_taskbar_icon(hwnd: isize) {
+    const WM_GETICON: u32 = 0x007f;
+    const WM_SETICON: u32 = 0x0080;
+    const ICON_SMALL: usize = 0;
+    const ICON_BIG: usize = 1;
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn SendMessageW(hwnd: isize, msg: u32, wparam: usize, lparam: isize) -> isize;
+    }
+    // SAFETY: runs on the window thread. Tauri owns the small icon, which we borrow until
+    // the next update replaces both slots. Do not destroy the shared handle.
+    unsafe {
+        let icon = SendMessageW(hwnd, WM_GETICON, ICON_SMALL, 0);
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG, icon);
+    }
+}
+
 /// The window and the tray icon, at once.
 fn apply_icon(app: &AppHandle, icon: &Image<'_>) -> tauri::Result<()> {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
         window.set_icon(icon.clone())?;
+        // Tauri sets the small icon. Windows also looks at the large icon for the taskbar.
+        #[cfg(windows)]
+        {
+            let hwnd = window.hwnd()?.0 as isize;
+            window.run_on_main_thread(move || sync_taskbar_icon(hwnd))?;
+        }
     }
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         tray.set_icon(Some(icon.clone()))?;

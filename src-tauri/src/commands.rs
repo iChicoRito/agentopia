@@ -10,7 +10,8 @@ use crate::events::time::now_ms;
 use crate::events::{AgentEvent, AgentState, AgentView, Harness, session_key};
 use crate::history::{self, ReplayFrame};
 use crate::layouts;
-use crate::integrations::catalog::{self, Install};
+use crate::integrations::catalog;
+use crate::integrations::install::Os;
 use crate::integrations::installer::{self, HookAction, HookPreview, HookTarget};
 use crate::adapters::generic::{self, SIGNATURES_SETTING};
 use crate::monitor::runtime::{Control, MonitorStatus, RuntimeHandle, replace_hook_info};
@@ -70,58 +71,24 @@ pub async fn apply_hooks(rt: State<'_, RuntimeHandle>, harness: Harness, action:
     Ok(())
 }
 
-/// Opens the harness's own official installer in a visible PowerShell window. The user starts and
-/// watches it; Agentopia only launches the command shown on the Integrations screen.
-#[tauri::command]
-pub async fn install_harness(rt: State<'_, RuntimeHandle>, harness: Harness) -> Result<(), String> {
-    let path_var = std::env::var_os("PATH");
-    let path_var = path_var.as_deref();
-    let dirs = crate::integrations::install_dirs(&rt.hook_paths.home, |k| std::env::var_os(k));
-    let program_found = crate::integrations::program_name(harness)
-        .and_then(|name| crate::integrations::find_program(name, path_var, &dirs))
-        .is_some();
-    let npm = crate::integrations::find_npm(path_var);
-    let command = crate::integrations::install::command_for(harness, program_found, npm.is_some())?;
-    // npm.cmd may be outside the app's PATH (frozen at start); the window gets its folder first.
-    crate::integrations::install::spawn(command, crate::integrations::install::npm_dir(harness, npm.as_deref()))
+/// The platform a download request resolves to: Windows unless the caller explicitly asks for macOS.
+pub(crate) fn download_platform(platform: Option<Os>) -> Os {
+    platform.unwrap_or(Os::Windows)
 }
 
-/// Opens a catalog product's static installer command in a visible PowerShell window.
-/// Only IDs in the catalog reach this; the window never supplies a command.
-#[tauri::command]
-pub async fn install_product(rt: State<'_, RuntimeHandle>, product: String) -> Result<(), String> {
-    let spec = catalog::spec(&product).ok_or_else(|| format!("unknown product: {product}"))?;
-    let Install::Command { command, needs_npm } = spec.install else {
-        return Err(format!("{} is installed from its download page, not a command", spec.name));
-    };
-    let path_var = std::env::var_os("PATH");
-    let path_var = path_var.as_deref();
-    let dirs = crate::integrations::install_dirs(&rt.hook_paths.home, |k| std::env::var_os(k));
-    let installed = catalog::detect(&rt.hook_paths.home, path_var, &dirs, |k| std::env::var_os(k))
-        .into_iter()
-        .find(|d| d.id == spec.id)
-        .is_some_and(|d| d.installed);
-    if installed {
-        return Err(format!("{} is already installed on this computer", spec.name));
-    }
-    let npm = crate::integrations::find_npm(path_var);
-    if needs_npm && npm.is_none() {
-        return Err(format!(
-            "installing {} needs Node.js (npm); install it from https://nodejs.org and try again",
-            spec.name
-        ));
-    }
-    crate::integrations::install::spawn(command, npm.as_deref().and_then(|p| p.parent()))
+/// The static download URL for a catalog product and platform, or why there is none.
+/// The window supplies a product ID and a fixed platform only; the URL is a catalog constant.
+fn product_download(product: &str, platform: Option<Os>, build: Option<u64>) -> Result<String, String> {
+    let spec = catalog::spec(product).ok_or_else(|| format!("unknown product: {product}"))?;
+    catalog::download_url(spec, download_platform(platform), build).map(str::to_string)
 }
 
-/// Opens a catalog product's static official download page in the system browser.
-/// The URL is a catalog constant; the window cannot pass its own.
+/// Opens a desktop product's static official download page in the system browser. Windows is
+/// the default platform; the caller may ask for the macOS reference destination instead.
+/// The URL is a catalog constant; the window cannot pass its own and nothing is executed.
 #[tauri::command]
-pub async fn open_product_download(product: String) -> Result<(), String> {
-    let spec = catalog::spec(&product).ok_or_else(|| format!("unknown product: {product}"))?;
-    let Install::Download { url } = spec.install else {
-        return Err(format!("{} is installed with a command, not a download", spec.name));
-    };
+pub async fn open_product_download(product: String, platform: Option<Os>) -> Result<(), String> {
+    let url = product_download(&product, platform, catalog::windows_build())?;
     std::process::Command::new(explorer_exe()).arg(url).spawn().map(drop).map_err(|e| e.to_string())
 }
 
@@ -392,6 +359,12 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_download_request_without_a_platform_means_windows() {
+        assert_eq!(download_platform(None), Os::Windows, "no platform must resolve to Windows");
+        assert_eq!(download_platform(Some(Os::Macos)), Os::Macos, "an explicit macOS request is honoured");
+    }
+
+    #[test]
     fn long_signature_text_is_refused_before_parsing() {
         assert!(check_signatures_text("aider, goose").is_ok());
         assert!(check_signatures_text(&"a".repeat(MAX_SIGNATURES_TEXT)).is_ok(), "the limit itself is allowed");
@@ -411,6 +384,17 @@ mod tests {
         let err = check_icon_size(&bomb).unwrap_err();
         assert!(err.contains("1024x1024"), "{err}");
         assert!(check_icon_size(b"not a png").is_ok(), "the decoder reports non-PNG bytes");
+    }
+
+    #[test]
+    fn a_download_request_is_checked_against_the_static_catalog() {
+        assert!(product_download("not-a-product", None, None).unwrap_err().contains("unknown product"));
+        assert!(product_download("dsh", None, None).unwrap_err().contains("terminal tool"), "a CLI row never launches a browser");
+        assert!(product_download("dsh_tui", Some(Os::Macos), None).unwrap_err().contains("terminal tool"), "a TUI row never launches a browser");
+        // The Hermes Windows action follows the vendor's Windows 11 22H2 floor: an older build
+        // and an unknown build both get no action, and nothing is launched.
+        assert!(product_download("hermes_desktop", None, Some(19_045)).unwrap_err().contains("22H2"));
+        assert!(product_download("hermes_desktop", None, None).unwrap_err().contains("22H2"));
     }
 
     #[test]

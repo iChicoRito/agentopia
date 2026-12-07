@@ -1,4 +1,13 @@
-import type { HookInfo, HookState, InstallInfo, Integration } from "../ipc/backend";
+import type {
+  Evidence,
+  HookInfo,
+  HookState,
+  InstallCommand,
+  InstallStatus,
+  Integration,
+  ProductKind,
+  ProductStatus,
+} from "../ipc/backend";
 import type { AgentEvent, AgentView, Harness } from "../types/agent";
 import { formatAgo } from "./labels";
 import { HARNESS_LABELS } from "./palette";
@@ -6,11 +15,19 @@ import { HARNESS_LABELS } from "./palette";
 export interface IntegrationRow {
   harness: Harness;
   name: string;
-  installed: boolean;
+  /** The row's product kind: every named harness is a CLI. Null for Other tools. */
+  kind: ProductKind | null;
+  /** Detected, files found only, or not detected. Null for Other tools. */
+  status: InstallStatus | null;
+  evidence: Evidence[];
+  lookedIn: string[];
+  /** The executable and alias names the harness is invoked as; used by the locator lookup. */
+  programs: string[];
+  commands: InstallCommand[];
+  guideUrl: string | null;
+  note: string | null;
   /** The CLI's program path when it was found; null when it is not installed. */
   program: string | null;
-  /** How to install it; null when installed or for "generic". */
-  install: InstallInfo | null;
   found: string[];
   monitoring: string;
   running: number;
@@ -29,24 +46,29 @@ export function integrationRows(list: Integration[], agents: AgentView[], events
   return list.map((i) => {
     // other tools: built in, "found" lists the user's program names
     const generic = i.harness === "generic";
-    const installed = generic || i.program !== null || i.found.length > 0;
     // the status refreshes every 10 s; the feed shows newer events as they arrive
     const seen = events.filter((e) => e.harness === i.harness).map((e) => e.tsMs);
     if (i.lastEventMs !== null) seen.push(i.lastEventMs);
     return {
       harness: i.harness,
       name: HARNESS_LABELS[i.harness] ?? i.harness,
-      installed,
+      kind: i.kind,
+      status: i.status,
+      evidence: i.evidence,
+      lookedIn: i.lookedIn,
+      programs: i.programs,
+      commands: i.commands,
+      guideUrl: i.guideUrl,
+      note: i.note,
       program: i.program,
-      install: i.install,
       found: i.found,
       monitoring: generic
         ? `Updates sent through Agentopia's helper program. ${i.found.length ? `Seen running (estimated): ${i.found.join(", ")}` : "No programs watched."}`
-        : !installed
-          ? "Not installed"
+        : i.status === "not_detected"
+          ? "Not detected on this computer"
           : i.monitoring === "passive"
             ? PASSIVE
-            : "Installed, not followed yet",
+            : "Not followed yet",
       running: i.running,
       liveAgents: agents.filter((a) => a.harness === i.harness && a.state !== "disconnected").length,
       lastSeenMs: seen.length > 0 ? Math.max(...seen) : null,
@@ -54,6 +76,34 @@ export function integrationRows(list: Integration[], agents: AgentView[], events
       enabled: i.enabled,
     };
   });
+}
+
+/** The two top-level sections of the Integrations page, in their render order. */
+export interface IntegrationsSections {
+  /** Named CLI harness cards, in backend order. */
+  namedHarnesses: IntegrationRow[];
+  /** The Other tools card, rendered after the named terminal entries. */
+  otherTools: IntegrationRow | null;
+  /** CLI and TUI catalog rows; TUI stays with CLI. */
+  cliProducts: ProductStatus[];
+  /** Desktop application rows. */
+  desktopProducts: ProductStatus[];
+}
+
+/** Splits the page for prompt-26's CLI-Based Harnesses and Desktop Applications headings. */
+export function integrationSections(rows: IntegrationRow[], products: ProductStatus[]): IntegrationsSections {
+  return {
+    namedHarnesses: rows.filter((row) => row.harness !== "generic"),
+    otherTools: rows.find((row) => row.harness === "generic") ?? null,
+    cliProducts: products.filter((product) => product.kind !== "desktop"),
+    desktopProducts: products.filter((product) => product.kind === "desktop"),
+  };
+}
+
+/** How many named integrations were found: harnesses and catalog products alike, never Other tools. */
+export function foundCount(rows: IntegrationRow[], products: ProductStatus[]): number {
+  const harnesses = rows.filter((row) => row.harness !== "generic" && row.status !== "not_detected").length;
+  return harnesses + products.filter((product) => product.status !== "not_detected").length;
 }
 
 export interface HookRow {

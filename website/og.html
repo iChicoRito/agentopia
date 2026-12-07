@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Dev only (not built): the social share image. Open /og.html on the dev server and screenshot #og at 1200x630
+     to update public/og.png. See docs/guides/website.md. -->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Agentopia share image</title>
+    <link rel="stylesheet" href="/src/site.css" />
+    <style>
+      body { margin: 0; }
+      #og { width: 1200px; height: 630px; box-sizing: border-box; padding: 72px 0 0 80px; overflow: hidden; position: relative;
+            background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+      #og h1 { margin: 0; font-size: 96px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+      #og p { margin: 20px 0 0; font-size: 36px; color: var(--muted-foreground); }
+      #og img { position: absolute; left: 80px; top: 300px; width: 1040px; border-radius: 16px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1); }
+    </style>
+  </head>
+  <body>
+    <div id="og">
+      <h1>Agentopia</h1>
+      <p>Your AI agent office</p>
+      <img src="/src/assets/app-garage-startup.webp" alt="" />
+    </div>
+  </body>
+</html>

@@ -4,15 +4,17 @@ Build, install and uninstall Agentopia on Windows. There is no code signing yet,
 
 ## Build
 
-1. Stop any running Agentopia (dev or installed): the installer and uninstaller close every `agentic-office.exe`.
+1. Quit any running Agentopia before building or installing.
 2. Run `npm run tauri build`. It builds the UI (`npm run build`), then the release app and the hook relay with full optimization (several minutes), then the installer. The first run downloads Tauri's NSIS tools to `%LOCALAPPDATA%\tauri`.
-3. The installer is `src-tauri/target/release/bundle/nsis/Agentopia_<version>_x64-setup.exe`. The plain release exe is `src-tauri/target/release/agentic-office.exe`.
+3. The installer is `src-tauri/target/release/bundle/nsis/Agentopia_<version>_x64-setup.exe`. The plain release exe is `src-tauri/target/release/agentopia.exe`.
 
-The installer is NSIS only (no MSI) and installs for the current user, without administrator rights, to `%LOCALAPPDATA%\Agentopia\`, with a Start menu entry and an uninstall entry. It installs `agentic-office.exe` and `agentic-office-hook.exe` (the relay).
+The installer is NSIS only (no MSI) and installs for the current user, without administrator rights, to `%LOCALAPPDATA%\Agentopia\`, with a Start menu entry and an uninstall entry. It installs `agentopia.exe` and `agentopia-hook.exe` (the relay). Hooks continue to run the relay copy at their existing path in the app's local data folder.
 
 Content Security Policy: set in `src-tauri/tauri.conf.json` (milestone 3). The release build embeds the UI, so the CSP applies there. Check after every change to the CSP or to how the office loads assets: the release exe must show the office with its textures, live agents and a moving activity feed. Development mode runs without a CSP (Tauri's script nonces would block Vite's inline preamble).
 
 The CSP also allows `media-src 'self' data:` because Vite inlines small sound files as `data:` URIs. After changing UI sounds or the CSP, check the release exe plays them.
+
+In the installed app, change **Settings → Appearance → Logo theme**. Check the running window and tray icons. Windows can display the shortcut's icon for a pinned taskbar group. The setup file, the app executable in File Explorer and the Start menu shortcut use the bundled icon.
 
 ## Replace an Agentic Office installation
 
@@ -26,7 +28,7 @@ Windows gives Agentopia a new installed-app entry. Uninstall Agentic Office firs
 
 ## Uninstall
 
-Windows Settings → Apps, or the uninstaller in the install folder. Before it removes files, the uninstaller runs `agentic-office.exe --uninstall-cleanup` (installer hook: `src-tauri/windows/hooks.nsh`):
+Windows Settings → Apps, or the uninstaller in the install folder. Before it removes files, the uninstaller runs `agentopia.exe --uninstall-cleanup` (installer hook: `src-tauri/windows/hooks.nsh`):
 
 - It removes our Codex hooks and our OpenCode plugin exactly as Integrations → Remove does: only our entries go, every other byte of `hooks.json` stays, and a backup is kept in `hook-backups`. A file at our plugin path that we did not write is left alone. If Codex's file cannot be read or safely edited, it stays in place and the app logs a cleanup warning.
 - It deletes the start-with-Windows values.

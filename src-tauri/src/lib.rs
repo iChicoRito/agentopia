@@ -18,7 +18,7 @@ use tauri::Manager;
 /// Held in app state so the log writer flushes until the app exits.
 struct LogGuard(#[allow(dead_code)] tracing_appender::non_blocking::WorkerGuard);
 
-/// Run by the uninstaller (`agentic-office.exe --uninstall-cleanup`, never during an update):
+/// Run by the uninstaller (`agentopia.exe --uninstall-cleanup`, never during an update):
 /// removes our Codex hooks and our OpenCode plugin, logging to the app log. Never fails the uninstall.
 pub fn uninstall_cleanup() {
     use integrations::installer;
@@ -93,8 +93,6 @@ pub fn run() {
             commands::get_monitor_status,
             commands::preview_hooks,
             commands::apply_hooks,
-            commands::install_harness,
-            commands::install_product,
             commands::open_product_download,
             commands::set_generic_signatures,
             commands::set_integration_enabled,

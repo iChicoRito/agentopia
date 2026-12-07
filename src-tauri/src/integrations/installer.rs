@@ -11,8 +11,9 @@ use serde::{Deserialize, Serialize};
 use super::hooks_json::{self, HookSpec};
 use crate::events::Harness;
 
-/// The relay's file name, next to the app's exe and in our `bin` folder.
+/// Keep the installed hook command stable across app upgrades.
 pub const RELAY_FILE: &str = "agentic-office-hook.exe";
+const BUNDLED_RELAY_FILE: &str = "agentopia-hook.exe";
 /// The app's identifier (tauri.conf.json): the name of its data folders.
 pub const IDENTIFIER: &str = "com.agenticoffice.desktop";
 
@@ -132,7 +133,7 @@ impl HookPaths {
     pub fn new(home: &Path, exe_dir: &Path, local_data: &Path, data: &Path) -> HookPaths {
         HookPaths {
             home: home.to_path_buf(),
-            relay_src: exe_dir.join(RELAY_FILE),
+            relay_src: exe_dir.join(BUNDLED_RELAY_FILE),
             relay_dst: local_data.join("bin").join(RELAY_FILE),
             backup_dir: data.join("hook-backups"),
         }
@@ -370,9 +371,9 @@ mod tests {
             std::fs::write(home.join(".codex").join("hooks.json"), ORCA_RTK).unwrap();
             let app_dir = dir.path().join("app");
             std::fs::create_dir_all(&app_dir).unwrap();
-            std::fs::write(app_dir.join(RELAY_FILE), b"relay v1").unwrap();
+            std::fs::write(app_dir.join(BUNDLED_RELAY_FILE), b"relay v1").unwrap();
             let paths = HookPaths {
-                relay_src: app_dir.join(RELAY_FILE),
+                relay_src: app_dir.join(BUNDLED_RELAY_FILE),
                 relay_dst: dir.path().join("local").join("bin").join(RELAY_FILE),
                 backup_dir: dir.path().join("data").join("hook-backups"),
                 home: home.clone(),
@@ -456,7 +457,7 @@ mod tests {
         };
         let p = cleanup_paths(env, Path::new(r"C:\apps\Agentic Office")).unwrap();
         assert_eq!(p.home, Path::new(r"C:\Users\u"));
-        assert_eq!(p.relay_src, Path::new(r"C:\apps\Agentic Office").join(RELAY_FILE));
+        assert_eq!(p.relay_src, Path::new(r"C:\apps\Agentic Office").join("agentopia-hook.exe"));
         assert_eq!(p.relay_dst, Path::new(r"C:\Users\u\AppData\Local\com.agenticoffice.desktop\bin").join(RELAY_FILE));
         assert_eq!(p.backup_dir, Path::new(r"C:\Users\u\AppData\Roaming\com.agenticoffice.desktop\hook-backups"));
         assert!(cleanup_paths(|_| None, Path::new("x")).is_none(), "no user folders: nothing to clean");
