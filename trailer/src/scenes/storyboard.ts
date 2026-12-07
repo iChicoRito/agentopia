@@ -39,6 +39,7 @@ export const STORYBOARD_STILLS: StoryboardStill[] = [
   {id: "ST-12b", section: "outro", at: beat(44, 4), offset: 13, note: "Nine offices with visible gaps between their floors"},
   {id: "ST-12c", section: "outro", at: beat(45, 2), offset: 2, note: "Recap flicker: one trailer scene per half-beat"},
   {id: "ST-13", section: "outro", at: beat(46, 3), offset: 12, note: "End card: the title screen flipping through the themes"},
-  {id: "ST-13a", section: "ending", at: endAccent, note: "Download Now pressed on the end accent"},
+  {id: "ST-13a", section: "ending", at: endAccent, note: "Download Now pressed on the end accent, at the white flash"},
+  {id: "ST-13c", section: "ending", at: endAccent, offset: 12, note: "Golden end card settled after the flash and heartbeat"},
   {id: "ST-13b", section: "silent-tail", at: endAccent, offset: lastFrameOffset, note: "Last frame of the animated end card at 1:35"},
 ];

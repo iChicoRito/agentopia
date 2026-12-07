@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Flash, ParticleBurst } from "../effects";
-import { getBeatMap, hitAt } from "../timing";
+import { frameOfTime, getBeatMap, hitAt } from "../timing";
 import type { SceneProps } from "../types";
 import { KitButton } from "../kit/KitButton.tsx";
 import { KitSubtitle, subtitlePlacement } from "../kit/KitSubtitle.tsx";
@@ -12,7 +12,15 @@ import { GRID_THEMES } from "../kit/blitz.ts";
 import { CUES_08 } from "../kit/cues.ts";
 import { cueFrameOf, cutCueFrames } from "../kit/sceneTiming.ts";
 import { themeBurstColors } from "../kit/themeFrame.ts";
-import { titleLayer, useTitleRoomPlates } from "../kit/titleComposition.ts";
+import { useTitleRoomPlates } from "../kit/titleComposition.ts";
+import {
+  endCardLayer,
+  FLIP_SLOW_SECONDS,
+  flipIndexAt,
+  GOLDEN_FLASH_FRAMES,
+  GOLDEN_FLASH_OPACITY,
+  heartbeatScaleAt,
+} from "./08/plan.ts";
 
 /** Every theme but golden, in the showcase order; the main end card flips through them before landing on golden. */
 const FLIP_THEMES = GRID_THEMES.filter((theme) => theme !== "golden");
@@ -41,16 +49,23 @@ export default function EndCard({ cut, startFrame, durationInFrames, recap = fal
   const pressAt = timing.frames["press-start"] ?? startFrame;
   const buttonShown = main ? visible("card") : visible("press-start");
   const buttonFrame = Math.max(0, abs - (main ? timing.frames.card ?? startFrame : pressAt));
-  // Main: from the card to the end accent the whole title screen flips through all the themes, one or two frames
-  // each, and lands on golden on the accent.
+  // Main: from the card to the end accent the whole title screen flips through the theme order, one or two frames
+  // each. From 1:25.5 the flip steps: the last nine themes hold 3-8 frames each, so they visibly linger before golden lands on the accent.
   const ready = useTitleRoomPlates();
   const card = timing.frames.card ?? startFrame;
+  const slowFrom = frameOfTime(FLIP_SLOW_SECONDS);
   const flipping = main && ready && abs >= card && abs < pressAt;
-  const theme = flipping ? FLIP_THEMES[Math.floor(((abs - card) * FLIP_THEMES.length) / (pressAt - card))] : "golden";
+  const theme = flipping ? FLIP_THEMES[flipIndexAt(abs, card, pressAt, FLIP_THEMES.length, slowFrom)] : "golden";
+  const goldenPulse = main ? heartbeatScaleAt(abs, pressAt) : 1;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#05040b", overflow: "hidden" }}>
-      <ThemeStage theme={theme} layer={!main ? "gradient" : flipping ? titleLayer(theme) : "moving-matched"}
+    <AbsoluteFill style={{
+      backgroundColor: "#05040b",
+      overflow: "hidden",
+      transform: goldenPulse === 1 ? undefined : `scale(${goldenPulse})`,
+      transformOrigin: "50% 50%",
+    }}>
+      <ThemeStage theme={theme} layer={endCardLayer(main, flipping)}
         dim={main ? 0.2 : 0.35} />
 
       {visible("card") ? (
@@ -85,6 +100,7 @@ export default function EndCard({ cut, startFrame, durationInFrames, recap = fal
       {main ? <ParticleBurst at={at("card")} duration={30} x={480} y={170} count={110} colors={themeBurstColors("golden")} seed="08-card" /> : null}
       {main ? <ParticleBurst at={at("press-start")} duration={24} x={480} y={380} count={60} colors={themeBurstColors("golden")} seed="08-start" /> : null}
       {pulse > 0 ? <div style={{ position: "absolute", inset: 10, border: "8px solid #ffd34d", opacity: pulse, pointerEvents: "none" }} /> : null}
+      {main ? <Flash at={at("press-start")} duration={GOLDEN_FLASH_FRAMES} color="#ffffff" opacity={GOLDEN_FLASH_OPACITY} /> : null}
     </AbsoluteFill>
   );
 }
