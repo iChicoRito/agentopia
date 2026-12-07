@@ -22,7 +22,7 @@ function PlayingBars() {
 }
 
 /**
- * The visible 55-track library: a sticky filter row over a bounded, focusable scroll region. Rows
+ * The visible 56-track library: a sticky filter row over a bounded, focusable scroll region. Rows
  * keep the Office / Title screen / Themes grouping and order, show a 40 px artwork tile and play on
  * click. Only the current row's tile animates while the track is playing (at most one live canvas);
  * every other row uses the cached static frame. All state here is local; no store key is added.

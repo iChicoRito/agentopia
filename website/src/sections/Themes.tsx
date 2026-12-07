@@ -56,7 +56,7 @@ export function Themes() {
                 <Music aria-hidden className="size-4 text-muted-foreground" />
                 Music while they work
               </CardTitle>
-              <CardDescription>55 tracks built in, like:</CardDescription>
+              <CardDescription>56 tracks built in, like:</CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="divide-y rounded-lg border text-sm">

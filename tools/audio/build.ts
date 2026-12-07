@@ -14,7 +14,6 @@ export const TITLE_ID = "default-title-screen";
 export const TITLE_TITLE = "Agentopia Title";
 const TITLE_SOURCE = "default-title-screen.mp3";
 const PREFIX = "Agentopia Office - ";
-const HALLOWEEN = "halloween";
 /** Only the classic themes have BGM; the office themes play the title track (R8). */
 const AUDIO_THEMES = THEME_GROUPS.classic;
 /** Labels whose source file is not exactly the theme label. `desert` is the only exception. */
@@ -71,8 +70,7 @@ function pick(candidates: string[], md5: (file: string) => string): string {
 
 /**
  * Plans one output per known source. `files` are file names inside the source folder and `md5`
- * returns the decoded-audio hash of one of them. A Halloween source is ignored; other unknown
- * files and any missing theme other than Halloween (the known gap) throw.
+ * returns the decoded-audio hash of one of them. Unknown files and any missing theme throw.
  */
 export function planTracks(files: readonly string[], md5: (file: string) => string): PlannedTrack[] {
   const unknown: string[] = [];
@@ -84,20 +82,19 @@ export function planTracks(files: readonly string[], md5: (file: string) => stri
       unknown.push(file);
     } else if (kind.kind === "title") {
       titles.push(file);
-    } else if (kind.id !== HALLOWEEN) {
+    } else {
       groups.set(kind.id, [...(groups.get(kind.id) ?? []), file]);
     }
   }
   if (unknown.length > 0) throw new Error(`Unmapped source file(s): ${unknown.sort().join(", ")}`);
   if (titles.length === 0) throw new Error("Missing source file: default-title-screen.mp3");
-  const missing = AUDIO_THEMES.filter((id) => id !== HALLOWEEN && !groups.has(id));
+  const missing = AUDIO_THEMES.filter((id) => !groups.has(id));
   if (missing.length > 0) throw new Error(`Missing source file(s) for: ${missing.join(", ")}`);
 
   const tracks: PlannedTrack[] = [
     { id: TITLE_ID, title: TITLE_TITLE, theme: null, sourceFile: pick(titles, md5) },
   ];
   for (const id of AUDIO_THEMES) {
-    if (id === HALLOWEEN) continue;
     tracks.push({ id, title: THEME_LABELS[id] ?? id, theme: id, sourceFile: pick(groups.get(id) as string[], md5) });
   }
   return tracks;
@@ -109,7 +106,7 @@ function importName(id: string): string {
   return /^[0-9]/.test(name) ? `_${name}` : name;
 }
 
-/** The generated manifest source: default first, then the 49 classic themes in THEME_GROUPS.classic order. */
+/** The generated manifest source: default first, then every classic theme in THEME_GROUPS.classic order. */
 export function renderManifest(tracks: readonly PlannedTrack[]): string {
   const imports = tracks.map((t) => `import ${importName(t.id)} from "./${t.id}.ogg";`).join("\n");
   const entries = tracks
@@ -147,15 +144,6 @@ function main(): void {
     return kind.kind === "theme" && kind.duplicate;
   });
   for (const file of duplicates) console.log(`deduped duplicate source ${file}`);
-  const halloweenSource = files.find((file) => {
-    const kind = classifySource(file);
-    return kind.kind === "theme" && kind.id === HALLOWEEN;
-  });
-  console.log(
-    halloweenSource
-      ? `halloween: source ${halloweenSource} ignored; the theme stays on the default-title-screen fallback.`
-      : "halloween: no source file; omitted and left on the default-title-screen fallback.",
-  );
 
   mkdirSync(OUT_DIR, { recursive: true });
   const expected = new Set(tracks.map((track) => `${track.id}.ogg`));

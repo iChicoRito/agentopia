@@ -46,7 +46,7 @@ Your AI agents work out of sight, in terminals and side panels. Agentopia gives 
 
 - **Office Builder:** lay floors, paint walls and place desks, plants and arcade machines. Start from one of five rooms, then pick from 25 background patterns and 14 colours.
 - **65 themes:** each one changes the logo, the title screen and the app's colours.
-- **Music while they work:** 55 tracks built in.
+- **Music while they work:** 56 tracks built in.
 - **Light or dark:** pick the look you like.
 
 ## Works with

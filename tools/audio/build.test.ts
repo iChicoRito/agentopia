@@ -10,14 +10,13 @@ import {
 
 /** Only the classic themes have BGM; the office themes play the title track (R8). */
 const AUDIO_THEMES = THEME_GROUPS.classic;
-const themeSources = AUDIO_THEMES.filter((id) => id !== "halloween").map(sourceNameForTheme);
+const themeSources = AUDIO_THEMES.map(sourceNameForTheme);
 const sources = ["default-title-screen.mp3", ...themeSources];
 const sameAudio = () => "MD5=identical";
 
 describe("source mapping", () => {
   it("maps every theme source label to its id", () => {
     for (const id of AUDIO_THEMES) {
-      if (id === "halloween") continue;
       expect(classifySource(sourceNameForTheme(id))).toEqual({ kind: "theme", id, duplicate: false });
     }
   });
@@ -37,23 +36,24 @@ describe("source mapping", () => {
     expect(() => planTracks([...sources, "Agentopia Office - Mystery.mp3"], sameAudio)).toThrow(/Unmapped source file/);
   });
 
-  it("omits Halloween even when a source appears, and rejects any other missing theme", () => {
-    const withHalloween = planTracks([...sources, "Agentopia Office - Halloween.mp3"], sameAudio);
-    expect(withHalloween).toHaveLength(50);
-    expect(withHalloween.some((track) => track.id === "halloween")).toBe(false);
+  it("includes Halloween and rejects any missing theme", () => {
+    const planned = planTracks(sources, sameAudio);
+    expect(planned).toHaveLength(51);
+    expect(planned.some((track) => track.id === "halloween")).toBe(true);
     expect(() => planTracks(sources.filter((file) => file !== sourceNameForTheme("golden")), sameAudio)).toThrow(/golden/);
+    expect(() => planTracks(sources.filter((file) => file !== sourceNameForTheme("halloween")), sameAudio)).toThrow(/halloween/);
     expect(() => planTracks(sources.filter((file) => file !== "default-title-screen.mp3"), sameAudio)).toThrow(/default-title-screen/);
   });
 });
 
 describe("planTracks", () => {
-  it("plans 1 default plus 49 themes, no Halloween", () => {
+  it("plans 1 default plus every classic theme", () => {
     const tracks = planTracks(sources, sameAudio);
-    expect(tracks).toHaveLength(50);
+    expect(tracks).toHaveLength(51);
     expect(tracks[0]).toMatchObject({ id: TITLE_ID, theme: null });
-    expect(tracks.some((track) => track.id === "halloween")).toBe(false);
-    expect(tracks.slice(1).map((track) => track.id)).toEqual(AUDIO_THEMES.filter((id) => id !== "halloween"));
+    expect(tracks.slice(1).map((track) => track.id)).toEqual(AUDIO_THEMES);
     expect(tracks.find((track) => track.id === "desert")?.title).toBe("Desert");
+    expect(tracks.find((track) => track.id === "halloween")?.title).toBe("Halloween");
   });
 
   it("dedupes Galaxy by decoded audio and keeps the unsuffixed file", () => {
@@ -75,7 +75,8 @@ describe("planTracks", () => {
     expect(manifest).toContain('import defaultTitle from "./default-title-screen.ogg";');
     expect(manifest).toContain('{ id: "default-title-screen", title: "Agentopia Title", theme: null, src: defaultTitle }');
     expect(manifest).toContain('{ id: "golden", title: "Golden", theme: "golden", src: golden }');
-    expect(manifest.match(/^  \{ id:/gm)).toHaveLength(50);
+    expect(manifest).toContain('{ id: "halloween", title: "Halloween", theme: "halloween", src: halloween }');
+    expect(manifest.match(/^  \{ id:/gm)).toHaveLength(51);
     expect(manifest.trimEnd().endsWith("] as const;")).toBe(true);
   });
 });

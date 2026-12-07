@@ -7,7 +7,7 @@ import { LOGO_THEMES, THEME_GROUPS, THEME_LABELS } from "../../src/ui/logo/logoC
 import { OUT_DIR, SOURCE_DIR, TITLE_ID, sourceNameForTheme } from "./build.ts";
 
 /** Only the classic themes have BGM; the office themes play the title track (R8). */
-const themeIds = THEME_GROUPS.classic.filter((id) => id !== "halloween");
+const themeIds = THEME_GROUPS.classic;
 const oggFiles = readdirSync(OUT_DIR).filter((file) => file.endsWith(".ogg")).sort();
 const sourceFileFor = (id: string): string =>
   id === TITLE_ID ? "default-title-screen.mp3" : sourceNameForTheme(id);
@@ -23,12 +23,12 @@ function hasTool(tool: string): boolean {
 }
 
 describe("generated BGM manifest", () => {
-  it("has the default first and the 49 themes in LOGO_THEMES order", () => {
-    expect(BGM_TRACKS).toHaveLength(50);
+  it("has the default first and all 50 themes in LOGO_THEMES order", () => {
+    expect(BGM_TRACKS).toHaveLength(51);
     expect(BGM_TRACKS.map((track) => track.id)).toEqual([TITLE_ID, ...themeIds]);
-    expect(new Set(BGM_TRACKS.map((track) => track.id)).size).toBe(50);
+    expect(new Set(BGM_TRACKS.map((track) => track.id)).size).toBe(51);
     expect(BGM_TRACKS[0]).toMatchObject({ id: TITLE_ID, title: "Agentopia Title", theme: null });
-    expect(BGM_TRACKS.some((track) => String(track.id) === "halloween")).toBe(false);
+    expect(BGM_TRACKS.some((track) => String(track.id) === "halloween")).toBe(true);
   });
 
   it("uses known theme ids, labels and asset URLs", () => {

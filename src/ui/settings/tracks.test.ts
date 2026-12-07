@@ -9,7 +9,7 @@ describe("groupTracks", () => {
     expect(groups.map((g) => [g.id, g.label, g.tracks.length])).toEqual([
       ["office", "Office tracks", 5],
       ["title", "Title screen", 1],
-      ["themes", "Themes", 49],
+      ["themes", "Themes", 50],
     ]);
   });
 
@@ -51,7 +51,7 @@ describe("filterTracks", () => {
     expect(filtered.map((g) => [g.id, g.tracks.length])).toEqual([
       ["office", 5],
       ["title", 1],
-      ["themes", 49],
+      ["themes", 50],
     ]);
   });
 

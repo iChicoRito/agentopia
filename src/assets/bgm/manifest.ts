@@ -3,6 +3,7 @@ import defaultTitle from "./default-title-screen.ogg";
 import golden from "./golden.ogg";
 import summer from "./summer.ogg";
 import winter from "./winter.ogg";
+import halloween from "./halloween.ogg";
 import galaxy from "./galaxy.ogg";
 import christmas from "./christmas.ogg";
 import sakura from "./sakura.ogg";
@@ -55,6 +56,7 @@ export const BGM_TRACKS = [
   { id: "golden", title: "Golden", theme: "golden", src: golden },
   { id: "summer", title: "Summer beach", theme: "summer", src: summer },
   { id: "winter", title: "Winter", theme: "winter", src: winter },
+  { id: "halloween", title: "Halloween", theme: "halloween", src: halloween },
   { id: "galaxy", title: "Galaxy", theme: "galaxy", src: galaxy },
   { id: "christmas", title: "Christmas", theme: "christmas", src: christmas },
   { id: "sakura", title: "Sakura", theme: "sakura", src: sakura },
