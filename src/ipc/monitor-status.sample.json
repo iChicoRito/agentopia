@@ -1,0 +1,198 @@
+{
+  "configDirs": [
+    "C:\\Users\\Ada\\.claude",
+    "C:\\Users\\Ada\\AppData\\Roaming\\orca\\claude-profiles\\lab\\home"
+  ],
+  "watchedRoots": [
+    "C:\\Users\\Ada\\.claude\\projects"
+  ],
+  "liveProcesses": 2,
+  "integrations": [
+    {
+      "harness": "gemini_cli",
+      "kind": "cli",
+      "status": "not_detected",
+      "evidence": [],
+      "lookedIn": [
+        "PATH",
+        "C:\\Users\\Ada\\AppData\\Roaming\\npm"
+      ],
+      "programs": [
+        "gemini"
+      ],
+      "commands": [],
+      "guideUrl": "https://github.com/google-gemini/gemini-cli#gemini-cli",
+      "note": "Use Google's setup guidance for eligible accounts or paid API access.",
+      "found": [],
+      "program": null,
+      "monitoring": "passive",
+      "running": 0,
+      "lastEventMs": null,
+      "hooks": null,
+      "enabled": true
+    },
+    {
+      "harness": "codex",
+      "kind": "cli",
+      "status": "detected",
+      "evidence": [
+        {
+          "path": "C:\\Users\\Ada\\AppData\\Roaming\\npm\\codex.cmd",
+          "kind": "program"
+        },
+        {
+          "path": "C:\\Users\\Ada\\.codex",
+          "kind": "config"
+        }
+      ],
+      "lookedIn": [
+        "PATH",
+        "C:\\Users\\Ada\\AppData\\Roaming\\npm"
+      ],
+      "programs": [
+        "codex"
+      ],
+      "commands": [
+        {
+          "os": "windows",
+          "shell": "powershell",
+          "command": "powershell -ExecutionPolicy ByPass -c \"irm https://chatgpt.com/codex/install.ps1 | iex\"",
+          "needs": null,
+          "sourceUrl": "https://github.com/openai/codex"
+        },
+        {
+          "os": "macos",
+          "shell": "terminal",
+          "command": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+          "needs": null,
+          "sourceUrl": "https://github.com/openai/codex"
+        }
+      ],
+      "guideUrl": null,
+      "note": null,
+      "found": [
+        "C:\\Users\\Ada\\AppData\\Roaming\\npm\\codex.cmd",
+        "C:\\Users\\Ada\\.codex"
+      ],
+      "program": "C:\\Users\\Ada\\AppData\\Roaming\\npm\\codex.cmd",
+      "monitoring": "passive",
+      "running": 1,
+      "lastEventMs": 1767225596000,
+      "hooks": {
+        "file": "C:\\Users\\Ada\\.codex\\hooks.json",
+        "state": "installed",
+        "missing": [
+          "session_start"
+        ],
+        "relayPresent": true,
+        "lastHookMs": 1767225598000
+      },
+      "enabled": true
+    },
+    {
+      "harness": "generic",
+      "kind": null,
+      "status": null,
+      "evidence": [],
+      "lookedIn": [],
+      "programs": [],
+      "commands": [],
+      "guideUrl": null,
+      "note": null,
+      "found": [
+        "my-agent"
+      ],
+      "program": null,
+      "monitoring": "passive",
+      "running": 1,
+      "lastEventMs": 1767225540000,
+      "hooks": null,
+      "enabled": true
+    }
+  ],
+  "products": [
+    {
+      "id": "example_cli",
+      "name": "Example CLI",
+      "kind": "cli",
+      "status": "not_detected",
+      "evidence": [],
+      "lookedIn": [
+        "PATH",
+        "C:\\Users\\Ada\\AppData\\Roaming\\npm"
+      ],
+      "programs": [
+        "example-cli"
+      ],
+      "commands": [
+        {
+          "os": "windows",
+          "shell": "powershell",
+          "command": "example-install --yes",
+          "needs": "Node.js 22+",
+          "sourceUrl": "https://example.com/docs"
+        },
+        {
+          "os": "macos",
+          "shell": "terminal",
+          "command": "curl -fsSL https://example.com/install.sh | sh",
+          "needs": null,
+          "sourceUrl": "https://example.com/docs"
+        }
+      ],
+      "downloads": [],
+      "guideUrl": "https://example.com/cli-guide",
+      "note": "Example CLI note.",
+      "installed": false,
+      "found": [],
+      "program": null,
+      "running": 0,
+      "harness": "generic"
+    },
+    {
+      "id": "example_desktop",
+      "name": "Example Desktop",
+      "kind": "desktop",
+      "status": "files_found_only",
+      "evidence": [
+        {
+          "path": "C:\\Users\\Ada\\AppData\\Local\\Packages\\Example",
+          "kind": "data"
+        }
+      ],
+      "lookedIn": [
+        "C:\\Users\\Ada\\AppData\\Local\\Programs\\Example",
+        "C:\\Users\\Ada\\AppData\\Local\\Packages\\Example"
+      ],
+      "programs": [
+        "Example Desktop.exe"
+      ],
+      "commands": [],
+      "downloads": [
+        {
+          "os": "windows",
+          "url": "https://example.com/download",
+          "requirements": "Windows 10+"
+        },
+        {
+          "os": "macos",
+          "url": "https://example.com/download-mac",
+          "requirements": "Apple Silicon"
+        }
+      ],
+      "guideUrl": "https://example.com/desktop-guide",
+      "note": null,
+      "installed": false,
+      "found": [
+        "C:\\Users\\Ada\\AppData\\Local\\Packages\\Example"
+      ],
+      "program": null,
+      "running": 0,
+      "harness": null
+    }
+  ],
+  "errors": [
+    "the activity pipe is busy"
+  ],
+  "startedAtMs": 1767225600000
+}

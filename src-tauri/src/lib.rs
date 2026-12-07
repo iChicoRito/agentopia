@@ -93,8 +93,6 @@ pub fn run() {
             commands::get_monitor_status,
             commands::preview_hooks,
             commands::apply_hooks,
-            commands::install_harness,
-            commands::install_product,
             commands::open_product_download,
             commands::set_generic_signatures,
             commands::set_integration_enabled,

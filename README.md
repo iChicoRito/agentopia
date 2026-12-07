@@ -72,7 +72,7 @@ Get the installer from the [Releases page](https://github.com/iChicoRito/agentop
 
 ## Private by design
 
-- **Nothing leaves your computer.** No account, no sign-in, and no network calls. The one exception is an AI app's own installer, which runs only when you start it from the Integrations screen.
+- **Nothing leaves your computer.** No account, no sign-in, and no network calls. Integrations offers copyable terminal-tool commands and opens official desktop download pages in your browser.
 - **Read-only.** Agentopia reads the activity records your AI apps already save. It never changes them, and it writes only to its own data folder.
 - **No secrets kept.** History stores session details and commands with keys and passwords masked. Prompts, file contents and tool output are never stored.
 - **Honest about what it knows.** Each state shown is either seen directly or worked out from the activity, and the app tells you which.

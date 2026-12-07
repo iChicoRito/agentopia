@@ -5,19 +5,12 @@ import { Switch } from "../../components/ui/switch";
 import { setIntegrationEnabled, type HookAction } from "../../ipc/backend";
 import type { Harness } from "../../types/agent";
 import { HookSetup } from "../HookSetup";
-import { ChevronDownIcon, LiveIcon } from "../icons";
+import { LiveIcon } from "../icons";
 import { hookRow, hookSummary, type HookSummary, type IntegrationRow } from "../integrationRows";
-import { formatAgo, formatTime } from "../labels";
 import { StatusDot } from "../Page";
 import { InstallBlock } from "./InstallBlock";
-import { Block, HarnessAvatar, hookTone, providerStatus, Stat } from "./pieces";
+import { Block, DetailsToggle, evidenceGroups, HarnessAvatar, hookTone, KindTag, LocatorHelp, PathList, StatsLine, StatusPill } from "./pieces";
 import { SignatureEditor } from "./SignatureEditor";
-
-const ACTION_LABEL = {
-  install: "Set up live updates…",
-  repair: "Repair…",
-  remove: "Remove live updates…",
-} as const;
 
 const SUMMARY_DOT: Record<HookSummary["tone"], string> = {
   muted: "bg-muted-foreground/60",
@@ -27,7 +20,13 @@ const SUMMARY_DOT: Record<HookSummary["tone"], string> = {
   negative: "bg-negative",
 };
 
-/** One coding app on this computer: its status and numbers, with details behind a toggle. */
+const ACTION_LABEL = {
+  install: "Set up live updates…",
+  repair: "Repair…",
+  remove: "Remove live updates…",
+} as const;
+
+/** One coding app on this computer: a compact header and one line of numbers, with details behind a chevron. */
 export function IntegrationCard({
   row,
   now,
@@ -51,28 +50,29 @@ export function IntegrationCard({
   onSetupDone: (applied: boolean) => void;
   onChanged: () => void;
 }) {
-  const st = providerStatus(row);
   const hooks = hookRow(row.hooks, now, row.harness);
   const action = hooks?.action ?? null;
   const summary = hookSummary(row.hooks, row.harness);
-  const paths = [...new Set(row.program ? [row.program, ...row.found] : row.found)];
   const detailsId = `integration-details-${row.harness}`;
+  const evidence = evidenceGroups(row.evidence);
+  const canCopy = row.commands.length > 0 || row.guideUrl !== null || row.note !== null;
 
   return (
     <Card className="h-full gap-0 py-0">
-      <div className="flex flex-1 flex-col">
-        <div className="flex items-start gap-2.5 px-4 pt-3.5 pb-3">
+      <div className={cn("flex flex-1 flex-col gap-2", !expanded && "pb-3")}>
+        <div className="flex min-w-0 items-start gap-2 px-3.5 pt-3">
           <HarnessAvatar name={row.name} />
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h3 className="truncate text-sm leading-5 font-semibold text-foreground">{row.name}</h3>
-              <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 text-[11px] leading-5 font-medium", st.text)}>
-                <StatusDot className={st.dot} />
-                {st.label}
-              </span>
+            <div className="flex min-w-0 items-center gap-2">
+              <h3 className="min-w-0 truncate text-sm leading-5 font-semibold text-foreground">{row.name}</h3>
+              {row.kind && <KindTag kind={row.kind} />}
+              <StatusPill status={row.status} />
             </div>
+            <p className="mt-1 truncate text-xs leading-5 text-muted-foreground" title={row.monitoring}>
+              {row.monitoring}
+            </p>
           </div>
-          <label className="flex shrink-0 cursor-pointer items-center gap-1.5 pt-0.5 text-xs text-foreground">
+          <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-foreground">
             Follow
             <Switch
               checked={row.enabled}
@@ -81,66 +81,38 @@ export function IntegrationCard({
               }}
             />
           </label>
+          <DetailsToggle name={row.name} expanded={expanded} controls={detailsId} onToggle={() => onToggle(row.harness)} />
         </div>
-        <p className="px-4 pb-3 text-xs leading-5 text-muted-foreground">{row.monitoring}</p>
         <div className="mt-auto">
-          <div className="grid grid-cols-3 divide-x border-t">
-            <Stat label="Running" title={row.running === 1 ? "1 process" : `${row.running} processes`}>
-              {row.running}
-            </Stat>
-            <Stat label="Live agents" title={`${row.liveAgents} live ${row.liveAgents === 1 ? "agent" : "agents"}`}>
-              {row.liveAgents}
-            </Stat>
-            <Stat
-              label="Last event"
-              meta={row.lastSeenMs === null ? undefined : formatTime(row.lastSeenMs)}
-            >
-              {row.lastSeenMs === null ? "none yet" : formatAgo(row.lastSeenMs, now)}
-            </Stat>
-          </div>
-          <div className="flex items-center justify-between gap-2 border-t px-2 py-1.5">
-            {summary && (
-              <span className="flex min-w-0 items-center gap-1.5 pl-2 text-xs text-muted-foreground">
-                <StatusDot className={SUMMARY_DOT[summary.tone]} />
-                <span className="truncate">{summary.text}</span>
-              </span>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              onClick={() => onToggle(row.harness)}
-              aria-expanded={expanded}
-              aria-controls={detailsId}
-              aria-label={`Details for ${row.name}`}
-              className="ml-auto shrink-0 gap-1 px-2 text-muted-foreground"
-            >
-              Details
-              <ChevronDownIcon aria-hidden className={cn("size-3.5 transition-transform", expanded && "rotate-180")} />
-            </Button>
-          </div>
+          <StatsLine running={row.running} liveAgents={row.liveAgents} lastSeenMs={row.lastSeenMs} now={now} className="px-3.5" />
+          {summary && (
+            <p className="flex min-w-0 items-center gap-1.5 px-3.5 text-xs leading-5 text-muted-foreground">
+              <StatusDot className={SUMMARY_DOT[summary.tone]} />
+              <span className="truncate" title={summary.text}>{summary.text}</span>
+            </p>
+          )}
         </div>
-        <div id={detailsId} className={cn("border-t", !expanded && "hidden")}>
-          <div className="grid gap-4 px-4 py-3">
+        {row.status === "files_found_only" && canCopy && (
+          <div className="border-t px-3.5 pt-2">
+            <InstallBlock row={row} id={row.harness} />
+          </div>
+        )}
+        <div id={detailsId} className={cn("mt-auto border-t", !expanded && "hidden")}>
+          <div className="grid gap-4 px-3.5 py-3">
             {row.harness === "generic" ? (
               <Block label="Programs">
                 <SignatureEditor names={row.found} onSaved={onChanged} />
               </Block>
             ) : (
-              <Block label="Found on this computer">
-                <ul className="rounded-md bg-muted/70 px-2.5 py-1.5">
-                  {paths.map((path) => (
-                    <li key={path} className="font-mono text-xs leading-5 break-all text-foreground">
-                      {path}
-                    </li>
-                  ))}
-                </ul>
-              </Block>
+              evidence.map((group) => (
+                <Block key={group.label} label={group.label}>
+                  <PathList label={group.label} items={group.paths} />
+                </Block>
+              ))
             )}
-            {row.install && (
-              <Block label="Install">
-                <p className="mb-2 text-sm text-muted-foreground">The {row.name} command was not found on this computer.</p>
-                <InstallBlock row={row} onChanged={onChanged} />
+            {row.status === "files_found_only" && (
+              <Block label="Find an existing install">
+                <LocatorHelp kind={row.kind} names={row.programs} lookedIn={row.lookedIn} />
               </Block>
             )}
             {hooks && (
