@@ -3,7 +3,7 @@ import type { TileSpec } from "./tiled.ts";
 
 // Tile ids are saved in offices (Tiled gid = id + 1), so an id may never move. This is the tile name per id at the
 // last release; new tiles must be appended after it.
-const NAMES = new TextDecoder().decode(readFileSync(new URL("./tile-id-baseline.txt", import.meta.url))).trim().split("\n");
+const NAMES = new TextDecoder().decode(readFileSync(new URL("./tile-id-baseline.txt", import.meta.url))).trim().split(/\r?\n/);
 const BASELINE_IDS = new Map(NAMES.map((name, id) => [name, id]));
 
 /**
