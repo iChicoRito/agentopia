@@ -38,7 +38,7 @@ export function trackById(id: string): Track | undefined {
   return BY_ID.get(id);
 }
 
-/** The background track for a logo theme, or the title track when it has none (Halloween) or is unknown. */
+/** The background track for a logo theme, or the title track when the theme is unknown. */
 export function themeTrack(theme: string): Track | undefined {
   return TRACKS.find((track) => track.theme === theme) ?? trackById(TITLE_TRACK_ID);
 }
@@ -49,6 +49,8 @@ export type MusicRoute = View;
 export interface MusicState {
   current: number | null;
   playing: boolean;
+  /** True while the app is hidden, minimized or unfocused: music pauses and starts make no sound. */
+  suspended: boolean;
   /** Whether entering the game starts a random track. Default on. */
   autoplay: boolean;
   /** The owner's explicit library pick, or null until a known row is clicked. */
@@ -67,6 +69,8 @@ export interface MusicState {
   playTrack(id: string, fadeMs?: number): string;
   play(): void;
   pause(): void;
+  /** Pauses when the app loses activity; resumes only if the user meant to play. */
+  setSuspended(suspended: boolean): void;
   toggle(): void;
   /** No argument stops at once; a fade length (ms) ramps down first. Overloaded so `onClick={stop}` stays valid. */
   stop: {
@@ -106,7 +110,7 @@ export function routeGain(route: MusicRoute): number {
 
 /**
  * The title screen track: the Agentopia Title track until the user has chosen a theme, and
- * that theme's track afterwards, with the usual Halloween/unknown fallback to the title track.
+ * that theme's track afterwards, with the usual unknown fallback to the title track.
  */
 export function titleTrackId(theme: string, hasChosenTheme: boolean): string {
   if (!hasChosenTheme) return TITLE_TRACK_ID;
@@ -160,6 +164,8 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
   let fadeTimer: ReturnType<typeof setInterval> | null = null;
   /** The pending pause/rewind of a faded stop; survives route and volume changes. */
   let stopFinish: (() => void) | null = null;
+  /** Whether the user meant music to play when the app lost activity; only then it resumes. */
+  let resumeIntent = false;
 
   return create<MusicState>()((set, get) => {
     const effectiveVolume = () => get().volume * routeGain(get().route);
@@ -204,10 +210,18 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
     };
 
     const start = (i: number, fadeMs = 0) => {
+      const suspended = get().suspended;
       const audio = ensure();
-      set({ current: i, playing: true, position: 0, duration: 0 });
+      set({ current: i, playing: !suspended, position: 0, duration: 0 });
       audio.src = TRACKS[i].src;
       const target = effectiveVolume();
+      if (suspended) {
+        // Selected but silent until the app is active again; the play intent is kept.
+        resumeIntent = true;
+        cancelFade();
+        audio.volume = target;
+        return;
+      }
       if (fadeMs > 0) {
         audio.volume = 0;
         fadeTo(target, fadeMs);
@@ -232,7 +246,7 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
 
     const onEnded = () => {
       // A faded stop leaves the element playing while the volume ramps down; no advance can start.
-      if (!get().playing) return;
+      if (!get().playing || get().suspended) return;
       const { loop, shuffle, current } = get();
       if (loop === "one") {
         const audio = ensure();
@@ -274,6 +288,11 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
         start(0);
         return;
       }
+      if (get().suspended) {
+        resumeIntent = true;
+        set({ playing: false });
+        return;
+      }
       const audio = ensure();
       cancelFade();
       audio.volume = effectiveVolume();
@@ -282,12 +301,14 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
     };
 
     const pause = () => {
+      resumeIntent = false;
       cancelFade();
       el?.pause();
       set({ playing: false });
     };
 
     const stop = (fadeMs = 0) => {
+      resumeIntent = false;
       const audio = el;
       if (!audio) {
         cancelFade();
@@ -315,6 +336,7 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
     return {
       current: null,
       playing: false,
+      suspended: false,
       autoplay: storedAutoplay(),
       pick: storedPick(),
       loop: "all",
@@ -387,6 +409,25 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
         set({ route });
         syncVolume();
       },
+      setSuspended: (suspended) => {
+        if (suspended === get().suspended) return;
+        if (suspended) {
+          // Only a track the user meant to play resumes; a manual pause or a faded stop stays silent.
+          resumeIntent = get().playing;
+          cancelFade();
+          el?.pause();
+          set({ suspended: true, playing: false });
+          return;
+        }
+        set({ suspended: false });
+        const resume = resumeIntent;
+        resumeIntent = false;
+        if (!resume || get().current === null) return;
+        const audio = ensure();
+        audio.volume = effectiveVolume();
+        set({ playing: true });
+        void audio.play().catch(() => set({ playing: false }));
+      },
       playRandom: (fadeMs = FADE_MS) => {
         // The owner's explicit pick survives restarts, including a theme track; unknown ids fall through.
         // The in-memory pick wins, so a blocked storage write still lasts for this session.
@@ -394,7 +435,7 @@ export function createMusicStore(): UseBoundStore<StoreApi<MusicState>> {
         const picked = trackById(saved ?? "");
         if (picked) return get().playTrack(picked.id, fadeMs);
 
-        // No usable pick: a random Office track only. The title and the 49 theme tracks are never auto-picked.
+        // No usable pick: a random Office track only. The title and the 50 theme tracks are never auto-picked.
         const current = get().current;
         const office: number[] = [];
         TRACKS.forEach((track, i) => {

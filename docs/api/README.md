@@ -44,7 +44,7 @@ Agentopia has no install execution command. Installation information is display-
 |---|---|---|
 | `agents://changed` | `{ seq, agents: AgentView[], removed: string[] }` | At most every 100 ms while anything changes |
 | `events://appended` | `{ events: AgentEvent[] }` | New events less than 30 s old (older ones are history: stored, not pushed) |
-| `app://visible` | `{ visible: boolean }` | The window was hidden to the tray or minimized (`false`), or shown or restored again (`true`). The office stops drawing while it cannot be seen (WebView2 keeps drawing a minimized page). At start the UI asks the window (`isVisible`), so a start with `--hidden` draws nothing. |
+| `app://visible` | `{ visible: boolean }` | The window was hidden to the tray or minimized (`false`), or shown or restored again (`true`). The office stops drawing while it cannot be seen (WebView2 keeps drawing a minimized page). At start the UI asks the window (`isVisible`), so a start with `--hidden` draws nothing. The UI also treats it as one of its audio activity signals: music and interface sounds stay silent while the window is not shown (ADR-0031). |
 | `app://compact` | `{ compact: boolean }` | The window switched to compact mode (only the office, always on top) or back. |
 
 Load order in the UI: subscribe to both events, then call `get_snapshot`. Changes that arrive before the snapshot are applied after it; any change with `seq` at or below the snapshot's `seq` is already included.

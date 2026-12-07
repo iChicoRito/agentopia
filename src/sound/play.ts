@@ -1,9 +1,11 @@
+import { audioIsActive } from "./activity";
 import { soundGain } from "./volume";
 
 const cache = new Map<string, HTMLAudioElement>();
 
-/** Plays one short UI sound at its tuned base volume, scaled by the user's sound volume. Never throws: a blocked or missing file stays silent. */
+/** Plays one short UI sound at its tuned base volume, scaled by the user's sound volume. Never throws: a blocked or missing file stays silent. Audio plays only while the app is active. */
 export function play(src: string, volume = 0.5): void {
+  if (!audioIsActive()) return;
   try {
     let audio = cache.get(src);
     if (!audio) {

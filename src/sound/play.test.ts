@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { setAudioActive } from "./activity";
 import { play } from "./play";
 import { useSoundVolume } from "./volume";
 
@@ -24,11 +25,13 @@ beforeEach(() => {
   FakeAudio.instances = [];
   vi.stubGlobal("Audio", FakeAudio);
   useSoundVolume.setState({ volume: 1 });
+  setAudioActive(true);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   useSoundVolume.setState({ volume: 1 });
+  setAudioActive(true);
 });
 
 describe("play volume", () => {
@@ -79,5 +82,22 @@ describe("play volume", () => {
     useSoundVolume.setState({ volume: 0.5 });
     expect(() => play("blocked.wav", 0.8)).not.toThrow();
     expect(lastVolume()).toBe(0.4);
+  });
+});
+
+describe("play while the app is inactive", () => {
+  test("creates and plays no element", () => {
+    setAudioActive(false);
+    play("inactive.wav", 0.8);
+    expect(FakeAudio.instances).toHaveLength(0);
+  });
+
+  test("plays normally again once the app is active", () => {
+    setAudioActive(false);
+    play("inactive.wav", 0.8);
+    setAudioActive(true);
+    play("active.wav", 0.8);
+    expect(FakeAudio.instances).toHaveLength(1);
+    expect(lastVolume()).toBe(0.8);
   });
 });

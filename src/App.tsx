@@ -10,6 +10,7 @@ import { DEFAULT_MAP, DEFAULT_TSJ, parseLayout } from "./office/layout";
 import type { OfficeMap } from "./office/tiled";
 import { OfficeView } from "./office/OfficeView";
 import { replayFrame, type ReplayKind } from "./replay";
+import { setAudioActive } from "./sound/activity";
 import { playUi } from "./sound/ui";
 import { useAgents, useReplayAgents, type AgentsStore } from "./store/agents";
 import { ShownStore } from "./store/shown";
@@ -183,6 +184,40 @@ function App() {
       void off.then((f) => f(), () => {});
     };
   }, []);
+  // Audio plays only while the window is shown, the page is visible and the app is focused.
+  // The DOM focus signal is the reliable one on Windows: the Tauri window reads unfocused while
+  // WebView2's own child has focus. A brief pause while dragging the title bar is accepted.
+  useEffect(() => {
+    let focused = document.hasFocus();
+    let open = false;
+    const apply = (nextFocused = focused) => {
+      focused = nextFocused;
+      open = visible && !document.hidden && focused;
+      setAudioActive(open);
+      useMusic.getState().setSuspended(!open);
+    };
+    const onFocus = () => apply(true);
+    const onBlur = () => apply(false);
+    const onVisibility = () => apply(document.hasFocus());
+    // A launch whose page reports no focus yet still opens on the first gesture, so the title
+    // track starts normally; the title screen keeps its own autoplay retry.
+    const onGesture = () => {
+      if (!open && document.hasFocus()) apply(true);
+    };
+    apply();
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pointerdown", onGesture, true);
+    window.addEventListener("keydown", onGesture, true);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pointerdown", onGesture, true);
+      window.removeEventListener("keydown", onGesture, true);
+    };
+  }, [visible]);
   const titleOpen = useTitleScreen((s) => s.open);
   const setTitleOpen = useTitleScreen((s) => s.setOpen);
   // The START pixel shutter: its theme, and the guards that make one START enough.

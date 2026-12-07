@@ -88,6 +88,7 @@ describe("music player", () => {
     const s = store.getState();
     expect(s.current).toBeNull();
     expect(s.playing).toBe(false);
+    expect(s.suspended).toBe(false);
     expect(s.autoplay).toBe(true);
     expect(s.pick).toBeNull();
     expect(s.loop).toBe("all");
@@ -145,23 +146,23 @@ describe("music player", () => {
     expect(store.getState().volume).toBe(0);
   });
 
-  test("track list keeps the five office tracks first and adds 49 themes plus the title", () => {
+  test("track list keeps the five office tracks first and adds 50 themes plus the title", () => {
     expect(LIBRARY_TRACKS).toHaveLength(5);
     expect(LIBRARY_TRACKS.every((track) => track.theme === null)).toBe(true);
     expect(TRACKS.slice(0, 5)).toEqual(LIBRARY_TRACKS);
-    expect(BGM_TRACKS).toHaveLength(50);
-    expect(TRACKS).toHaveLength(55);
-    expect(new Set(TRACKS.map((track) => track.id)).size).toBe(55);
-    expect(TRACKS.filter((track) => track.theme !== null)).toHaveLength(49);
+    expect(BGM_TRACKS).toHaveLength(51);
+    expect(TRACKS).toHaveLength(56);
+    expect(new Set(TRACKS.map((track) => track.id)).size).toBe(56);
+    expect(TRACKS.filter((track) => track.theme !== null)).toHaveLength(50);
     expect(trackById("default-title-screen")?.theme).toBeNull();
     expect(trackById("golden")?.theme).toBe("golden");
     expect(trackById("desert")?.theme).toBe("desert");
-    expect(trackById("halloween")).toBeUndefined();
+    expect(trackById("halloween")?.theme).toBe("halloween");
   });
 
   test("themeTrack finds a themed track and falls back to the title track otherwise", () => {
     expect(themeTrack("golden")?.id).toBe("golden");
-    expect(themeTrack("halloween")?.id).toBe("default-title-screen");
+    expect(themeTrack("halloween")?.id).toBe("halloween");
     expect(themeTrack("unknown")?.id).toBe("default-title-screen");
   });
 
@@ -170,13 +171,13 @@ describe("music player", () => {
     expect(titleTrackId("winter", false)).toBe("default-title-screen");
   });
 
-  test("titleTrackId uses the chosen theme's track", () => {
+  test("titleTrackId uses the chosen theme's track, including Halloween", () => {
     expect(titleTrackId("winter", true)).toBe("winter");
     expect(titleTrackId("golden", true)).toBe("golden");
+    expect(titleTrackId("halloween", true)).toBe("halloween");
   });
 
-  test("titleTrackId falls back to the Agentopia Title track for Halloween and unknown themes", () => {
-    expect(titleTrackId("halloween", true)).toBe("default-title-screen");
+  test("titleTrackId falls back to the Agentopia Title track for an unknown theme", () => {
     expect(titleTrackId("unknown", true)).toBe("default-title-screen");
   });
 
@@ -189,10 +190,10 @@ describe("music player", () => {
     expect(audio.src).toBe(trackById("golden")?.src);
   });
 
-  test("playTheme falls back to the title track for Halloween and unknown themes", () => {
-    expect(store.getState().playTheme("halloween", 0)).toBe("default-title-screen");
+  test("playTheme starts Halloween and falls back to the title track for an unknown theme", () => {
+    expect(store.getState().playTheme("halloween", 0)).toBe("halloween");
     audio = FakeAudio.instances[0];
-    expect(audio.src).toBe(trackById("default-title-screen")?.src);
+    expect(audio.src).toBe(trackById("halloween")?.src);
 
     expect(store.getState().playTheme("unknown", 0)).toBe("default-title-screen");
     expect(audio.src).toBe(trackById("default-title-screen")?.src);
@@ -664,5 +665,139 @@ describe("music player", () => {
     expect(store.getState().loop).toBe("off");
     store.getState().cycleLoop();
     expect(store.getState().loop).toBe("all");
+  });
+});
+
+describe("music activity suspension", () => {
+  test("suspending pauses the element and keeps the track and position", () => {
+    store.getState().choose(2);
+    const audio = FakeAudio.instances[0];
+    audio.currentTime = 42;
+    audio.emit("timeupdate");
+
+    store.getState().setSuspended(true);
+
+    expect(store.getState().suspended).toBe(true);
+    expect(store.getState().playing).toBe(false);
+    expect(store.getState().current).toBe(2);
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(42);
+    expect(audio.src).toBe(TRACKS[2].src);
+  });
+
+  test("resuming plays the same element at the same position", () => {
+    store.getState().choose(1);
+    const audio = FakeAudio.instances[0];
+    audio.currentTime = 42;
+    store.getState().setSuspended(true);
+    const plays = audio.playCalls;
+
+    store.getState().setSuspended(false);
+
+    expect(store.getState().suspended).toBe(false);
+    expect(store.getState().playing).toBe(true);
+    expect(audio.playCalls).toBe(plays + 1);
+    expect(audio.currentTime).toBe(42);
+    expect(FakeAudio.instances).toHaveLength(1);
+  });
+
+  test("a manual pause stays paused after losing and regaining activity", () => {
+    store.getState().choose(0);
+    const audio = FakeAudio.instances[0];
+    store.getState().pause();
+    const plays = audio.playCalls;
+
+    store.getState().setSuspended(true);
+    store.getState().setSuspended(false);
+
+    expect(store.getState().playing).toBe(false);
+    expect(audio.playCalls).toBe(plays);
+    expect(audio.paused).toBe(true);
+  });
+
+  test("suspending with no element creates none, and resuming has nothing to play", () => {
+    store.getState().setSuspended(true);
+    store.getState().setSuspended(false);
+
+    expect(FakeAudio.instances).toHaveLength(0);
+    expect(store.getState().current).toBeNull();
+    expect(store.getState().playing).toBe(false);
+  });
+
+  test("suspending during a stop fade clears it without rewinding or resuming", () => {
+    vi.useFakeTimers();
+    store.getState().choose(0);
+    const audio = FakeAudio.instances[0];
+    audio.currentTime = 42;
+    store.getState().stop(200);
+    expect(store.getState().playing).toBe(false);
+
+    store.getState().setSuspended(true);
+    vi.advanceTimersByTime(500);
+
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(42);
+    store.getState().setSuspended(false);
+    expect(store.getState().playing).toBe(false);
+    expect(audio.playCalls).toBe(1);
+  });
+
+  test("starting a track while suspended selects it silently and plays it on resume", () => {
+    store.getState().setSuspended(true);
+    store.getState().chooseById("golden");
+    const audio = FakeAudio.instances[0];
+
+    expect(store.getState().playing).toBe(false);
+    expect(audio.playCalls).toBe(0);
+    expect(store.getState().current).toBe(TRACKS.findIndex((track) => track.id === "golden"));
+    expect(audio.src).toBe(trackById("golden")?.src);
+
+    store.getState().setSuspended(false);
+    expect(store.getState().playing).toBe(true);
+    expect(audio.playCalls).toBe(1);
+  });
+
+  test("play while suspended keeps the selected track silent and resumes later", () => {
+    store.getState().choose(0);
+    const audio = FakeAudio.instances[0];
+    store.getState().setSuspended(true);
+    const plays = audio.playCalls;
+
+    store.getState().play();
+
+    expect(store.getState().playing).toBe(false);
+    expect(audio.playCalls).toBe(plays);
+
+    store.getState().setSuspended(false);
+    expect(store.getState().playing).toBe(true);
+    expect(audio.playCalls).toBe(plays + 1);
+  });
+
+  test("repeated suspend and resume calls are idempotent", () => {
+    store.getState().choose(0);
+    const audio = FakeAudio.instances[0];
+    store.getState().setSuspended(true);
+    const pauses = audio.pauseCalls;
+    store.getState().setSuspended(true);
+    expect(audio.pauseCalls).toBe(pauses);
+
+    store.getState().setSuspended(false);
+    const plays = audio.playCalls;
+    store.getState().setSuspended(false);
+    expect(audio.playCalls).toBe(plays);
+  });
+
+  test("stopping while suspended does not resume on return", () => {
+    store.getState().choose(0);
+    const audio = FakeAudio.instances[0];
+    store.getState().setSuspended(true);
+    store.getState().stop();
+    const plays = audio.playCalls;
+
+    store.getState().setSuspended(false);
+
+    expect(store.getState().playing).toBe(false);
+    expect(audio.playCalls).toBe(plays);
+    expect(audio.currentTime).toBe(0);
   });
 });
