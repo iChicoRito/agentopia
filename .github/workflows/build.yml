@@ -63,6 +63,7 @@ jobs:
           path: release
       - env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
             release/Agentopia-Setup.exe release/SHA256SUMS.txt \
