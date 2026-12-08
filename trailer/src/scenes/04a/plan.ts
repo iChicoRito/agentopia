@@ -9,7 +9,8 @@ export type Box = Point & {w: number; h: number};
 export type Tab = "floor" | "walls" | "furniture" | "decor" | "rooms" | "theme";
 export const TABS: readonly Tab[] = ["floor", "walls", "furniture", "decor", "rooms", "theme"];
 
-// Layout in art px (one office-tile pixel). The hero screen shows at 3 output px per art px, the 3x3 grid at 1.
+// Layout in art px (one office-tile pixel). The landscape hero screen shows at 3 output px per art px, the 3x3
+// grid at 1; the portrait screen is authored at its output size and shows 1:1.
 export const SCREEN = {w: 608, h: 336};
 /** The office canvas. */
 export const VIEW: Box = {x: 6, y: 20, w: 406, h: 310};
@@ -25,13 +26,98 @@ export const DROP = 14;
 /** The cursor comes in from below the panel. */
 export const CURSOR_ENTRY: Point = {x: PANEL.x + 40, y: SCREEN.h + 24};
 
+/**
+ * Everything that differs between the landscape screen and the portrait screen: the screen, canvas and panel
+ * boxes, the tab/tile/page geometry, the cursor entry and the 3x3 wall's camera framing. The exported SCREEN,
+ * VIEW, PANEL, tabBox, tileBox and pageBox above are LANDSCAPE's own values.
+ */
+export type BuilderLayout = {
+  screen: {w: number; h: number};
+  view: Box;
+  panel: Box;
+  /** Items on one panel page. */
+  page: number;
+  /** The open tab's name, top-left. */
+  tabName: Point;
+  /** The page counter, top-left; it sits beside `pageBox`. */
+  pageText: Point;
+  /** The BUILD/DONE label, top-left. */
+  buildText: Point;
+  /** The build bar. */
+  bar: Box;
+  /** PixelText/bitmap scale for the panel labels, tab icons, page arrow and cursor. */
+  uiScale: number;
+  tabBox: (i: number) => Box;
+  tileBox: (slot: number) => Box;
+  /** The page-turn target; the arrow sits at `arrowAt`. */
+  pageBox: Box;
+  arrowAt: Point;
+  /** The room diamond inside a panel tile. */
+  roomMarker: {cx: number; cy: number; rx: number; ry: number};
+  cursorEntry: Point;
+  /** The 3x3 wall: gap between screens, the camera canvas and the hero/wall zooms. */
+  gap: number;
+  design: {w: number; h: number};
+  heroZoom: number;
+  wallZoom: number;
+};
+
+export const LANDSCAPE: BuilderLayout = {
+  screen: SCREEN,
+  view: VIEW,
+  panel: PANEL,
+  page: PAGE,
+  tabName: {x: PANEL.x + 7, y: PANEL.y + 34},
+  pageText: {x: pageBox.x - 22, y: PANEL.y + 34},
+  buildText: {x: PANEL.x + 7, y: PANEL.y + PANEL.h - 16},
+  bar: {x: PANEL.x + 40, y: PANEL.y + PANEL.h - 14, w: PANEL.w - 46, h: 5},
+  uiScale: 1,
+  tabBox,
+  tileBox,
+  pageBox,
+  arrowAt: {x: pageBox.x + 4, y: pageBox.y + 3},
+  roomMarker: {cx: 27, cy: 30, rx: 20, ry: 10},
+  cursorEntry: CURSOR_ENTRY,
+  gap: 16,
+  design: {w: 960, h: 540},
+  heroZoom: 1.5,
+  wallZoom: 0.5,
+};
+
+/**
+ * The 9:16 screen: 540x620 centred vertically at y=170 in the 540x960 frame. Six tabs across the panel top, six tiles in one row,
+ * and the page counter with the build bar along the panel bottom. The 3x3 wall has no gaps so it scales to exactly
+ * 540x620 at 1/3; the hero screen sits centred vertically at y=170.
+ */
+export const PORTRAIT: BuilderLayout = {
+  screen: {w: 540, h: 620},
+  view: {x: 6, y: 20, w: 528, h: 400},
+  panel: {x: 6, y: 430, w: 528, h: 180},
+  page: 6,
+  tabName: {x: 20, y: 474},
+  pageText: {x: 452, y: 578},
+  buildText: {x: 20, y: 578},
+  bar: {x: 20, y: 598, w: 500, h: 6},
+  uiScale: 2,
+  tabBox: (i) => ({x: 20 + i * 84, y: 436, w: 80, h: 36}),
+  tileBox: (slot) => ({x: 20 + (slot % 6) * 84, y: 496, w: 80, h: 78}),
+  pageBox: {x: 508, y: 578, w: 12, h: 12},
+  arrowAt: {x: 510, y: 579},
+  roomMarker: {cx: 40, cy: 39, rx: 30, ry: 15},
+  cursorEntry: {x: 46, y: 644},
+  gap: 0,
+  design: {w: 540, h: 960},
+  heroZoom: 1,
+  wallZoom: 1 / 3,
+};
+
 const centre = (b: Box): Point => ({x: b.x + Math.floor(b.w / 2), y: b.y + Math.floor(b.h / 2)});
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Where the office's stage origin sits in the canvas: centred, cropped evenly when it is larger. */
-export function officeOffset(map: {width: number; height: number}): Point {
+export function officeOffset(map: {width: number; height: number}, view: Box = VIEW): Point {
   const b = mapBounds(map.width, map.height);
-  return {x: Math.round((VIEW.w - b.w) / 2 - b.x), y: Math.round((VIEW.h - b.h) / 2 - b.y)};
+  return {x: Math.round((view.w - b.w) / 2 - b.x), y: Math.round((view.h - b.h) / 2 - b.y)};
 }
 
 // The app's panel categories (src/sandbox/catalog.ts GROUPS): collection tiles carry theirs in the tileset.
@@ -63,6 +149,8 @@ export type Stop = {at: number; end: number; path: Point[]; drag: boolean};
 export type PhaseWindow = {tab: Tab; slots: readonly number[]; end: number};
 
 export type Plan = {
+  /** The layout's office canvas; ghostAt clips the carried piece to it. */
+  view: Box;
   offset: Point;
   items: Record<Tab, PanelItem[]>;
   events: PlanEvent[];
@@ -90,7 +178,7 @@ type Step =
   | {kind: "room"; area: number; weight: 1};
 const weightOf = (steps: readonly Step[]) => steps.reduce((sum, s) => sum + s.weight, 0);
 
-export function buildPlan({map, tiles, phases, setup, themes}: {
+export function buildPlan({map, tiles, phases, setup, themes, layout = LANDSCAPE}: {
   map: OfficeMap;
   tiles: ReadonlyMap<number, TileMeta>;
   /** In time order. A build needs the floor, walls, furniture and decor phases: anything uncovered shows at once. */
@@ -99,11 +187,13 @@ export function buildPlan({map, tiles, phases, setup, themes}: {
   setup: number;
   /** The background swatches and the one this office picks. */
   themes: {items: PanelItem[]; pick: number};
+  /** The screen geometry; the landscape screen by default. */
+  layout?: BuilderLayout;
 }): Plan {
-  const offset = officeOffset(map);
+  const offset = officeOffset(map, layout.view);
   const screenAt = (tx: number, ty: number): Point => {
     const p = tileToScreen(tx, ty);
-    return {x: VIEW.x + offset.x + p.x, y: VIEW.y + offset.y + p.y};
+    return {x: layout.view.x + offset.x + p.x, y: layout.view.y + offset.y + p.y};
   };
   const cellCentre = ([tx, ty]: Cell) => screenAt(tx + 0.5, ty + 0.5);
   const cellOf = (i: number): Cell => [i % map.width, Math.floor(i / map.width)];
@@ -320,9 +410,9 @@ export function buildPlan({map, tiles, phases, setup, themes}: {
     const a = e.kind === "room" ? map.areas[e.area] : null;
     const stop: Stop | null =
       e.kind === "sweep" ? {at: e.at, end: e.end, path: e.path, drag: true}
-      : e.kind === "tab" ? click(e.at, centre(tabBox(TABS.indexOf(e.tab))))
-      : e.kind === "page" ? (e.auto ? null : click(e.at, centre(pageBox)))
-      : e.kind === "pick" ? (e.auto ? null : click(e.at, centre(tileBox(e.item % PAGE))))
+      : e.kind === "tab" ? click(e.at, centre(layout.tabBox(TABS.indexOf(e.tab))))
+      : e.kind === "page" ? (e.auto ? null : click(e.at, centre(layout.pageBox)))
+      : e.kind === "pick" ? (e.auto ? null : click(e.at, centre(layout.tileBox(e.item % layout.page))))
       : f ? click(e.at - DROP_FRAMES, screenAt(f.tx + f.w / 2, f.ty + f.h / 2))
       : a ? click(e.at, screenAt(a.tx + a.w / 2, a.ty + a.h / 2))
       : null;
@@ -330,7 +420,7 @@ export function buildPlan({map, tiles, phases, setup, themes}: {
   }
   units.sort((a, b) => a - b);
   return {
-    offset, items, events, stops, build, units, setup,
+    view: layout.view, offset, items, events, stops, build, units, setup,
     done: units.length ? units[units.length - 1] : setup,
     rooms, roomsOff, themeAt,
   };
@@ -348,14 +438,14 @@ function along(path: readonly Point[], u: number): Point {
 
 /** The cursor on a frame: on a stop (pressed for three frames after a click, all through a drag), or easing to
  * the next one over at most 12 frames after a two-frame rest. */
-export function cursorAt(stops: readonly Stop[], frame: number): Point & {pressed: boolean} {
+export function cursorAt(stops: readonly Stop[], frame: number, entry: Point = CURSOR_ENTRY): Point & {pressed: boolean} {
   const i = stops.findLastIndex((s) => s.at <= frame);
   const stop = i >= 0 ? stops[i] : null;
   if (stop && frame <= stop.end) {
     const u = stop.end > stop.at ? (frame - stop.at) / (stop.end - stop.at) : 0;
     return {...along(stop.path, u), pressed: stop.drag || frame - stop.at < 3};
   }
-  const from = stop ? stop.path[stop.path.length - 1] : CURSOR_ENTRY;
+  const from = stop ? stop.path[stop.path.length - 1] : entry;
   const resting = {...from, pressed: Boolean(stop && !stop.drag && frame - stop.at < 3)};
   const next = stops[i + 1];
   if (!next) return resting;
@@ -371,10 +461,11 @@ export function ghostAt(plan: Plan, tiles: ReadonlyMap<number, TileMeta>, frame:
   {gid: number; tx: number; ty: number; w: number; h: number} | null {
   const land = plan.events.find((e): e is LandEvent => e.kind === "land" && e.from <= frame && frame < e.at - DROP_FRAMES);
   if (!land) return null;
-  if (cursor.x < VIEW.x || cursor.y < VIEW.y || cursor.x >= VIEW.x + VIEW.w || cursor.y >= VIEW.y + VIEW.h) return null;
+  const {view} = plan;
+  if (cursor.x < view.x || cursor.y < view.y || cursor.x >= view.x + view.w || cursor.y >= view.y + view.h) return null;
   const [w, h] = tiles.get(land.gid)?.footprint ?? [1, 1];
-  const x = cursor.x - VIEW.x - plan.offset.x;
-  const y = cursor.y - VIEW.y - plan.offset.y;
+  const x = cursor.x - view.x - plan.offset.x;
+  const y = cursor.y - view.y - plan.offset.y;
   // tileToScreen inverted: x = (tx - ty) * 16, y = (tx + ty) * 8.
   const fx = (y / 8 + x / 16) / 2;
   const fy = (y / 8 - x / 16) / 2;

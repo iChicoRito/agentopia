@@ -2,6 +2,9 @@ import type {SceneId} from '../types.ts';
 import type {CueRef} from '../timing/types.ts';
 
 /** A beat by bar and beat number, looked up in the map: main v2 bars are not all four beats long. */
+/** The main trailer's Corporate HQ title screen (prompt-24); kept pure so tests can load it. */
+export const TITLE_THEME = 'corporate';
+
 export const beat = (bar: number, beatInBar = 1, half = false): CueRef => ({kind: 'barBeat', bar, beatInBar, half});
 export const hit = (id: string): CueRef => ({kind: 'hit', id});
 export const bar = (bar: number): CueRef => ({kind: 'bar', bar});

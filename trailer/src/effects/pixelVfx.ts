@@ -146,14 +146,16 @@ export function wipeBlock(seed: string, index: number, progress: number, mode: "
 /** Wipe grid geometry on the 960x540 design canvas: 30 x 17 blocks of 32 px (the last row is clipped). */
 export const WIPE = {cols: 30, rows: 17, size: 32} as const;
 
+export type WipeGrid = {cols: number; rows: number; size: number};
+
 /** The blocks of a wipe visible on this frame, as whole-pixel rectangles. */
-export function wipeBlocks(seed: string, progress: number, mode: "cover" | "reveal"): {x: number; y: number; w: number; h: number; index: number}[] {
+export function wipeBlocks(seed: string, progress: number, mode: "cover" | "reveal", grid: WipeGrid = WIPE): {x: number; y: number; w: number; h: number; index: number}[] {
   const out: {x: number; y: number; w: number; h: number; index: number}[] = [];
-  for (let row = 0; row < WIPE.rows; row++) {
-    for (let col = 0; col < WIPE.cols; col++) {
-      const index = row * WIPE.cols + col;
+  for (let row = 0; row < grid.rows; row++) {
+    for (let col = 0; col < grid.cols; col++) {
+      const index = row * grid.cols + col;
       if (wipeBlock(seed, index, progress, mode)) {
-        out.push({x: col * WIPE.size, y: row * WIPE.size, w: WIPE.size, h: WIPE.size, index});
+        out.push({x: col * grid.size, y: row * grid.size, w: grid.size, h: grid.size, index});
       }
     }
   }

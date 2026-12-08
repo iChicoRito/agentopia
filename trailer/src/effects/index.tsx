@@ -5,17 +5,18 @@ import {PixelText} from './PixelText';
 export {PixelText};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
-export function CRT({children, powerOnFrame, scanlineOpacity = 0.12, powerOnDuration = 7}: {
+export function CRT({children, powerOnFrame, scanlineOpacity = 0.12, powerOnDuration = 7, height: canvasHeight = 540}: {
   children: ReactNode; powerOnFrame: number; scanlineOpacity?: number; powerOnDuration?: number;
+  width?: number; height?: number;
 }) {
   const age = useCurrentFrame() - powerOnFrame;
   if (age < 0) return <AbsoluteFill style={{backgroundColor: '#000'}} />;
-  const height = Math.round(interpolate(age, [0, Math.max(1, powerOnDuration)], [1, 540], clamp));
-  const inset = Math.floor((540 - height) / 2);
+  const height = Math.round(interpolate(age, [0, Math.max(1, powerOnDuration)], [1, canvasHeight], clamp));
+  const inset = Math.floor((canvasHeight - height) / 2);
   return <AbsoluteFill style={{backgroundColor: '#000'}}>
     <AbsoluteFill style={{clipPath: `inset(${inset}px 0)`}}>
       {children}
-      {height < 8 && <div style={{position: 'absolute', inset: '269px 0', background: '#fff6db'}} />}
+      {height < 8 && <div style={{position: 'absolute', left: 0, right: 0, top: Math.round(canvasHeight / 2) - 1, height: 2, background: '#fff6db'}} />}
       <AbsoluteFill style={{pointerEvents: 'none', opacity: scanlineOpacity,
         backgroundImage: 'repeating-linear-gradient(transparent 0 2px, #000 2px 3px)'}} />
     </AbsoluteFill>
@@ -119,7 +120,9 @@ export function drumKick(frame: number, kicks: readonly number[]): {x: number; y
 
 /** Drum-hit layer: a 5%-max scanline pulse on snares and edge particle bursts on crashes.
  * No full-screen flash; the kick bump is applied by Trailer to the whole design frame. */
-export function DrumLayer({snares, crashes}: {snares: readonly number[]; crashes: readonly number[]}) {
+export function DrumLayer({snares, crashes, width = 960, height = 540}: {
+  snares: readonly number[]; crashes: readonly number[]; width?: number; height?: number;
+}) {
   const frame = useCurrentFrame();
   let snareOpacity = 0;
   for (const at of snares) {
@@ -130,7 +133,7 @@ export function DrumLayer({snares, crashes}: {snares: readonly number[]; crashes
     {snareOpacity > 0 && <AbsoluteFill style={{
       backgroundImage: `repeating-linear-gradient(transparent 0 2px, rgba(255,255,255,${snareOpacity.toFixed(3)}) 2px 3px)`,
     }} />}
-    {crashes.map((at, index) => <ParticleBurst key={at} at={at} duration={10} x={index % 2 ? 900 : 60} y={index % 2 ? 430 : 470}
+    {crashes.map((at, index) => <ParticleBurst key={at} at={at} duration={10} x={index % 2 ? width - 60 : 60} y={index % 2 ? height - 110 : height - 70}
       count={12} colors={['#ffe9a8', '#ffb45e', '#fff7e0']} seed={`crash-${at}`} />)}
   </AbsoluteFill>;
 }

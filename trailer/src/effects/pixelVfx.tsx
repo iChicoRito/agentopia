@@ -4,7 +4,7 @@
 import type {CSSProperties} from "react";
 import {AbsoluteFill, useCurrentFrame} from "remotion";
 import {
-  burst, dust, sparks, wipeBlocks, GOLD, DUST, type VfxParticle,
+  burst, dust, sparks, wipeBlocks, WIPE, GOLD, DUST, type VfxParticle,
 } from "./pixelVfx.ts";
 
 const blockStyle = (p: VfxParticle): CSSProperties => ({
@@ -99,15 +99,16 @@ export function RingPulse({at, x, y, duration = 14, radius = 56, color = "#fff6d
  * A pixel-block dissolve that covers the whole screen and clears again. `coverAt` starts the cover,
  * `revealAt` starts the clear; hold an office change under the full cover between the two.
  */
-export function PixelWipe({coverAt, coverDuration = 6, revealAt, revealDuration = 6, seed, color = "#0b1020", accent = "#1b2440"}: {
+export function PixelWipe({coverAt, coverDuration = 6, revealAt, revealDuration = 6, seed, color = "#0b1020", accent = "#1b2440", cols = WIPE.cols, rows = WIPE.rows, size = WIPE.size}: {
   coverAt: number; coverDuration?: number; revealAt: number; revealDuration?: number;
   seed: string; color?: string; accent?: string;
+  cols?: number; rows?: number; size?: number;
 }) {
   const frame = useCurrentFrame();
   if (frame < coverAt || frame >= revealAt + revealDuration) return null;
   const covered = frame < revealAt;
   const progress = covered ? (frame - coverAt) / Math.max(1, coverDuration) : (frame - revealAt) / Math.max(1, revealDuration);
-  const blocks = wipeBlocks(seed, progress, covered ? "cover" : "reveal");
+  const blocks = wipeBlocks(seed, progress, covered ? "cover" : "reveal", {cols, rows, size});
   return (
     <AbsoluteFill style={{pointerEvents: "none", overflow: "hidden"}}>
       {blocks.map((b) => (

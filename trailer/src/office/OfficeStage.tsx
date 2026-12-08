@@ -200,6 +200,9 @@ export type OfficeStageProps = {
   agents?: AgentPose[];
   /** Doors shown open on this frame (furniture indices), from the same simulation. */
   openDoors?: Set<number>;
+  /** The design canvas; default 960x540. The vertical cut passes 540x960 or a panel-sized view. */
+  width?: number;
+  height?: number;
 };
 
 export function OfficeStage({
@@ -216,6 +219,8 @@ export function OfficeStage({
   map = assets.map,
   agents = [],
   openDoors,
+  width = DESIGN_W,
+  height = DESIGN_H,
 }: OfficeStageProps) {
   const {tiles} = assets;
   const reveals = useMemo(() => revealMap(build), [build]);
@@ -427,8 +432,8 @@ export function OfficeStage({
     <div
       style={{
         position: "relative",
-        width: DESIGN_W,
-        height: DESIGN_H,
+        width,
+        height,
         overflow: "hidden",
         background: background === "void" ? "#0b1020" : "transparent",
       }}

@@ -4,7 +4,7 @@ import {getBeatMap} from "../../timing/map.ts";
 import type {BeatMap} from "../../timing/types.ts";
 import type {CameraKey} from "../../office/camera.ts";
 import type {Cut} from "../../types.ts";
-import {SCREEN, type PhaseWindow, type Tab} from "./plan.ts";
+import {LANDSCAPE, PORTRAIT, type BuilderLayout, type PhaseWindow, type Tab} from "./plan.ts";
 
 /** The wall, row by row; the hero sits in the centre. */
 export const GRID_OFFICES = [
@@ -13,14 +13,31 @@ export const GRID_OFFICES = [
   "QA Test Lab", "Corporate HQ", "Server Ops",
 ] as const;
 export const HERO = 4;
-const GAP = 16;
-export const WORLD = {w: 3 * SCREEN.w + 2 * GAP, h: 3 * SCREEN.h + 2 * GAP};
-export const screenAt = (i: number) => ({x: (i % 3) * (SCREEN.w + GAP), y: Math.floor(i / 3) * (SCREEN.h + GAP)});
+/** The wall's size in art px for a layout (the landscape screen plus its gaps). */
+export const worldOf = (layout: BuilderLayout) =>
+  ({w: 3 * layout.screen.w + 2 * layout.gap, h: 3 * layout.screen.h + 2 * layout.gap});
+/** The landscape wall (kept for callers that predate the portrait cut). */
+export const WORLD = worldOf(LANDSCAPE);
+/** Where a screen sits on the wall, in art px from its top-left. */
+export const screenAt = (i: number, layout: BuilderLayout = LANDSCAPE) =>
+  ({x: (i % 3) * (layout.screen.w + layout.gap), y: Math.floor(i / 3) * (layout.screen.h + layout.gap)});
 // Design px per art px around the wall's centre: 1.5 shows the hero at 3 output px per art px, 0.5 the whole wall
-// at 1. Both rest on whole output pixels.
-const view = (zoom: number) => ({zoom, x: 480 - (WORLD.w / 2) * zoom, y: 270 - (WORLD.h / 2) * zoom});
-export const HERO_CAMERA = view(1.5);
-export const WALL_CAMERA = view(0.5);
+// at 1. The portrait layout's 1 and 1/3 put the same wall at 540x620 in its 540x960 frame.
+export const camerasFor = (layout: BuilderLayout) => {
+  const world = worldOf(layout);
+  const view = (zoom: number) => ({
+    zoom,
+    x: Math.round(layout.design.w / 2 - (world.w / 2) * zoom),
+    y: Math.round(layout.design.h / 2 - (world.h / 2) * zoom),
+  });
+  return {hero: view(layout.heroZoom), wall: view(layout.wallZoom)};
+};
+export const HERO_CAMERA = camerasFor(LANDSCAPE).hero;
+export const WALL_CAMERA = camerasFor(LANDSCAPE).wall;
+// The portrait hero key is the world offset that puts the hero screen at (0,170) in the 540x960 frame; the wall
+// key is the specified wall camera (the same numeric y). Both frame the wall's centre.
+export const PORTRAIT_HERO_CAMERA = camerasFor(PORTRAIT).hero;
+export const PORTRAIT_WALL_CAMERA = camerasFor(PORTRAIT).wall;
 
 /** Frames from the scene start of beat `b` after it (halves allowed), extended past either end of the map. */
 export function beatClock(map: BeatMap, startFrame: number): (b: number) => number {
@@ -85,7 +102,7 @@ const SPLIT: [Tab, number][] = [["floor", 3], ["walls", 2], ["furniture", 8], ["
 export type ScreenScript = {office: string; index: number; setup: number; phases: PhaseWindow[]};
 export type BuilderScript = {screens: ScreenScript[]; cameraKeys: CameraKey[]; pulse: number | null};
 
-export function builderScript(cut: Cut, startFrame: number): BuilderScript {
+export function builderScript(cut: Cut, startFrame: number, layout: BuilderLayout = LANDSCAPE): BuilderScript {
   const script = SCRIPTS[cut];
   const clock = beatClock(getBeatMap(cut), startFrame);
   const phases = (spans: readonly Span[]): PhaseWindow[] => spans.map(([tab, from, to]) => {
@@ -110,9 +127,10 @@ export function builderScript(cut: Cut, startFrame: number): BuilderScript {
     return {office, index, setup: clock(window[0] - 2), phases: phases(split(window))};
   });
   const [from, to] = script.zoom.map(clock);
+  const cameras = camerasFor(layout);
   return {
     screens,
-    cameraKeys: [{at: 0, camera: HERO_CAMERA}, {at: to, move: to - from, camera: WALL_CAMERA}],
+    cameraKeys: [{at: 0, camera: cameras.hero}, {at: to, move: to - from, camera: cameras.wall}],
     pulse: script.pulse === null ? null : clock(script.pulse),
   };
 }

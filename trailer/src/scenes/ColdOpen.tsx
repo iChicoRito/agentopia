@@ -4,7 +4,7 @@
 // arriving in a big particle burst. Every keystroke, log line and the launch are resolved from the beat map.
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {CRT, Flash, ParticleBurst, Shake} from '../effects';
-import {beat, coldOpenCues as cues} from '../effects/cues';
+import {beat, coldOpenCues as cues, TITLE_THEME} from '../effects/cues';
 import {KitButton} from '../kit/KitButton';
 import {KitSubtitle, subtitlePlacement} from '../kit/KitSubtitle';
 import {KitWordmark} from '../kit/KitWordmark';
@@ -20,7 +20,7 @@ import {
 import {Terminal} from './01/Terminal';
 
 // The main trailer's title screen is Corporate HQ (prompt-24); the social cuts keep the golden launch card.
-export const TITLE_THEME = 'corporate';
+export {TITLE_THEME};
 const TITLE_BURST = themeBurstColors(TITLE_THEME);
 
 function LaunchLogo({theme, age, buttonAge, pressed, subtitle}: {

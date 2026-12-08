@@ -7,7 +7,7 @@ import type {AgentState, Harness} from "../../../../src/types/agent";
 import type {Camera} from "../../office/types.ts";
 import {officeCast, settleWarmup} from "../../office/cast.ts";
 import type {AgentScript} from "../../office/sim.ts";
-import {cameraAt, fitCamera, fitZoom, frameOn, type CameraKey} from "../../office/camera.ts";
+import {cameraAt, DEFAULT_DESIGN, fitCamera, fitZoom, frameOn, type CameraKey, type DesignSize} from "../../office/camera.ts";
 
 export type Scene02Shot = {
   office: string;
@@ -40,22 +40,22 @@ export const ZOOM_BEATS = [{beat: 1, room: 0}, {beat: 3}, {beat: 4, room: 1}, {b
  * The shot's camera keys. It opens on the whole office, centred, and each zoom lands on a beat: a punch in one whole
  * zoom step past the fit, then an eased return to the centred office. `beats` are the shot-local beat frames.
  */
-export function shotCameraKeys(shot: Scene02Shot, map: {width: number; height: number}, beats: readonly number[]): CameraKey[] {
-  const fit = fitCamera(map, fitZoom(map));
-  const close = fitZoom(map) + 1;
+export function shotCameraKeys(shot: Scene02Shot, map: {width: number; height: number}, beats: readonly number[], design: DesignSize = DEFAULT_DESIGN): CameraKey[] {
+  const fit = fitCamera(map, fitZoom(map, design), design);
+  const close = fitZoom(map, design) + 1;
   const keys: CameraKey[] = [{at: 0, camera: fit}];
   for (const step of ZOOM_BEATS) {
     const at = beats[step.beat];
     if (at === undefined) continue;
     keys.push("room" in step
-      ? {at, camera: frameOn(shot.zooms[step.room][0], shot.zooms[step.room][1], close), move: 8, punch: true}
+      ? {at, camera: frameOn(shot.zooms[step.room][0], shot.zooms[step.room][1], close, design), move: 8, punch: true}
       : {at, camera: fit, move: 10});
   }
   return keys;
 }
 
-export function shotCamera(shot: Scene02Shot, map: {width: number; height: number}, beats: readonly number[], local: number): Camera {
-  return cameraAt(shotCameraKeys(shot, map, beats), local);
+export function shotCamera(shot: Scene02Shot, map: {width: number; height: number}, beats: readonly number[], local: number, design: DesignSize = DEFAULT_DESIGN): Camera {
+  return cameraAt(shotCameraKeys(shot, map, beats, design), local, design);
 }
 
 /** Who walks in during each office's shot: one agent at a time, alternating a lead and a robot, to rooms that do

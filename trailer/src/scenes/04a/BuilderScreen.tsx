@@ -11,8 +11,8 @@ import {tileAnchor} from "../../office/loadOffice.ts";
 import type {OfficeAssets, OfficeMap} from "../../office/types.ts";
 import {patternById, tileCanvas, tintById} from "../../../../src/office/backgrounds";
 import {
-  cursorAt, DROP, ghostAt, PAGE, PANEL, pageBox, panelAt, progressAt, SCREEN, TABS, tabBox, tileBox, VIEW,
-  type Box, type Plan, type PanelItem, type Tab,
+  cursorAt, DROP, ghostAt, LANDSCAPE, panelAt, progressAt, TABS,
+  type Box, type BuilderLayout, type Plan, type PanelItem, type Tab,
 } from "./plan.ts";
 
 const C = {
@@ -109,7 +109,13 @@ const INK_ON = {"#": C.gold};
 const INK_OFF = {"#": C.dim};
 const CURSOR_INK = {B: "#0b0a12", W: C.text};
 
-function Bitmap({rows, ink, x, y}: {rows: readonly string[]; ink: Readonly<Record<string, string>>; x: number; y: number}) {
+function Bitmap({rows, ink, x, y, scale = 1}: {
+  rows: readonly string[];
+  ink: Readonly<Record<string, string>>;
+  x: number;
+  y: number;
+  scale?: number;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const w = rows[0].length;
   const h = rows.length;
@@ -123,7 +129,7 @@ function Bitmap({rows, ink, x, y}: {rows: readonly string[]; ink: Readonly<Recor
       ctx.fillRect(rx, ry, 1, 1);
     }));
   }, [rows, ink, w, h]);
-  return <canvas ref={ref} width={w} height={h} style={{position: "absolute", left: x, top: y, width: w, height: h, imageRendering: "pixelated"}} />;
+  return <canvas ref={ref} width={w} height={h} style={{position: "absolute", left: x, top: y, width: w * scale, height: h * scale, imageRendering: "pixelated"}} />;
 }
 
 /** A panel box with a one-pixel notch at each corner. */
@@ -184,8 +190,8 @@ function gridUrl(office: string, map: OfficeMap): string {
   return url;
 }
 
-function TileContent({assets, item}: {assets: OfficeAssets; item: PanelItem}) {
-  const box = tileBox(0);
+function TileContent({assets, item, layout}: {assets: OfficeAssets; item: PanelItem; layout: BuilderLayout}) {
+  const box = layout.tileBox(0);
   if (item.kind === "tile") {
     const style = atlasStyle(assets, item.gid);
     const tile = assets.tiles.get(item.gid);
@@ -194,49 +200,51 @@ function TileContent({assets, item}: {assets: OfficeAssets; item: PanelItem}) {
   }
   if (item.kind === "room") {
     const color = ROOM_COLORS[item.area] ?? C.text;
+    const {cx, cy, rx, ry} = layout.roomMarker;
     return (
       <svg width={box.w} height={box.h} style={{position: "absolute", left: 0, top: 0}} shapeRendering="crispEdges">
-        <polygon points="27,20 47,30 27,40 7,30" fill={color} fillOpacity={0.55} stroke={color} strokeWidth={1} />
+        <polygon points={`${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`} fill={color} fillOpacity={0.55} stroke={color} strokeWidth={1} />
       </svg>
     );
   }
   const s = swatch(assets, item.office);
+  const inset = 4 * layout.uiScale;
   return s ? (
-    <div style={{position: "absolute", left: 4, top: 4, width: box.w - 8, height: box.h - 8, backgroundImage: `url(${s.url})`, backgroundSize: `${s.w}px ${s.h}px`, imageRendering: "pixelated"}} />
+    <div style={{position: "absolute", left: inset, top: inset, width: box.w - inset * 2, height: box.h - inset * 2, backgroundImage: `url(${s.url})`, backgroundSize: `${s.w}px ${s.h}px`, imageRendering: "pixelated"}} />
   ) : null;
 }
 
-function Panel({assets, plan, frame}: {assets: OfficeAssets; plan: Plan; frame: number}) {
+function Panel({assets, plan, frame, layout}: {assets: OfficeAssets; plan: Plan; frame: number; layout: BuilderLayout}) {
   const state = panelAt(plan, frame);
   const items = state.tab ? plan.items[state.tab] : [];
-  const pages = Math.max(1, Math.ceil(items.length / PAGE));
+  const pages = Math.max(1, Math.ceil(items.length / layout.page));
   const progress = progressAt(plan, frame);
   const done = frame >= plan.done;
-  const barW = PANEL.w - 46;
+  const {uiScale} = layout;
   return (
     <>
-      <div style={{position: "absolute", left: PANEL.x, top: PANEL.y, width: PANEL.w, height: PANEL.h, background: C.panel, boxShadow: `inset 0 0 0 1px ${C.hi}`}} />
+      <div style={{position: "absolute", left: layout.panel.x, top: layout.panel.y, width: layout.panel.w, height: layout.panel.h, background: C.panel, boxShadow: `inset 0 0 0 1px ${C.hi}`}} />
       {TABS.map((tab, i) => {
         const on = tab === state.tab;
-        const box = tabBox(i);
+        const box = layout.tabBox(i);
         const icon = ICONS[tab];
         return (
           <Notched key={tab} box={box} fill={on ? C.goldBg : C.tile} edge={on ? C.gold : C.edge}>
-            <Bitmap rows={icon} ink={on ? INK_ON : INK_OFF} x={Math.floor((box.w - icon[0].length) / 2)} y={Math.floor((box.h - icon.length) / 2)} />
+            <Bitmap rows={icon} ink={on ? INK_ON : INK_OFF} x={Math.floor((box.w - icon[0].length * uiScale) / 2)} y={Math.floor((box.h - icon.length * uiScale) / 2)} scale={uiScale} />
           </Notched>
         );
       })}
-      {state.tab ? <PixelText text={NAMES[state.tab]} scale={1} color={C.text} style={{position: "absolute", left: PANEL.x + 7, top: PANEL.y + 34}} /> : null}
+      {state.tab ? <PixelText text={NAMES[state.tab]} scale={uiScale} color={C.text} style={{position: "absolute", left: layout.tabName.x, top: layout.tabName.y}} /> : null}
       {pages > 1 ? (
         <>
-          <PixelText text={`${state.page + 1}/${pages}`} scale={1} color={C.dim} style={{position: "absolute", left: pageBox.x - 22, top: PANEL.y + 34}} />
-          <Bitmap rows={NEXT} ink={frame - state.since < 3 && state.page > 0 ? INK_ON : INK_OFF} x={pageBox.x + 4} y={pageBox.y + 3} />
+          <PixelText text={`${state.page + 1}/${pages}`} scale={uiScale} color={C.dim} style={{position: "absolute", left: layout.pageText.x, top: layout.pageText.y}} />
+          <Bitmap rows={NEXT} ink={frame - state.since < 3 && state.page > 0 ? INK_ON : INK_OFF} x={layout.arrowAt.x} y={layout.arrowAt.y} scale={uiScale} />
         </>
       ) : null}
-      {Array.from({length: PAGE}, (_, slot) => {
-        const index = state.page * PAGE + slot;
+      {Array.from({length: layout.page}, (_, slot) => {
+        const index = state.page * layout.page + slot;
         const item = items[index];
-        const box = tileBox(slot);
+        const box = layout.tileBox(slot);
         // A new page drops in tile by tile.
         const shown = frame - state.since;
         if (item && shown < slot) return <Notched key={slot} box={box} fill={C.empty} edge={C.edge} />;
@@ -244,18 +252,18 @@ function Panel({assets, plan, frame}: {assets: OfficeAssets; plan: Plan; frame: 
         const lifted = {...box, y: box.y + (item && shown === slot ? -2 : 0)};
         return (
           <Notched key={slot} box={lifted} fill={on ? C.goldBg : item ? C.tile : C.empty} edge={on ? C.gold : C.edge}>
-            {item ? <TileContent assets={assets} item={item} /> : null}
+            {item ? <TileContent assets={assets} item={item} layout={layout} /> : null}
           </Notched>
         );
       })}
-      <PixelText text={done ? "DONE" : "BUILD"} scale={1} color={done ? C.gold : C.dim} style={{position: "absolute", left: PANEL.x + 7, top: PANEL.y + PANEL.h - 16}} />
-      <div style={{position: "absolute", left: PANEL.x + 40, top: PANEL.y + PANEL.h - 14, width: barW, height: 5, background: C.edge}} />
-      <div style={{position: "absolute", left: PANEL.x + 40, top: PANEL.y + PANEL.h - 14, width: Math.round(progress * barW), height: 5, background: C.gold}} />
+      <PixelText text={done ? "DONE" : "BUILD"} scale={uiScale} color={done ? C.gold : C.dim} style={{position: "absolute", left: layout.buildText.x, top: layout.buildText.y}} />
+      <div style={{position: "absolute", left: layout.bar.x, top: layout.bar.y, width: layout.bar.w, height: layout.bar.h, background: C.edge}} />
+      <div style={{position: "absolute", left: layout.bar.x, top: layout.bar.y, width: Math.round(progress * layout.bar.w), height: layout.bar.h, background: C.gold}} />
     </>
   );
 }
 
-function Rooms({plan, map, frame}: {plan: Plan; map: OfficeMap; frame: number}) {
+function Rooms({plan, map, frame, view}: {plan: Plan; map: OfficeMap; frame: number; view: Box}) {
   const o = plan.offset;
   return (
     <>
@@ -271,7 +279,7 @@ function Rooms({plan, map, frame}: {plan: Plan; map: OfficeMap; frame: number}) 
         const w = name.length * 6 + 7;
         return (
           <div key={area} style={{position: "absolute", inset: 0, opacity}}>
-            <svg width={VIEW.w} height={VIEW.h} style={{position: "absolute", left: 0, top: 0}} shapeRendering="crispEdges">
+            <svg width={view.w} height={view.h} style={{position: "absolute", left: 0, top: 0}} shapeRendering="crispEdges">
               <polygon points={points} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={1} />
             </svg>
             <div style={{position: "absolute", left: Math.round(o.x + mid.x - w / 2), top: Math.round(o.y + mid.y) - 7, width: w, height: 13, boxSizing: "border-box", background: "rgba(11,16,32,0.9)", border: `1px solid ${color}`, padding: "1px 3px"}}>
@@ -284,7 +292,7 @@ function Rooms({plan, map, frame}: {plan: Plan; map: OfficeMap; frame: number}) 
   );
 }
 
-export function BuilderScreen({assets, office, plan, frame, pulse}: {
+export function BuilderScreen({assets, office, plan, frame, pulse, layout = LANDSCAPE}: {
   assets: OfficeAssets;
   office: string;
   plan: Plan;
@@ -292,6 +300,8 @@ export function BuilderScreen({assets, office, plan, frame, pulse}: {
   frame: number;
   /** The frame every screen flashes together. */
   pulse: number | null;
+  /** The screen geometry; the landscape screen by default. */
+  layout?: BuilderLayout;
 }) {
   const entry = assets.offices[office];
   const map = entry.map;
@@ -299,7 +309,7 @@ export function BuilderScreen({assets, office, plan, frame, pulse}: {
   const camera = useMemo(() => ({zoom: 1, x: o.x, y: o.y}), [o.x, o.y]);
   const grid = useMemo(() => gridUrl(office, map), [office, map]);
   const b = mapBounds(map.width, map.height);
-  const cursor = cursorAt(plan.stops, frame);
+  const cursor = cursorAt(plan.stops, frame, layout.cursorEntry);
   const ghost = ghostAt(plan, assets.tiles, frame, cursor);
   const ghostStyle = ghost ? atlasStyle(assets, ghost.gid) : null;
   const ghostAt0 = ghost ? tileAnchor(assets.tiles, ghost.gid, ghost.tx, ghost.ty) : null;
@@ -311,15 +321,15 @@ export function BuilderScreen({assets, office, plan, frame, pulse}: {
     [[tx, ty], [tx + w, ty], [tx + w, ty + h], [tx, ty + h]].map(([x, y]) => tileToScreen(x, y)).map((p) => `${o.x + p.x},${o.y + p.y}`).join(" ");
   return (
     <div style={{
-      position: "absolute", left: 0, top: 0, width: SCREEN.w, height: SCREEN.h, overflow: "hidden", background: C.bezel,
+      position: "absolute", left: 0, top: 0, width: layout.screen.w, height: layout.screen.h, overflow: "hidden", background: C.bezel,
       boxShadow: flash ? `inset 0 0 0 2px ${C.gold}` : `inset 1px 1px 0 ${C.hi}, inset -1px -1px 0 ${C.lo}`,
     }}>
-      <div style={{position: "absolute", left: 2, top: 2, width: SCREEN.w - 4, height: 13, background: C.bar}} />
+      <div style={{position: "absolute", left: 2, top: 2, width: layout.screen.w - 4, height: 13, background: C.bar}} />
       <PixelText text={office.toUpperCase()} scale={1} color={C.text} style={{position: "absolute", left: 8, top: 4}} />
-      {frame >= plan.done ? <PixelText text="COMPLETE" scale={1} color={C.gold} style={{position: "absolute", left: SCREEN.w - 8 - 47, top: 4}} /> : null}
-      <div style={{position: "absolute", left: VIEW.x, top: VIEW.y, width: VIEW.w, height: VIEW.h, overflow: "hidden", background: C.canvas, boxShadow: `0 0 0 1px ${C.hi}`}}>
+      {frame >= plan.done ? <PixelText text="COMPLETE" scale={1} color={C.gold} style={{position: "absolute", left: layout.screen.w - 8 - 47, top: 4}} /> : null}
+      <div style={{position: "absolute", left: layout.view.x, top: layout.view.y, width: layout.view.w, height: layout.view.h, overflow: "hidden", background: C.canvas, boxShadow: `0 0 0 1px ${C.hi}`}}>
         {theme > 0 ? (
-          <div style={{position: "absolute", inset: 0, clipPath: theme < 1 ? `circle(${Math.round((1 - (1 - theme) ** 3) * 260)}px at ${VIEW.w / 2}px ${VIEW.h / 2}px)` : undefined}}>
+          <div style={{position: "absolute", inset: 0, clipPath: theme < 1 ? `circle(${Math.round((1 - (1 - theme) ** 3) * (Math.round(Math.hypot(layout.view.w, layout.view.h) / 2) + 5))}px at ${layout.view.w / 2}px ${layout.view.h / 2}px)` : undefined}}>
             <PatternBackdrop background={entry.app.background} frame={frame} />
           </div>
         ) : null}
@@ -329,11 +339,11 @@ export function BuilderScreen({assets, office, plan, frame, pulse}: {
             clipPath: setup < 1 ? `inset(0 ${Math.round((1 - setup) * 100)}% 0 0)` : undefined,
           }} />
         ) : null}
-        <OfficeStage assets={assets} map={map} frame={frame} camera={camera} build={plan.build} />
-        <Rooms plan={plan} map={map} frame={frame} />
+        <OfficeStage assets={assets} map={map} frame={frame} camera={camera} build={plan.build} width={layout.view.w} height={layout.view.h} />
+        <Rooms plan={plan} map={map} frame={frame} view={layout.view} />
         {ghost && ghostStyle && ghostAt0 ? (
           <>
-            <svg width={VIEW.w} height={VIEW.h} style={{position: "absolute", left: 0, top: 0}} shapeRendering="crispEdges">
+            <svg width={layout.view.w} height={layout.view.h} style={{position: "absolute", left: 0, top: 0}} shapeRendering="crispEdges">
               <polygon points={footprint(ghost.tx, ghost.ty, ghost.w, ghost.h)} fill={C.gold} fillOpacity={0.2} stroke={C.gold} strokeWidth={1} />
             </svg>
             <div style={{...ghostStyle, left: o.x + Math.round(ghostAt0.x), top: o.y + Math.round(ghostAt0.y) - DROP, opacity: 0.6}} />
@@ -346,12 +356,12 @@ export function BuilderScreen({assets, office, plan, frame, pulse}: {
           return <DustPuff key={i} at={e.at} x={o.x + p.x} y={o.y + p.y} count={6} duration={12} speed={1.4} seed={`${office}-${i}`} />;
         })}
         {frame >= plan.done && frame < plan.done + 16 ? (
-          <PixelBurst at={plan.done} x={VIEW.w / 2} y={VIEW.h / 2 - 20} count={18} duration={16} speed={4} seed={`${office}-done`} />
+          <PixelBurst at={plan.done} x={layout.view.w / 2} y={layout.view.h / 2 - 20} count={18} duration={16} speed={4} seed={`${office}-done`} />
         ) : null}
       </div>
-      <Panel assets={assets} plan={plan} frame={frame} />
-      {click ? <RingPulse at={click.at} x={click.path[0].x} y={click.path[0].y} duration={8} radius={10} thickness={1} color={C.gold} /> : null}
-      <Bitmap rows={CURSOR} ink={CURSOR_INK} x={Math.round(cursor.x) + (cursor.pressed ? 1 : 0)} y={Math.round(cursor.y) + (cursor.pressed ? 1 : 0)} />
+      <Panel assets={assets} plan={plan} frame={frame} layout={layout} />
+      {click ? <RingPulse at={click.at} x={click.path[0].x} y={click.path[0].y} duration={8} radius={10 * layout.uiScale} thickness={1} color={C.gold} /> : null}
+      <Bitmap rows={CURSOR} ink={CURSOR_INK} x={Math.round(cursor.x) + (cursor.pressed ? 1 : 0)} y={Math.round(cursor.y) + (cursor.pressed ? 1 : 0)} scale={layout.uiScale} />
     </div>
   );
 }

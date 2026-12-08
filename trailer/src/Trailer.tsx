@@ -2,9 +2,10 @@ import {useEffect} from 'react';
 import {Audio} from '@remotion/media';
 import {AbsoluteFill, Sequence, staticFile, useCurrentFrame, useDelayRender} from 'remotion';
 import {getCutSegments, type CutSegment} from './cuts';
+import {BUILDER_PULSE, builderStingerEnd, builderStingerStart, mainTimeline, themesCardEnd, themesCardStart} from './cuts/main';
 import {DrumLayer, drumKick, PixelText} from './effects';
 import {heartbeat, MAIN_BEAT_STRENGTH} from './effects/heartbeat';
-import {coldOpenCues, hit, mainSceneStarts, overlayCues, beat} from './effects/cues';
+import {hit, overlayCues} from './effects/cues';
 import {KitStinger} from './kit/KitStinger';
 import AnnounceStinger from './scenes/shared/AnnounceStinger';
 import OfficeAlive from './scenes/02-OfficeAlive';
@@ -12,12 +13,12 @@ import AgentsAtWork from './scenes/03b-AgentsAtWork';
 import OfficeBuilder from './scenes/04a-OfficeBuilder';
 import OfficeMontage from './scenes/04b-OfficeMontage';
 import CharacterSelect from './scenes/CharacterSelect';
-import ColdOpen, {TITLE_THEME} from './scenes/ColdOpen';
+import ColdOpen from './scenes/ColdOpen';
 import EndCard from './scenes/EndCard';
 import ThemeBlitz from './scenes/ThemeBlitz';
 import ThemeGrid from './scenes/ThemeGrid';
 import OfficeFinale from './scenes/07b-OfficeFinale';
-import {BeatMarker, compositionFrames, cueFrame, getBeatMap, getSfxSchedule, MUSIC_FILES, MUSIC_GAIN, percussion} from './timing';
+import {BeatMarker, cueFrame, getBeatMap, getSfxSchedule, MUSIC_FILES, MUSIC_GAIN, percussion} from './timing';
 import type {CueRef} from './timing/types';
 import type {Cut, Scene, SceneId, SceneProps, TrailerProps} from './types';
 
@@ -33,31 +34,6 @@ const labels: Record<SceneId, string> = {
   '07': 'Taglines', '07b': 'Office Finale', '08': 'End Card',
 };
 
-const mainMap = getBeatMap('main');
-type MainScene = keyof typeof mainSceneStarts;
-const MAIN_SCENES: readonly MainScene[] = ['01', '02', '03a', '03b', '04', '04b', '06', '07b', '08'];
-// These segments end where an overlay takes over the screen: the theme grid after 06, the recap after 07b.
-const OVERLAY_ENDS: Partial<Record<MainScene, CueRef>> = {'06': overlayCues.gridStart, '07b': overlayCues.recapStart};
-const mainSegments: CutSegment[] = MAIN_SCENES.map((scene, index) => {
-  const startRef = mainSceneStarts[scene];
-  const startFrame = cueFrame(mainMap, startRef);
-  const next = MAIN_SCENES[index + 1];
-  const overlayEnd = OVERLAY_ENDS[scene];
-  const endFrame = overlayEnd ? cueFrame(mainMap, overlayEnd)
-    : next ? cueFrame(mainMap, mainSceneStarts[next]) : compositionFrames('main');
-  return {scene, startRef, startFrame, durationInFrames: endFrame - startFrame, playback: 'live', sourceStartFrame: 0};
-});
-
-// The builder stinger fills bar 20, before Part A starts on bar 21.
-const builderStingerStart = cueFrame(mainMap, beat(20));
-const builderStingerEnd = cueFrame(mainMap, mainSceneStarts['04']);
-/** The Office Builder (04a) keeps a third of the heartbeat, so the build stays easy to follow. */
-const builderEnd = cueFrame(mainMap, mainSceneStarts['04b']);
-/** "CHOOSE YOUR THEMES" holds the quiet bar after the music change; the showcase starts on the pickup (prompt-24). */
-const themesCardStart = cueFrame(mainMap, mainSceneStarts['06']);
-const themesCardEnd = cueFrame(mainMap, beat(33));
-const BUILDER_PULSE = 1 / 3;
-
 function MissingScene({scene}: {scene: SceneId}) {
   return <AbsoluteFill style={{background: '#1d122b', alignItems: 'center', justifyContent: 'center'}}>
     <PixelText text={`PLACEHOLDER: ${scene} ${labels[scene]}`} scale={3} />
@@ -71,21 +47,18 @@ function SceneArtwork({scene, ...props}: SceneProps & {scene: SceneId}) {
 
 /** Recap flicker (prompt-23): one trailer moment per half-beat before the end card. Each flash mounts its scene live
  * at that moment, so it keeps its own particles and effects. */
-const RECAP_PICKS: readonly [MainScene, CueRef][] = [
-  ['01', beat(4, 3)], ['01', hit('logo-slam')], ['02', beat(7)], ['02', beat(10, 2)], ['03a', beat(14)],
-  ['03b', beat(18)], ['04', beat(23)], ['04', beat(26)], ['04b', beat(29)], ['06', beat(35)], ['06', beat(38)],
-  ['07b', beat(44, 4, true)],
-];
-
 function Recap() {
-  const start = cueFrame(mainMap, overlayCues.recapStart);
-  const end = cueFrame(mainMap, overlayCues.recapEnd);
-  const slots = mainMap.beats.flatMap(({frame, halfBeat}) => halfBeat ? [frame, halfBeat.frame] : [frame])
+  const map = mainTimeline.map;
+  const start = cueFrame(map, overlayCues.recapStart);
+  const end = cueFrame(map, overlayCues.recapEnd);
+  const slots = map.beats.flatMap(({frame, halfBeat}) => halfBeat ? [frame, halfBeat.frame] : [frame])
     .filter(at => at >= start && at < end);
-  if (slots.length !== RECAP_PICKS.length) throw new Error(`The recap has ${slots.length} half-beats for ${RECAP_PICKS.length} picks`);
-  return <>{RECAP_PICKS.map(([scene, ref], index) => {
-    const segment = mainSegments.find(entry => entry.scene === scene)!;
-    const at = cueFrame(mainMap, ref) - segment.startFrame;
+  if (slots.length !== mainTimeline.recapPicks.length) {
+    throw new Error(`The recap has ${slots.length} half-beats for ${mainTimeline.recapPicks.length} picks`);
+  }
+  return <>{mainTimeline.recapPicks.map(([scene, ref], index) => {
+    const segment = mainTimeline.trailerSegments.find(entry => entry.scene === scene)!;
+    const at = cueFrame(map, ref) - segment.startFrame;
     return <Sequence key={index} from={slots[index] - start} durationInFrames={(slots[index + 1] ?? end) - slots[index]}>
       <Sequence from={-at}>
         <SceneArtwork scene={scene} cut="main" startFrame={segment.startFrame}
@@ -107,14 +80,7 @@ function SceneOverlays({cut, segments}: {cut: Cut; segments: readonly CutSegment
   const map = getBeatMap(cut);
   const cue = (ref: CutSegment['startRef']) => cueFrame(map, ref);
   const frame = useCurrentFrame();
-  const transitions = cut === 'main' ? [
-    [TITLE_THEME, cue(coldOpenCues.stingerStart), cue(coldOpenCues.stingerCut), cue(coldOpenCues.stingerEnd)],
-    ['arcade', cue(beat(11, 4)), cue(mainSceneStarts['03a']), cue(beat(12, 2))],
-    ['command', cue(beat(16, 4)), cue(mainSceneStarts['03b']), cue(beat(17, 2))],
-    ['circuit', cue(beat(27, 4)), cue(mainSceneStarts['04b']), cue(beat(28, 2))],
-    // 04 and 06 open on an AnnounceStinger card instead of a themed wipe. Bar 41 has five beats.
-    ['retro90s', cue(beat(41, 5)), cue(mainSceneStarts['07b']), cue(beat(42, 2))],
-  ] as const : [];
+  const transitions = cut === 'main' ? mainTimeline.transitions : [];
   const cutTransitions = cut === 'main' ? [] : segments.slice(1).filter(segment => segment.scene !== '08').map((segment, i) => {
     const point = cue(segment.startRef);
     const before = map.beats.findLast(beat => beat.frame < point)?.frame ?? 0;
@@ -136,14 +102,14 @@ function SceneOverlays({cut, segments}: {cut: Cut; segments: readonly CutSegment
 
 export function Trailer({cut, beatMarker}: TrailerProps & {cut: Cut}) {
   const map = getBeatMap(cut);
-  const segments = cut === 'main' ? mainSegments : getCutSegments(cut);
+  const segments = cut === 'main' ? mainTimeline.trailerSegments : getCutSegments(cut);
   const frame = useCurrentFrame();
   const kicks = percussion(map, 'kick');
   const bump = drumKick(frame, kicks);
   const bumped = bump.x !== 0 || bump.y !== 0;
   // Main: the whole frame pops on every beat by how hard it hits, scaled from the centre on whole output pixels.
   const pulse = cut === 'main' ? heartbeat(frame, map, MAIN_BEAT_STRENGTH) - 1 : 0;
-  const building = frame >= builderStingerEnd && frame < builderEnd;
+  const building = frame >= builderStingerEnd && frame < mainTimeline.builderEnd;
   const zoom = (bumped ? 2.006 : 2) * (1 + pulse * (building ? BUILDER_PULSE : 1));
   const moved = bumped || zoom !== 2;
   const {delayRender, continueRender, cancelRender} = useDelayRender();

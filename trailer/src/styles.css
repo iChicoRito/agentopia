@@ -14,3 +14,16 @@
 .trailer-design :is(canvas, img, video) {
   image-rendering: pixelated;
 }
+
+/* The 9:16 edition's design layer; VerticalStage scales it to the composition size. */
+.trailer-vertical {
+  width: 540px;
+  height: 960px;
+  overflow: hidden;
+  font-family: 'Inter Variable', sans-serif;
+  image-rendering: pixelated;
+}
+
+.trailer-vertical :is(canvas, img, video) {
+  image-rendering: pixelated;
+}

@@ -3,7 +3,8 @@
 The launch trailer is a separate Remotion package in `trailer/`. The 1:35 main cut uses the full v2 track
 `src/assets/bgm/agentopia-trialer-bgm-v2.mp3` (88.300 s) and keeps the end card moving for 6.700 s of silence.
 `data/composition.json` sets the main cut's 2,850-frame duration. The 60 s and 15 s cuts use the v1 track with
-their own music edits and beat maps. All versions are 1920×1080 at 30 fps with H.264 video and AAC 48 kHz audio.
+their own music edits and beat maps. The 16:9 versions are 1920×1080 at 30 fps with H.264 video and AAC
+48 kHz audio; the 9:16 edition is 1080×1920 and reuses the main cut's full track, cues and copy.
 The v1 trailer (2:27) is backed up in `trailer/backups/` (ignored by git).
 
 ## Main timeline
@@ -74,21 +75,61 @@ a bar and beat (`barBeat`) and the map looks the beat up, so no code counts four
 Both cuts carry the model lineup with robots, the Office Builder interaction, two or three new
 offices and the full end card. There is no static `SeatedOffice` fallback.
 
+## Vertical (9:16) cut
+
+The vertical edition reuses the main cut's 2,850 frames, music, SFX, cue map, scene order and
+copy, but every scene is rebuilt for portrait. It is a native re-composition, not a letterbox:
+office scenes stack the office over the Agents/Activity sheet, the builder gets a 540×620 screen,
+Integrations becomes a vertical page, and the theme rooms and end card are vertical.
+
+- **Compositions:** `Vertical` 1080×1920, `Vertical720` 720×1280 and `VerticalPreview` 540×960,
+  all 30 fps and 2,850 frames. Only `Vertical` is the export; the other two are responsive proofs
+  at 720p and at the 1:1 design resolution.
+- **Design canvas:** `src/vertical/design.ts`: 540×960 at 2× output, with key titles/panels/CTA
+  inside `SAFE = {left: 24, right: 516, top: 60, bottom: 800}`. `VerticalStage` reads
+  `useVideoConfig()` once and scales the whole layer; scenes draw only in design px.
+- **Scenes:** `src/vertical/scenes/`: V01 cold open, V02 offices, V03a roster, V03b activity,
+  V04a builder, V04b integrations, V06 theme showcase, V07b finale, V08 end card. `manifest.ts`
+  is the Node-safe list used by tests; `index.ts` maps the ids to components. The theme grid is
+  a separate overlay (`V06-ThemeGrid.tsx`).
+- **Timeline:** `src/cuts/main.ts` is the one source of truth. `mainSegments` is continuous
+  0..2850 for the vertical cut; `trailerSegments` keeps the 16:9 cut's 06/07b overlay trims.
+  Both resolve the same `mainSceneStarts`, recap picks and themed transitions.
+- **Shared code:** the office camera helpers take an optional `design`; `OfficeStage`/`OfficeShot`
+  take optional `width`/`height`; `CRT` and `DrumLayer` take an optional size; `PixelWipe` takes a
+  wipe grid; `Terminal` takes a portrait box. Defaults are the 960×540 landscape values.
+- **Office framing:** scenes 02 and 03b use `fitCamera(..., 1)` for a 540-wide viewport so the whole
+  room, back walls included, stays visible. The landscape punch-ins and 03b's zoom-2 glide are not
+  used in portrait: they cropped office content at the viewport edges.
+- **Audio:** exactly the main WAV and main SFX schedule, no new mix.
+
+```bash
+npm run storyboard:vertical   # 16 review stills + 720p/540p proofs in storyboard/vertical-stills/
+npm run render:vertical       # renders/agentopia-trailer-v3-vertical-1080x1920.mp4
+npm run verify:vertical       # ffprobe geometry/frame count, marker and music checks
+```
+
+The final render is 1080×1920, H.264 yuv420p, AAC 48 kHz stereo, 2,850 frames (95.0 s). The
+720×1280 composition uses fractional output scaling and is a responsive proof only; the final
+uses exact 2× design pixels. Review stills are `storyboard/vertical-stills/`.
+
 ## Folder map
 
 ```text
 trailer/
   package.json, tsconfig.json, remotion.config.ts
   src/index.ts, Root.tsx, Trailer.tsx     compositions and the scene timeline
+  src/cuts/main.ts                        the main timeline shared by 16:9 and 9:16
   src/timing/                             beat maps, cueFrame, beat-marker overlay
   src/effects/                            shared effects and the bitmap PixelText
   src/office/                             isometric office composer
   src/scenes/                             scenes and the pixel-art concept interfaces
+  src/vertical/                           9:16 design, stage, overlays and portrait scenes
   data/                                   beatmap.*.json and hits.*.json/md
-  scripts/                                asset staging and audio preparation
+  scripts/                                asset staging, audio preparation and stills
   public/app/                             generated copies of the app assets (ignored)
   public/audio/                           decoded music and music edits (ignored)
-  storyboard/                             storyboard.md, stills/, missing-materials.md
+  storyboard/                             storyboard.md, stills/, vertical-stills/, missing-materials.md
   renders/                                generated exports (ignored)
   backups/                                the v1 trailer source zip and render (ignored)
 ```
@@ -118,14 +159,18 @@ decodes the music into `public/audio/`. Both directories are generated and git-i
 ## Studio and renders
 
 ```bash
-npm run studio       # Remotion Studio with the Main, Cut60, Cut15 and LogoSheet compositions
+npm run studio       # Remotion Studio with the Main, Cut60, Cut15, Vertical and LogoSheet compositions
 npm run still -- Main renders/still.png --frame=2439
+npm run still -- Vertical renders/vertical.png --frame=2439
 npm run storyboard   # writes storyboard/stills/ST-*.png
+npm run storyboard:vertical   # writes storyboard/vertical-stills/
 npm run preview      # Main with the corner beat marker
 npm run render:main  # renders/agentopia-main.mp4
 npm run render:60    # renders/agentopia-60.mp4
 npm run render:15    # renders/agentopia-15.mp4
+npm run render:vertical   # renders/agentopia-trailer-v3-vertical-1080x1920.mp4
 npm run verify       # typecheck plus the export verification
+npm run verify:vertical   # 1080x1920 geometry, frame count, marker and music checks
 ```
 
 Render the preview with the beat marker first, review it against the audio, then render the final
@@ -186,13 +231,16 @@ wall on bar 25. All offices are built by bar 27 beat 4. To retime, change
 on-screen text, the visual and the still ID. `src/scenes/storyboard.ts` lists the stills and the cue
 each one uses; `npm run storyboard` renders each list entry as a Main frame and writes it to
 `storyboard/stills/<id>.png`. Regenerate the stills after a scene or cue change.
+`storyboard/vertical.md` documents the 9:16 layouts and the review frames; `npm run storyboard:vertical`
+writes them to `storyboard/vertical-stills/`.
 
 ## Determinism and pixel rules
 
 - No `requestAnimationFrame`, `Date.now`, `performance.now`, timers, CSS animations or unseeded
   `Math.random` in `trailer/src`. Every visual is a pure function of `useCurrentFrame()`.
-- Full-screen artwork uses a 960×540 layer scaled ×2. Raster positions snap to whole pixels and camera moves
-  interpolate zoom. Canvas smoothing is off. The theme gallery applies a slight blur behind its centred label.
+- Full-screen artwork uses a 960×540 layer scaled ×2; the 9:16 cut uses its 540×960 layer scaled ×2
+  through `VerticalStage`. Raster positions snap to whole pixels and camera moves interpolate zoom.
+  Canvas smoothing is off. The theme gallery applies a slight blur behind its centred label.
 - The theme showcase's backdrop is `SHOWCASE_BACKDROP` (`moving-matched`, speed 1), not a per-theme exception:
   `titlePainter` derives the palette from the theme's own gradient, so every theme shows its own matched scene.
   The grid's first tile uses the same layer, painted at `showcaseHandoffFrame()`, the frame the blitz would have
@@ -203,14 +251,14 @@ each one uses; `npm run storyboard` renders each list entry as a Main frame and 
 ## Checks before a render
 
 1. `npm run typecheck`.
-2. `node --test src/scenes/cues.test.ts src/effects/cues.test.ts src/scenes/04a-OfficeBuilder.test.ts` (cue tables, storyboard stills, scene boundaries, the builder schedule).
+2. `node --test src/scenes/cues.test.ts src/effects/cues.test.ts src/scenes/04a-OfficeBuilder.test.ts src/vertical/vertical.test.ts` (cue tables, storyboard stills, scene boundaries, the builder schedule, the vertical timeline/safe areas).
 3. `node --experimental-strip-types scripts/check-cues.mjs` (65 theme slots, segment windows, end-card cues).
 4. `node --experimental-strip-types scripts/audio/hits.ts --check` (hit list is current).
-5. Render the storyboard stills and review each one.
+5. Render the storyboard stills (and `npm run storyboard:vertical`) and review each one.
 6. Render the same frames twice at different concurrency and compare hashes.
 7. Run the beat-marker preview; every cut matches the map within one frame.
 8. `npm run check:final` (no end-card placeholders, marker off).
-9. `ffprobe` each export: H.264, yuv420p, 1920×1080, 30/1, the expected frame count and AAC 48 kHz.
+9. `ffprobe` each export: H.264, yuv420p, 1920×1080 (1080×1920 for the vertical cut), 30/1, the expected frame count and AAC 48 kHz; `npm run verify:vertical` for the vertical file.
 
 ## Licensing and trademarks
 
@@ -226,5 +274,9 @@ partners or sponsors.
   `public/app/`, not `src/assets/`.
 - **A scene throws a missing-cue error**: it is resolving a Main cue against Cut60/Cut15. The
   short-cut branches in scenes 02/03b/04 render a reduced seated office instead.
+- **The vertical cut shows `PLACEHOLDER: vertical …`**: register the scene in
+  `src/vertical/scenes/index.ts`; the manifest already lists the id.
+- **Vertical stills look soft at 720×1280**: that composition is a responsive proof at 1.33×;
+  the final 1080×1920 uses exact 2× design pixels.
 - **Slow renders**: render at `--concurrency=2` and use the preview props; full exports one at a
   time.

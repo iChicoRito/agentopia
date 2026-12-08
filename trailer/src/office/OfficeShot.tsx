@@ -18,7 +18,7 @@ export function officeSim(assets: OfficeAssets, office: string, scripts: readonl
   return sim;
 }
 
-export function OfficeShot({assets, office, scripts, length, frame, camera, lights}: {
+export function OfficeShot({assets, office, scripts, length, frame, camera, lights, width, height}: {
   assets: OfficeAssets;
   office: string;
   scripts: readonly AgentScript[];
@@ -29,13 +29,17 @@ export function OfficeShot({assets, office, scripts, length, frame, camera, ligh
   camera: Camera;
   /** Room lights for an office that switches on (OfficeStage's RoomLights). */
   lights?: readonly LightCue[];
+  /** The design canvas; default 960x540. The vertical cut passes its own viewport size. */
+  width?: number;
+  height?: number;
 }) {
   const entry = assets.offices[office];
   const {poses, doors} = frameOf(officeSim(assets, office, scripts, length), frame);
   return (
     <AbsoluteFill style={{backgroundColor: "#0b1020"}}>
       <PatternBackdrop background={entry.app.background} frame={frame} />
-      <OfficeStage assets={assets} map={entry.map} frame={frame} camera={camera} agents={poses} openDoors={doors} lights={lights ? [...lights] : undefined} />
+      <OfficeStage assets={assets} map={entry.map} frame={frame} camera={camera} agents={poses} openDoors={doors}
+        lights={lights ? [...lights] : undefined} width={width} height={height} />
     </AbsoluteFill>
   );
 }

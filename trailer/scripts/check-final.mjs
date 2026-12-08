@@ -1,7 +1,7 @@
 // Preflight for the final (marker-off) exports. Runs before anything is encoded and refuses
 // a final export while an end-card placeholder is back or the beat marker remains. The trailer
 // needs no recordings since prompt-23 removed the 03b app-UI shots.
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -11,14 +11,18 @@ const fail = (lines) => {
   process.exit(1);
 };
 
-// 1. The end card must not carry the old placeholder copy (master-plan resolution 9, D9).
-const endCard = readFileSync(path.join(root, 'src', 'scenes', 'EndCard.tsx'), 'utf8');
-const placeholders = ['[DOWNLOAD LINK]', '[RELEASE ANNOUNCEMENT]'].filter((text) => endCard.includes(text));
-if (placeholders.length) {
-  fail([
-    `the end card source still contains ${placeholders.join(' and ')}.`,
-    'Use only approved end-card copy.',
-  ]);
+// 1. Both end cards (16:9 and 9:16) must not carry the old placeholder copy (master-plan resolution 9, D9).
+for (const relative of ['src/scenes/EndCard.tsx', 'src/vertical/scenes/V08-EndCard.tsx']) {
+  const file = path.join(root, ...relative.split('/'));
+  if (!existsSync(file)) continue;
+  const endCard = readFileSync(file, 'utf8');
+  const placeholders = ['[DOWNLOAD LINK]', '[RELEASE ANNOUNCEMENT]'].filter((text) => endCard.includes(text));
+  if (placeholders.length) {
+    fail([
+      `${relative} still contains ${placeholders.join(' and ')}.`,
+      'Use only approved end-card copy.',
+    ]);
+  }
 }
 
 // 2. The final render commands must not enable the beat marker.

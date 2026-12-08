@@ -2,6 +2,7 @@
 // blinking block cursor and the app's real startup log. Every line starts at one left edge and long lines wrap, the
 // way a shell prints. Drawn entirely from blocks and the trailer's bitmap font, so it stays crisp under the camera
 // push-in. Paths are home-redacted, as the app logs them; no user names appear.
+import { useMemo } from "react";
 import {AbsoluteFill} from "remotion";
 import {PixelText} from "../../effects/PixelText.tsx";
 import {LOG_LINES, logSpans, TERMINAL, TYPED_TEXT, typedCount, wrapSpans} from "./script.ts";
@@ -15,20 +16,22 @@ export type TerminalProps = {
   logFrames: readonly number[];
   /** Cursor visibility, toggled on the beat map's half-beats. */
   cursorOn: boolean;
+  /** Window box on the design canvas; default TERMINAL. The 9:16 cut uses a portrait window. */
+  layout?: {x: number; y: number; w: number; h: number};
 };
 
 const CHAR = 6;
 const LINE = 12;
 const PAD = 6;
-const COLS = Math.floor((TERMINAL.w - 20 - PAD * 2) / CHAR);
-const LOG_ROWS = LOG_LINES.map((line) => wrapSpans(logSpans(line), COLS));
 
-export function Terminal({frame, keyFrames, enterAt, logFrames, cursorOn}: TerminalProps) {
+export function Terminal({frame, keyFrames, enterAt, logFrames, cursorOn, layout = TERMINAL}: TerminalProps) {
   const typed = typedCount(keyFrames, frame);
   const entered = frame >= enterAt;
   const printed = typedCount(logFrames, frame);
-  const rows = LOG_ROWS.slice(0, printed).flat();
-  const {x, y, w, h} = TERMINAL;
+  const {x, y, w, h} = layout;
+  const cols = Math.floor((w - 20 - PAD * 2) / CHAR);
+  const logRows = useMemo(() => LOG_LINES.map((line) => wrapSpans(logSpans(line), cols)), [cols]);
+  const rows = logRows.slice(0, printed).flat();
   const screenTop = y + 30;
   const titleWidth = 8 * 6 - 1;
   // The cursor waits after the command, then under the last printed line while the app runs.

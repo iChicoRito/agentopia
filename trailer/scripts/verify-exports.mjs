@@ -109,9 +109,9 @@ function checkMusic(path, cut) {
 }
 
 /** Refuse a marker box in the bottom-right corner (the preview geometry from W6's checker). */
-function checkNoMarker(path) {
-  const MARKER_X = 1876;
-  const MARKER_Y = 1036;
+function checkNoMarker(path, size = {width: 1920, height: 1080}) {
+  const MARKER_X = size.width - 44;
+  const MARKER_Y = size.height - 44;
   const SIZE = 24;
   const raw = execFileSync('ffmpeg', [
     '-v', 'error', '-nostdin', '-i', path, '-map', '0:v:0',
@@ -154,7 +154,7 @@ function checkNoMarker(path) {
 
 export {checkMusic, checkNoMarker, decodeAudio, readWavFloat32};
 
-export function verifyExport(file, cut, preview = false) {
+export function verifyExport(file, cut, preview = false, size = {width: 1920, height: 1080}) {
   const frameCount = compositionFrames(cut);
   const {streams, format} = JSON.parse(execFileSync('ffprobe', [
     '-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', file,
@@ -165,19 +165,26 @@ export function verifyExport(file, cut, preview = false) {
   assert.ok(video && audio && format.format_name.split(',').includes('mp4'), file);
   assert.deepEqual(
     [video.codec_name, video.pix_fmt, video.width, video.height, video.avg_frame_rate, Number(video.nb_read_frames)],
-    ['h264', 'yuv420p', 1920, 1080, '30/1', frameCount], file,
+    ['h264', 'yuv420p', size.width, size.height, '30/1', frameCount], file,
   );
   assert.deepEqual([audio.codec_name, Number(audio.sample_rate), audio.channels], ['aac', 48000, 2], file);
   for (const stream of streams) assert.ok(Math.abs(Number(stream.start_time)) <= 1 / 30, file);
   assert.ok(Math.abs(Number(format.duration) - frameCount / 30) <= 1 / 30, file);
-  console.log(`${file}: ${frameCount} frames at 1920×1080/30, H.264 yuv420p, AAC 48 kHz stereo.`);
+  console.log(`${file}: ${frameCount} frames at ${size.width}×${size.height}/30, H.264 yuv420p, AAC 48 kHz stereo.`);
   if (!preview) {
-    checkNoMarker(file);
+    checkNoMarker(file, size);
     checkMusic(file, cut);
   }
 }
 
+export const VERTICAL_FILE = 'renders/agentopia-trailer-v3-vertical-1080x1920.mp4';
+export const VERTICAL_SIZE = {width: 1080, height: 1920};
+
 function main() {
+  if (process.argv.includes('--vertical')) {
+    verifyExport(VERTICAL_FILE, 'main', false, VERTICAL_SIZE);
+    return;
+  }
   for (const cut of ['main', '60', '15']) {
     const file = previews ? `renders/${cut}-preview.mp4` : `renders/agentopia-${cut}.mp4`;
     verifyExport(file, cut, previews);
