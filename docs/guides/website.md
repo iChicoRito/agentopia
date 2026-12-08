@@ -48,17 +48,21 @@ npm run build          # type-checks website/src with the app
 
 ### Publish a release
 
-1. Build the installer: `npm run tauri build` ([Deploy](deploy.md)).
-2. Copy `src-tauri/target/release/bundle/nsis/Agentopia_<version>_x64-setup.exe` to `Agentopia-Setup.exe`.
-3. Publish it as a full release (not a draft or pre-release), tagged `v<version>`:
-   `gh release create v<version> Agentopia-Setup.exe --title "Agentopia <version>" --notes "..."`
+1. Bump the version in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`, then commit and push `main`.
+2. Tag the commit and push the tag:
+   `git tag -a v<version> -m "Agentopia <version>"` and `git push origin v<version>`.
+3. The `Build Windows installer` workflow runs the tests, builds the app and installer, renames the installer `Agentopia-Setup.exe`, writes `SHA256SUMS.txt` and creates the full release for the tag. Keep that asset name: the website's offline fallback links to `releases/latest/download/Agentopia-Setup.exe`.
+4. The website reads the latest release from the GitHub API when a visitor opens it. No website build or deploy is needed: its Download section and version follow the release.
+
+If Actions is unavailable, do it by hand: `npm run tauri build`, copy `src-tauri/target/release/bundle/nsis/Agentopia_<version>_x64-setup.exe` to `Agentopia-Setup.exe`, and run `gh release create v<version> Agentopia-Setup.exe --title "Agentopia <version>" --notes "..."`.
 
 ## Office Builder demo
 
-- `website/builder.html` runs the builder pieces (`SandboxCanvas`, `ToolDock`, `ToolHint`, `AssetPanel`) on an unsaved office: `useSandbox.getState().open(newOffice(...), false)`. Nothing is written anywhere, and no app (Tauri) call is made.
+- `website/builder.html` runs the builder pieces (`SandboxCanvas`, `ToolDock`, `ToolHint`, `AssetPanel`, `HistoryControls`) on an unsaved office: `useSandbox.getState().open(newOffice(...), false)`. Nothing is written anywhere, and no app (Tauri) call is made.
 - `AssetPanel` without `onUseLive` hides "Use as live office".
 - The landing page shows the demo in an iframe. It sets the iframe's address only when the section comes within about 600 px of the screen, because the builder's art is about 5 MB.
-- Reset sends the message `agentopia:reset` (same origin only), which reopens the starting room.
+- Reset sends the message `agentopia:reset` (same origin only), which reopens the starting room and clears the undo history.
+- The demo shows the same undo and redo arrows as the app, floating at the bottom-left, and the same Ctrl+Z / Ctrl+Y keys.
 - Phones and touch-only tablets get a still picture instead (`website/public/builder-preview.webp`) and never load the builder. The builder needs a mouse: right-click, wheel zoom, and drags that a touch screen takes for scrolling.
 
 ## Social share image

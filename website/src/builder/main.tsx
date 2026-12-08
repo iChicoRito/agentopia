@@ -6,6 +6,7 @@ import "./builder.css";
 import "../../../src/sandbox/cursors.css";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { AssetPanel } from "../../../src/sandbox/AssetPanel";
+import { HistoryControls } from "../../../src/sandbox/HistoryControls";
 import { useBuilderKeys } from "../../../src/sandbox/MyOfficeView";
 import { newOffice } from "../../../src/sandbox/presets";
 import { SandboxCanvas } from "../../../src/sandbox/SandboxCanvas";
@@ -40,6 +41,8 @@ function Demo() {
           <SandboxCanvas />
           <ToolDock />
           <ToolHint />
+          {/* Above the canvas's status line, which also sits at the bottom left. */}
+          <HistoryControls side="top" className="absolute bottom-14 left-3 z-10" />
         </div>
         <AssetPanel live={false} />
       </main>

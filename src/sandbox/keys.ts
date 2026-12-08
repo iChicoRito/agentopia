@@ -15,6 +15,8 @@ export type KeyAction =
   | { kind: "cancel" }
   | { kind: "remove" }
   | { kind: "save" }
+  | { kind: "undo" }
+  | { kind: "redo" }
   | { kind: "tour" }
   | { kind: "zoom"; step: 1 | -1 }
   | { kind: "fit" };
@@ -40,6 +42,8 @@ export const SHORTCUTS: readonly { keys: string; what: string }[] = [
   { keys: "Enter", what: "Place it" },
   { keys: "Esc", what: "Put it down and go back to Select" },
   { keys: "Delete", what: "Remove the picked-up asset" },
+  { keys: "Ctrl+Z", what: "Undo the last change" },
+  { keys: "Ctrl+Y", what: "Redo it" },
   { keys: "Ctrl+S", what: "Save now (changes also save by themselves)" },
   { keys: "+  −  0", what: "Zoom in, out, fit the office" },
   { keys: "Space + drag", what: "Move the view with any tool" },
@@ -47,9 +51,16 @@ export const SHORTCUTS: readonly { keys: string; what: string }[] = [
 ];
 
 /** What a key press does in the builder, or null when it is not a builder key. Alt and the Windows key are never ours. */
-export function actionForKey(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean }): KeyAction | null {
+export function actionForKey(e: { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey?: boolean }): KeyAction | null {
   if (e.altKey || e.metaKey) return null;
-  if (e.ctrlKey) return e.key.toLowerCase() === "s" ? { kind: "save" } : null;
+  if (e.ctrlKey) {
+    const key = e.key.toLowerCase();
+    if (key === "s") return { kind: "save" };
+    if (e.shiftKey) return null; // Ctrl+Shift+Z stays the app's/browser's; only Ctrl+Z and Ctrl+Y are ours
+    if (key === "z") return { kind: "undo" };
+    if (key === "y") return { kind: "redo" };
+    return null;
+  }
   const tool = BY_LETTER.get(e.key.toLowerCase());
   if (tool) return { kind: "tool", tool };
   const tab = /^[1-7]$/.test(e.key) ? TAB_KEYS[Number(e.key) - 1] : undefined;

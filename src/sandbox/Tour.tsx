@@ -40,7 +40,7 @@ const STEPS: readonly Step[] = [
   {
     target: "[data-tour='files']",
     title: "Your office file",
-    body: "Start a new office, open a saved one, or save a copy under a new name. Every change saves by itself; the note beside the name says when it is saved. The arrow on the far left goes back to the My Office start screen.",
+    body: "Start a new office, open a saved one, or save a copy under a new name. Every change saves by itself; the note beside the name says when it is saved. The arrows next to these buttons undo and redo changes (Ctrl+Z, Ctrl+Y). The arrow on the far left goes back to the My Office start screen.",
     side: "bottom",
   },
   {

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { AGENTOPIA_PATTERN } from "../office/backgrounds";
+import { AGENTOPIA_PATTERN, DEFAULT_BACKGROUND } from "../office/backgrounds";
 import { ASSETS, assetById } from "./catalog";
 import { useSandbox, takeLanded, takeRemoved } from "./store";
-import type { CatalogAsset, PlacedAsset, SandboxOffice, Tool, WallPaint } from "./types";
+import type { Background, CatalogAsset, PlacedAsset, SandboxOffice, Tool, WallPaint } from "./types";
 
 const fresh = (assets: PlacedAsset[] = [], width = 6, height = 5): SandboxOffice => ({
   name: "test",
@@ -710,5 +710,232 @@ describe("the removal signal (pop)", () => {
     state().remove();
     open();
     expect(takeRemoved()).toEqual([]);
+  });
+});
+
+describe("undo and redo", () => {
+  const floorAt = (tx: number, ty: number) => state().office!.floor[ty * 6 + tx];
+
+  it("a brush stroke is one step", () => {
+    open();
+    expect(state().canUndo, "a fresh office has nothing to undo").toBe(false);
+    expect(state().canRedo, "a fresh office has nothing to redo").toBe(false);
+
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(1, 1);
+    state().drag(2, 1);
+    state().release();
+    expect(floorAt(1, 1)).toBe("floor_carpet");
+    expect(floorAt(2, 1)).toBe("floor_carpet");
+    expect(state().canUndo).toBe(true);
+    expect(state().canRedo).toBe(false);
+
+    state().undo();
+    expect(floorAt(1, 1)).toBe("floor_wood");
+    expect(floorAt(2, 1)).toBe("floor_wood");
+    expect(state().canUndo).toBe(false);
+    expect(state().canRedo).toBe(true);
+    expect(state().status).toBe("Undone");
+    expect(state().dirty, "an undone office still has unsaved changes").toBe(true);
+
+    state().redo();
+    expect(floorAt(1, 1)).toBe("floor_carpet");
+    expect(floorAt(2, 1)).toBe("floor_carpet");
+    expect(state().status).toBe("Redone");
+    expect(state().canRedo).toBe(false);
+  });
+
+  it("a stroke that paints nothing adds no step", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_wood" }); // the fresh floor is already wood
+    state().press(1, 1);
+    state().release();
+    expect(state().office?.floor[1 * 6 + 1]).toBe("floor_wood");
+    expect(state().canUndo).toBe(false);
+    expect(state().canRedo).toBe(false);
+  });
+
+  it("undo takes back a placement and redo puts it back", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().press(1, 1);
+    state().confirm();
+    expect(state().office?.assets).toHaveLength(1);
+    expect(state().canUndo).toBe(true);
+
+    state().undo();
+    expect(state().office?.assets).toEqual([]);
+    expect(state().office?.nextUid).toBe(100);
+    expect(state().ghost).toBeNull();
+    expect(state().dirty).toBe(true);
+
+    state().redo();
+    expect(state().office?.assets).toHaveLength(1);
+    expect(state().office?.assets[0]).toMatchObject({ uid: 100, asset: desk.id, tx: 1, ty: 1 });
+    expect(state().office?.nextUid).toBe(101);
+  });
+
+  it("undo takes back a move", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    state().press(3, 3);
+    state().confirm();
+    expect(state().office?.assets[0]).toMatchObject({ uid: 1, tx: 3, ty: 3 });
+
+    state().undo();
+    expect(state().office?.assets[0]).toMatchObject({ uid: 1, asset: desk.id, tx: 1, ty: 1 });
+    state().redo();
+    expect(state().office?.assets[0]).toMatchObject({ uid: 1, tx: 3, ty: 3 });
+  });
+
+  it("undo takes back a removal", () => {
+    open([placed(desk, 1, 1)]);
+    state().edit(1, 1);
+    state().remove();
+    expect(state().office?.assets).toEqual([]);
+
+    state().undo();
+    expect(state().office?.assets).toHaveLength(1);
+    expect(state().office?.assets[0]).toMatchObject({ uid: 1, asset: desk.id, tx: 1, ty: 1 });
+    expect(state().canUndo, "the removal was the only step").toBe(false);
+    state().redo();
+    expect(state().office?.assets).toEqual([]);
+  });
+
+  it("undo takes back a repaint", () => {
+    const [a, b] = familyPair();
+    open([placed(a, 1, 1)]);
+    state().setTool({ kind: "paint", asset: b.id });
+    state().press(1, 1);
+    expect(state().office?.assets[0].asset).toBe(b.id);
+
+    state().undo();
+    expect(state().office?.assets[0].asset).toBe(a.id);
+    state().redo();
+    expect(state().office?.assets[0].asset).toBe(b.id);
+  });
+
+  it("undo takes back a kept room and a cleared room", () => {
+    open();
+    state().setTool({ kind: "room", area: "lounge" });
+    state().press(3, 2);
+    state().drag(1, 1);
+    state().release();
+    expect(state().office?.rooms).toEqual([{ area: "lounge", tx: 1, ty: 1, w: 3, h: 2 }]);
+
+    state().undo();
+    expect(state().office?.rooms).toEqual([]);
+    expect(state().roomDraft).toBeNull();
+    state().redo();
+    expect(state().office?.rooms).toEqual([{ area: "lounge", tx: 1, ty: 1, w: 3, h: 2 }]);
+
+    state().removeRoom("lounge");
+    expect(state().office?.rooms).toEqual([]);
+    state().undo();
+    expect(state().office?.rooms).toEqual([{ area: "lounge", tx: 1, ty: 1, w: 3, h: 2 }]);
+  });
+
+  it("one eraser stroke is one step", () => {
+    const chair = ASSETS.find((a) => a.id === "task_chair")!;
+    open([placed(chair, 0, 3, 1), placed(chair, 2, 3, 2), placed(chair, 4, 3, 3)]);
+    state().setTool({ kind: "erase" });
+    state().press(0, 3);
+    state().drag(4, 3);
+    state().release();
+    expect(state().office?.assets).toEqual([]);
+
+    state().undo();
+    expect(state().office?.assets.map((a) => a.uid)).toEqual([1, 2, 3]);
+  });
+
+  it("a new change clears redo", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(1, 1);
+    state().release();
+    state().undo();
+    expect(state().canRedo).toBe(true);
+
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().press(1, 1);
+    state().confirm();
+    expect(state().canRedo).toBe(false);
+  });
+
+  it("opening another office clears the history", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(1, 1);
+    state().release();
+    expect(state().canUndo).toBe(true);
+
+    state().open(fresh(), false);
+    expect(state().canUndo).toBe(false);
+    expect(state().canRedo).toBe(false);
+  });
+
+  it("closing also clears the history", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(1, 1);
+    state().release();
+    expect(state().canUndo).toBe(true);
+
+    state().close();
+    expect(state().canUndo).toBe(false);
+    expect(state().canRedo).toBe(false);
+  });
+
+  it("consecutive background changes are one step", () => {
+    open();
+    const first = { ...DEFAULT_BACKGROUND, pattern: "checker", tint: "black", motion: "still" } as Background;
+    state().setBackground(first);
+    state().setBackground({ ...first, pattern: "dots" });
+    expect(state().office?.background?.pattern).toBe("dots");
+    expect(state().canUndo).toBe(true);
+
+    state().undo();
+    expect(state().office?.background).toBeUndefined();
+    expect(state().canUndo, "the whole run came back in one step").toBe(false);
+    state().redo();
+    expect(state().office?.background).toEqual({ ...first, pattern: "dots" });
+  });
+
+  it("undo keeps the office name", () => {
+    open();
+    state().setTool({ kind: "floor", material: "floor_carpet" });
+    state().press(1, 1);
+    state().release();
+    state().saved("renamed");
+    expect(state().dirty).toBe(false);
+
+    state().undo();
+    expect(state().office?.name).toBe("renamed");
+    expect(state().office?.floor[1 * 6 + 1]).toBe("floor_wood");
+    expect(state().dirty).toBe(true);
+  });
+
+  it("undo drops a ghost in hand but keeps the tool", () => {
+    open();
+    state().setTool({ kind: "place", asset: desk.id, facing: "sw" });
+    state().press(1, 1);
+    state().confirm();
+    expect(state().ghost).not.toBeNull();
+
+    state().undo();
+    expect(state().ghost).toBeNull();
+    expect(state().tool.kind).toBe("place");
+  });
+
+  it("an empty history does nothing", () => {
+    open();
+    const before = state().office;
+    state().undo();
+    state().redo();
+    expect(state().office).toBe(before);
+    expect(state().canUndo).toBe(false);
+    expect(state().canRedo).toBe(false);
+    expect(state().status).toBe("");
+    expect(state().dirty).toBe(false);
   });
 });

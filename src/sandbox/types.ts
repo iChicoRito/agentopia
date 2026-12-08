@@ -14,7 +14,7 @@
  * - picture.ts: drawList(map), the paint order OfficeThumb draws. keys.ts: the builder's keyboard shortcuts.
  * - src/ipc/backend.ts: listOffices(), readOffice(name), saveOffice(name, text).
  * - Components: MyOfficeView, Toolbar, ToolDock, StartScreen, NewOfficeDialog, OfficeFiles, OfficePicker, Tour;
- *   AssetPanel, RoomsPanel, Thumb, OfficeThumb; SandboxCanvas, PlacementBar.
+ *   AssetPanel, RoomsPanel, Thumb, OfficeThumb; SandboxCanvas, PlacementBar, HistoryControls.
  *
  * Save: automatic (OfficeFiles.tsx, prompt-10): each change is written by saveOffice(name, toTmj(officeToDoc(office))) a
  *   moment later, then useSandbox.getState().saved(name). A new office is written when it is created.
@@ -236,6 +236,10 @@ export interface SandboxState {
   savedName: string | null;
   /** True while a change is not written yet (the autosave writes it a moment later). */
   dirty: boolean;
+  /** True when there is a change to step back. */
+  canUndo: boolean;
+  /** True when there is a change to step forward again. */
+  canRedo: boolean;
   tool: Tool;
   ghost: Ghost | null;
   /** The cell under the pointer, for the brush and hover marks; null when the pointer is off the office. */
@@ -255,6 +259,10 @@ export interface SandboxState {
   saved(name: string): void;
   /** Close the office and go back to My Office's start screen. The caller asks first when there are unsaved changes. */
   close(): void;
+  /** Step one change back. The history is in memory only, and one brush stroke counts as one change. */
+  undo(): void;
+  /** Step one change forward again. In memory only; one brush stroke counts as one change. */
+  redo(): void;
 
   setTool(tool: Tool): void;
   setTab(tab: PanelTab): void;

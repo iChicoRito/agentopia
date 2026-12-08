@@ -25,6 +25,17 @@ let landed: { uid: number; moved: boolean } | null = null;
 /** The cell a room drag started on; null when no room is being drawn. */
 let roomAnchor: { tx: number; ty: number } | null = null;
 
+/**
+ * Undo history for the open office. A snapshot is cheap because every change copies only the arrays it edits, a brush
+ * stroke is one step, a new change drops the redo stack, and the history is per open office and is not saved.
+ */
+let past: SandboxOffice[] = [];
+let future: SandboxOffice[] = [];
+let lastGroup: string | null = null;
+let strokeStart: SandboxOffice | null = null; // office before the stroke in progress
+let strokeChanged = false; // a cell actually changed in this stroke
+const HISTORY_LIMIT = 100;
+
 /** Footprints of assets removed since the scene last asked, for its pop. Read once and cleared, like `landed`. */
 let removed: { tx: number; ty: number; w: number; h: number }[] = [];
 
@@ -102,6 +113,26 @@ function brushOf(office: SandboxOffice): SandboxState["brush"] {
 }
 
 export const useSandbox = create<SandboxState>()((set, get) => {
+  const resetHistory = (): void => {
+    past = [];
+    future = [];
+    lastGroup = null;
+    strokeStart = null;
+    strokeChanged = false;
+  };
+
+  /** Remember the office as it was before an undoable change. Consecutive changes in one group fold into one step
+   *  (the background panel's sliders), so a drag is undone at once. A new change drops the redo stack. */
+  const record = (before: SandboxOffice, group: string | null = null): void => {
+    if (group !== null && group === lastGroup && past.length > 0) future = [];
+    else {
+      past = [...past, before].slice(-HISTORY_LIMIT);
+      future = [];
+    }
+    lastGroup = group;
+    set({ canUndo: past.length > 0, canRedo: false });
+  };
+
   /**
    * Paint one floor or wall cell. Shared by press and drag so their rules cannot drift. Returns what happened, so the
    * press plays one sound for the stroke and the drag stays silent.
@@ -153,6 +184,8 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     office: null,
     savedName: null,
     dirty: false,
+    canUndo: false,
+    canRedo: false,
     tool: { kind: "select" },
     ghost: null,
     cursor: null,
@@ -166,10 +199,13 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       landed = null;
       removed = [];
       roomAnchor = null;
+      resetHistory();
       set({
         office,
         savedName: fromFile ? office.name : null,
         dirty: false,
+        canUndo: false,
+        canRedo: false,
         tool: { kind: "select" },
         ghost: null,
         cursor: null,
@@ -187,7 +223,43 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       landed = null;
       removed = [];
       roomAnchor = null;
-      set({ office: null, savedName: null, dirty: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "", roomDraft: null });
+      resetHistory();
+      set({ office: null, savedName: null, dirty: false, canUndo: false, canRedo: false, tool: { kind: "select" }, ghost: null, cursor: null, status: "", roomDraft: null });
+    },
+
+    undo: () => {
+      const s = get();
+      if (!s.office || past.length === 0) return;
+      const before = past[past.length - 1];
+      past = past.slice(0, -1);
+      future = [s.office, ...future].slice(0, HISTORY_LIMIT);
+      lastGroup = null;
+      stroke = { active: false, last: null };
+      painted = new Set();
+      roomAnchor = null;
+      strokeStart = null;
+      strokeChanged = false;
+      // The name stays the open office's: undo steps through the work, never back to another file name.
+      const office = { ...before, name: s.office.name };
+      set({ office, dirty: true, ghost: null, roomDraft: null, status: "Undone", canUndo: past.length > 0, canRedo: true });
+      playSandbox("undo");
+    },
+
+    redo: () => {
+      const s = get();
+      if (!s.office || future.length === 0) return;
+      const next = future[0];
+      future = future.slice(1);
+      past = [...past, s.office].slice(-HISTORY_LIMIT);
+      lastGroup = null;
+      stroke = { active: false, last: null };
+      painted = new Set();
+      roomAnchor = null;
+      strokeStart = null;
+      strokeChanged = false;
+      const office = { ...next, name: s.office.name };
+      set({ office, dirty: true, ghost: null, roomDraft: null, status: "Redone", canUndo: true, canRedo: future.length > 0 });
+      playSandbox("redo");
     },
 
     setTool: (tool) => {
@@ -220,6 +292,8 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     press: (tx, ty) => {
       painted = new Set();
       stroke = { active: false, last: null };
+      strokeStart = null;
+      strokeChanged = false;
       const s = get();
       if (!s.office) return;
       const tool = s.tool;
@@ -247,7 +321,11 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       if (tool.kind === "pan") return;
       if (tool.kind === "erase") {
         stroke = { active: true, last: { tx, ty } };
-        if (eraseCell(tx, ty)) playSandbox("delete");
+        strokeStart = s.office;
+        if (eraseCell(tx, ty)) {
+          strokeChanged = true;
+          playSandbox("delete");
+        }
         return;
       }
       if (tool.kind === "room") {
@@ -259,7 +337,9 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         // The press opens the stroke and owns its first cell, so dragging back over it is a no-op.
         stroke = { active: true, last: { tx, ty } };
         painted.add(`${tx},${ty}`);
+        strokeStart = s.office;
         const did = paintCell(tx, ty);
+        if (did === "paint") strokeChanged = true;
         if (did) playSandbox(did);
         return;
       }
@@ -279,6 +359,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         return;
       }
       const assets = s.office.assets.map((a) => (a.uid === there.uid ? { ...a, asset: tool.asset } : a));
+      record(s.office);
       set({
         office: withOffice(s.office, { assets }),
         dirty: true,
@@ -305,13 +386,14 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       // Fill the cells the pointer skipped, so a fast stroke is a line and not a dotted trail.
       for (const [x, y] of cellsOnLine(stroke.last, { tx, ty })) {
         if (tool.kind === "erase") {
-          eraseCell(x, y);
+          if (eraseCell(x, y)) strokeChanged = true;
           continue;
         }
         const key = `${x},${y}`;
         if (painted.has(key)) continue;
         painted.add(key);
-        paintCell(x, y);
+        const did = paintCell(x, y);
+        if (did === "paint") strokeChanged = true;
       }
       stroke.last = { tx, ty };
     },
@@ -320,6 +402,10 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       stroke = { active: false, last: null };
       roomAnchor = null;
       const { office, roomDraft } = get();
+      // A brush stroke is one step; a click or drag that changed no cell adds none.
+      if (strokeChanged && strokeStart) record(strokeStart);
+      strokeStart = null;
+      strokeChanged = false;
       if (!roomDraft) return;
       if (!office || !roomDraft.ok) {
         // The refused rectangle goes; its reason stays on the status line.
@@ -330,6 +416,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       const room = roomDraft.room;
       // One rectangle per room: drawing a room again moves it.
       const rooms = [...office.rooms.filter((r) => r.area !== room.area), room];
+      record(office);
       set({ office: withOffice(office, { rooms }), dirty: true, roomDraft: null, status: "Marked " + roomLabel(room.area) });
       playSandbox("room-draw");
     },
@@ -367,6 +454,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
           a.uid === g.editing ? { uid: a.uid, asset: g.asset, facing: g.facing, tx: g.tx, ty: g.ty } : a,
         );
         landed = { uid: g.editing, moved: true };
+        record(office);
         set({
           office: withOffice(office, { assets }),
           dirty: true,
@@ -383,6 +471,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       landed = { uid: placed.uid, moved: false };
       // Staying armed with the same asset is what makes a row of chairs one click each.
       const fresh = ghostAt(updated, g.asset, g.facing, g.tx, g.ty, null, false);
+      record(office);
       set({
         office: updated,
         dirty: true,
@@ -423,6 +512,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
       const uid = s.ghost.editing;
       const gone = s.office.assets.find((a) => a.uid === uid);
       if (gone) popAt(gone);
+      record(s.office);
       set({
         office: withOffice(s.office, { assets: s.office.assets.filter((a) => a.uid !== uid) }),
         ghost: null,
@@ -436,6 +526,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
     removeRoom: (area) => {
       const s = get();
       if (!s.office || !s.office.rooms.some((r) => r.area === area)) return;
+      record(s.office);
       set({ office: withOffice(s.office, { rooms: s.office.rooms.filter((r) => r.area !== area) }), dirty: true, status: "Cleared " + roomLabel(area) });
       playSandbox("room-remove");
     },
@@ -451,6 +542,7 @@ export const useSandbox = create<SandboxState>()((set, get) => {
         was.particles === background.particles &&
         (was.variant ?? "gradient") === (background.variant ?? "gradient");
       if (!s.office || same) return;
+      record(s.office, "background");
       const label = patternById(background.pattern)?.label ?? (background.pattern === AGENTOPIA_PATTERN ? "Agentopia" : "none");
       set({ office: withOffice(s.office, { background }), dirty: true, status: "Background: " + label });
       // A particle-slider step changes only the amount; it must stay silent while it is dragged.

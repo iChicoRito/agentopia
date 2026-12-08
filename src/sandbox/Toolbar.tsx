@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/toolti
 import { IconButton } from "../ui/IconButton";
 import { StatusDot } from "../ui/Page";
 import { CopyIcon, FolderOpenIcon, OfficeIcon, PlusIcon } from "../ui/icons";
+import { HistoryControls } from "./HistoryControls";
 import type { OfficeFiles } from "./OfficeFiles";
 import { OFFICE_TYPES } from "./presets";
 import { useSandbox } from "./store";
@@ -82,6 +83,8 @@ export function Toolbar({ files, onTour }: { files: OfficeFiles; onTour(): void 
           <CopyIcon className="size-4" />
         </IconButton>
       </div>
+
+      <HistoryControls />
 
       <div className="ml-auto flex items-center gap-2">
         <span data-tour="live" className="inline-flex">

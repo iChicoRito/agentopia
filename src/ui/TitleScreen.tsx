@@ -9,6 +9,7 @@ import { createLogoCanvas, type LogoCore } from "./logo/logoCore";
 import { whenRoomPlates } from "./logo/roomPlates";
 import { START_BURST_MS } from "./logo/startTransition";
 import { ThemeBackdrop } from "./logo/ThemeBackdrop";
+import { VersionBadge } from "./VersionBadge";
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 // Share of the window the logo and button may fill (the reference used 0.9 x 0.82; smaller here).
@@ -291,6 +292,7 @@ export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
       >
         <canvas ref={buttonCanvas} aria-hidden className="block h-full w-full [image-rendering:pixelated]" />
       </button>
+      <VersionBadge />
     </div>
   );
 }

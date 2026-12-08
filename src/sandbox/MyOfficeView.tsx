@@ -52,6 +52,12 @@ export function useBuilderKeys(save: () => void, openTour: () => void, on: boole
         case "save":
           latest.current.save();
           break;
+        case "undo":
+          s.undo();
+          break;
+        case "redo":
+          s.redo();
+          break;
         case "tour":
           latest.current.openTour();
           break;

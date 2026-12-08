@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { actionForKey, SHORTCUTS, TOOL_KEYS } from "./keys";
 
-const press = (key: string, mods: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean }> = {}) =>
-  actionForKey({ key, ctrlKey: false, metaKey: false, altKey: false, ...mods });
+const press = (key: string, mods: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean }> = {}) =>
+  actionForKey({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...mods });
 
 describe("My Office keys", () => {
   it("gives_every_tool_a_letter_either_case", () => {
@@ -57,5 +57,31 @@ describe("My Office keys", () => {
   it("lists_every_tool_key_in_the_shortcut_table", () => {
     const listed = SHORTCUTS.map((s) => s.keys);
     for (const key of Object.values(TOOL_KEYS)) expect(listed).toContain(key);
+  });
+
+  it("undoes_and_redoes_with_ctrl_z_and_ctrl_y_either_case", () => {
+    expect(press("z", { ctrlKey: true })).toEqual({ kind: "undo" });
+    expect(press("Z", { ctrlKey: true })).toEqual({ kind: "undo" });
+    expect(press("y", { ctrlKey: true })).toEqual({ kind: "redo" });
+    expect(press("Y", { ctrlKey: true })).toEqual({ kind: "redo" });
+  });
+
+  it("leaves_ctrl_shift_meta_alt_and_plain_z_and_y_alone", () => {
+    expect(press("z", { ctrlKey: true, shiftKey: true })).toBeNull();
+    expect(press("Z", { ctrlKey: true, shiftKey: true })).toBeNull();
+    expect(press("y", { ctrlKey: true, shiftKey: true })).toBeNull();
+    expect(press("Y", { ctrlKey: true, shiftKey: true })).toBeNull();
+    expect(press("z", { metaKey: true })).toBeNull();
+    expect(press("y", { metaKey: true })).toBeNull();
+    expect(press("z", { altKey: true })).toBeNull();
+    expect(press("y", { altKey: true })).toBeNull();
+    expect(press("z")).toBeNull();
+    expect(press("y")).toBeNull();
+  });
+
+  it("lists_ctrl_z_and_ctrl_y_in_the_shortcut_table", () => {
+    const listed = SHORTCUTS.map((s) => s.keys);
+    expect(listed).toContain("Ctrl+Z");
+    expect(listed).toContain("Ctrl+Y");
   });
 });

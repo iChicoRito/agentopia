@@ -71,7 +71,9 @@ export type SandboxAction =
   | "office-save"
   | "office-delete"
   | "tour-step"
-  | "cancel";
+  | "cancel"
+  | "undo"
+  | "redo";
 
 export type SandboxSoundEvent = UiSoundEvent | SandboxAction;
 
@@ -99,6 +101,8 @@ export const SANDBOX_ACTIONS: Record<SandboxAction, SoundFile> = {
   "office-delete": deleteSound,
   "tour-step": tabSound,
   cancel: hushSound,
+  undo: back001,
+  redo: maximize007,
 };
 
 /** One file for an event: a fixed file, or a random variant. */

@@ -16,6 +16,10 @@ The CSP also allows `media-src 'self' data:` because Vite inlines small sound fi
 
 In the installed app, change **Settings → Appearance → Logo theme**. Check the running window and tray icons. Windows can display the shortcut's icon for a pinned taskbar group. The setup file, the app executable in File Explorer and the Start menu shortcut use the bundled icon.
 
+## Publish a release
+
+Bump the version in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`, then push a `v<version>` tag. The `Build Windows installer` workflow builds the installer, names it `Agentopia-Setup.exe` and creates the GitHub release; the website reads the latest release itself, so it needs no deploy. Steps and the manual fallback: [Website](website.md#publish-a-release).
+
 ## Replace an Agentic Office installation
 
 Windows gives Agentopia a new installed-app entry. Uninstall Agentic Office first and leave "Delete the application data" unchecked. Then install Agentopia. It uses the same data folders and opens your existing history, layouts, and settings. If you used live hooks or Start with Windows, enable them again after installing.
