@@ -18,7 +18,7 @@ In the installed app, change **Settings → Appearance → Logo theme**. Check t
 
 ## Publish a release
 
-Bump the version in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`, then push a `v<version>` tag. The `Build Windows installer` workflow builds the installer, names it `Agentopia-Setup.exe` and creates the GitHub release; the website reads the latest release itself, so it needs no deploy. Steps and the manual fallback: [Website](website.md#publish-a-release).
+Bump the version in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`, then push a `v<version>` tag. A newer tag is what installed apps see: their update check compares the tag with the version they run. The `Build Windows installer` workflow builds the installer, names it `Agentopia-Setup.exe` and creates the GitHub release; keep that asset name, because the in-app update uses it and the website's fallback links to it. An update installs silently, without a wizard, and starts Agentopia again when it finishes (ADR-0033). The website reads the latest release itself, so it needs no deploy. Steps and the manual fallback: [Website](website.md#publish-a-release).
 
 ## Replace an Agentic Office installation
 

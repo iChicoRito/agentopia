@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { cn } from "cn";
 import { CloudOff, Hourglass, ShieldAlert } from "lucide-react";
+import microsoftMark from "@lobehub/icons-static-svg/icons/microsoft.svg";
 import { Alert, AlertDescription, AlertTitle } from "../../../src/components/ui/alert";
-import { Badge } from "../../../src/components/ui/badge";
 import { buttonVariants } from "../../../src/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia } from "../../../src/components/ui/empty";
 import icons from "../assets/agent-icons.webp";
-import { formatSize, LATEST_URL, PLATFORMS, type Release, type Visitor } from "../release";
+import { formatSize, LATEST_URL, type Release } from "../release";
 
 /** The note for unsigned installers: what Windows SmartScreen shows the first time, and the way past it. */
 function SmartScreenNote() {
@@ -68,7 +67,10 @@ function IconLoop() {
   return <span ref={ref} aria-hidden className="sprite mx-auto mb-6 block rounded-3xl" style={style} />;
 }
 
-export function Download({ release, visitor }: { release: Release; visitor: Visitor }) {
+export function Download({ release }: { release: Release }) {
+  const file = release.state === "ready" ? release.downloads.windows : undefined;
+  const card = "rounded-2xl border bg-card p-6 ring-1 ring-foreground/10 sm:p-8";
+
   return (
     <section id="download" aria-labelledby="download-title" className="border-t py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
@@ -80,7 +82,7 @@ export function Download({ release, visitor }: { release: Release; visitor: Visi
           </p>
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-4xl gap-4">
+        <div className="mx-auto mt-10 max-w-xl space-y-4">
           {release.state === "none" && (
             <Notice icon={Hourglass} title="The first version is on its way" text="Come back soon to download it." />
           )}
@@ -95,38 +97,54 @@ export function Download({ release, visitor }: { release: Release; visitor: Visi
             />
           )}
 
-          {(release.state === "ready" || release.state === "loading") && (
-            <ul className="grid gap-4 sm:grid-cols-3">
-              {PLATFORMS.map((p) => {
-                const file = release.state === "ready" ? release.downloads[p.id] : undefined;
-                const mine = visitor === p.id;
-                return (
-                  <li key={p.id} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-5", mine && "ring-2 ring-foreground/30")}>
-                    <div>
-                      <p className="flex flex-wrap items-center gap-2 font-medium">
-                        {p.label}
-                        {mine && <Badge variant="secondary">Your computer</Badge>}
-                      </p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {release.state === "loading" ? "Checking…" : file ? `${p.id === "windows" ? "Windows 11 · " : ""}${formatSize(file.size)}` : "Not available yet"}
-                      </p>
-                    </div>
-                    {file && (
-                      <a
-                        href={file.url}
-                        className={cn(buttonVariants({ variant: mine ? "default" : "outline" }), "mt-auto w-full")}
-                        aria-label={`Download Agentopia ${release.state === "ready" ? release.version : ""} for ${p.label}`}
-                      >
-                        Download
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+          {release.state === "loading" && (
+            <div className={card}>
+              <div className="flex items-center gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-background">
+                  {/* The Windows mark: Lobe Icons ships this four-square file under the name "microsoft". */}
+                  <img src={microsoftMark} alt="" width={32} height={32} className="size-8 dark:invert" />
+                </span>
+                <div>
+                  <p className="text-lg font-semibold">Windows 11</p>
+                  <p className="text-sm text-muted-foreground">Checking the newest version…</p>
+                </div>
+              </div>
+              <span className={buttonVariants({ size: "lg", className: "mt-6 w-full opacity-60" })} aria-disabled="true">
+                Checking…
+              </span>
+            </div>
           )}
 
-          {(release.state === "offline" || (release.state === "ready" && release.downloads.windows)) && <SmartScreenNote />}
+          {release.state === "ready" && file && (
+            <div className={card}>
+              <div className="flex items-center gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-background">
+                  {/* The Windows mark: Lobe Icons ships this four-square file under the name "microsoft". */}
+                  <img src={microsoftMark} alt="" width={32} height={32} className="size-8 dark:invert" />
+                </span>
+                <div>
+                  <p className="text-lg font-semibold">Windows 11</p>
+                  <p className="text-sm text-muted-foreground">
+                    Version {release.version} · {formatSize(file.size)} · 64-bit
+                  </p>
+                </div>
+              </div>
+              <a
+                href={file.url}
+                className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}
+                aria-label={`Download Agentopia ${release.version} for Windows`}
+              >
+                Download for Windows
+              </a>
+              <p className="mt-3 text-center text-xs text-muted-foreground">Free · No account needed</p>
+            </div>
+          )}
+
+          {release.state === "ready" && !file && (
+            <Notice icon={Hourglass} title="The newest version is not ready for Windows yet" text="Come back soon to download it." />
+          )}
+
+          {(release.state === "offline" || (release.state === "ready" && file)) && <SmartScreenNote />}
         </div>
       </div>
     </section>

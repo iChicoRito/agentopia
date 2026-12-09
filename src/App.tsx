@@ -15,6 +15,7 @@ import { playUi } from "./sound/ui";
 import { useAgents, useReplayAgents, type AgentsStore } from "./store/agents";
 import { ShownStore } from "./store/shown";
 import { useTitleScreen } from "./store/titleScreen";
+import { useUpdates } from "./store/updates";
 
 /** Dev-only synthetic replay (see replay.ts); unset in every normal build. */
 const REPLAY = import.meta.env.VITE_OFFICE_REPLAY as ReplayKind | undefined;
@@ -28,6 +29,7 @@ import { loadRoomPlates } from "./ui/logo/roomPlates";
 import { cancelThemeStinger, playThemeStinger, stingerDuration } from "./ui/logo/stingers";
 import { REDUCED_MOTION_QUERY } from "./ui/logo/startTransition";
 import { TitleScreen } from "./ui/TitleScreen";
+import { UpdateToast } from "./ui/UpdateToast";
 import { useAppTheme } from "./ui/theme/useAppTheme";
 import { MyOfficeView } from "./sandbox/MyOfficeView";
 
@@ -321,6 +323,15 @@ function App() {
     };
   }, [visible]);
 
+  // Ask about a new version once, when the window is first shown in this run. A --hidden start asks on
+  // its first restore; the synthetic replay build never reaches the backend.
+  const updateChecked = useRef(false);
+  useEffect(() => {
+    if (REPLAY || !visible || updateChecked.current) return;
+    updateChecked.current = true;
+    void useUpdates.getState().check({ silent: true });
+  }, [visible]);
+
   // Compact (set by the backend, also from the tray menu): only the office, in a small always-on-top window.
   const officeShown = compact || view === "office";
   // The title screen is a launch screen, not a compact one: compact turns it off.
@@ -420,7 +431,7 @@ function App() {
         >
           {!compact && <NavRail connectError={connectError} status={status} view={view} onView={setView} agentsOpen={agentsOpen} onToggleAgents={toggleAgents} />}
           <div className={`grid min-h-0 min-w-0 ${compact ? "" : "grid-rows-[1fr_auto]"}`}>
-            <div className="grid min-h-0 min-w-0">
+            <div className="relative grid min-h-0 min-w-0">
               {/* The office stays mounted behind Integrations and in compact mode: switching back must not reload textures or replay every entrance. */}
               <div className={officeShown ? "flex min-h-0 min-w-0" : "hidden"}>
                 <main ref={officeMain} className="relative min-h-0 min-w-0 flex-1" aria-label="Office">
@@ -450,6 +461,7 @@ function App() {
               {!compact && view === "settings" && <SettingsView theme={theme} onThemeChange={changeTheme} />}
               {!compact && view === "history" && <HistoryView onReplay={startReplay} busyKey={replayLoading} replayError={replayError} />}
               {!compact && view === "myoffice" && <MyOfficeView liveLayout={layout.name} layoutError={layout.error} onLayoutChange={layout.reload} />}
+              {!compact && <UpdateToast />}
             </div>
             {!compact && <ActivityFeed open={feedOpen} onToggle={toggleFeed} />}
           </div>

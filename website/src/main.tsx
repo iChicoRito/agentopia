@@ -37,7 +37,7 @@ function Page() {
         <Themes />
         <WorksWith />
         <Faq />
-        <Download release={release} visitor={visitor} />
+        <Download release={release} />
       </main>
       <Footer release={release} visitor={visitor} />
     </>

@@ -243,6 +243,32 @@ export const onWindowVisible = (cb: (visible: boolean) => void) => listen<{ visi
 export const setCompact = (compact: boolean) => invoke<void>("set_compact", { compact });
 export const onCompact = (cb: (compact: boolean) => void) => listen<{ compact: boolean }>("app://compact", (e) => cb(e.payload.compact));
 
+/** Mirror of the backend's update check result. */
+export interface UpdateCheck {
+  currentVersion: string;
+  /** The newest version in the release feed; null when the check found none. */
+  latestVersion: string | null;
+  available: boolean;
+  /** The installer's size in bytes; null until the feed states it. */
+  installerSize: number | null;
+}
+
+/** Payload of `update://progress` while the installer downloads. */
+export interface UpdateProgress {
+  downloaded: number;
+  /** Bytes expected in all; null when the server sends no length. */
+  total: number | null;
+}
+
+/** Asks the release feed for the newest version. Rejects with a message on network failure. */
+export const checkForUpdate = () => invoke<UpdateCheck>("check_for_update");
+/** Downloads the update installer; progress arrives on `update://progress`. */
+export const downloadUpdate = () => invoke<void>("download_update");
+/** Runs the downloaded installer; the app exits about a second later. */
+export const applyUpdate = () => invoke<void>("apply_update");
+export const onUpdateProgress = (handler: (progress: UpdateProgress) => void) =>
+  listen<UpdateProgress>("update://progress", (event) => handler(event.payload));
+
 export async function connectBackend(signal: AbortSignal): Promise<UnlistenFn> {
   let ready = false;
   const early: AgentsChanged[] = [];

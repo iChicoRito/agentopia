@@ -19,6 +19,7 @@ import { createThemeSync, iconNeedsApply } from "./logo/iconSync";
 import { playThemeStinger } from "./logo/stingers";
 import { ThemeBackdrop } from "./logo/ThemeBackdrop";
 import { PageHeader, SectionCard, SettingRow } from "./Page";
+import { About } from "./settings/About";
 import { AudioSettings } from "./settings/MusicPlayer";
 import { RangeRow, SwitchRow } from "./settings/rows";
 
@@ -183,14 +184,17 @@ export function SettingsView({ theme, onThemeChange }: {
         )}
         <TabsContent value="general">
           {settings ? (
-            <SectionCard icon={PowerIcon} title="General">
-              <SwitchRow
-                checked={settings.autostart}
-                onChange={(autostart) => save({ ...settings, autostart })}
-                label="Start Agentopia with Windows"
-                hint="It starts in the tray and follows your agents from the moment you sign in."
-              />
-            </SectionCard>
+            <div className="grid gap-4">
+              <SectionCard icon={PowerIcon} title="General">
+                <SwitchRow
+                  checked={settings.autostart}
+                  onChange={(autostart) => save({ ...settings, autostart })}
+                  label="Start Agentopia with Windows"
+                  hint="It starts in the tray and follows your agents from the moment you sign in."
+                />
+              </SectionCard>
+              <About />
+            </div>
           ) : (
             !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
           )}

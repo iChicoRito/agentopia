@@ -20,6 +20,7 @@ npm run build          # type-checks website/src with the app
 - Both import the app's own code from `src/`: the ReUI components (`src/components/ui/`) and the builder (`src/sandbox/`).
 - The page itself has no pixel-art styling: ReUI components with the app's dark tokens (`src/index.css`) and Inter. Pixel art shows only in the app's own pictures (the screenshot, the builder demo and its phone picture), the agent sprites, and the app's pixel cursors (`src/sandbox/cursors.css`).
 - The background is a faint dot grid (`website/src/DotBackground.tsx`). The dots near the mouse light up: a small layer that moves by `transform` only, at most once per frame, so it needs no layout and no repaint. It is off on touch screens.
+- The footer is an opaque `bg-background` band over the dot grid, so the dots no longer show through it.
 - "What it is" shows every agent acting out one state at a time (`website/src/sections/AgentShowcase.tsx`): walking, arriving, writing code, reading, planning, running tests, messaging, handing off work, waiting, waiting on helpers, needing approval, an error, done and idle. The labels are the app's own (`src/ui/labels.ts`), and so are the marks and chat bubbles above the head (`src/office/bubbles.ts`): "!" for approval, the error cross, waiting dots, the done tick, and the talk, hand-off, ask and done bubbles. The states sit in a sidebar on the card, grouped as Moving, Working, Talking, Waiting and Finished; on phones they become one row to swipe sideways. It plays through the states every 2.8 s while on screen, until a visitor picks one. The Helpers slot shows the 12 helper robots in turn, a new one every 0.5 s.
 - Some states start with a burst from the app's effects sheet (`src/assets/sprites/effects.png`): smoke when agents arrive, "POP!" on a hand-off, dark smoke on an error, sparks when done. Clicking an agent pokes it with sparks, and a click anywhere else on the page plays the same sparks at the pointer (`website/src/ClickSparks.tsx`). The app's office does not draw these around agents (its builder uses them), so the page makes no claim about them. Reduced motion stops the animations and hides the effects.
 - The animations come from `website/src/assets/agent-sprites.png` (about 50 KB) and its layout file `agent-sprites.json`, cut from the app's sprite sheets (about 610 KB). When the sprites change, remake both from the repository root (needs ImageMagick): `node website/scripts/agent-sprites.mjs`. The script stops if a character's frame count or speed differs from the others.
@@ -34,13 +35,11 @@ npm run build          # type-checks website/src with the app
 
 `website/src/release.ts` reads `https://api.github.com/repos/iChicoRito/agentopia/releases/latest` in the visitor's browser, once per page view.
 
-- Each system is offered only when the latest release has a file for it:
-  - Windows: `-setup.exe`, then any `.exe`, then `.msi`.
-  - Mac: `.dmg`.
-  - Linux: `.AppImage`, then `.deb`, then `.rpm`.
+- The site offers Windows only: one installer, the first asset that matches `-setup.exe`, then any `.exe`, then `.msi`. Mac and Linux visitors are still recognized, and go to the Download section instead of downloading a file.
 - Updater files (`.sig`, `.json`, `.tar.gz`) never match.
 - The visitor's system comes from `navigator.userAgentData`, then the user agent. Android and iPhone count as phones. A "Mac" with a touch screen counts as an iPad.
 - Windows visitors get the installer directly from every Download button. Everyone else goes to the Download section.
+- The Download section is one card: the Windows mark, the version, the size and 64-bit, then one primary "Download for Windows" button, with the SmartScreen note below it. A missing release or a failed lookup replaces the card with a notice.
 - GitHub answers 404: no release is published yet (drafts and pre-releases do not count). The page then says the first version is on its way.
 - The lookup fails (offline or rate limit): the Windows buttons link to `https://github.com/iChicoRito/agentopia/releases/latest/download/Agentopia-Setup.exe`, without a version number. So every release must upload its installer under the name `Agentopia-Setup.exe` (see "Publish a release" below).
 - The SmartScreen note shows while the app is not code-signed (`docs/guides/deploy.md`). Remove it from `website/src/sections/Download.tsx` and the FAQ once releases are signed.

@@ -10,11 +10,10 @@ describe("pickDownloads", () => {
     expect(got.windows?.name).toBe("Agentopia_0.1.0_x64-setup.exe");
   });
 
-  it("prefers the setup exe over an msi, and finds Mac and Linux files", () => {
+  it("prefers the setup exe over an msi, and ignores Mac and Linux files", () => {
     const got = pickDownloads([asset("Agentopia_0.2.0_x64_en-US.msi"), asset("Agentopia_0.2.0_x64-setup.exe"), asset("Agentopia_0.2.0_aarch64.dmg"), asset("Agentopia.app.tar.gz"), asset("agentopia_0.2.0_amd64.AppImage")]);
+    expect(Object.keys(got)).toEqual(["windows"]);
     expect(got.windows?.name).toBe("Agentopia_0.2.0_x64-setup.exe");
-    expect(got.mac?.name).toBe("Agentopia_0.2.0_aarch64.dmg");
-    expect(got.linux?.name).toBe("agentopia_0.2.0_amd64.AppImage");
   });
 
   it("offers nothing for an empty release", () => {

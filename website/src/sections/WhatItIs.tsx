@@ -4,7 +4,7 @@ import { AgentShowcase } from "./AgentShowcase";
 const FACTS = [
   { icon: MessageSquareText, title: "Plain words", text: "See what each agent is doing, like “Writing code” or “Needs your approval”." },
   { icon: Bell, title: "A nudge when it matters", text: "Get a notice when an agent needs your approval, hits an error or finishes." },
-  { icon: HardDrive, title: "Stays on your computer", text: "No account, and nothing is sent over the internet." },
+  { icon: HardDrive, title: "Stays on your computer", text: "No account. Your agents' activity stays on this computer." },
 ];
 
 export function WhatItIs() {

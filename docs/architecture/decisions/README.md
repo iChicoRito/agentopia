@@ -37,3 +37,4 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0030](0030-integrations-copy-and-download.md) | Integrations shows vendor commands to copy and official download links; replaces only ADR-0019's installer action, while its known-folder detection stays | accepted |
 | [0031](0031-audio-follows-window-activity.md) | App audio follows window activity: music and interface sounds pause while the window is hidden, minimized or unfocused; DOM focus is the signal, and music resumes at the same position | accepted |
 | [0032](0032-my-office-undo-and-redo.md) | My Office undoes and redoes up to 100 changes of the open office in memory, with toolbar arrows or Ctrl+Z / Ctrl+Y; the autosave writes the result like any other change | accepted |
+| [0033](0033-app-update-check-and-installer-handoff.md) | App updates: one anonymous GitHub check, the fixed `Agentopia-Setup.exe` asset, and a silent install hand-off | accepted |

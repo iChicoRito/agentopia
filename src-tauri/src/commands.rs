@@ -16,6 +16,7 @@ use crate::integrations::installer::{self, HookAction, HookPreview, HookTarget};
 use crate::adapters::generic::{self, SIGNATURES_SETTING};
 use crate::monitor::runtime::{Control, MonitorStatus, RuntimeHandle, replace_hook_info};
 use crate::settings::{self, AppSettings};
+use crate::update;
 
 /// Upper bound for one `get_recent_events` call.
 const MAX_EVENTS: u32 = 1_000;
@@ -307,6 +308,24 @@ pub async fn save_settings(app: tauri::AppHandle, rt: State<'_, RuntimeHandle>, 
     }).map_err(|e| format!("{e:#}"))?;
     rt.control.send(Control::Settings(settings)).map_err(|_| "Agentopia is not watching right now".to_string())?;
     get_settings(app, rt).await
+}
+
+/// Asks GitHub for the newest release and compares its tag with this app's version. Read-only.
+#[tauri::command]
+pub async fn check_for_update(app: tauri::AppHandle) -> Result<update::UpdateCheck, String> {
+    update::check(&app).await
+}
+
+/// Downloads the newest release's Windows installer into Agentopia's local data folder.
+#[tauri::command]
+pub async fn download_update(app: tauri::AppHandle) -> Result<(), String> {
+    update::download(&app).await
+}
+
+/// Runs the downloaded installer silently and quits Agentopia so it can be replaced.
+#[tauri::command]
+pub async fn apply_update(app: tauri::AppHandle) -> Result<(), String> {
+    update::apply(&app)
 }
 
 /// Switches the main window between compact (small, always on top, only the office) and normal.

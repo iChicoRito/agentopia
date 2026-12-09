@@ -87,6 +87,15 @@ Prompt-19 audio placement: in Settings → Audio at lg and below, the headerless
 
 Prompt-27 application audio: play a track in Settings → Audio, then click another app. Music goes silent at its current position and resumes there when Agentopia is focused again. Repeat with minimize/restore and with the window's X (hide to the tray) and Show Agentopia. A manual Pause stays paused after blur and return. On the title screen, its track does the same. While another app is focused, trigger a permission prompt and a top-level turn completion: no interface sound plays, and the next event after focusing does. Drag the window by its title bar: a brief pause is expected (ADR-0031). Quit from the tray: the process and its audio end. Record these as manual checks, not as results.
 
+## Update check and install (manual)
+
+A newer release must exist on GitHub to see the update path; publish one as `docs/guides/deploy.md` says. Record these as manual checks, not as results.
+
+1. Up to date: with no newer release, start the app. No notice appears, and Settings → General → About says "You're up to date." after its check.
+2. Offline or rate-limited: disconnect this computer, or use up GitHub's anonymous limit, then start the app: the automatic check stays silent. Click `Check for updates` in About: the message shows in that row, and the rest of the app is unaffected.
+3. A newer release: run the older installed app. When the window first shows, the automatic check finds the new version and the notice appears at the bottom right of the content area (above the activity dock); `Later` dismisses it. Click `Update now`: progress shows in the notice and in About. When it is ready, click `Restart and install`: the app exits about a second later, the installer runs without a wizard, and Agentopia opens again on the new version. Check that About names the developer (Mark Adrianne Salunga), shows the new version, and still says the app is up to date.
+4. Hooks survive: after the update, Integrations still shows the installed Codex hooks and the OpenCode plugin, and Start with Windows is still on if it was.
+
 ## Sandbox uninstall (milestone 5)
 
 Checks the real installer and uninstaller without touching the real `~/.codex` or OpenCode folders: the cleanup takes its folders from `USERPROFILE`, `APPDATA` and `LOCALAPPDATA`.

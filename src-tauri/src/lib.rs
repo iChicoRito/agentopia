@@ -12,6 +12,7 @@ mod monitor;
 mod notify;
 mod settings;
 mod storage;
+mod update;
 
 use tauri::Manager;
 
@@ -100,6 +101,9 @@ pub fn run() {
             commands::set_app_icon,
             commands::get_settings,
             commands::save_settings,
+            commands::check_for_update,
+            commands::download_update,
+            commands::apply_update,
             commands::list_sessions,
             commands::get_replay,
             commands::set_agent_color,

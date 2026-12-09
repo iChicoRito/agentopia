@@ -1,4 +1,4 @@
-/** The latest Agentopia release on GitHub, read in the visitor's browser, and the visitor's kind of computer. */
+/** The latest Agentopia release on GitHub, read in the visitor's browser. The site offers Windows only. */
 import { useEffect, useState } from "react";
 
 /**
@@ -8,13 +8,12 @@ import { useEffect, useState } from "react";
 export const LATEST_URL = "https://github.com/iChicoRito/agentopia/releases/latest/download/Agentopia-Setup.exe";
 const API_URL = "https://api.github.com/repos/iChicoRito/agentopia/releases/latest";
 
-export type Platform = "windows" | "mac" | "linux";
-export type Visitor = Platform | "phone" | "unknown";
+export type Platform = "windows";
+/** Mac and Linux are still recognized, so those visitors go to the section instead of downloading an installer. */
+export type Visitor = Platform | "mac" | "linux" | "phone" | "unknown";
 
 export const PLATFORMS: readonly { id: Platform; label: string }[] = [
   { id: "windows", label: "Windows" },
-  { id: "mac", label: "Mac" },
-  { id: "linux", label: "Linux" },
 ];
 
 export interface Download {
@@ -37,14 +36,12 @@ interface Asset {
   size: number;
 }
 
-/** Installer files per system, best first. Updater files (.sig, .json, .tar.gz, .zip) match none of them. */
+/** Windows installer files, best first. Updater files (.sig, .json, .tar.gz, .zip) and Mac or Linux files match none of them. */
 const FILES: Record<Platform, RegExp[]> = {
   windows: [/-setup\.exe$/i, /\.exe$/i, /\.msi$/i],
-  mac: [/\.dmg$/i],
-  linux: [/\.AppImage$/i, /\.deb$/i, /\.rpm$/i],
 };
 
-/** The one file to offer for each system that has one in the release. */
+/** The one Windows file to offer, if the release has one. Mac and Linux files are ignored. */
 export function pickDownloads(assets: readonly Asset[]): Partial<Record<Platform, Download>> {
   const out: Partial<Record<Platform, Download>> = {};
   for (const { id } of PLATFORMS) {

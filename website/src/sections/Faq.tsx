@@ -20,7 +20,9 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
       <>
         <p>
           Agentopia only reads the activity records your AI apps already save on your computer. It changes their settings only if you ask
-          it to, after showing you the exact change. It needs no account and sends nothing over the internet. Its code is open for anyone to check.
+          it to, after showing you the exact change. It needs no account and works without an internet connection. The only time it
+          goes online is to check GitHub for a newer version, and an update downloads only when you click it. Its code is open for anyone
+          to check.
         </p>
         <p>
           The app is not signed yet, so Windows may show a warning the first time. The steps to get past it are next to the{" "}

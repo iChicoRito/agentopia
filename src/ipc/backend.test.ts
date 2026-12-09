@@ -3,7 +3,9 @@ import type { DownloadEntry, Evidence, HookInfo, InstallCommand, Integration, Mo
 import monitorStatusSample from "./monitor-status.sample.json";
 
 const invoke = vi.fn(async () => undefined);
+const listen = vi.fn(async (_event: string, _handler: (event: { payload: unknown }) => void) => () => {});
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
+vi.mock("@tauri-apps/api/event", () => ({ listen }));
 
 // The first import transforms this module and its imports; on a busy machine that can take
 // longer than a per-test timeout, so warm it outside the tests.
@@ -200,6 +202,37 @@ describe("compact window", () => {
     const { setCompact } = await import("./backend");
     await setCompact(true);
     expect(invoke).toHaveBeenCalledWith("set_compact", { compact: true });
+  });
+});
+
+describe("updates", () => {
+  test("checkForUpdate sends check_for_update", async () => {
+    const { checkForUpdate } = await import("./backend");
+    await checkForUpdate();
+    expect(invoke).toHaveBeenCalledWith("check_for_update");
+  });
+
+  test("downloadUpdate sends download_update", async () => {
+    const { downloadUpdate } = await import("./backend");
+    await downloadUpdate();
+    expect(invoke).toHaveBeenCalledWith("download_update");
+  });
+
+  test("applyUpdate sends apply_update", async () => {
+    const { applyUpdate } = await import("./backend");
+    await applyUpdate();
+    expect(invoke).toHaveBeenCalledWith("apply_update");
+  });
+
+  test("onUpdateProgress listens to update://progress and forwards the payload", async () => {
+    const { onUpdateProgress } = await import("./backend");
+    const received: unknown[] = [];
+    const off = await onUpdateProgress((progress) => received.push(progress));
+    expect(listen).toHaveBeenLastCalledWith("update://progress", expect.any(Function));
+    const handler = listen.mock.calls[listen.mock.calls.length - 1][1];
+    handler({ payload: { downloaded: 5_000_000, total: 10_000_000 } });
+    expect(received).toEqual([{ downloaded: 5_000_000, total: 10_000_000 }]);
+    expect(off).toBeTypeOf("function");
   });
 });
 

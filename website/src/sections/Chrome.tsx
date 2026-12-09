@@ -50,7 +50,7 @@ export function Footer({ release, visitor }: { release: Release; visitor: Visito
     { href: "#builder", label: "Try the builder" },
   ];
   return (
-    <footer className="border-t py-12">
+    <footer className="border-t bg-background py-12">
       <div className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <Mark />
