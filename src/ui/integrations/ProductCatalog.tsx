@@ -44,7 +44,7 @@ function ProductRow({ product }: { product: ProductStatus }) {
   return (
     <li className="grid gap-2 px-3.5 py-2.5">
       <div className="flex min-w-0 items-start gap-2.5">
-        <HarnessAvatar name={product.name} muted={product.status !== "detected"} />
+        <HarnessAvatar productId={product.id} muted={product.status !== "detected"} />
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <span className="min-w-0 truncate text-sm font-semibold text-foreground">{product.name}</span>

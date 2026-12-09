@@ -3,7 +3,7 @@ import { onWindowVisible } from "../ipc/backend";
 import { titleTrackId, useMusic } from "../music/player";
 import { playUi } from "../sound/ui";
 import { hasChosenTheme, useLogoTheme } from "../store/logoTheme";
-import { useTitleScreen } from "../store/titleScreen";
+import { useTitleScreen, titleSceneLayer, titleSceneMoving } from "../store/titleScreen";
 import { createButtonCanvas, type ButtonCore } from "./logo/buttonCore";
 import { createLogoCanvas, type LogoCore } from "./logo/logoCore";
 import { whenRoomPlates } from "./logo/roomPlates";
@@ -92,8 +92,8 @@ export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
     logo.current = createLogoCanvas({
       canvas: logoEl,
       theme,
-      scene: prefs.backdrop === "gradient" ? false : prefs.backdrop === "matched" ? "matched" : true,
-      sceneMotion: prefs.sceneMotion && motion,
+      scene: titleSceneLayer(prefs.backdrop),
+      sceneMotion: titleSceneMoving(prefs.backdrop, prefs.sceneMotion) && motion,
       sceneSpeed: prefs.sceneSpeed,
       bounce: prefs.bounce && motion,
       shine: prefs.shine && motion,
@@ -166,8 +166,8 @@ export function TitleScreen({ onStart }: { onStart: (theme: string) => void }) {
     const core = logo.current;
     if (!core) return;
     const motion = !reduced.current;
-    core.state.scene = prefs.backdrop === "gradient" ? false : prefs.backdrop === "matched" ? "matched" : true;
-    core.state.sceneMotion = prefs.sceneMotion && motion;
+    core.state.scene = titleSceneLayer(prefs.backdrop);
+    core.state.sceneMotion = titleSceneMoving(prefs.backdrop, prefs.sceneMotion) && motion;
     core.state.sceneSpeed = prefs.sceneSpeed;
     core.state.bounce = prefs.bounce && motion;
     core.state.shine = prefs.shine && motion;

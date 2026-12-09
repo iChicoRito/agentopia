@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createTitleScreenStore, TITLE_DEFAULTS, TITLE_SCREEN_KEY, windLabel } from "./titleScreen";
+import { createTitleScreenStore, TITLE_DEFAULTS, TITLE_SCREEN_KEY, titleSceneLayer, titleSceneMoving, windLabel } from "./titleScreen";
 
 let stored: Map<string, string>;
 
@@ -98,19 +98,24 @@ describe("title screen preferences store", () => {
     expect(store.getState().prefs.amount).toBe(200);
   });
 
-  test("the backdrop defaults to Scene", () => {
-    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("scene");
+  test("the backdrop defaults to Moving Matched Scene", () => {
+    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("moving-matched");
   });
 
-  test("a saved backdrop is restored and a bad one falls back to Scene", () => {
-    for (const backdrop of ["matched", "gradient"] as const) {
+  test("a saved backdrop is restored and a bad one falls back to Moving Matched Scene", () => {
+    for (const backdrop of ["moving-matched", "matched", "gradient"] as const) {
       stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, backdrop }));
       expect(createTitleScreenStore().getState().prefs.backdrop).toBe(backdrop);
     }
     stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, backdrop: "poster" }));
-    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("scene");
+    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("moving-matched");
     stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, backdrop: 7 }));
-    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("scene");
+    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("moving-matched");
+  });
+
+  test("a legacy saved Scene reads as Moving Matched Scene", () => {
+    stored.set(TITLE_SCREEN_KEY, JSON.stringify({ ...TITLE_DEFAULTS, backdrop: "scene" }));
+    expect(createTitleScreenStore().getState().prefs.backdrop).toBe("moving-matched");
   });
 
   test("the moving background is off at Normal speed by default, and a saved choice is restored", () => {
@@ -135,5 +140,22 @@ describe("title screen preferences store", () => {
     expect(windLabel(0)).toBe("None");
     expect(windLabel(-6)).toBe("← 6");
     expect(windLabel(6)).toBe("→ 6");
+  });
+});
+
+describe("title screen backdrop helpers", () => {
+  test("the layer is the matched scene for Moving Matched Scene and Matched, and off for Gradient", () => {
+    expect(titleSceneLayer("moving-matched")).toBe("matched");
+    expect(titleSceneLayer("matched")).toBe("matched");
+    expect(titleSceneLayer("gradient")).toBe(false);
+  });
+
+  test("Moving Matched Scene always moves; Matched follows its switch; Gradient never moves", () => {
+    expect(titleSceneMoving("moving-matched", false)).toBe(true);
+    expect(titleSceneMoving("moving-matched", true)).toBe(true);
+    expect(titleSceneMoving("matched", false)).toBe(false);
+    expect(titleSceneMoving("matched", true)).toBe(true);
+    expect(titleSceneMoving("gradient", false)).toBe(false);
+    expect(titleSceneMoving("gradient", true)).toBe(false);
   });
 });

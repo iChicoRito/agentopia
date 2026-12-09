@@ -2,22 +2,23 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import { Button } from "../../components/ui/button";
 import type { Evidence, InstallStatus, ProductKind } from "../../ipc/backend";
-import { ChevronDownIcon } from "../icons";
+import type { Harness } from "../../types/agent";
+import { ChevronDownIcon, TerminalIcon } from "../icons";
 import type { HookRow } from "../integrationRows";
 import { formatAgo, formatTime } from "../labels";
 import { StatusDot } from "../Page";
+import { harnessLogo, productLogo } from "./logos";
 
-/** A coding app's letter avatar: filled when installed, plain when missing. */
-export function HarnessAvatar({ name, muted = false }: { name: string; muted?: boolean }) {
+/** A coding app's logo in the theme's contrast colour, or a terminal when the icon pack has no mark. */
+export function HarnessAvatar({ harness, productId, muted = false }: { harness?: Harness; productId?: string; muted?: boolean }) {
+  const src = harness ? harnessLogo(harness) : productId ? productLogo(productId) : undefined;
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-lg border text-xs font-semibold",
-        muted ? "text-muted-foreground" : "bg-muted text-foreground",
+    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg border bg-muted ring-1 ring-foreground/5">
+      {src ? (
+        <img src={src} alt="" className={cn("size-5 object-contain dark:invert", muted && "opacity-45 grayscale")} />
+      ) : (
+        <TerminalIcon aria-hidden className={cn("size-4 text-muted-foreground", muted && "opacity-45")} />
       )}
-    >
-      {name.charAt(0)}
     </span>
   );
 }

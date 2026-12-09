@@ -6,8 +6,8 @@ export const TITLE_SCREEN_KEY = "appearance.titleScreen";
 /** Where the title screen draws its particles against the letters. */
 export type ParticleLayer = "back" | "both" | "front";
 
-/** How the title screen paints behind the logo: the theme's scene, the matched scene, or its gradient. */
-export type TitleBackdrop = "scene" | "matched" | "gradient";
+/** How the title screen paints behind the logo: the matched scene, still or moving, or the theme's gradient. */
+export type TitleBackdrop = "moving-matched" | "matched" | "gradient";
 
 /** How fast the moving scene scrolls: slow, normal or fast. */
 export const SCENE_SPEEDS = [0.5, 1, 2.5] as const;
@@ -33,7 +33,7 @@ export interface TitleScreenPrefs {
   layer: ParticleLayer;
   /** Sparkles at the clicked point on the title screen. */
   clickBurst: boolean;
-  /** The backdrop behind the logo; `scene` is the default, and an unknown stored value reads as `scene`. */
+  /** The backdrop behind the logo; the matched scene moves by default, and an unknown stored value reads as that default. */
   backdrop: TitleBackdrop;
   /** The scene or matched backdrop scrolls sideways in parallax layers. Off by default. */
   sceneMotion: boolean;
@@ -52,10 +52,20 @@ export const TITLE_DEFAULTS: TitleScreenPrefs = {
   burstSize: 24,
   layer: "both",
   clickBurst: true,
-  backdrop: "scene",
+  backdrop: "moving-matched",
   sceneMotion: false,
   sceneSpeed: 1,
 };
+
+/**
+ * What the title screen's logo canvas paints: `false` leaves the gradient showing, and every scene
+ * backdrop (Moving Matched Scene or Matched) uses the matched scene layer.
+ */
+export const titleSceneLayer = (backdrop: TitleBackdrop): boolean | "matched" => backdrop === "gradient" ? false : "matched";
+
+/** Whether that scene layer scrolls: Moving Matched Scene always does, Matched only when its switch is on. */
+export const titleSceneMoving = (backdrop: TitleBackdrop, sceneMotion: boolean): boolean =>
+  backdrop === "moving-matched" || (backdrop === "matched" && sceneMotion);
 
 interface TitleScreenState {
   prefs: TitleScreenPrefs;
@@ -94,7 +104,10 @@ function normalizePrefs(value: unknown): TitleScreenPrefs {
     burstSize: numberField(o.burstSize, TITLE_DEFAULTS.burstSize, 0, 150, 2),
     layer: o.layer === "back" || o.layer === "both" || o.layer === "front" ? o.layer : TITLE_DEFAULTS.layer,
     clickBurst: typeof o.clickBurst === "boolean" ? o.clickBurst : TITLE_DEFAULTS.clickBurst,
-    backdrop: o.backdrop === "scene" || o.backdrop === "matched" || o.backdrop === "gradient" ? o.backdrop : TITLE_DEFAULTS.backdrop,
+    backdrop:
+      o.backdrop === "moving-matched" || o.backdrop === "matched" || o.backdrop === "gradient"
+        ? o.backdrop
+        : TITLE_DEFAULTS.backdrop,
     sceneMotion: typeof o.sceneMotion === "boolean" ? o.sceneMotion : TITLE_DEFAULTS.sceneMotion,
     sceneSpeed: SCENE_SPEEDS.find((speed) => speed === o.sceneSpeed) ?? TITLE_DEFAULTS.sceneSpeed,
   };

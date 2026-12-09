@@ -44,7 +44,7 @@ const TITLE_LAYERS = [
 
 /** What the title screen paints behind the logo. */
 const TITLE_BACKDROPS = [
-  { id: "scene", label: "Scene" },
+  { id: "moving-matched", label: "Moving Matched Scene" },
   { id: "matched", label: "Matched" },
   { id: "gradient", label: "Gradient" },
 ] as const;
@@ -176,6 +176,7 @@ export function SettingsView({ theme, onThemeChange }: {
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="data">Data &amp; History</TabsTrigger>
           <TabsTrigger value="audio">Audio</TabsTrigger>
+          <TabsTrigger value="about">About</TabsTrigger>
         </TabsList>
         {error && (
           <Alert variant="destructive" className="wrap-anywhere">
@@ -193,7 +194,6 @@ export function SettingsView({ theme, onThemeChange }: {
                   hint="It starts in the tray and follows your agents from the moment you sign in."
                 />
               </SectionCard>
-              <About />
             </div>
           ) : (
             !error && <Alert role="status" className="text-muted-foreground">Loading settings…</Alert>
@@ -264,7 +264,7 @@ export function SettingsView({ theme, onThemeChange }: {
                 <figure className="min-w-0">
                   <figcaption className="mb-2 text-sm font-medium">Logo preview</figcaption>
                   <div className="relative grid h-36 place-items-center overflow-hidden rounded-[26px]" aria-hidden>
-                    <ThemeBackdrop theme={logoTheme} variant={titleBackdrop} moving={sceneMotion} speed={sceneSpeed} />
+                    <ThemeBackdrop theme={logoTheme} variant={titleBackdrop} moving={titleBackdrop === "moving-matched" || sceneMotion} speed={sceneSpeed} />
                     <AgentopiaLogo theme={logoTheme} size="preview" className="relative" />
                   </div>
                 </figure>
@@ -326,6 +326,9 @@ export function SettingsView({ theme, onThemeChange }: {
         <TabsContent value="audio">
           <AudioSettings />
         </TabsContent>
+        <TabsContent value="about">
+          <About />
+        </TabsContent>
       </Tabs>
     </main>
   );
@@ -369,7 +372,7 @@ function TitleScreenSettings() {
                       aria-pressed={on}
                       onClick={() => setPrefs({ backdrop: backdrop.id })}
                       className={cn(
-                        "h-7 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                        "h-7 whitespace-nowrap rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                         on ? "bg-background text-foreground shadow-sm shadow-black/10" : "text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -379,10 +382,10 @@ function TitleScreenSettings() {
                 })}
               </div>
             </div>
-            {prefs.backdrop !== "gradient" && (
+            {prefs.backdrop === "matched" && (
               <SwitchRow checked={prefs.sceneMotion} onChange={(sceneMotion) => setPrefs({ sceneMotion })} label="Moving background" hint="The scene scrolls sideways in parallax layers." />
             )}
-            {prefs.backdrop !== "gradient" && prefs.sceneMotion && (
+            {(prefs.backdrop === "moving-matched" || (prefs.backdrop === "matched" && prefs.sceneMotion)) && (
               <div className="grid gap-2 px-4 py-3">
                 <span id="title-scene-speed-label" className="text-sm font-medium">Moving speed</span>
                 <div role="group" aria-labelledby="title-scene-speed-label" className="grid w-fit grid-cols-3 gap-1 rounded-lg bg-muted p-1">

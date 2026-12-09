@@ -61,7 +61,7 @@ export function IntegrationCard({
     <Card className="h-full gap-0 py-0">
       <div className={cn("flex flex-1 flex-col gap-2", !expanded && "pb-3")}>
         <div className="flex min-w-0 items-start gap-2 px-3.5 pt-3">
-          <HarnessAvatar name={row.name} />
+          <HarnessAvatar harness={row.harness} />
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-center gap-2">
               <h3 className="min-w-0 truncate text-sm leading-5 font-semibold text-foreground">{row.name}</h3>

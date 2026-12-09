@@ -25,6 +25,12 @@ function logo(id: string): string | undefined {
   return logos[`${path}-color.svg`] ?? logos[`${path}.svg`];
 }
 
+/** One bundled Lobe icon in its one-colour form; the callers invert it with the app theme. */
+export function brandLogo(id: string): string | undefined {
+  const path = `/node_modules/@lobehub/icons-static-svg/icons/${id}`;
+  return logos[`${path}.svg`];
+}
+
 export function agentIcon(model: string | null, harness: Harness): string | undefined {
   const id = model?.trim().toLowerCase();
   if (id && id !== "replay") {

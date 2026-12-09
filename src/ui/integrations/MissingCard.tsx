@@ -22,7 +22,7 @@ export function MissingCard({ row, now, expanded, onToggle, onChanged }: {
     <Card className="h-full gap-0 bg-card/60 py-0">
       <div className={cn("flex flex-1 flex-col gap-2", !expanded && "pb-3")}>
         <div className="flex min-w-0 items-start gap-2 px-3.5 pt-3">
-          <HarnessAvatar name={row.name} muted />
+          <HarnessAvatar harness={row.harness} muted />
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <h3 className="min-w-0 truncate text-sm leading-5 font-semibold text-muted-foreground">{row.name}</h3>
             {row.kind && <KindTag kind={row.kind} />}

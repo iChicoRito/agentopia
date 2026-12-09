@@ -61,6 +61,13 @@ describe("the About card", () => {
     expect(markup).toContain("Updates");
   });
 
+  test("names the app, its promise and the icon pack", () => {
+    const markup = about();
+    expect(markup).toContain("Agentopia");
+    expect(markup).toContain("Reads agent files; writes only its own data folder.");
+    expect(markup).toContain("Lobe Icons");
+  });
+
   test("idle says when checks happen, announces the line and offers one", () => {
     const markup = about();
     expect(markup).toContain("Agentopia checks for updates when it starts.");
@@ -95,8 +102,16 @@ describe("the About card", () => {
     const markup = about();
     expect(markup).toContain("Downloading update…");
     expect(markup).toContain("50%");
+    expect(markup).toContain('role="progressbar"');
+    expect(markup).toContain('aria-valuenow="50"');
     expect(markup).toContain(">Downloading…<");
     expect(markup).toContain('disabled=""');
+  });
+
+  test("a progress bar shows only while a download runs", () => {
+    expect(about()).not.toContain('role="progressbar"');
+    show({ phase: "downloading", latestVersion: "0.2.0", installerSize: 10_000_000, downloaded: 5_000_000 });
+    expect(about()).toContain('role="progressbar"');
   });
 
   test("a ready version asks to restart and install", () => {

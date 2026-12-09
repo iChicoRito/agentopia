@@ -1,18 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TitleBackdrop } from "../../store/titleScreen";
-import { backgroundCSS, paintScene, paintSceneMatched, sceneFrame } from "./logoCore";
+import { backgroundCSS, paintSceneMatched, sceneFrame } from "./logoCore";
 import { whenRoomPlates } from "./roomPlates";
 
 const FADE_MS = 450;
 
-/** `moving`: the scene scrolls in parallax layers at `speed` (1 = normal); off under reduced motion. */
+/**
+ * The backdrop behind the logo: the theme gradient for `gradient`, otherwise the matched scene.
+ * `moving` scrolls the scene in parallax layers at `speed` (1 = normal); the `moving-matched`
+ * variant always moves, and reduced motion keeps it still.
+ */
 export function ThemeBackdrop({ theme, variant = "gradient", moving = false, speed = 1 }: { theme: string; variant?: TitleBackdrop; moving?: boolean; speed?: number }) {
   return variant === "gradient"
     ? <GradientBackdrop theme={theme} />
-    : <SceneBackdrop theme={theme} variant={variant} moving={moving} speed={speed} />;
+    : <SceneBackdrop theme={theme} moving={moving || variant === "moving-matched"} speed={speed} />;
 }
 
-function SceneBackdrop({ theme, variant, moving, speed }: { theme: string; variant: Exclude<TitleBackdrop, "gradient">; moving: boolean; speed: number }) {
+function SceneBackdrop({ theme, moving, speed }: { theme: string; moving: boolean; speed: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useLayoutEffect(() => {
@@ -29,8 +33,8 @@ function SceneBackdrop({ theme, variant, moving, speed }: { theme: string; varia
       const pixels = context.createImageData(width, height);
       new Uint32Array(pixels.data.buffer).set(
         animate
-          ? sceneFrame(theme, width, height, t, variant === "matched", speed)
-          : (variant === "matched" ? paintSceneMatched : paintScene)(theme, width, height),
+          ? sceneFrame(theme, width, height, t, true, speed)
+          : paintSceneMatched(theme, width, height),
       );
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
@@ -53,7 +57,7 @@ function SceneBackdrop({ theme, variant, moving, speed }: { theme: string; varia
       cancelAnimationFrame(raf);
       resize.disconnect();
     };
-  }, [theme, variant, moving, speed]);
+  }, [theme, moving, speed]);
 
   return <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full [image-rendering:pixelated]" />;
 }

@@ -74,6 +74,7 @@ export {
   CircleX as FailedIcon,
   ShieldExclamationPoint as ApprovalIcon,
   CircleDot as EventIcon,
+  SquareTerminal as TerminalIcon,
 } from "lucide-react";
 
 /** One icon per agent state, next to its label everywhere a state shows. */

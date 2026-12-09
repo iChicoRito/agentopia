@@ -38,3 +38,4 @@ Do not edit an accepted decision. Write a new one that replaces it.
 | [0031](0031-audio-follows-window-activity.md) | App audio follows window activity: music and interface sounds pause while the window is hidden, minimized or unfocused; DOM focus is the signal, and music resumes at the same position | accepted |
 | [0032](0032-my-office-undo-and-redo.md) | My Office undoes and redoes up to 100 changes of the open office in memory, with toolbar arrows or Ctrl+Z / Ctrl+Y; the autosave writes the result like any other change | accepted |
 | [0033](0033-app-update-check-and-installer-handoff.md) | App updates: one anonymous GitHub check, the fixed `Agentopia-Setup.exe` asset, and a silent install hand-off | accepted |
+| [0034](0034-title-screen-moving-matched-default.md) | The title screen's backdrop defaults to Moving Matched Scene, with Matched and Gradient; the Scene option is removed and a saved Scene reads as moving matched | accepted |
