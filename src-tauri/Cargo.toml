@@ -1,6 +1,6 @@
 [package]
 name = "agentic-office"
-version = "0.1.3"
+version = "0.1.4"
 description = "Live isometric view of the AI coding agents running on this computer"
 authors = []
 edition = "2024"
